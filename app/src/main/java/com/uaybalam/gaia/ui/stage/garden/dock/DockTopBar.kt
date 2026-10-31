@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.pico.spatial.ui.design.Button
@@ -28,40 +29,40 @@ import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.garden.AlignSource
+import com.uaybalam.gaia.core.garden.AlignState
+import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The dock's top bar (UI-15), static in Phase 1: the plan name, "Not aligned", the cost, Pin dock and Leave garden. */
+/** The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Pin dock and Leave garden. */
 @Composable
-fun DockTopBar(pinned: Boolean, onTogglePin: () -> Unit, onLeave: () -> Unit, modifier: Modifier = Modifier) {
+fun DockTopBar(
+    planName: String,
+    align: AlignState,
+    hasMarkers: Boolean,
+    cost: String,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    pinned: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onTogglePin: () -> Unit,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier.fillMaxWidth().height(UiConfig.DOCK_TOP_BAR),
         horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.plan_first_name),
-            color = PicoTheme.colorScheme.labelPrimary,
-            style = GaiaType.title,
-        )
-        AlignmentChip()
+        Text(text = planName, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title, maxLines = 1)
+        AlignmentChip(align, hasMarkers)
         Spacer(Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.est_price, stringResource(R.string.cost_zero)),
-            color = VisualConfig.accent,
-            style = GaiaType.title,
-        )
-        IconButton(
-            onClick = onTogglePin,
-            size = IconButtonDefaults.iconButtonSize(UiConfig.DOCK_BUTTON_DP),
-            colors = GaiaButtons.roundIcon(selected = pinned),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_gaia_pin),
-                contentDescription = stringResource(R.string.pin_dock),
-                modifier = Modifier.size(UiConfig.DOCK_ICON),
-            )
-        }
+        Text(text = stringResource(R.string.est_price, cost), color = VisualConfig.accent, style = GaiaType.title, maxLines = 1)
+        TopIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
+        TopIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+        TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned)
         Button(
             onClick = onLeave,
             size = ButtonDefaults.buttonSize(width = UiConfig.DOCK_LEAVE_WIDTH, height = UiConfig.DOCK_BUTTON_DP),
@@ -77,29 +78,81 @@ fun DockTopBar(pinned: Boolean, onTogglePin: () -> Unit, onLeave: () -> Unit, mo
                     contentDescription = null,
                     modifier = Modifier.size(UiConfig.BUTTON_ICON),
                 )
-                Text(text = stringResource(R.string.leave_garden))
+                Text(text = stringResource(R.string.leave_garden), maxLines = 1)
             }
         }
     }
 }
 
-/** The alignment chip before the flow starts (UI-15): a white dot at 60% on white 10%. */
 @Composable
-private fun AlignmentChip() {
+private fun TopIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        size = IconButtonDefaults.iconButtonSize(UiConfig.DOCK_BUTTON_DP),
+        colors = GaiaButtons.roundIcon(selected = selected),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = stringResource(description),
+            modifier = Modifier.size(UiConfig.DOCK_ICON),
+        )
+    }
+}
+
+/** The alignment chip (UI-15): a dot and text for where the flow stands; statuses always come with text (UI-23). */
+@Composable
+private fun AlignmentChip(align: AlignState, hasMarkers: Boolean) {
+    val aligned = align.step == AlignStep.Aligned && hasMarkers
+    val fill: Color
+    val dot: Color
+    val textColor: Color
+    val text: Int
+    when {
+        align.step == AlignStep.NotStarted -> {
+            fill = VisualConfig.alignChipFill
+            dot = VisualConfig.alignChipDot
+            textColor = PicoTheme.colorScheme.labelPrimary
+            text = R.string.not_aligned
+        }
+        !aligned -> {
+            fill = VisualConfig.alignChipFill
+            dot = VisualConfig.alignChipDot
+            textColor = PicoTheme.colorScheme.labelPrimary
+            text = R.string.aligning
+        }
+        align.stale -> {
+            fill = VisualConfig.staleFill
+            dot = VisualConfig.staleDot
+            textColor = VisualConfig.staleDot
+            text = R.string.check_alignment
+        }
+        else -> {
+            fill = VisualConfig.alignedFill
+            dot = VisualConfig.alignedDot
+            textColor = VisualConfig.alignedText
+            text = alignedText(align.source)
+        }
+    }
     Row(
         modifier =
             Modifier.height(UiConfig.DOCK_CHIP_HEIGHT)
                 .clip(RoundedCornerShape(UiConfig.DOCK_CHIP_HEIGHT))
-                .background(VisualConfig.alignChipFill)
+                .background(fill)
                 .padding(horizontal = UiConfig.DOCK_CHIP_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(UiConfig.DOCK_CHIP_DOT).clip(CircleShape).background(VisualConfig.alignChipDot))
+        Box(Modifier.size(UiConfig.DOCK_CHIP_DOT).clip(CircleShape).background(dot))
         Spacer(Modifier.width(UiConfig.BUTTON_ICON_GAP))
-        Text(
-            text = stringResource(R.string.not_aligned),
-            color = PicoTheme.colorScheme.labelPrimary,
-            style = GaiaType.caption,
-        )
+        Text(text = stringResource(text), color = textColor, style = GaiaType.caption, maxLines = 1)
     }
 }
+
+/** "Aligned · markers" also covers START once the markers are set (UI-15). */
+fun alignedText(source: AlignSource?): Int =
+    when (source) {
+        AlignSource.ANCHORS -> R.string.aligned_anchors
+        AlignSource.ANCHOR_ONE -> R.string.aligned_one_anchor
+        AlignSource.CORNERS -> R.string.aligned_corners
+        else -> R.string.aligned_markers
+    }

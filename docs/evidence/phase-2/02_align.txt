@@ -1,0 +1,21 @@
+# hmd fake, hmd_pose, garden_open, ground ok: align_done source=START, then PINCH_A(NEW_MARKERS)
+12:09:38.683 EVT debug_cmd cmd=hmd arg=fake
+12:09:39.061 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+12:09:39.447 EVT debug_cmd cmd=garden_open arg=-
+12:09:39.448 EVT garden_host host=stage
+12:09:39.448 EVT garden_open_requested source=debug
+12:09:39.545 EVT stage_opened style=mixed ms=97
+12:09:39.545 EVT hmd_pose_source source=fake ok=true
+12:09:39.545 EVT ground_set y=0.00 source=system
+12:09:39.546 EVT window_minimized ok=true
+12:09:39.547 EVT align_started from=start
+12:09:39.547 EVT align_step step=GROUND_CHECK purpose=-
+12:09:39.547 EVT lifecycle container=garden state=foreground
+12:09:39.567 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+12:09:39.567 EVT dock_moved reason=start
+12:09:39.739 EVT garden_ready ms=291 tris=68 items=0
+12:09:39.854 EVT lifecycle container=planner state=background
+12:09:40.357 EVT debug_cmd cmd=ground arg=ok
+12:09:40.358 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+12:09:40.358 EVT align_step step=PINCH_A purpose=NEW_MARKERS
+12:09:40.359 EVT plan_visible ms=0

@@ -1,0 +1,11 @@
+# A pinch past 12 m, then disarm
+12:10:04.269 EVT debug_cmd cmd=arm arg=corn
+12:10:04.269 EVT item_deselected reason=mode
+12:10:04.269 EVT item_armed type=corn keep=false
+12:10:04.269 EVT mode_changed from=IDLE to=ARMED
+12:10:04.629 EVT debug_cmd cmd=ground_tap arg="0 -13"
+12:10:04.630 EVT placement_blocked type=corn reason=too_far
+12:10:04.630 EVT notice key=too_far
+12:10:05.368 EVT debug_cmd cmd=disarm arg=-
+12:10:05.368 EVT item_disarmed reason=cancel
+12:10:05.368 EVT mode_changed from=ARMED to=IDLE

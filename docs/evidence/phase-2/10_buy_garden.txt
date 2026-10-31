@@ -1,0 +1,15 @@
+# buy_garden 1: leaves the garden, then opens the link (LEAVE)
+12:10:32.541 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+12:10:33.433 EVT items_faded count=1 reason=walking
+12:10:36.133 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+12:10:36.879 EVT debug_cmd cmd=select arg=1
+12:10:37.149 EVT dock_moved reason=follow
+12:10:37.228 EVT debug_cmd cmd=buy_garden arg=1
+12:10:37.228 EVT buy_leave_garden type=bed idx=1
+12:10:37.232 EVT window_restored ok=true when=before_close
+12:10:37.237 EVT lifecycle container=planner state=foreground
+12:10:37.719 EVT lifecycle container=garden state=background
+12:10:37.734 EVT garden_disposed
+12:10:37.739 EVT stage_closed reason=buy
+12:10:38.741 EVT link_captured url=https://www.amazon.com.mx/s?k=cama+de+cultivo+elevada
+12:10:38.741 EVT amazon_link_opened type=bed idx=1 region=MX ok=true handler=fake reason=-

@@ -18,6 +18,9 @@ class FakeHmdPoseSource : HmdPoseSource {
     override val kind = "fake"
     override var space: Entity? = null
 
+    /** DBG `hmd_eye`: the fake head's height, for bringing the dock into the fixed camera's view. */
+    var eyeM = EYE_M
+
     private var x = 0.0
     private var z = 0.0
     private var heading = FACING_MINUS_Z
@@ -56,7 +59,7 @@ class FakeHmdPoseSource : HmdPoseSource {
         val dt = if (lastMs == NEVER) 0.0 else (nowMs - lastMs) / MS_PER_S
         lastMs = nowMs
         if (moving) advance(dt)
-        into.set(x, EYE_M, z, heading, nowMs)
+        into.set(x, eyeM, z, heading, nowMs)
     }
 
     private fun advance(dt: Double) {

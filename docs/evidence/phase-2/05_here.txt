@@ -1,0 +1,13 @@
+# arm tomato, here: 1.30 m ahead, snapped
+12:10:02.026 EVT debug_cmd cmd=arm arg=tomato
+12:10:02.026 EVT item_deselected reason=mode
+12:10:02.026 EVT item_armed type=tomato keep=false
+12:10:02.026 EVT mode_changed from=IDLE to=ARMED
+12:10:02.381 EVT debug_cmd cmd=here arg=-
+12:10:02.382 EVT item_placed uid=i_e95aea1e type=tomato x=0.00 z=-0.25 yaw=0.00 source=here dist=-
+12:10:02.382 EVT cost_total region=MX amount=1145 count=2
+12:10:02.382 EVT item_disarmed reason=placed
+12:10:02.382 EVT mode_changed from=ARMED to=IDLE
+12:10:02.382 EVT item_selected uid=i_e95aea1e type=tomato
+12:10:02.435 EVT item_entity_ready uid=i_e95aea1e ms=53
+12:10:02.528 EVT items_faded count=1 reason=near

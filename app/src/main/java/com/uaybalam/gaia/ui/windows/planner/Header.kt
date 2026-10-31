@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Icon
+import com.pico.spatial.ui.design.IconButton
+import com.pico.spatial.ui.design.IconButtonDefaults
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
@@ -30,11 +32,19 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
- * The header (UI-02) in Phase 1: the app mark, the name and plan, and "Go to garden". A control whose phase hasn't
- * arrived isn't shown, so the plot chip, Undo, Redo and the pane buttons come later, and the name isn't a button yet.
+ * The header (UI-02) in Phase 2: the app mark, the name and plan, Undo, Redo and "Go to garden". A control whose phase hasn't
+ * arrived isn't shown, so the plot chip and the pane buttons come later, and the name isn't a button yet.
  */
 @Composable
-fun Header(onGoToGarden: (OpenSource) -> Unit, modifier: Modifier = Modifier) {
+fun Header(
+    planName: String,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onGoToGarden: (OpenSource) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier.fillMaxWidth().height(UiConfig.HEADER_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
@@ -48,12 +58,16 @@ fun Header(onGoToGarden: (OpenSource) -> Unit, modifier: Modifier = Modifier) {
                 style = GaiaType.title,
             )
             Text(
-                text = stringResource(R.string.plan_first_name),
+                text = planName,
                 color = PicoTheme.colorScheme.labelSecondary,
                 style = GaiaType.body,
             )
         }
         Spacer(Modifier.weight(1f))
+        HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        HeaderIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+        Spacer(Modifier.width(UiConfig.HEADER_GAP))
         Button(
             onClick = { onGoToGarden(OpenSource.BUTTON) },
             size = ButtonDefaults.buttonSize(width = UiConfig.GO_BUTTON_WIDTH, height = UiConfig.BUTTON_DP),
@@ -72,6 +86,22 @@ fun Header(onGoToGarden: (OpenSource) -> Unit, modifier: Modifier = Modifier) {
                 Text(text = stringResource(R.string.go_to_garden))
             }
         }
+    }
+}
+
+@Composable
+private fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
+        colors = GaiaButtons.roundIcon(),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = stringResource(description),
+            modifier = Modifier.size(UiConfig.BUTTON_ICON),
+        )
     }
 }
 

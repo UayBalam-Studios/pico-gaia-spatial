@@ -1,0 +1,5 @@
+# region US, then back to MX
+12:11:01.174 EVT debug_cmd cmd=region arg=US
+12:11:01.174 EVT cost_total region=US amount=62 count=2
+12:11:01.950 EVT debug_cmd cmd=region arg=MX
+12:11:01.950 EVT cost_total region=MX amount=1145 count=2

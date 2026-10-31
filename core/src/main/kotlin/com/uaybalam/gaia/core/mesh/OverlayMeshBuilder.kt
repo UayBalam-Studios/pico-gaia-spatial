@@ -1,8 +1,10 @@
 package com.uaybalam.gaia.core.mesh
 
+import com.uaybalam.gaia.core.geom.Obb
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.sin
 
@@ -19,6 +21,77 @@ object OverlayMeshBuilder {
             val offset = -halfSize + i * step
             writer.quadAlong(centerX + offset, centerZ - halfSize, centerX + offset, centerZ + halfSize, lineWidth, y)
             writer.quadAlong(centerX - halfSize, centerZ + offset, centerX + halfSize, centerZ + offset, lineWidth, y)
+        }
+        return writer.build()
+    }
+
+    /**
+     * Grid lines at whole multiples of [step] from the origin, within [halfSize] of ([centerX], [centerZ]), so they line
+     * up with the snap points (FR-24).
+     */
+    fun alignedGrid(centerX: Double, centerZ: Double, halfSize: Double, step: Double, lineWidth: Double, y: Double): MeshData {
+        val xFirst = ceil((centerX - halfSize) / step).toInt()
+        val xLast = floor((centerX + halfSize) / step).toInt()
+        val zFirst = ceil((centerZ - halfSize) / step).toInt()
+        val zLast = floor((centerZ + halfSize) / step).toInt()
+        val lines = (xLast - xFirst + 1).coerceAtLeast(0) + (zLast - zFirst + 1).coerceAtLeast(0)
+        val writer = MeshWriter(lines * QUAD_VERTICES, lines * QUAD_TRIANGLES)
+        for (i in xFirst..xLast) {
+            writer.quadAlong(i * step, centerZ - halfSize, i * step, centerZ + halfSize, lineWidth, y)
+        }
+        for (i in zFirst..zLast) {
+            writer.quadAlong(centerX - halfSize, i * step, centerX + halfSize, i * step, lineWidth, y)
+        }
+        return writer.build()
+    }
+
+    /** A flat ring as a strip: [segments] quads between [innerRadius] and [outerRadius] (SP-04's selection ring). */
+    fun ring(centerX: Double, centerZ: Double, outerRadius: Double, innerRadius: Double, segments: Int, y: Double): MeshData {
+        val writer = MeshWriter(segments * 2, segments * QUAD_TRIANGLES)
+        for (i in 0 until segments) {
+            val angle = 2 * PI * i / segments
+            val c = cos(angle)
+            val s = sin(angle)
+            writer.vertex(centerX + outerRadius * c, y, centerZ + outerRadius * s, 0.0, 1.0, 0.0, HALF + HALF * c, HALF + HALF * s)
+            writer.vertex(centerX + innerRadius * c, y, centerZ + innerRadius * s, 0.0, 1.0, 0.0, HALF, HALF)
+        }
+        for (i in 0 until segments) {
+            val outer = i * 2
+            val inner = outer + 1
+            val nextOuter = (i + 1) % segments * 2
+            val nextInner = nextOuter + 1
+            writer.triangle(outer, inner, nextInner)
+            writer.triangle(outer, nextInner, nextOuter)
+        }
+        return writer.build()
+    }
+
+    /** A footprint's outline: 4 strips, [width] wide, centered on its edges (SP-04). */
+    fun outline(footprint: Obb, width: Double, y: Double): MeshData {
+        val writer = MeshWriter(OUTLINE_SIDES * QUAD_VERTICES, OUTLINE_SIDES * QUAD_TRIANGLES)
+        val corners = footprint.corners()
+        for (i in corners.indices) {
+            val a = corners[i]
+            val b = corners[(i + 1) % corners.size]
+            val along = (b - a) * (width / 2 / (b - a).length())
+            val from = a - along
+            val to = b + along
+            writer.quadAlong(from.x, from.z, to.x, to.z, width, y)
+        }
+        return writer.build()
+    }
+
+    /** Filled footprints in one mesh: 2 triangles each (§6.2's contact shadows). */
+    fun footprints(footprints: List<Obb>, y: Double): MeshData {
+        val writer = MeshWriter(footprints.size * QUAD_VERTICES, footprints.size * QUAD_TRIANGLES)
+        for (footprint in footprints) {
+            val corners = footprint.corners()
+            val first = writer.vertex(corners[0].x, y, corners[0].z, 0.0, 1.0, 0.0, 0.0, 0.0)
+            writer.vertex(corners[3].x, y, corners[3].z, 0.0, 1.0, 0.0, 0.0, 1.0)
+            writer.vertex(corners[2].x, y, corners[2].z, 0.0, 1.0, 0.0, 1.0, 1.0)
+            writer.vertex(corners[1].x, y, corners[1].z, 0.0, 1.0, 0.0, 1.0, 0.0)
+            writer.triangle(first, first + 1, first + 2)
+            writer.triangle(first, first + 2, first + 3)
         }
         return writer.build()
     }
@@ -83,6 +156,7 @@ object OverlayMeshBuilder {
     }
 
     private const val QUAD_VERTICES = 4
+    private const val OUTLINE_SIDES = 4
     private const val QUAD_TRIANGLES = 2
     private const val LINE_ROUNDING = 1e-6
     private const val END_EPSILON = 1e-9

@@ -27,6 +27,7 @@ Log tag: Gaia
 | Android SDK | `~/Library/Android/sdk` (platform 35, build-tools 35.0.0 and 37.0.0). `pico-cli project create` wrote it to local.properties |
 | Jetpack Compose + PICO Spatial UI | From the spatial BOM: `com.pico.spatial.ui:platform`, `foundation` and `design`, plus `com.pico.spatial.core:core`, `com.pico.spatial.sense:sense` and `com.pico.spatial.tracking:tracking` |
 | JUnit | 4.13.2 (template); `:core` uses the same |
+| kotlinx-serialization-json | 1.8.1 with serialization plugin 2.1.20 (Phase 2), in `:core` only, as `implementation`. 1.8.1 builds on Kotlin 2.1.20's stdlib; 1.9.0 moves to 2.2 |
 | Emulator image | AVD `Pico_Emulator_6_1`, bundle 6.1.0 (arm64-v8a, API 36), in ~/.pico/avd. The adb id is `emulator-5554`. Other PICO projects on this Mac share it |
 | Spatial Editor | 6.1.7 |
 | Headset | PICO Space Pro, PICO OS 6. OS build and display refresh rate: <recorded by the human> |
@@ -40,7 +41,9 @@ Log tag: Gaia
 Indoor probe answers (PICKER_AVAILABLE, EXPORT_MODE, KEY_EVENTS): <recorded in Phase 6>.
 
 ## Mixed-reality probe answers (Phase 1, 2026-10-31)
-**Emulator-only so far.** No headset was connected (R-12), so these come from the emulator (bundle 6.1.0), the knowledge base and the 6.1.9 jars. `PlatformConfig` (`GardenConfig` for `DRAG_MODE`) keeps the PRD's default wherever only the headset can answer. Three values differ, on evidence: `TAP_SPACE`, `FLIP_V` and `WINDOW_DP_PER_M`. Evidence is in docs/evidence/phase-1/. The last column is what the human device steps in docs/PROGRESS.md still have to settle. Phase 2's first task applies this table and asks the human about anything still open.
+**Emulator-only so far.** No headset was connected (R-12), so these come from the emulator (bundle 6.1.0), the knowledge base and the 6.1.9 jars. `PlatformConfig` (`GardenConfig` for `DRAG_MODE`) keeps the PRD's default wherever only the headset can answer. Three values differ, on evidence: `TAP_SPACE`, `FLIP_V` and `WINDOW_DP_PER_M`. Evidence is in docs/evidence/phase-1/. The last column is what the human device steps in docs/PROGRESS.md still have to settle.
+
+**Phase 2 applied this table with no value changes,** because the human chose to stay on the emulator for now. Phase 2 is the first code to read `FADE_MODE`, `LIGHT_MODE`, `ITEM_HOVER` and `BUY_FROM_STAGE`, so both sides of each are built and the headset can flip them with a config change. A temporary flip of each on the Stage (`UNLIT_BAKED`, `ITEM_HOVER` true, `FADE_MODE` `OPACITY`, `BUY_FROM_STAGE` `DIRECT`) didn't crash.
 
 | Answer | Config now | Known so far | The headset settles |
 | --- | --- | --- | --- |
@@ -89,7 +92,7 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 
 | Capability | What's known |
 | --- | --- |
-| Stages in the Mixed style | Not on the unsupported list. Gaia: opens in 139–329 ms in `FULL_SPACE`, with the simulated room behind it. `FrameSystem` ticks at about 24 Hz, so the timing checks run on the Stage host |
+| Stages in the Mixed style | Not on the unsupported list. Gaia: opens in 139–329 ms in `FULL_SPACE`, with the simulated room behind it. `FrameSystem` follows the emulator's rendered rate (see Frame rate under Commands): about 600 ticks per 10 s at `FPS=60/60`, about 1 Hz at `FPS=2/60`. Phase 1 measured about 24 Hz |
 | Passthrough | No real camera feed. The emulator has no physical passthrough cameras (`spatial-ml_troubleshooting.md`), and the differences doc lists Video Seethrough as unsupported for the Unity and Unreal SDKs; its Spatial SDK list doesn't mention it. Gaia: virtual content draws over the simulated room |
 | World anchors | Not on the unsupported list; they need Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_spatial-anchor.md`). Gaia: create, load and remove work, and an anchor survives a force-stop and relaunch |
 | Plane tracking | Not on the unsupported list; it needs Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_plane-detection.md`). Gaia: the simulated room delivers 57 planes, 1 of them FLOOR |
@@ -144,6 +147,13 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - `LocalSnackbarHostState.current.show` with a plain message paints dark text. On a dark plate, use the composable `message` overload. A `LaunchedEffect` keyed on a flag must clear the flag after `show` returns, or the key change cancels the snack.
 - `AlertDialog` has no width parameter: use `modifier = Modifier.width(...)` and `cornerRadius`. The first dialog in a process takes a few seconds on the emulator, so wait 5 s before capturing it.
 - Buttons are square unless given a shape: `GaiaButtons.pill` is `CircleShape`.
+- Custom clickables go size → `clip(shape)` → `spatialHoverEffect()` → `clickable` → `background` → `padding`.
+
+**SDK facts from Phase 2 (6.1.9):**
+- Resources are reference-counted by their users (`spatial-sdk_resource-management_overview.md`). An entity's `ModelComponent` releases its mesh and materials when it's destroyed or they're replaced. So a cached mesh, shape, physics material or material that outlives an entity must call `toGlobal()` and be `close()`d later. Using a released one throws "You can't set mesh for ModelComponent with a closed MeshResource". `close()` only removes that persistence.
+- `OpacityControllerComponent.opacity` is a mutable var, so pulses and fades don't allocate.
+- `ShapeResource.offsetByTranslation(Vector3)` puts a collider off its entity's origin, so an item's root can hold the collider while its model child is disabled.
+- `SpatialDragValue.dragAmount` is the per-event delta in px.
 
 ## Commands
 Run every command from the repo root. pico-cli 0.6.1 takes the space form (`group cmd`) in `--help`; each command below was checked with `--help`.
@@ -155,7 +165,7 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
 
 **Environment check.** `pico-cli doctor --agent-tool claude-code --platform spatial --format json`. pico-cli 0.6.1 has no `--project` flag, so run it from the repo root. Knowledge: `pico-cli knowledge doctor --format json`.
 
-**Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
+**Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20 --design-color tile=#ECE6D8 --design-color switchOn=#6FB04A --design-color alignedDot=#6FD08C --design-color alignedText=#C9F2D5 --design-color staleDot=#F1C33D --design-color marker=#2EC4D6 --design-color onMarker=#0C0E0C --design-color selection=#FFCE54 --design-color deleteFill=#2EE2543A --design-color deleteIcon=#FFB3A3 --design-color mapFootprintEdge=#59000000`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
 
 **Tools.**
 - Models (Phase 5): `python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `python3 tools/gen_models.py --self-test`
@@ -174,12 +184,20 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - App log: `pico-cli app logcat -p com.uaybalam.gaia -n 0`. Add `-l E` for errors and `-C` to clear the buffer first. `-p` filters by the running app's PID.
   - Events only: `pico-cli log -t Gaia -n 0`.
   - Crashes: `pico-cli log -b crash -n 0`. The buffer covers every app, so filter for `com.uaybalam.gaia`.
+  - `-C` clears the buffers being read (the default ones unless `-b` says otherwise), so run an error scan before it. A plain `-C` leaves the events buffer (`-b events`, with `am_crash` and `am_anr`) alone.
+- **Frame rate.** `pico-cli log -t PxrMetric -n 5` shows `FPS=x/60`. Check it before trusting a timing or a capture.
+  - It reads 60/60 with the Mac unlocked and the emulator's window in front. It read 2–3/60 with the window behind others and with the Mac locked, whether the display was on or off. It fell about 80 s after the lock, not at the lock.
+  - The Mac locks at its display-sleep timeout (10 minutes here), and the app's keep-awake holds only system sleep. `caffeinate -d -t <seconds>` holds the display for a long run; it can't help once the Mac is locked.
+  - At 2–3/60 the logic still works, but the frame loop ticks at about 1 Hz, the dock takes seconds to update, and the system can raise an "isn't responding" prompt with no Gaia frames in its stack.
+  - So scripted captures wait for the EVT line, then settle: 3 s at 60/60, 12–20 s at 2/60.
 - Crash watch: `pico-cli app watch-crash com.uaybalam.gaia --monitor-timeout <seconds>`. Add `--start --activity .platform.LaunchActivity` to launch first.
-- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`. Add `--replace` to overwrite a file. To get the dock in front of the fixed camera: DBG `hmd fake`, `hmd_jump "0 -0.3 315"`, then wait about 2.5 s.
+- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`. Add `--replace` to overwrite a file. To get the dock in front of the fixed camera: DBG `hmd fake`, `hmd_eye 1.95`, `hmd_jump "0 -0.3 315"`, then wait about 2.5 s at 60/60.
 - Recording: `pico-cli capture record -o docs/evidence/phase-N/<name>.mp4 -t <seconds>`
 - Profiler: `pico-cli perf doctor` · `pico-cli perf session|trace|live|daemon` (options from `--help`). Its dependencies aren't installed; `pico-cli perf doctor install --all` installs them (ask the human first).
 - Shell: `pico-cli shell "<command>"`. Never use `input tap` for spatial containers. `pico-cli adb:shell` is a hidden alias that also works. Avoid `pico-cli device:shell`: it dropped the arguments to `getprop` and listed every property. To wait between commands in a script, use `pico-cli shell "sleep <seconds>"`: Claude Code's shell blocks a foreground `sleep`.
-- Debug input (debug builds, from Phase 1): `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<value>'"`. docs/PRD.md writes this as "DBG <cmd> [arg]". Beyond §5.7, `probe_content on|off` shows or hides the probe content (off for the memory baseline).
+- Debug input (debug builds, from Phase 1): `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<value>'"`. docs/PRD.md writes this as "DBG <cmd> [arg]".
+  - Beyond §5.7: `probe_content on|off` (off by default; while it's on, gestures go to the probes, and the dock's debug Probes tool has the same switch), `hmd_eye <m>` (the fake head's height), `link_opener fail` (FakeLinkOpener refuses, which shows the failure dialog), `link_dialog copy|close`, `dock_tool add|select|site|probes`, and `residual try|use` a phase early.
+  - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. It also resets the region and units, which come from the device locale until Phase 3 (DBG `region MX`, `units metric`).
 
 ## Rules
 - Work one phase at a time. Stop at the end of each phase and wait for the human.

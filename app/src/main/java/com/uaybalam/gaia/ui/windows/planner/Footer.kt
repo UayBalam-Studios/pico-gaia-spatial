@@ -17,9 +17,9 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The footer (UI-14). Static in Phase 1: the plan is empty until Phase 2. */
+/** The footer (UI-14): the estimated cost and the item count. */
 @Composable
-fun Footer(modifier: Modifier = Modifier) {
+fun Footer(total: String, count: Int, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth().height(UiConfig.FOOTER_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
@@ -30,10 +30,10 @@ fun Footer(modifier: Modifier = Modifier) {
             style = GaiaType.label,
         )
         Spacer(Modifier.width(UiConfig.HEADER_GAP))
-        Text(text = stringResource(R.string.cost_zero), color = VisualConfig.accent, style = GaiaType.headline)
+        Text(text = total, color = VisualConfig.accent, style = GaiaType.headline)
         Spacer(Modifier.weight(1f))
         Text(
-            text = pluralStringResource(R.plurals.items_count, 0, 0),
+            text = pluralStringResource(R.plurals.items_count, count, count),
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.body,
         )

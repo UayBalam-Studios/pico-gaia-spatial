@@ -8,6 +8,7 @@ object GardenConfig {
     const val PLACE_GAP_M = 1.0
     const val PLACE_MAX_DIST_M = 12.0
     const val YAW_ROUND_DEG = 15.0
+    const val QUARTER_TURN_DEG = 90.0
     const val FACE_MIN_DIST_M = 0.30
     const val NUDGE_M = 0.10
     const val DY_STEP_M = 0.02

@@ -1,0 +1,37 @@
+# Leave and return: both state lines show the same items_xz
+12:10:16.863 EVT debug_cmd cmd=dump_state arg=-
+12:10:16.863 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_fa939d22 armed=- keep=false items=2 items_xz=i_fa939d22:3.50:-4.00,i_e95aea1e:0.00:-0.25 region=MX units=METRIC psi=0.00 tx=0.00 tz=-1.00 markers=A:0.00:0.00,B:6.00:0.00 faded=1 head_x=0.00 head_y=1.60 head_z=0.00 heading=270.00 head_valid=true
+12:10:17.599 EVT debug_cmd cmd=garden_close arg=-
+12:10:17.605 EVT window_restored ok=true when=before_close
+12:10:17.611 EVT lifecycle container=planner state=foreground
+12:10:18.085 EVT lifecycle container=garden state=background
+12:10:18.107 EVT garden_disposed
+12:10:18.116 EVT stage_closed reason=debug
+12:10:22.517 EVT debug_cmd cmd=garden_open arg=-
+12:10:22.517 EVT garden_host host=stage
+12:10:22.517 EVT garden_open_requested source=debug
+12:10:22.552 EVT stage_opened style=mixed ms=34
+12:10:22.552 EVT hmd_pose_source source=fake ok=true
+12:10:22.552 EVT ground_set y=0.00 source=system
+12:10:22.553 EVT window_minimized ok=true
+12:10:22.553 EVT align_started from=markers
+12:10:22.553 EVT align_step step=GROUND_CHECK purpose=-
+12:10:22.553 EVT lifecycle container=garden state=foreground
+12:10:22.563 EVT dock_moved reason=start
+12:10:22.652 EVT garden_ready ms=134 tris=92 items=2
+12:10:22.871 EVT lifecycle container=planner state=background
+12:10:23.720 EVT debug_cmd cmd=ground arg=ok
+12:10:23.720 EVT align_step step=PINCH_A purpose=MARKERS
+12:10:24.477 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+12:10:24.483 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+12:10:25.238 EVT debug_cmd cmd=ground_tap arg="0 -1"
+12:10:25.239 EVT align_step step=PINCH_B purpose=MARKERS
+12:10:26.002 EVT debug_cmd cmd=hmd_pose arg="5 -0.5 270"
+12:10:29.600 EVT fake_pose_reached x=5.00 z=-0.50 heading=270.00
+12:10:30.250 EVT debug_cmd cmd=ground_tap arg="6 -1"
+12:10:30.251 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+12:10:30.251 EVT align_step step=ALIGNED purpose=-
+12:10:30.251 EVT plan_visible ms=0
+12:10:30.616 EVT dock_moved reason=follow
+12:10:31.013 EVT debug_cmd cmd=dump_state arg=-
+12:10:31.013 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_fa939d22 armed=- keep=false items=2 items_xz=i_fa939d22:3.50:-4.00,i_e95aea1e:0.00:-0.25 region=MX units=METRIC psi=0.00 tx=0.00 tz=-1.00 markers=A:0.00:0.00,B:6.00:0.00 faded=0 head_x=5.00 head_y=1.60 head_z=-0.50 heading=270.00 head_valid=true

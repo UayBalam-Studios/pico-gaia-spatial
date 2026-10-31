@@ -1,0 +1,20 @@
+# The dialog with a refusing opener, then the real browser
+12:11:03.879 EVT debug_cmd cmd=garden_close arg=-
+12:11:03.885 EVT window_restored ok=true when=before_close
+12:11:03.892 EVT lifecycle container=planner state=foreground
+12:11:04.369 EVT lifecycle container=garden state=background
+12:11:04.386 EVT garden_disposed
+12:11:04.392 EVT stage_closed reason=debug
+12:11:10.900 EVT debug_cmd cmd=deselect arg=-
+12:11:10.901 EVT item_deselected reason=ground
+12:11:16.775 EVT debug_cmd cmd=select arg=1
+12:11:16.775 EVT item_selected uid=i_fa939d22 type=bed
+12:11:24.998 EVT debug_cmd cmd=link_opener arg=fail
+12:11:25.348 EVT debug_cmd cmd=link arg=1
+12:11:25.348 EVT link_captured url=https://www.amazon.com.mx/s?k=cama+de+cultivo+elevada
+12:11:25.348 EVT amazon_link_opened type=bed idx=1 region=MX ok=false handler=- reason=no_handler
+12:11:33.667 EVT debug_cmd cmd=link_dialog arg=copy
+12:11:33.667 EVT link_copied
+12:11:36.853 EVT debug_cmd cmd=link_opener arg=real
+12:11:37.209 EVT debug_cmd cmd=link arg=1
+12:11:37.219 EVT amazon_link_opened type=bed idx=1 region=MX ok=true handler=com.picoxr.browser reason=-

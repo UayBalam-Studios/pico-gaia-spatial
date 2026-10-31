@@ -3,6 +3,7 @@ package com.uaybalam.gaia.debug
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
+import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenAssembler
@@ -18,13 +19,17 @@ class DebugHooksImpl : DebugHooks {
 
     override fun hmdPoseSource(): HmdPoseSource? = null
 
-    override fun gestureSink(): GestureSink = GestureSink.None
+    override fun linkOpener(): LinkOpener? = null
+
+    override fun gestureSink(): GestureSink? = null
 
     override fun frameObserver(): FrameDriver.Observer? = null
 
     override fun onGardenAssembled(scene: GardenAssembler) = Unit
 
     override fun onGardenDisposed() = Unit
+
+    override val hasProbes = false
 
     @Composable
     override fun DockProbes(modifier: Modifier) = Unit

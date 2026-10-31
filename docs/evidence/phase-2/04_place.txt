@@ -1,0 +1,18 @@
+# arm bed, ground_tap 2 -3
+12:09:53.806 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+12:09:57.408 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+12:09:58.007 EVT debug_cmd cmd=region arg=MX
+12:09:58.008 EVT cost_total region=MX amount=0 count=0
+12:09:58.359 EVT debug_cmd cmd=units arg=metric
+12:09:58.416 EVT dock_moved reason=follow
+12:09:58.713 EVT debug_cmd cmd=link_opener arg=fake
+12:09:59.063 EVT debug_cmd cmd=arm arg=bed
+12:09:59.063 EVT item_armed type=bed keep=false
+12:09:59.063 EVT mode_changed from=IDLE to=ARMED
+12:09:59.792 EVT debug_cmd cmd=ground_tap arg="2 -3"
+12:09:59.792 EVT item_placed uid=i_fa939d22 type=bed x=2.00 z=-2.00 yaw=30.00 source=pinch dist=3.61
+12:09:59.792 EVT cost_total region=MX amount=1100 count=1
+12:09:59.792 EVT item_disarmed reason=placed
+12:09:59.792 EVT mode_changed from=ARMED to=IDLE
+12:09:59.792 EVT item_selected uid=i_fa939d22 type=bed
+12:09:59.801 EVT item_entity_ready uid=i_fa939d22 ms=10

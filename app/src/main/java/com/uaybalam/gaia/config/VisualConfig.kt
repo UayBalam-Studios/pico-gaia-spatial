@@ -1,6 +1,7 @@
 package com.uaybalam.gaia.config
 
 import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.toColorInt
 
 /**
  * The mockups' colors (UI-23, D-50) as app-owned tokens; text and fills on the window glass otherwise keep PicoTheme's
@@ -22,6 +23,35 @@ object VisualConfig {
     val mapRim = white.copy(alpha = 0.18f)
     val mapRing = white.copy(alpha = 0.07f)
 
+    val cardFill = white.copy(alpha = 0.07f)
+    val paneRowFill = white.copy(alpha = 0.05f)
+    val countChipFill = white.copy(alpha = 0.10f)
+    val countPillFill = white.copy(alpha = 0.12f)
+    val swatchRing = white.copy(alpha = 0.25f)
+    val armedFill = white.copy(alpha = 0.18f)
+    val rowFill = white.copy(alpha = 0.06f)
+    val buyRowFill = white.copy(alpha = 0.10f)
+    val nudgeFill = white.copy(alpha = 0.10f)
+    val nudgeRing = white.copy(alpha = 0.40f)
+    val accentChipFill = accent.copy(alpha = 0.16f)
+    val tile = Color(0xFFECE6D8) // design-style: fixed-figma-color mockup thumbnail tile
+    val onTileDark = Color(0xFF17201A) // design-style: fixed-figma-color mockup dark initials on a light swatch
+    val switchOn = Color(0xFF6FB04A) // design-style: fixed-figma-color mockup switch on
+    val alignedDot = Color(0xFF6FD08C) // design-style: fixed-figma-color mockup aligned chip dot
+    val alignedFill = alignedDot.copy(alpha = 0.16f)
+    val alignedText = Color(0xFFC9F2D5) // design-style: fixed-figma-color mockup aligned chip text
+    val staleDot = Color(0xFFF1C33D) // design-style: fixed-figma-color mockup check alignment
+    val staleFill = staleDot.copy(alpha = 0.16f)
+    val marker = Color(0xFF2EC4D6) // design-style: fixed-figma-color mockup site markers
+    val onMarker = Color(0xFF0C0E0C) // design-style: fixed-figma-color mockup marker letters
+    val selection = Color(0xFFFFCE54) // design-style: fixed-figma-color mockup selection
+    val deleteFill = Color(0x2EE2543A) // design-style: fixed-figma-color mockup dock Delete, #e2543a at 18%
+    val deleteIcon = Color(0xFFFFB3A3) // design-style: fixed-figma-color mockup Delete icon
+    val mapFootprintEdge = Color(0x59000000) // design-style: fixed-figma-color mockup map footprint edge, black at 35%
+
+    /** An item's swatch from the catalog (UI-23). */
+    fun swatch(hex: String): Color = Color(hex.toColorInt())
+
     val gardenCardFill = Color(0x296FB04A) // design-style: fixed-figma-color mockup Garden card, #6fb04a at 16%
     val checklistAmber = Color(0xFFFFD36B) // design-style: fixed-figma-color mockup checklist amber
     val checklistDisc = checklistAmber.copy(alpha = 0.16f)
@@ -37,6 +67,12 @@ object VisualConfig {
         )
 
     const val GRID_ALPHA = 0.35f
+    const val SELECTION_3D = 0xFFFFCE54.toInt()
+    const val MARKER_3D = 0xFF2EC4D6.toInt()
+    const val WHITE_3D = 0xFFFFFFFF.toInt()
+    const val BLACK_3D = 0xFF000000.toInt()
+    const val ON_FLAG_3D = 0xFF0C0E0C.toInt()
+    const val ITEM_ROUGHNESS = 0.85f
     const val SUN_COLOR = 0xFFFFF2D0.toInt()
     const val SUN_LUX = 2000f
     val SUN_FIXED_DIR = doubleArrayOf(0.4777, 0.7961, 0.3715)

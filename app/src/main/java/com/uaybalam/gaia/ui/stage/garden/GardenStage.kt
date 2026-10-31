@@ -2,7 +2,6 @@ package com.uaybalam.gaia.ui.stage.garden
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -22,13 +21,12 @@ import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.ecs.DockPlacer
 import com.uaybalam.gaia.ecs.GardenAssembler
 import com.uaybalam.gaia.ecs.NoticePlacer
+import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.stage.garden.dock.GardenDock
 import com.uaybalam.gaia.ui.stage.garden.notice.NoticePanel
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 /**
  * GardenStage's content (SP-02, SP-03), in the Mixed style: the entity tree, the dock and notices on AttachmentPanels, and
@@ -40,8 +38,10 @@ fun GardenStage() {
     val app = LocalAppContainer.current
     val session = app.gardenSession
     val scope = rememberCoroutineScope()
-    val viewModel = remember { GardenViewModel(session, scope) }
-    val assembler = remember { GardenAssembler(session, scope) }
+    val viewModel = remember { GardenViewModel(session, app.planSession, app.catalogRepository, scope) }
+    val context = LocalContext.current
+    val assembler =
+        remember { GardenAssembler(session, app.planSession, app.catalogRepository, app.clock, context, scope) }
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
 
@@ -51,16 +51,17 @@ fun GardenStage() {
             session.onGardenShown()
             app.frameDriver.add(dockPlacer)
             app.frameDriver.add(noticePlacer)
-            app.frameDriver.add(assembler)
+            assembler.tickers.forEach(app.frameDriver::add)
             app.frameDriver.startSystem()
         },
         onGone = {
             app.frameDriver.stopSystem()
-            app.frameDriver.remove(assembler)
+            assembler.tickers.forEach(app.frameDriver::remove)
             app.frameDriver.remove(noticePlacer)
             app.frameDriver.remove(dockPlacer)
             app.debugHooks.onGardenDisposed()
             app.gardenGestures.content = null
+            app.gardenGestures.resolve = { TapTarget.Ground }
             session.setPoseSpace(null)
             assembler.dispose()
             session.onGardenGone()
@@ -73,7 +74,13 @@ fun GardenStage() {
         attachmentPanelComponent(
             size = panelSize(DockConfig.W_M.toFloat(), DockConfig.H_M.toFloat(), LengthUnit.Meters)
         ) {
-            PicoTheme { GardenDock(viewModel = viewModel, probes = { app.debugHooks.DockProbes(it) }) }
+            PicoTheme {
+                GardenDock(
+                    viewModel = viewModel,
+                    hasProbes = app.debugHooks.hasProbes,
+                    probes = { app.debugHooks.DockProbes(it) },
+                )
+            }
         }
     val notice =
         attachmentPanelComponent(
@@ -82,7 +89,6 @@ fun GardenStage() {
             PicoTheme { NoticePanel(viewModel = viewModel) }
         }
 
-    val context = LocalContext.current
     val density = LocalDensity.current
     val converter = LocalPhysicalLengthConverter.current
     app.gardenGestures.pxToMeters = { px ->
@@ -90,13 +96,6 @@ fun GardenStage() {
     }
     session.stageDpPerM = converter.lengthToDp(1f, LengthUnit.Meters).value
     val targets = remember { TargetEntity.any() }
-
-    LaunchedEffect(assembler) {
-        session.state.map { it.groundOffsetM }.distinctUntilChanged().collect(assembler::setGroundY)
-    }
-    LaunchedEffect(assembler) {
-        session.state.map { it.stageOpen && !it.groundChecked }.distinctUntilChanged().collect(assembler::showGrid)
-    }
 
     SpatialView(
         modifier =
@@ -116,10 +115,13 @@ fun GardenStage() {
         initial = { content, _ ->
             assembler.attach(content, dock, notice)
             app.gardenGestures.content = content
+            app.gardenGestures.resolve = assembler::resolve
             session.setPoseSpace(assembler.root)
             app.debugHooks.onGardenAssembled(assembler)
-            assembler.showGrid(!session.state.value.groundChecked)
-            assembler.whenGridReady { session.onSceneReady(assembler.triangles, items = 0) }
+            assembler.observe()
+            assembler.whenGridReady {
+                session.onSceneReady(assembler.triangles, items = app.planSession.state.value.plan.items.size)
+            }
         },
     )
 }

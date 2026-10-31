@@ -1,0 +1,148 @@
+# Final build, two passes: the PRD's checks and the perf run (12:09-12:13), then the dock and garden captures (12:22-12:31). A capture script cleared the main buffer at 12:13, so the main-log sections cover 12:13 on; the first pass's own crash-buffer count, just before that, was 0. The events buffer and dropbox cover this whole emulator boot.
+
+# pico-cli app logcat -p com.uaybalam.gaia -l E -n 0 (Gaia's process, error level and above, the last pass)
+--------- beginning of main
+10-31 12:22:54.389 10233 10233 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+10-31 12:22:54.391 10233 10233 E BoostFramework: BoostFramework() : Exception_1 = java.lang.ClassNotFoundException: com.qualcomm.qti.Performance
+10-31 12:22:54.392 10233 10233 E BoostFramework: BoostFramework() Ux Perf: Exception = java.lang.ClassNotFoundException: com.qualcomm.qti.UxPerformance
+10-31 12:22:54.654 10233 10233 E libc    : The property "ro.build.fingerprint" has a value with length 108 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+10-31 12:22:54.721 10233 10233 E SimpleTimeTrace: loadLibraryContext:179.391006 ms
+10-31 12:22:54.724 10233 10233 E SPPackGlue: type check failed: [12423309027427213622][12313712703045756264] has different sizeof p:[32] :e[96] ControllerActionResult:[int64_t]
+10-31 12:22:54.731 10233 10233 E SimpleTimeTrace: Bindings:9.568001 ms
+10-31 12:22:54.758 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.759 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.759 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.764 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.764 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.764 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.764 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.765 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-MetricsManager: onSessionPostCreated, mode:0
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-SpatialContext: registerSession sess:12970367439245238416 ret:1
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-MetricsManager: onSessionPreInit:com.uaybalam.gaia-session
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-AsyncTaskHandlerRegister: set callback success
+10-31 12:22:54.766 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.767 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.767 10233 10233 E SPC-gaia17-MetricsManager: onSessionReady
+10-31 12:22:54.767 10233 10233 E SPC-gaia17-SpatialSession: beginSession:com.uaybalam.gaia-instance
+10-31 12:22:54.768 10233 10233 E SPC-gaia17-SpatialSession: onSessionBegin: com.uaybalam.gaia-instance
+10-31 12:22:54.769 10233 10233 E SPC-gaia17-Global: JobSystem::initInMainThread() can only call one time!
+10-31 12:22:54.769 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.769 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:22:54.769 10233 10233 E SPC-gaia17-PerfProfiler: perfL: PerfProfiler::OnSessionBegin 1
+10-31 12:22:54.769 10233 10233 E SPC-gaia17-MetricsManager: onSessionPostBegin
+10-31 12:22:54.770 10233 10263 E m.uaybalam.gaia: [###][###:174]: set property persist.pxr.log.com.uaybalam.gaia failed.
+10-31 12:22:54.772 10233 10233 E SimpleTimeTrace: loadLibraryContext:0.637000 ms
+10-31 12:22:54.772 10233 10263 E PxrNotificationClient: [PxrNotificationClient][###][###:150]: binder status check failed! info: Status(-8, EX_SERVICE_SPECIFIC): '-22: ', errorMessage: 
+10-31 12:22:54.775 10233 10263 E PxrConfigServiceClient: [###][###:62]: find configname: spruntime.input value is null, please check it!
+10-31 12:22:54.777 10233 10233 E SPPackGlue: type check failed: [12423309027427213622][12313712703045756264] has different sizeof p:[32] :e[96] ControllerActionResult:[int64_t]
+10-31 12:22:54.788 10233 10233 E SimpleTimeTrace: Bindings:16.203001 ms
+10-31 12:22:54.834 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:22:54.850 10233 10281 E MESA    : Failed to open rendernode: No such file or directory
+--------- beginning of system
+10-31 12:22:54.856 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:22:54.867 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:22:54.900 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:22:54.901 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:22:54.938 10233 10286 E HostConnection: process name: 10286:com.uaybalam.gaia
+10-31 12:22:55.634 10233 10281 E SPC-gaia17-MetricsManager: onSessionPostCreated, mode:0
+10-31 12:22:55.634 10233 10281 E SPC-gaia17-SpatialContext: registerSession sess:12970367439245273344 ret:2
+10-31 12:22:55.634 10233 10281 E SPC-gaia17-MetricsManager: onSessionPreInit:com.uaybalam.gaia
+10-31 12:22:55.634 10233 10281 E SPC-gaia17-MetricsManager: onSessionReady
+10-31 12:22:55.634 10233 10281 E SPC-gaia17-SpatialSession: beginSession:com.uaybalam.gaia-instance
+10-31 12:22:55.635 10233 10281 E SPC-gaia17-SpatialSession: onSessionBegin: com.uaybalam.gaia-instance
+10-31 12:22:55.635 10233 10281 E SPC-gaia17-PerfProfiler: perfL: PerfProfiler::OnSessionBegin 1
+10-31 12:22:55.635 10233 10281 E SPC-gaia17-MetricsManager: onSessionPostBegin
+10-31 12:22:55.636 10233 10264 E PXR-HWUI: [###][###:62]: find configname: spruntime.input value is null, please check it!
+10-31 12:22:55.638 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497109, linkConfigFlags: 1
+10-31 12:23:12.721 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:23:12.728 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:23:12.729 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:23:12.737 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:23:12.737 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:23:13.003 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497132, linkConfigFlags: 1
+10-31 12:23:13.066 10233 10233 E SpatialPack: Entity nullptr at Java_com_pico_spatial_foundation_extensions_spatial_ecs_AttachmentPanelComponent_getAttachmentPanelComponentData !!!
+10-31 12:23:13.066 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 9, component AttachmentPanelComponent already exists
+10-31 12:23:13.067 10233 10233 E SpatialPack: Entity nullptr at Java_com_pico_spatial_foundation_extensions_spatial_ecs_AttachmentPanelComponent_getAttachmentPanelComponentData !!!
+10-31 12:23:13.067 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 10, component AttachmentPanelComponent already exists
+10-31 12:23:13.816 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:23:14.027 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497146, linkConfigFlags: 1
+10-31 12:23:14.059 10233 10233 E SPC-gaia17-IPCClientService: send async, cb is null
+10-31 12:23:15.070 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497151, linkConfigFlags: 1
+10-31 12:27:15.942 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 2, component ModelComponent already exists
+10-31 12:28:38.875 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 2, component ModelComponent already exists
+10-31 12:28:39.876 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 2, component ModelComponent already exists
+10-31 12:28:41.879 10233 10233 E SpatialPack_SceneInspector: [main] entityId = 2, component ModelComponent already exists
+10-31 12:30:39.684 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:30:39.685 10233 10233 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-31 12:30:39.972 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497610, linkConfigFlags: 1
+10-31 12:30:40.915 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:30:40.990 10233 10233 E WindowManager: android.view.WindowLeaked: Activity com.pico.spatial.ui.platform.stub.SpatialStubActivity has leaked window com.android.internal.policy.DecorView{31fb40 V.E...... R....... 0,0-1000,200 aid=1073741827}[SpatialStubActivity] that was originally added here
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1319)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1306)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:526)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:164)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.tickOnVsync(ViewAttachmentScheduler.java:82)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.lambda$scheduleVSync$0(ViewAttachmentScheduler.java:52)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.$r8$lambda$cV6BG7WNRnYUrT-QHKF5VryIY0A(Unknown Source:0)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler$$ExternalSyntheticLambda0.doFrame(D8$$SyntheticClass:0)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1922)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1933)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:1471)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:1355)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1900)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.os.Looper.loopOnce(Looper.java:284)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.os.Looper.loop(Looper.java:384)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+10-31 12:30:40.990 10233 10233 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+10-31 12:30:40.991 10233 10233 E WindowManager: android.view.WindowLeaked: Activity com.pico.spatial.ui.platform.stub.SpatialStubActivity has leaked window com.android.internal.policy.DecorView{8316179 V.E...... R.....I. 0,0-1600,1000 aid=1073741828}[SpatialStubActivity] that was originally added here
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1319)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1306)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:526)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:164)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.tickOnVsync(ViewAttachmentScheduler.java:82)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.lambda$scheduleVSync$0(ViewAttachmentScheduler.java:52)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler.$r8$lambda$cV6BG7WNRnYUrT-QHKF5VryIY0A(Unknown Source:0)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.app.ViewAttachmentScheduler$$ExternalSyntheticLambda0.doFrame(D8$$SyntheticClass:0)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1922)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1933)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:1471)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:1355)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1900)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.os.Looper.loopOnce(Looper.java:284)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.os.Looper.loop(Looper.java:384)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+10-31 12:30:40.991 10233 10233 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+10-31 12:30:41.875 10233 10233 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-31 12:30:43.885 10233 10281 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45005686689497612, linkConfigFlags: 1
+
+# Lines with Gaia frames (at com.uaybalam.gaia) in the section above
+0
+
+# pico-cli log -b crash -n 0, lines naming com.uaybalam.gaia
+(none)
+
+# pico-cli log -n 0, FATAL EXCEPTION or ANR lines (any app, 12:13:06 on)
+(none)
+
+# pico-cli log -n 0, StrictMode lines (any app, 12:13:06 on)
+(none)
+
+# pico-cli log -b events -n 0, am_crash and am_anr lines naming Gaia, this whole emulator boot. Both predate the final build's runs: the crash is the closed MeshResource (fixed), the ANR a Phase 1 comparison build
+10-31 11:14:30.885   809  6298 I am_crash: [21380,0,com.uaybalam.gaia,552123974,java.lang.IllegalArgumentException,You can't set mesh for ModelComponent with a closed MeshResource. The resource may ha
+10-31 11:32:44.689   809 26134 I am_anr  : [0,26017,com.uaybalam.gaia,552123974,Input dispatching timed out (fc0815f com.uaybalam.gaia/com.uaybalam.gaia.platform.LaunchActivity is not responding. Wait
+
+# dumpsys dropbox, crash and ANR entries, this whole emulator boot (the same two)
+2026-10-31 11:14:30 data_app_crash
+2026-10-31 11:32:46 data_app_anr

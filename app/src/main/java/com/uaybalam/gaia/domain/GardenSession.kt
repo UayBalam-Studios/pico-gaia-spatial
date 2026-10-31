@@ -1,26 +1,59 @@
 package com.uaybalam.gaia.domain
 
 import com.pico.spatial.core.ecs.Entity
+import com.uaybalam.gaia.config.BuyFromStage
+import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.core.catalog.CatalogItem
+import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.GardenConfig
+import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.LinkConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
+import com.uaybalam.gaia.core.editor.EditorIntent
+import com.uaybalam.gaia.core.editor.EditorMode
+import com.uaybalam.gaia.core.editor.EditorNotice
+import com.uaybalam.gaia.core.editor.NudgeDir
+import com.uaybalam.gaia.core.garden.AlignEvent
+import com.uaybalam.gaia.core.garden.AlignMath
+import com.uaybalam.gaia.core.garden.AlignNotice
+import com.uaybalam.gaia.core.garden.AlignState
+import com.uaybalam.gaia.core.garden.AlignStep
+import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
-import com.uaybalam.gaia.core.garden.GroundModel
+import com.uaybalam.gaia.core.garden.FadeItem
+import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
+import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.MotionState
+import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.RecenterDetector
+import com.uaybalam.gaia.core.garden.UserPose
+import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.ids.Clock
+import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.safety.SafetySchedule
+import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.permissions.PermissionGate
+import com.uaybalam.gaia.ecs.DragSample
+import com.uaybalam.gaia.ecs.GestureSink
+import com.uaybalam.gaia.ecs.TapSample
+import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What started a garden visit (`garden_open_requested source`). */
 enum class OpenSource(val evt: String) { BUTTON("button"), CARD("card"), DEBUG("debug") }
@@ -30,11 +63,21 @@ enum class CloseReason(val evt: String) { USER("user"), SYSTEM("system"), BUY("b
 
 /** The notices the garden can show (UI-22): [key] is the `notice key` keyword. */
 enum class NoticeKey(val key: String) {
+    TOO_FAR("too_far"),
+    WALK_CLOSER("walk_closer"),
     TRACKING("tracking"),
+    LIMIT("limit"),
+    MARKERS_CLOSE("markers_close"),
+    MARKERS_FAR("markers_far"),
+    MARKERS_SHORT("markers_short"),
+    MAX_ITEMS("max_items"),
     HEAD_TRACKING("head_tracking"),
     CONTROLLER("controller"),
     DOCK_UNPINNED("dock_unpinned"),
 }
+
+/** The dock's tools (UI-15). Probes is a debug build's. */
+enum class DockTool { ADD, SELECT, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
 data class GardenState(
@@ -44,26 +87,41 @@ data class GardenState(
     val hostKind: String = "",
     val hmdKind: String = "",
     val groundOffsetM: Double = 0.0,
-    val groundChecked: Boolean = false,
     val dockPinned: Boolean = false,
     val notice: NoticeKey? = null,
     val exitReminderPending: Boolean = false,
+    val align: AlignState = AlignState(),
+    val hasHeadPose: Boolean = false,
+    val faded: Set<String> = emptySet(),
+    val fadeManual: Boolean = false,
+    val showLabels: Boolean = true,
+    val revealedMarker: MarkerId? = null,
+    val dockTool: DockTool = DockTool.ADD,
 )
 
 /**
- * The garden session (FR-30): opening and leaving, the headset pose, the ground check, the dock and notices. App-scoped,
- * so nothing is lost when the Stage closes. Every call and [onFrame] run on the main thread. [onFrame] allocates nothing
- * on a normal frame.
+ * The garden session (FR-30): opening and leaving, the headset pose, alignment, the dock and notices, and where the garden's
+ * gestures go (SP-06). App-scoped, so nothing is lost when the Stage closes and DBG commands reach it on the headless host.
+ * Every call and [onFrame] run on the main thread. [onFrame] allocates nothing on a normal frame.
  */
 class GardenSession(
     private val clock: Clock,
     private val scope: CoroutineScope,
     private val permissions: PermissionGate,
+    private val plans: PlanSession,
+    private val coordinator: SessionCoordinator,
+    private val links: LinkCoordinator,
+    private val catalogs: CatalogSource,
     private val hostFor: () -> GardenHost,
     private val hmdFor: () -> HmdPoseSource,
-) {
+) : GestureSink {
     private val _state = MutableStateFlow(GardenState())
     val state: StateFlow<GardenState> = _state.asStateFlow()
+
+    private val _mapUser = MutableStateFlow<UserPose?>(null)
+
+    /** The user on the plan, refreshed at [DockConfig.MINIMAP_HZ] for the mini-map and the status line. */
+    val mapUser: StateFlow<UserPose?> = _mapUser.asStateFlow()
 
     /** The latest headset pose, refilled by [onFrame]. */
     val hmd = HmdSample()
@@ -73,6 +131,7 @@ class GardenSession(
 
     val motion = MotionState()
     private val recenter = RecenterDetector()
+    private val fades = FadePlanner()
 
     private var host: GardenHost? = null
     private var hmdSource: HmdPoseSource? = null
@@ -86,9 +145,19 @@ class GardenSession(
     private var dockPlaced = false
     private var shownAtFrameMs = NOT_SET
     private var noticeShownAtMs = NOT_SET
+    private var revealedAtMs = NOT_SET
     private var paused = false
+    private var lastFrameMs = 0L
+    private var lastFadeMs = NOT_SET
+    private var lastMapMs = NOT_SET
+    private var dragUid: String? = null
+    private var dragSeen = false
+    private var pendingBuy: PendingBuy? = null
+    private val plannerStarted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** True while the user pinches the dock or drags something: the dock doesn't glide then (FR-31). */
+    private class PendingBuy(val type: CatalogItem, val index: Int)
+
+    /** True while the user pinches the dock: the dock doesn't glide then (FR-31). */
     var dockBusy = false
 
     /** The Reduce motion setting (Phase 3 stores it): the dock jumps instead of gliding. */
@@ -172,17 +241,32 @@ class GardenSession(
         paused = false
         closeReason = null
         restored = false
+        lastFadeMs = NOT_SET
+        lastMapMs = NOT_SET
+        dragUid = null
+        dragSeen = false
         motion.reset()
         recenter.reset()
+        fades.reset()
         startHmd(hmdFor())
         dock.reset()
         _state.update {
-            it.copy(stageOpen = true, groundOffsetM = 0.0, groundChecked = false, dockPinned = false, notice = null)
+            it.copy(
+                stageOpen = true,
+                groundOffsetM = 0.0,
+                dockPinned = false,
+                notice = null,
+                align = AlignState(),
+                faded = emptySet(),
+                revealedMarker = null,
+            )
         }
+        _mapUser.value = null
         GaiaLog.evt("ground_set", "y" to 0.0, "source" to "system")
         val ok = host?.minimizeWindow() ?: false
         minimized = ok
         GaiaLog.evt("window_minimized", "ok" to ok)
+        runAlign(AlignEvent.Start)
     }
 
     /** The entity tree is built (`garden_ready`). */
@@ -195,12 +279,15 @@ class GardenSession(
         if (!_state.value.stageOpen) return
         val reason = closeReason ?: CloseReason.SYSTEM
         closeReason = null
+        cancelGestures()
+        if (plans.state.value.editor.mode != EditorMode.Idle) edit(EditorIntent.Cancel)
         hmdSource?.stop()
         hmdSource = null
         GaiaLog.evt("stage_closed", "reason" to reason.evt)
         if (minimized && !restored) restoreWindow("after_close")
-        _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true) }
+        _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true, faded = emptySet()) }
         noticeShownAtMs = NOT_SET
+        openPendingBuy()
     }
 
     fun onExitReminderShown() = _state.update { it.copy(exitReminderPending = false) }
@@ -209,6 +296,7 @@ class GardenSession(
     fun onBackground() {
         dockBusy = false
         paused = true
+        cancelGestures()
     }
 
     fun onForeground() {
@@ -216,28 +304,237 @@ class GardenSession(
         recenter.reset()
     }
 
+    /** PlannerWindow came to the foreground; a buy from the garden waits for this (FR-13). */
+    fun onPlannerForeground() {
+        plannerStarted.tryEmit(Unit)
+    }
+
     /** Ground check: Raise. */
-    fun groundUp() = setGround(GroundModel.raised(_state.value.groundOffsetM))
+    fun groundUp() = runAlign(AlignEvent.GroundUp)
 
     /** Ground check: Lower. */
-    fun groundDown() = setGround(GroundModel.lowered(_state.value.groundOffsetM))
+    fun groundDown() = runAlign(AlignEvent.GroundDown)
 
     /** Ground check: Looks right. */
-    fun groundOk() = _state.update { it.copy(groundChecked = true) }
+    fun groundOk() = runAlign(AlignEvent.GroundOk)
 
     /** The Site panel's Ground check. */
-    fun groundCheckAgain() = _state.update { it.copy(groundChecked = false) }
+    fun groundCheckAgain() = runAlign(AlignEvent.GroundCheckAgain)
 
-    private fun setGround(offset: Double) {
-        if (offset == _state.value.groundOffsetM) return
-        _state.update { it.copy(groundOffsetM = offset) }
-        GaiaLog.evt("ground_set", "y" to offset, "source" to "check")
+    /** "Here, at my feet" in a marker step, or Place here with an item armed. */
+    fun here() {
+        val step = _state.value.align.step
+        if (step is AlignStep.PinchA || step is AlignStep.PinchB) {
+            userGround()?.let { runAlign(AlignEvent.Here(it)) }
+        } else {
+            edit(EditorIntent.PlaceHere)
+        }
+    }
+
+    /** A marker step's Back. */
+    fun alignBack() = runAlign(AlignEvent.Back)
+
+    fun chooseLabel(marker: MarkerId, label: String) = runAlign(AlignEvent.Label(marker, label))
+
+    fun residualTry() = runAlign(AlignEvent.ResidualTry)
+
+    fun residualUse() = runAlign(AlignEvent.ResidualUse)
+
+    /** DBG `align_skip`. */
+    fun debugAlignSkip() = runAlign(AlignEvent.DebugSkip)
+
+    private fun runAlign(event: AlignEvent) {
+        val result = AlignmentFlow.reduce(_state.value.align, event, plans.state.value.plan, clock.epochMs())
+        result.events.forEach(GaiaLog::emit)
+        result.actions.forEach { coordinator.apply(it) }
+        _state.update { it.copy(align = result.state, groundOffsetM = result.state.groundY) }
+        result.notices.forEach { showNotice(noticeFor(it)) }
+    }
+
+    private fun noticeFor(notice: AlignNotice): NoticeKey =
+        when (notice) {
+            AlignNotice.WALK_CLOSER -> NoticeKey.WALK_CLOSER
+            AlignNotice.MARKERS_CLOSE -> NoticeKey.MARKERS_CLOSE
+            AlignNotice.MARKERS_FAR -> NoticeKey.MARKERS_FAR
+            AlignNotice.MARKERS_SHORT -> NoticeKey.MARKERS_SHORT
+        }
+
+    fun arm(typeId: String) = edit(EditorIntent.Arm(typeId))
+
+    /** Cancel, in the dock or from a window button. */
+    fun cancel() = edit(EditorIntent.Cancel)
+
+    fun setKeepPlacing(on: Boolean) = edit(EditorIntent.SetKeepPlacing(on))
+
+    fun beginMove() = edit(EditorIntent.BeginMove)
+
+    fun bringHere() = edit(EditorIntent.BringHere)
+
+    fun nudge(dir: NudgeDir) = edit(EditorIntent.NudgeBy(dir))
+
+    fun rotate(deltaDeg: Double) = edit(EditorIntent.Rotate(deltaDeg))
+
+    fun raise(up: Boolean) = edit(EditorIntent.Raise(up))
+
+    fun duplicate() = edit(EditorIntent.Duplicate)
+
+    fun delete() = edit(EditorIntent.Delete)
+
+    fun undo() = coordinator.undo()
+
+    fun redo() = coordinator.redo()
+
+    private fun edit(intent: EditorIntent) {
+        val outcome = coordinator.edit(intent, canEdit(), userPose())
+        if (outcome.notice == EditorNotice.TOO_FAR) showNotice(NoticeKey.TOO_FAR)
+        when (outcome.rejection) {
+            Rejection.MAX_ITEMS -> showNotice(NoticeKey.MAX_ITEMS)
+            Rejection.DY_RANGE, Rejection.OUT_OF_RANGE -> showNotice(NoticeKey.LIMIT)
+            else -> Unit
+        }
+    }
+
+    /** Editing waits for the alignment in the garden (FR-04); with the Stage closed it isn't what's stopping it. */
+    fun canEdit(): Boolean {
+        val garden = _state.value
+        return !garden.stageOpen || AlignmentFlow.canEdit(garden.align, plans.state.value.plan)
+    }
+
+    /** The user's ground point in Stage meters, from a fresh head pose (FR-30). */
+    fun userGround(): Vec2? = if (hasFreshPose()) Vec2(hmd.x, hmd.z) else null
+
+    /** The user on the plan, once it's aligned and with a fresh head pose (FR-30). */
+    fun userPose(): UserPose? {
+        val transform = _state.value.align.transform ?: return null
+        val ground = userGround() ?: return null
+        return UserPose(AlignMath.toPlan(transform, ground), AlignMath.toPlanHeading(hmd.headingDeg, transform.psiDeg))
+    }
+
+    private fun hasFreshPose(): Boolean = hmd.valid && lastFrameMs - hmd.tMs <= GardenConfig.HMD_STALE_MS
+
+    override fun onTap(sample: TapSample) {
+        when (val target = sample.target) {
+            TapTarget.Ground -> onGroundHit(sample.stage)
+            is TapTarget.Item -> onItemHit(target.uid, sample.stage)
+            is TapTarget.Marker -> onMarkerHit(target.id)
+        }
+    }
+
+    private fun onGroundHit(stage: Vec3?) {
+        if (stage == null) {
+            GaiaLog.evt("intent_ignored", "reason" to "no_hit")
+            return
+        }
+        val at = Vec2(stage.x, stage.z)
+        val align = _state.value.align
+        when (align.step) {
+            is AlignStep.PinchA, is AlignStep.PinchB -> runAlign(AlignEvent.Pinch(at, userGround()))
+            AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
+            else -> GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
+        }
+    }
+
+    /** During alignment an item pinch is ignored, so a pinch always means the real ground (SP-06). */
+    private fun onItemHit(uid: String, stage: Vec3?) {
+        val align = _state.value.align
+        val transform = align.transform
+        if (align.step != AlignStep.Aligned || transform == null) {
+            GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
+            return
+        }
+        edit(EditorIntent.ItemTap(uid, stage?.let { AlignMath.toPlan(transform, Vec2(it.x, it.z)) }))
+    }
+
+    /** SP-06: in IDLE, a marker pinch shows its label, which matters with Labels off. */
+    private fun onMarkerHit(id: MarkerId) {
+        if (plans.state.value.editor.mode != EditorMode.Idle || _state.value.align.step != AlignStep.Aligned) return
+        revealedAtMs = NOT_SET
+        _state.update { it.copy(revealedMarker = id) }
+    }
+
+    override fun onDragStart() {
+        dragUid = null
+        dragSeen = false
+    }
+
+    override fun onDrag(sample: DragSample) {
+        if (!dragSeen) {
+            dragSeen = true
+            val uid = sample.itemUid ?: return
+            edit(EditorIntent.DragStart(uid))
+            if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
+        }
+        val uid = dragUid ?: return
+        val transform = _state.value.align.transform ?: return
+        val delta = AlignMath.rotate(-transform.psiDeg, Vec2(sample.dxM, sample.dzM))
+        val gain = PlaceMath.dragGain(distanceToItem(uid))
+        edit(EditorIntent.DragBy(delta.x * gain, delta.z * gain))
+    }
+
+    private fun distanceToItem(uid: String): Double {
+        val user = userPose()?.position ?: return 0.0
+        return plans.state.value.plan.item(uid)?.position?.distanceTo(user) ?: 0.0
+    }
+
+    override fun onDragEnd(cancelled: Boolean) {
+        if (dragUid == null) return
+        dragUid = null
+        edit(if (cancelled) EditorIntent.Cancel else EditorIntent.DragEnd)
+    }
+
+    private fun cancelGestures() {
+        if (dragUid != null) onDragEnd(cancelled = true)
     }
 
     /** Pin dock (FR-31). */
     fun setDockPinned(on: Boolean) {
         dock.setPinned(on)
         _state.update { it.copy(dockPinned = on) }
+    }
+
+    /** The dock's "Fade items" (FR-33). */
+    fun setFadeManual(on: Boolean) {
+        _state.update { it.copy(fadeManual = on) }
+        lastFadeMs = NOT_SET
+    }
+
+    /** The dock's "Labels". */
+    fun setShowLabels(on: Boolean) = _state.update { it.copy(showLabels = on) }
+
+    /** The dock's tool rail. */
+    fun setDockTool(tool: DockTool) = _state.update { it.copy(dockTool = tool) }
+
+    /** The dock's buy row, after its second tap (FR-13). */
+    fun buyFromDock(index: Int) {
+        val type = selectedType() ?: return
+        if (PlatformConfig.BUY_FROM_STAGE == BuyFromStage.DIRECT) {
+            links.open(type, index)
+            return
+        }
+        GaiaLog.evt("buy_leave_garden", "type" to type.id, "idx" to index + 1)
+        pendingBuy = PendingBuy(type, index)
+        leaveGarden(CloseReason.BUY)
+    }
+
+    /** The window's buy rows and DBG `link`. */
+    fun buyFromWindow(index: Int) {
+        selectedType()?.let { links.open(it, index) }
+    }
+
+    private fun selectedType(): CatalogItem? {
+        val state = plans.state.value
+        val item = state.editor.selectedUid?.let(state.plan::item) ?: return null
+        return (catalogs.state.value as? CatalogState.Ready)?.catalog?.get(item.typeId)
+    }
+
+    /** PlannerWindow was restored just before the close, so this waits briefly for it to come forward (FR-13). */
+    private fun openPendingBuy() {
+        val buy = pendingBuy ?: return
+        pendingBuy = null
+        scope.launch {
+            withTimeoutOrNull(LinkConfig.RESTORE_WAIT_MS) { plannerStarted.first() }
+            links.open(buy.type, buy.index)
+        }
     }
 
     /** DBG `hmd`: swaps the pose source, right away if the garden is open. */
@@ -273,9 +570,11 @@ class GardenSession(
     /** One frame (FR-30), called by FrameDriver from either host. */
     fun onFrame(nowMs: Long) {
         if (paused || !_state.value.stageOpen) return
+        lastFrameMs = nowMs
         if (shownAtFrameMs == NOT_SET) shownAtFrameMs = nowMs
         val source = hmdSource
         if (source == null) hmd.invalidate(nowMs) else source.sample(hmd, nowMs)
+        if (hmd.valid != _state.value.hasHeadPose) _state.update { it.copy(hasHeadPose = hmd.valid) }
         if (hmd.valid) {
             motion.update(nowMs, hmd.x, hmd.z)
             if (recenter.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg)) {
@@ -284,6 +583,9 @@ class GardenSession(
         }
         updateDock(nowMs)
         expireNotice(nowMs)
+        expireRevealedMarker(nowMs)
+        updateFades(nowMs)
+        updateMapUser(nowMs)
     }
 
     private fun updateDock(nowMs: Long) {
@@ -305,8 +607,8 @@ class GardenSession(
             dock.update(nowMs, dock.x, dock.y, dock.z, dock.yawDeg, 0L, true, reduceMotion)
             return
         }
-        val event =
-            dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), dockBusy, reduceMotion)
+        val busy = dockBusy || dragUid != null
+        val event = dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), busy, reduceMotion)
         if (event != null) report(event)
     }
 
@@ -328,6 +630,45 @@ class GardenSession(
         }
     }
 
+    private fun expireRevealedMarker(nowMs: Long) {
+        if (_state.value.revealedMarker == null) return
+        if (revealedAtMs == NOT_SET) revealedAtMs = nowMs
+        if (nowMs - revealedAtMs >= SafetyConfig.NOTICE_MS) {
+            revealedAtMs = NOT_SET
+            _state.update { it.copy(revealedMarker = null) }
+        }
+    }
+
+    /** FR-33, at [GardenConfig.FADE_EVAL_HZ]; without a head pose only the manual switch applies. */
+    private fun updateFades(nowMs: Long) {
+        if (lastFadeMs != NOT_SET && nowMs - lastFadeMs < MS_PER_S / GardenConfig.FADE_EVAL_HZ) return
+        lastFadeMs = nowMs
+        val garden = _state.value
+        val catalog = (catalogs.state.value as? CatalogState.Ready)?.catalog ?: return
+        val transform = garden.align.transform ?: return
+        val plan = plans.state.value.plan
+        val items =
+            plan.items.mapNotNull { item ->
+                val type = catalog[item.typeId] ?: return@mapNotNull null
+                FadeItem(item.uid, item.footprint(type), item.dy, item.dy + type.heightM)
+            }
+        val user = userPose()
+        val result =
+            if (user != null) {
+                fades.evaluate(items, user.position, hmd.y - transform.groundY, motion.speedMps, FADE_WHILE_WALKING, garden.fadeManual, nowMs)
+            } else {
+                fades.evaluate(items, FAR_AWAY, 0.0, 0.0, false, garden.fadeManual, nowMs)
+            }
+        if (result.changed) GaiaLog.emit(Evt("items_faded", "count" to result.faded.size, "reason" to result.reason.evt))
+        if (result.faded != garden.faded) _state.update { it.copy(faded = result.faded) }
+    }
+
+    private fun updateMapUser(nowMs: Long) {
+        if (lastMapMs != NOT_SET && nowMs - lastMapMs < MS_PER_S / DockConfig.MINIMAP_HZ) return
+        lastMapMs = nowMs
+        _mapUser.value = userPose()
+    }
+
     private fun restoreWindow(moment: String) {
         val ok = host?.restoreWindow() ?: false
         restored = ok
@@ -339,5 +680,10 @@ class GardenSession(
         const val HEAD_POSE_WAIT_MS = 2000L
         const val NO_POSE_EYE_M = 1.60
         const val NO_POSE_HEADING = 270.0
+        const val MS_PER_S = 1000L
+
+        /** The Settings value from Phase 3 (FR-39). */
+        const val FADE_WHILE_WALKING = true
+        val FAR_AWAY = Vec2(1e9, 1e9)
     }
 }

@@ -1,0 +1,31 @@
+# Walking past items: items_faded while moving, and count=0 after arrival plus the hold
+12:10:44.328 EVT debug_cmd cmd=garden_open arg=-
+12:10:44.328 EVT garden_host host=stage
+12:10:44.329 EVT garden_open_requested source=debug
+12:10:44.360 EVT stage_opened style=mixed ms=31
+12:10:44.360 EVT hmd_pose_source source=fake ok=true
+12:10:44.360 EVT ground_set y=0.00 source=system
+12:10:44.360 EVT window_minimized ok=true
+12:10:44.360 EVT align_started from=markers
+12:10:44.361 EVT align_step step=GROUND_CHECK purpose=-
+12:10:44.361 EVT lifecycle container=garden state=foreground
+12:10:44.367 EVT dock_moved reason=start
+12:10:44.441 EVT garden_ready ms=112 tris=92 items=2
+12:10:44.671 EVT lifecycle container=planner state=background
+12:10:45.155 EVT debug_cmd cmd=ground arg=ok
+12:10:45.155 EVT align_step step=PINCH_A purpose=MARKERS
+12:10:45.933 EVT debug_cmd cmd=ground_tap arg="0 -1"
+12:10:45.934 EVT align_step step=PINCH_B purpose=MARKERS
+12:10:46.701 EVT debug_cmd cmd=hmd_pose arg="5 -0.5 270"
+12:10:50.300 EVT fake_pose_reached x=5.00 z=-0.50 heading=270.00
+12:10:51.049 EVT debug_cmd cmd=ground_tap arg="6 -1"
+12:10:51.049 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+12:10:51.049 EVT align_step step=ALIGNED purpose=-
+12:10:51.050 EVT plan_visible ms=0
+12:10:51.316 EVT dock_moved reason=follow
+12:10:55.180 EVT debug_cmd cmd=hmd_pose arg="0 -3 270"
+12:10:56.050 EVT items_faded count=2 reason=walking
+12:10:59.166 EVT fake_pose_reached x=0.00 z=-3.00 heading=270.00
+12:10:59.717 EVT items_faded count=1 reason=walking
+12:10:59.933 EVT items_faded count=0 reason=walking
+12:11:00.183 EVT dock_moved reason=follow

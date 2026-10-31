@@ -6,7 +6,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | --- | --- |
 | 0 — Environment & scaffold | Done on the emulator (2026-10-30). The human device steps are still open |
 | 1 — Spatial shell & mixed-reality probes | Done on the emulator (2026-10-31). The human device steps, the perf gate and the stop rule are still open |
-| 2 — Core vertical slice: life-size items in your garden | Not started |
+| 2 — Core vertical slice: life-size items in your garden | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 3 — Saved plans & site alignment | Not started |
 | 4 — Map the property in place | Not started |
 | 5 — Life-size models, sun & shadows | Not started |
@@ -211,7 +211,7 @@ Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (an
 - **Stop rule (R-01, R-02).** If the Mixed Stage can't show passthrough with virtual content, or ground pinches can't be mapped to the right Stage ground point within 0.20 m at 3 m by any documented conversion, stop and report.
 
 ### Human device checklist (PICO Space Pro; open, can wait for hardware per R-12)
-Steps marked [outdoor] need the yard, in shade; the rest work in a clear room. Phase 0's device items above are open too.
+Steps marked [outdoor] need the yard, in shade; the rest work in a clear room. Phase 0's device items above are open too. Since Phase 2 the probes sit behind the dock's debug Probes tool: press "Discs and cube on" first. They default to off, and while they're on, gestures go to the probes instead of the plan.
 - [ ] PlannerWindow is readable at its default distance; "Go to garden" is easy to hit.
 - [ ] "Go to garden" shows the checklist; "I'm ready" opens the garden with passthrough. Record what happens to PlannerWindow and to other apps' windows.
 - [ ] Record where the Stage origin is (under your feet?) and which way Stage −Z points (DBG `dump_state` shows the pose).
@@ -240,3 +240,129 @@ Moved here from the emulator checks:
 
 ### Next
 Say "Continue with the next phase in docs/PRD.md" to run Phase 2. Its first task applies CLAUDE.md's answers and asks you about any still open, which today means most of them. Without the headset, Phase 2 builds on the defaults, and if the headset later hits the stop rule, that work may need redoing.
+
+## Phase 2 — Core vertical slice: life-size items in your garden
+Done on the emulator, 2026-10-31. The human chose to stay on the emulator for now, so R-12's fallback applies again: the human device steps, the perf gate and Phase 1's stop rule (R-01, R-02) stay open. No real pinch or drag has run yet, on the emulator or the headset (see Still open). If the headset later hits the stop rule, the garden's gesture and entity work may need redoing; most of `:core` and PlannerWindow would survive.
+
+### Done
+- **Probe answers (task 1).** `PlatformConfig` and `GardenConfig` keep their values, as CLAUDE.md records. `W_DP` and `H_DP` don't change, because of Phase 1's dock density override.
+- **Catalog (task 2).** `kotlinx-serialization-json` 1.8.1 and plugin 2.1.20, in `:core` only. `catalog.json` holds §6.3's 20 items, `catalog/*` validates them, and `AssetCatalogRepository` loads them off Main.
+- **Values (task 3).** `money/`, `units/`, `links/`, `ids/IdGen`, the new config objects and the snap values in `GridConfig`.
+- **Plan and editing (task 4).** `geom/{Obb,Polygon}`, `plan/*` (item and site actions), `editor/*`, `garden/{PlaceMath,AlignmentFlow,AlignState,FadePlanner}`, `map/MapLayout` and `mesh/LabelQuadBuilder`. All 18 of the PRD's test classes are in, with its reference values.
+- **Sessions (task 5).** `PlanSession` and `SessionCoordinator` hold the in-memory plan. `GardenSession` runs the alignment flow, routes ground and item pinches per SP-06, and supplies the user's plan position and heading.
+- **Garden entities (task 6).** `ItemAssembler` (`PH_` boxes with their colliders), `ShadowAssembler`, `OverlayAssembler` (markers, ring, outlines), `GuideAssembler`, `LabelAtlas` and `LabelAssembler`. Pulses, label yaw and fades per `FADE_MODE` run on the frame loop.
+- **Dock (task 7).** `AddPanel`, `ItemPanel`, `SelectPanel`, `SitePanel`, the full `AlignStepPanel`, the live top bar, the rail, and `MiniMap` at 5 Hz.
+- **PlannerWindow (task 8).** Header Undo and Redo, `GardenCard` status lines, `SummaryPane`, `ItemPane`, `Footer` and `BrowserFailureDialog`. A selection stays in step with the garden.
+- **Links (task 9).** The Item pane's buy rows with `LinkThrottle` and Copy link, the dock's two-tap row, and both the LEAVE and DIRECT flows.
+- **Debug (task 10).** §5.7's Phase 2 rows in `DebugPlanCommands`, `FakeLinkOpener`, and `dump_state`'s new keys.
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-2/. Every check drives the session through DBG, so none of them proves a real pinch, drag or button press.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `:app:assembleDebug`, `:app:assembleRelease` | Pass; 35.4 MB debug, 27.7 MB unsigned release | — |
+| `testDebugUnitTest :core:test` | 202 of 202 pass, from clean: 201 in `:core`, 1 in `:app` | — |
+| `:app:lintDebug` | Pass: 0 errors, 34 warnings. All are on template files and version reminders (the two new ones are for the serialization pair), except `ExportedReceiver` on the debug-only receiver | — |
+| Design-style verifier | PASS: 0 errors, 0 warnings, with 11 new color tokens | — |
+| Load | `catalog_loaded count=20 ms=13`, `launch_window_shown elapsed_ms=522` | 01_load.txt |
+| Alignment start | `align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00`, `align_step step=PINCH_A purpose=NEW_MARKERS` | 02_align.txt |
+| New markers | `notice key=markers_close`, `walk_closer`, `markers_short`; after both labels, `markers_set dist=6.00` and the rebase `align_done source=START psi=0.00 tx=0.00 tz=-1.00 residual=0.00` | 03_markers.txt |
+| Place by pinch | `item_placed … type=bed x=2.00 z=-2.00 yaw=30.00 source=pinch dist=3.61`, `item_selected`, `cost_total region=MX amount=1100 count=1` | 04_place.txt |
+| Place here | `item_placed … type=tomato x=0.00 z=-0.25 yaw=0.00 source=here dist=-` | 05_here.txt |
+| Past 12 m | `placement_blocked type=corn reason=too_far`, `notice key=too_far`, `item_disarmed reason=cancel` | 06_blocked.txt |
+| Edit | `x=3.00 z=-4.00 how=tap`, `x=3.25 how=drag` (`AS_REPORTED`), `x=3.50 how=nudge`, `yaw=120.00`, `dy=0.02`, `item_duplicated`, `item_deleted`, `undo action=delete_item`, `redo action=delete_item` | 07_edit.txt |
+| Link | `link_captured url=https://www.amazon.com.mx/s?k=cama+de+cultivo+elevada`, `amazon_link_opened type=bed idx=1 region=MX ok=true handler=fake` | 08_link.txt |
+| Leave and return | `stage_closed reason=debug`, `align_started from=markers`, `align_done source=MARKERS psi=0.00 tx=0.00 tz=-1.00 residual=0.00`. Both `state` lines have the same `items_xz` | 09_return.txt |
+| Buy from the garden | `buy_leave_garden type=bed idx=1`, `stage_closed reason=buy`, then `link_captured` and `amazon_link_opened` | 10_buy_garden.txt |
+| Fades | `items_faded count=2 reason=walking` while moving, then `count=1` and `count=0` after arrival and the hold | 11_fades.txt |
+| Region | `cost_total region=US amount=62 count=2`, then back to `region=MX amount=1145 count=2` | 12_region.txt |
+| Browser failure and real link | `link_opener fail`: `ok=false handler=- reason=no_handler`, the dialog, `link_copied`. `link_opener real`: `ok=true handler=com.picoxr.browser` | 13_real_link.txt, 13_dialog.png |
+| PlannerWindow | Summary rows, then the Item pane with size, position, price and both buy rows | 14_planner.png, 14_planner_item.png |
+| Dock and garden captures | Each shows the state it's named for, and they match mockups 02, 03, 09, 10 and 11 in layout and text. The ring and label show in dock_item.png, the contact shadows in dock_select.png. Most ran at 2–3/60, which slows them but doesn't change what's drawn | dock_ground, dock_pinch, dock_markers, dock_add, dock_armed, dock_item, dock_select, dock_site, dock_probes and garden_items (.png) |
+| Both sides of each config | A temporary flip of `LIGHT_MODE` `UNLIT_BAKED`, `ITEM_HOVER` true, `FADE_MODE` `OPACITY` and `BUY_FROM_STAGE` `DIRECT`, each on the Stage: no crash, and the fade looked right at 50%. Restored; `PlatformConfig.kt` has no diff | — |
+| No FATAL or ANR | Both passes on the final build: nothing naming Gaia in the crash buffer, and no Gaia frames in the error log. No FATAL, ANR or StrictMode lines from 12:13 on, when a script cleared the main buffer. The events buffer and dropbox cover the whole emulator boot and hold only the two entries under Known issues, both before these passes | 99_errors.txt |
+
+**Emulator timing, recorded only** (the gate is on the headset). The emulator's frame rate moves these a lot, so each column names its rate (see Known issues).
+
+| Number | At about 60 Hz, final build | At 2–3/60, final build |
+| --- | --- | --- |
+| `catalog_loaded ms` | 13 | 45 |
+| `launch_window_shown elapsed_ms` | 522 | 1554 |
+| `stage_opened ms` | 31–97 | 318 |
+| `garden_ready ms` | 112–291 | 1440 |
+| `item_entity_ready ms`, first use of a type | 1–68 over the first 15 placements | 28–764 over the last 5 |
+| `perf_frame` | p95 147–610 µs, max up to 6.2 ms, about 600 ticks per 10 s | About 10 ticks per 10 s, so its p95 isn't meaningful |
+
+The Mac locked partway through that run, so the final build has no 60 Hz reading with all 20 items in place (15_perf.txt says where the rate fell). An earlier pass had the window in front throughout, on the build before the last label-color change: `item_entity_ready` p95 20 ms over all 20 types (1–20 ms), `perf_frame` p95 127–196 µs, max up to 4.5 ms, about 600 ticks per 10 s. That file was overwritten, so those numbers stand only here. Dropped frames can't be judged on the emulator.
+
+### Permissions in the merged manifest (§5.2)
+Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx.core). Serialization is the only new dependency.
+
+### Deviations
+- **Gesture routing.** SP-06 implies `GardenViewModel` routes gestures, but the headless host has no composition, so `GardenSession` implements `GestureSink`, as task 5 words it.
+- **Probes moved behind a rail tool.** `probe_content` now defaults to off. A debug-only Probes tool turns the discs and cube on and sends gestures to them, because they'd otherwise take the ground pinches and cover the real panels. Phase 1's checklist has a line about it.
+- **Light.** The SunLight comes on with the garden in the fixed direction, with shadows per `LIGHT_MODE`, and `LightProbe` no longer turns it off, so the `PH_` boxes aren't dark. The real sun's direction stays in Phase 5.
+- **Recenter still only logs.** `Rebase` comes with its phase.
+- **Evidence.**
+  - `13_dialog.png` uses DBG `link_opener fail`, because a browser resolves on this emulator, so `real` can't show the dialog.
+  - `14_planner.png`, `14_planner_item.png` and `13_dialog.png` are cropped to Gaia's window with `sips`, because the browser's Amazon page was behind it. The uncropped captures aren't kept.
+  - Added beyond the PRD's list: `14_planner_item.png`, `15_perf.txt`, and the dock and garden captures.
+- **UI differences from the mockups and UI text:**
+  - The armed card's 3 dp ring is drawn on its canvas, and the swatch ring as two circles, because rule R10 rejects `Modifier.border`. Unlike Phase 1's decorative borders, the armed ring is how you see what's armed, so it stays.
+  - Caps labels use `labelSecondary` instead of `#b4beb0`, which was nearly invisible on the emulator's light glass.
+  - The string `new_markers_second` ("Now walk to the second spot and pinch the ground right at it.") is new; UI-18 has no text for that step.
+  - Marker labels take 1–32 characters, borrowed from FR-23.
+- **Behavior the PRD leaves open:**
+  - Back steps through the alignment: Pinch A → ground check, Pinch B → Pinch A, label B → label A, label A → Pinch B.
+  - Leaving the Add tool cancels an arming, so a later pinch can't place something by surprise.
+  - Pressing Move again cancels the move.
+  - Pinching a marker shows its label (SP-06) for 6 s; the PRD gives no duration.
+  - The dock's buy row opens the item's first link.
+- **Labels.** The atlas keeps strings it has already drawn while they fit, so selecting a type seen before needs no new texture. The live marker distance rounds to 0.1 m and updates at 2 Hz, so the atlas isn't redrawn constantly.
+- **Files beyond the PRD's list.**
+  - Build: `gradle/libs.versions.toml` and the root `build.gradle.kts`.
+  - `:core`: `garden/{UserPose,LabelPlacement}`, `geom/Bounds`, `geo/GeoPoint`, `log/Evt`, `config/ShadowConfig`, and `TestFixtures`, `PolygonTest`, `LabelPlacementTest` and `LabelQuadBuilderTest`. `Clock` gained `epochMs()`, for `updatedAtMs` and "Last visit".
+  - `:app`: `domain/LinkCoordinator`, `ui/common/SwatchTile`, `dock/SelectPanel`, and the mockups' `ic_gaia_*` icons, with additions to `config/{UiConfig,VisualConfig}`, `ecs/MaterialSet`, `log/GaiaLog`, `platform/SystemClock` and `ui/theme/GaiaButtons`.
+  - Debug: `DebugPlanCommands`, with changes to `DebugHooks`, `FakeHmdPoseSource`, `DragProbe` and `LightProbe`.
+- **On the PRD's list but unchanged.** `PlatformConfig.kt`, `ExternalLinkOpener.kt`, `FrameDriver.kt` and `DebugCommandReceiver.kt` needed no changes: the answers stayed, the opener already did FR-13, the assemblers add their own tickers, and `DebugPlanCommands` takes the new commands.
+- **Log lines beyond §5.7.**
+  - Extra DBG: `hmd_eye`, `link_opener fail`, `link_dialog copy|close`, `dock_tool add|select|site|probes`, and `residual try|use` a phase early.
+  - Values the PRD doesn't spell out: `item_placed dist` is `-` for `source=here`, and `amazon_link_opened handler` is `-` when the open fails.
+
+### Known issues
+- **The emulator's frame rate follows whether macOS is drawing its window.** `PxrMetric` read `FPS=60/60` with the Mac unlocked and the window in front, and 2–3/60 with the window behind others or the Mac locked. At that rate the logic checks still pass, but the frame loop ticks at about 1 Hz and the dock lags by seconds. The Mac's idle lock (12:11:02) hit during the final run: the rate held for about 80 s, then fell, and the first captures from that run showed stale panels and were retaken. The exact trigger at 12:12:24 isn't known. CLAUDE.md has the working rules. Phase 1's "about 24 ticks per second" was one reading of this.
+- **Earlier ANR and crash, outside the final runs.** The system logged one ANR at 11:32:44, on a Phase 1 comparison build while the emulator was running slowly: `Input dispatching timed out`, with the main thread in a binder call and no Gaia frames. Its prompt stayed up until the human clicked Wait. A crash at 11:14:30 came from Gaia: a closed `MeshResource`, fixed with `toGlobal()` on every cached resource.
+- **Low contrast on light glass.** The accent cost and price, and now the aligned chip's text, are hard to read on the emulator's light glass, in its bright simulated room. The mockups' glass is dark. The headset's readability step decides whether they need changing.
+- **A locale outside Mexico shows USD and Amazon.com until Phase 3.** DBG `region MX` overrides it in memory.
+- **Emulator state.** Left running with Gaia stopped. The emulator's browser keeps the Amazon tabs from the real-link checks, which I couldn't close. No other project's app was on screen.
+- **Still from Phase 1.** `WindowLeaked` at every Stage close and `AttachmentPanelComponent already exists` at each open, both from the SDK with no Gaia frames.
+- **Still from Phase 0.** `perf.doctor` warns, and Pillow waits for Phase 5.
+
+### Still open on the emulator
+**A pass with real mouse gestures.** The plan was to drive this with computer use, but it can't target the emulator, a bare `qemu-system-aarch64` process, so it hasn't run. In eye-hand mode, with DBG `hmd fake` standing in for walking:
+- [ ] PlannerWindow's Go to garden and the checklist; the ground check and marker steps.
+- [ ] Arm a card, pinch the ground, pinch an item to select it, drag it; Move, nudge, rotate, duplicate, delete, undo.
+- [ ] A Summary row, the Item pane, and a buy row with the fake opener.
+
+Comparing `item_placed` with where the pinch landed gives the first real readings for `TAP_SPACE` and `DRAG_MODE`, emulator-only.
+
+### Still open on the headset
+- **Perf gate.** `catalog_loaded ms` ≤ 300; `item_entity_ready ms` ≤ 100 p95 over 20 placements; no dropped frames while dragging an item or walking among 20 items (`pico-cli perf`).
+- **Phase 1's checklist, perf gate and stop rule (R-01, R-02).** All still open, and the stop rule still decides whether the gesture and entity work holds.
+
+### Human device checklist (PICO Space Pro, debug build; open, can wait for hardware per R-12)
+Steps marked [outdoor] need the yard, in shade.
+- [ ] New plan: ground check, then two markers with labels; the cyan poles stand where you pinched.
+- [ ] Arm the raised bed and pinch the floor or ground 2–5 m away: a life-size bed appears where you pinched (within one grid step), facing you, with a soft shadow. Walk around it: it stays put.
+- [ ] Place here puts it in front of you with about 1 m between your feet and its near edge; Keep placing adds one per pinch; a pinch more than 12 m away shows the notice [outdoor].
+- [ ] Move by Move-then-pinch and by drag; the nudge arrows go the way you face; rotate, raise and lower, duplicate (a fence goes end to end), delete, undo, redo.
+- [ ] The Item card shows the right size and price; the cost updates; the mini-map shows the items around you and turns with you.
+- [ ] Buy from the dock: two taps leave the garden and open Amazon México search results. Buying from the Item pane opens them directly.
+- [ ] Leave the garden and come back: pinch your two markers and the items reappear where they were.
+- [ ] Walk toward a placed shed: it fades before you reach it; while you walk, nearby items fade, and they return once you stop.
+- [ ] [outdoor] Place 10 items around your yard and walk among them for 5 minutes: they stay locked to the ground; record any drift.
+- [ ] The dock never blocks what you're placing and follows when you walk away.
+
+### Next
+Say "Continue with the next phase in docs/PRD.md" to run Phase 3 (saved plans and site alignment). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.
