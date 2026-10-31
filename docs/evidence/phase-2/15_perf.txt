@@ -1,0 +1,124 @@
+# 20 placements, one of each type (each its first use), then perf_frame with 20 items
+# The Mac's idle lock hit during this run (12:11:02). The emulator held about 60 Hz until about 12:12:24, then fell to FPS=2-3/60.
+# So the placements up to 12:12:21 (15 of them, 1-68 ms) are at about 60 Hz; the last five (128, 764, 356, 28, 652 ms) and perf_frame from 12:12:31 on (ticks=181, 10, 11) aren't.
+12:11:40.865 EVT debug_cmd cmd=garden_open arg=-
+12:11:40.865 EVT garden_host host=stage
+12:11:40.866 EVT garden_open_requested source=debug
+12:11:40.910 EVT stage_opened style=mixed ms=45
+12:11:40.911 EVT hmd_pose_source source=fake ok=true
+12:11:40.911 EVT ground_set y=0.00 source=system
+12:11:40.911 EVT window_minimized ok=true
+12:11:40.911 EVT align_started from=markers
+12:11:40.911 EVT align_step step=GROUND_CHECK purpose=-
+12:11:40.911 EVT lifecycle container=garden state=foreground
+12:11:40.919 EVT dock_moved reason=start
+12:11:40.919 EVT perf_frame p95_us=262 max_us=262 ticks=1
+12:11:40.985 EVT garden_ready ms=120 tris=92 items=2
+12:11:41.222 EVT lifecycle container=planner state=background
+12:11:41.745 EVT debug_cmd cmd=ground arg=ok
+12:11:41.746 EVT align_step step=PINCH_A purpose=MARKERS
+12:11:42.552 EVT debug_cmd cmd=hmd_jump arg="0 0 270"
+12:11:42.566 EVT recenter_detected dpos=3.00 dyaw=0.00
+12:11:43.683 EVT dock_moved reason=follow
+12:11:44.253 EVT debug_cmd cmd=ground_tap arg="0 -1"
+12:11:44.254 EVT align_step step=PINCH_B purpose=MARKERS
+12:11:45.053 EVT debug_cmd cmd=hmd_jump arg="5 -0.5 270"
+12:11:45.066 EVT recenter_detected dpos=5.02 dyaw=0.00
+12:11:46.184 EVT dock_moved reason=follow
+12:11:46.760 EVT debug_cmd cmd=ground_tap arg="6 -1"
+12:11:46.760 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+12:11:46.760 EVT align_step step=ALIGNED purpose=-
+12:11:46.760 EVT plan_visible ms=0
+12:11:47.579 EVT debug_cmd cmd=clear_items arg=-
+12:11:47.580 EVT items_cleared count=2
+12:11:47.580 EVT cost_total region=MX amount=0 count=0
+12:11:47.580 EVT item_deselected reason=deleted
+12:11:48.371 EVT debug_cmd cmd=place arg="tomato -8 -3 0"
+12:11:48.371 EVT item_placed uid=i_b4d2629a type=tomato x=-8.00 z=-3.00 yaw=0.00 source=debug dist=-
+12:11:48.371 EVT cost_total region=MX amount=45 count=1
+12:11:48.372 EVT item_entity_ready uid=i_b4d2629a ms=1
+12:11:50.513 EVT debug_cmd cmd=place arg="lettuce -4 -3 0"
+12:11:50.513 EVT item_placed uid=i_f4660407 type=lettuce x=-4.00 z=-3.00 yaw=0.00 source=debug dist=-
+12:11:50.513 EVT cost_total region=MX amount=80 count=2
+12:11:50.535 EVT item_entity_ready uid=i_f4660407 ms=22
+12:11:50.933 EVT perf_frame p95_us=147 max_us=1288 ticks=596
+12:11:52.658 EVT debug_cmd cmd=place arg="grape 0 -3 0"
+12:11:52.659 EVT item_placed uid=i_843c91e2 type=grape x=0.00 z=-3.00 yaw=0.00 source=debug dist=-
+12:11:52.659 EVT cost_total region=MX amount=430 count=3
+12:11:52.669 EVT item_entity_ready uid=i_843c91e2 ms=11
+12:11:54.807 EVT debug_cmd cmd=place arg="corn 4 -3 0"
+12:11:54.808 EVT item_placed uid=i_ccc5eb33 type=corn x=4.00 z=-3.00 yaw=0.00 source=debug dist=-
+12:11:54.808 EVT cost_total region=MX amount=490 count=4
+12:11:54.824 EVT item_entity_ready uid=i_ccc5eb33 ms=16
+12:11:56.937 EVT debug_cmd cmd=place arg="pumpkin 8 -3 0"
+12:11:56.937 EVT item_placed uid=i_e66f84a6 type=pumpkin x=8.00 z=-3.00 yaw=0.00 source=debug dist=-
+12:11:56.937 EVT cost_total region=MX amount=545 count=5
+12:11:56.957 EVT item_entity_ready uid=i_e66f84a6 ms=20
+12:11:59.097 EVT debug_cmd cmd=place arg="herbspiral -8 -7 0"
+12:11:59.098 EVT item_placed uid=i_dc3baab5 type=herbspiral x=-8.00 z=-7.00 yaw=0.00 source=debug dist=-
+12:11:59.098 EVT cost_total region=MX amount=725 count=6
+12:11:59.117 EVT item_entity_ready uid=i_dc3baab5 ms=20
+12:12:00.933 EVT perf_frame p95_us=167 max_us=1971 ticks=600
+12:12:01.242 EVT debug_cmd cmd=place arg="fruittree -4 -7 0"
+12:12:01.242 EVT item_placed uid=i_a1b85433 type=fruittree x=-4.00 z=-7.00 yaw=0.00 source=debug dist=-
+12:12:01.242 EVT cost_total region=MX amount=1175 count=7
+12:12:01.247 EVT item_entity_ready uid=i_a1b85433 ms=6
+12:12:03.396 EVT debug_cmd cmd=place arg="berry 0 -7 0"
+12:12:03.396 EVT item_placed uid=i_f6076d0f type=berry x=0.00 z=-7.00 yaw=0.00 source=debug dist=-
+12:12:03.396 EVT cost_total region=MX amount=1425 count=8
+12:12:03.415 EVT item_entity_ready uid=i_f6076d0f ms=18
+12:12:05.577 EVT debug_cmd cmd=place arg="compost 4 -7 0"
+12:12:05.578 EVT item_placed uid=i_0bf8899a type=compost x=4.00 z=-7.00 yaw=0.00 source=debug dist=-
+12:12:05.579 EVT cost_total region=MX amount=2625 count=9
+12:12:05.622 EVT item_entity_ready uid=i_0bf8899a ms=43
+12:12:08.110 EVT debug_cmd cmd=place arg="coop 8 -7 0"
+12:12:08.111 EVT item_placed uid=i_dcafc80f type=coop x=8.00 z=-7.00 yaw=0.00 source=debug dist=-
+12:12:08.112 EVT cost_total region=MX amount=5425 count=10
+12:12:08.176 EVT item_entity_ready uid=i_dcafc80f ms=64
+12:12:10.746 EVT debug_cmd cmd=place arg="bed -8 -11 0"
+12:12:10.747 EVT item_placed uid=i_547030b5 type=bed x=-8.00 z=-11.00 yaw=0.00 source=debug dist=-
+12:12:10.747 EVT cost_total region=MX amount=6525 count=11
+12:12:10.755 EVT item_entity_ready uid=i_547030b5 ms=9
+12:12:10.934 EVT perf_frame p95_us=475 max_us=1249 ticks=594
+12:12:13.288 EVT debug_cmd cmd=place arg="greenhouse -4 -11 0"
+12:12:13.289 EVT item_placed uid=i_94e14728 type=greenhouse x=-4.00 z=-11.00 yaw=0.00 source=debug dist=-
+12:12:13.289 EVT cost_total region=MX amount=10025 count=12
+12:12:13.332 EVT item_entity_ready uid=i_94e14728 ms=43
+12:12:15.814 EVT debug_cmd cmd=place arg="shed 0 -11 0"
+12:12:15.816 EVT item_placed uid=i_6cd894fe type=shed x=0.00 z=-11.00 yaw=0.00 source=debug dist=-
+12:12:15.817 EVT cost_total region=MX amount=22025 count=13
+12:12:15.884 EVT item_entity_ready uid=i_6cd894fe ms=68
+12:12:18.387 EVT debug_cmd cmd=place arg="barrel 4 -11 0"
+12:12:18.387 EVT item_placed uid=i_e9f85d4f type=barrel x=4.00 z=-11.00 yaw=0.00 source=debug dist=-
+12:12:18.388 EVT cost_total region=MX amount=23425 count=14
+12:12:18.426 EVT item_entity_ready uid=i_e9f85d4f ms=38
+12:12:20.954 EVT perf_frame p95_us=610 max_us=6216 ticks=595
+12:12:20.992 EVT debug_cmd cmd=place arg="beehive 8 -11 0"
+12:12:20.993 EVT item_placed uid=i_b4981ace type=beehive x=8.00 z=-11.00 yaw=0.00 source=debug dist=-
+12:12:20.994 EVT cost_total region=MX amount=25625 count=15
+12:12:21.051 EVT item_entity_ready uid=i_b4981ace ms=57
+12:12:23.682 EVT debug_cmd cmd=place arg="fence -8 -15 0"
+12:12:23.685 EVT item_placed uid=i_49efdd6c type=fence x=-8.00 z=-15.00 yaw=0.00 source=debug dist=-
+12:12:23.686 EVT cost_total region=MX amount=26225 count=16
+12:12:23.813 EVT item_entity_ready uid=i_49efdd6c ms=128
+12:12:26.189 EVT debug_cmd cmd=place arg="tank -4 -15 0"
+12:12:26.190 EVT item_placed uid=i_3c08ff27 type=tank x=-4.00 z=-15.00 yaw=0.00 source=debug dist=-
+12:12:26.190 EVT cost_total region=MX amount=28825 count=17
+12:12:26.954 EVT item_entity_ready uid=i_3c08ff27 ms=764
+12:12:30.605 EVT debug_cmd cmd=place arg="solar 0 -15 0"
+12:12:30.605 EVT item_placed uid=i_bbc3f10b type=solar x=0.00 z=-15.00 yaw=0.00 source=debug dist=-
+12:12:30.606 EVT cost_total region=MX amount=33025 count=18
+12:12:30.962 EVT item_entity_ready uid=i_bbc3f10b ms=356
+12:12:31.920 EVT perf_frame p95_us=903 max_us=2843 ticks=181
+12:12:32.922 EVT debug_cmd cmd=place arg="path 4 -15 0"
+12:12:32.923 EVT item_placed uid=i_1ecf2ae4 type=path x=4.00 z=-15.00 yaw=0.00 source=debug dist=-
+12:12:32.924 EVT cost_total region=MX amount=33205 count=19
+12:12:32.951 EVT item_entity_ready uid=i_1ecf2ae4 ms=28
+12:12:35.321 EVT debug_cmd cmd=place arg="hutch 8 -15 0"
+12:12:35.322 EVT item_placed uid=i_beff054e type=hutch x=8.00 z=-15.00 yaw=0.00 source=debug dist=-
+12:12:35.322 EVT cost_total region=MX amount=35605 count=20
+12:12:35.974 EVT item_entity_ready uid=i_beff054e ms=652
+12:12:37.777 EVT debug_cmd cmd=hmd_jump arg="0 2 270"
+12:12:39.918 EVT dock_moved reason=follow
+12:12:41.927 EVT perf_frame p95_us=1602 max_us=1602 ticks=10
+12:12:52.918 EVT perf_frame p95_us=2316 max_us=2316 ticks=11

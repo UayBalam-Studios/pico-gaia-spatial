@@ -25,7 +25,9 @@ import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
+import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.debug.probes.AnchorProbe
 import com.uaybalam.gaia.debug.probes.BlendProbe
 import com.uaybalam.gaia.debug.probes.DockProbe
@@ -50,6 +52,7 @@ import com.uaybalam.gaia.platform.AppContainer
 import com.uaybalam.gaia.platform.DebugCommand
 import com.uaybalam.gaia.platform.DebugHooks
 import com.uaybalam.gaia.ui.theme.GaiaButtons
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -70,7 +73,10 @@ class DebugHooksImpl : DebugHooks {
     private lateinit var platformProbes: PlatformProbes
     private lateinit var frameProbe: FrameProbe
 
+    private lateinit var planCommands: DebugPlanCommands
     private val fakeHmd = FakeHmdPoseSource()
+    private val fakeLinks = FakeLinkOpener(fail = false)
+    private val failingLinks = FakeLinkOpener(fail = true)
     private val headless = HeadlessGardenHost { container.frameDriver }
     private var scene: GardenAssembler? = null
     private var previewOn by mutableStateOf(false)
@@ -93,6 +99,7 @@ class DebugHooksImpl : DebugHooks {
         stageProbe = StageProbe(session, context, container::selectedHost, scope)
         platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, scope)
         frameProbe = FrameProbe { lightProbe.cubeEntity }
+        planCommands = DebugPlanCommands(container, settings)
         container.frameDriver.add(frameProbe)
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build())
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().penaltyLog().build())
@@ -103,7 +110,16 @@ class DebugHooksImpl : DebugHooks {
 
     override fun hmdPoseSource(): HmdPoseSource? = if (settings.fakeHmd) fakeHmd else null
 
-    override fun gestureSink(): GestureSink = sink
+    override fun linkOpener(): LinkOpener? =
+        when (settings.linkOpener) {
+            OPENER_FAKE -> fakeLinks
+            OPENER_FAIL -> failingLinks
+            else -> null
+        }
+
+    override fun gestureSink(): GestureSink? = if (settings.probeContent) sink else null
+
+    override val hasProbes = true
 
     override fun frameObserver(): FrameDriver.Observer = frames
 
@@ -197,6 +213,7 @@ class DebugHooksImpl : DebugHooks {
             }
             "hmd_pose" -> parsePose(arg)?.let { (x, z, heading) -> fakeHmd.moveTo(x, z, heading) }
             "hmd_jump" -> parsePose(arg)?.let { (x, z, heading) -> fakeHmd.jumpTo(x, z, heading) }
+            "hmd_eye" -> arg?.toDoubleOrNull()?.let { fakeHmd.eyeM = it }
             "go_garden" -> session.goToGarden(OpenSource.DEBUG)
             "garden_open" -> session.openGarden(OpenSource.DEBUG)
             "garden_close" -> session.leaveGarden(CloseReason.DEBUG)
@@ -233,6 +250,7 @@ class DebugHooksImpl : DebugHooks {
             "probe_result" -> recordResult(arg)
             "frame_probe" -> frameProbe.on = arg == "on"
             "dump_state" -> dumpState()
+            else -> planCommands.handle(command.cmd, arg)
         }
     }
 
@@ -258,15 +276,31 @@ class DebugHooksImpl : DebugHooks {
     private fun dumpState() {
         val session = container.gardenSession
         val state = session.state.value
+        val plan = container.planSession.state.value
+        val mode = plan.editor.mode
+        val transform = state.align.transform
         GaiaLog.evt(
             "state",
             "stage_open" to state.stageOpen,
             "host" to state.hostKind,
-            "align" to "none",
+            "align" to state.align.step.javaClass.simpleName,
             "ground_y" to state.groundOffsetM,
             "hmd" to state.hmdKind,
             "dock_pinned" to state.dockPinned,
             "probe_yaw" to frameProbe.yawDeg,
+            "mode" to mode.name,
+            "selected" to plan.editor.selectedUid,
+            "armed" to (mode as? EditorMode.Armed)?.typeId,
+            "keep" to plan.editor.keepPlacing,
+            "items" to plan.plan.items.size,
+            "items_xz" to plan.plan.items.joinToString(",") { "${it.uid}:${fmt(it.x)}:${fmt(it.z)}" },
+            "region" to plan.plan.region,
+            "units" to plan.plan.units,
+            "psi" to transform?.psiDeg,
+            "tx" to transform?.tx,
+            "tz" to transform?.tz,
+            "markers" to plan.plan.site.markers.joinToString(",") { "${it.id}:${fmt(it.x)}:${fmt(it.z)}" },
+            "faded" to state.faded.size,
             "head_x" to session.hmd.x,
             "head_y" to session.hmd.y,
             "head_z" to session.hmd.z,
@@ -274,6 +308,8 @@ class DebugHooksImpl : DebugHooks {
             "head_valid" to session.hmd.valid,
         )
     }
+
+    private fun fmt(value: Double): String = String.format(Locale.US, "%.2f", value)
 
     private fun parsePose(arg: String?): Triple<Double, Double, Double>? {
         val values = arg?.trim()?.split(WHITESPACE)?.mapNotNull(String::toDoubleOrNull) ?: return null
@@ -308,11 +344,15 @@ class DebugHooksImpl : DebugHooks {
 
     private companion object {
         val WHITESPACE = Regex("\\s+")
+        const val OPENER_FAKE = "fake"
+        const val OPENER_FAIL = "fail"
         const val POSE_VALUES = 3
         const val DOCK_BAR_M = 0.10
         const val DOCK_BAR_HEIGHT = 6
         val PROBE_BUTTONS =
             listOf(
+                Triple("Discs and cube on", "probe_content", "on"),
+                Triple("Discs and cube off", "probe_content", "off"),
                 Triple("Stage", "probe_stage", null),
                 Triple("Dock bars", "probe_dock", null),
                 Triple("Light", "probe_light", null),

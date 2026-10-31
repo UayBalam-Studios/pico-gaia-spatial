@@ -3,6 +3,7 @@ package com.uaybalam.gaia.platform
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
+import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenAssembler
@@ -24,8 +25,11 @@ interface DebugHooks {
     /** The fake pose while DBG `hmd fake` is on; null = HMD tracking. */
     fun hmdPoseSource(): HmdPoseSource?
 
-    /** Probe code that receives the garden's raw gestures. */
-    fun gestureSink(): GestureSink
+    /** The fake or failing opener while DBG `link_opener` picked one; null = the browser. */
+    fun linkOpener(): LinkOpener?
+
+    /** The probes while their content is on: they take the garden's gestures. Null otherwise. */
+    fun gestureSink(): GestureSink?
 
     /** Measures FrameDriver (`perf_frame`); null in release builds. */
     fun frameObserver(): FrameDriver.Observer?
@@ -35,6 +39,9 @@ interface DebugHooks {
 
     /** The garden's entity tree is about to be destroyed. Main thread. */
     fun onGardenDisposed()
+
+    /** Whether the dock shows the debug Probes tool. */
+    val hasProbes: Boolean
 
     /** The dock's Probes panel; nothing in release builds. */
     @Composable

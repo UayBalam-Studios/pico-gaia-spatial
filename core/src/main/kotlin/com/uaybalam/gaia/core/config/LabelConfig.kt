@@ -13,4 +13,8 @@ object LabelConfig {
     const val ITEM_LABEL_UP_M = 0.30
     const val TALL_LABEL_GAP_M = 0.10
     const val ATLAS_PX = 1024
+    const val CELL_HEIGHT_PX = 64
+    const val CELL_PAD_PX = 12
+    const val TEXT_PX = 40
+    const val PLATE_ALPHA = 0.55f
 }

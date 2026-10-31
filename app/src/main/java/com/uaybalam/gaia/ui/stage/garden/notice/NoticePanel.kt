@@ -47,10 +47,17 @@ fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** The text of each notice this phase can raise. */
+/** The text of each notice (UI-22). */
 fun noticeText(key: NoticeKey): Int =
     when (key) {
+        NoticeKey.TOO_FAR -> R.string.notice_too_far
+        NoticeKey.WALK_CLOSER -> R.string.notice_walk_closer
         NoticeKey.TRACKING -> R.string.notice_tracking
+        NoticeKey.LIMIT -> R.string.notice_limit
+        NoticeKey.MARKERS_CLOSE -> R.string.notice_markers_close
+        NoticeKey.MARKERS_FAR -> R.string.notice_markers_far
+        NoticeKey.MARKERS_SHORT -> R.string.notice_markers_short
+        NoticeKey.MAX_ITEMS -> R.string.notice_max_items
         NoticeKey.HEAD_TRACKING -> R.string.notice_head_tracking
         NoticeKey.CONTROLLER -> R.string.notice_controller
         NoticeKey.DOCK_UNPINNED -> R.string.notice_dock_unpinned

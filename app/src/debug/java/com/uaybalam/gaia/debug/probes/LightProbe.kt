@@ -148,7 +148,8 @@ class LightProbe(private val session: GardenSession, private val scope: Coroutin
     }
 
     private fun remove() {
-        scene?.sunLight?.enabled = false
+        // The garden's items may need the light, so it goes back to how the garden had it.
+        scene?.let { it.sunLight.enabled = it.lightOn }
         cube?.destroy()
         cube = null
         plate?.destroy()

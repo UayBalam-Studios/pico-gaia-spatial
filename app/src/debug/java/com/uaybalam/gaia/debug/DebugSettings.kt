@@ -16,8 +16,13 @@ class DebugSettings(context: Context) {
         set(value) = prefs.edit { putString(HMD, if (value) FAKE else PROVIDER) }
 
     var probeContent: Boolean
-        get() = prefs.getBoolean(PROBE_CONTENT, true)
+        get() = prefs.getBoolean(PROBE_CONTENT, false)
         set(value) = prefs.edit { putBoolean(PROBE_CONTENT, value) }
+
+    /** DBG `link_opener`: real, fake or fail. */
+    var linkOpener: String
+        get() = prefs.getString(LINK_OPENER, REAL) ?: REAL
+        set(value) = prefs.edit { putString(LINK_OPENER, value) }
 
     var probeAnchorId: String?
         get() = prefs.getString(PROBE_ANCHOR, null)
@@ -34,6 +39,8 @@ class DebugSettings(context: Context) {
         const val FAKE = "fake"
         const val PROVIDER = "provider"
         const val PROBE_CONTENT = "probe_content"
+        const val LINK_OPENER = "link_opener"
+        const val REAL = "real"
         const val PROBE_ANCHOR = "probe_anchor"
         const val RESULT_PREFIX = "probe_result_"
     }

@@ -6,17 +6,34 @@ import com.pico.spatial.core.ecs.ViewCoordinateSpace
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.foundation.gesture.SpatialDragValue
 import com.pico.spatial.ui.foundation.gesture.SpatialTapValue
+import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Vec3
+
+/** What a pinch landed on (SP-06). */
+sealed interface TapTarget {
+    data object Ground : TapTarget
+
+    data class Item(val uid: String) : TapTarget
+
+    data class Marker(val id: MarkerId) : TapTarget
+}
 
 /**
  * One pinch in the garden. [pxX], [pxY], [pxZ] are the SDK's raw position: pixels in the SpatialView's local view space
  * (the API reference; +y down). [stage] is that point converted with `convertPosition(…, ViewCoordinateSpace.Local,
  * localSpatialCoordinateSpace)`, in Stage meters, or the synthetic hit of a debug command. Null when there's no
- * conversion. [target] is the entity under the pinch.
+ * conversion. [entity] is what the SDK says is under the pinch, and [target] what that means to Gaia.
  */
-class TapSample(val pxX: Float, val pxY: Float, val pxZ: Float, val stage: Vec3?, val target: Entity?)
+class TapSample(
+    val pxX: Float,
+    val pxY: Float,
+    val pxZ: Float,
+    val stage: Vec3?,
+    val entity: Entity?,
+    val target: TapTarget,
+)
 
-/** One drag event: the per-event delta in raw pixels and in meters (+y up), and what's being dragged. */
+/** One drag event: the per-event delta in raw pixels and in meters (+y up), what's being dragged, and its item if any. */
 class DragSample(
     val pxX: Float,
     val pxY: Float,
@@ -24,10 +41,11 @@ class DragSample(
     val dxM: Double,
     val dyM: Double,
     val dzM: Double,
-    val target: Entity?,
+    val entity: Entity?,
+    val itemUid: String?,
 )
 
-/** Receives the garden's raw gestures: the probes in Phase 1, `GardenViewModel` from Phase 2. Main thread. */
+/** Receives the garden's raw gestures: `GardenSession`, or the probes while their content is on. Main thread. */
 interface GestureSink {
     fun onTap(sample: TapSample)
 
@@ -36,25 +54,17 @@ interface GestureSink {
     fun onDrag(sample: DragSample)
 
     fun onDragEnd(cancelled: Boolean)
-
-    object None : GestureSink {
-        override fun onTap(sample: TapSample) = Unit
-
-        override fun onDragStart() = Unit
-
-        override fun onDrag(sample: DragSample) = Unit
-
-        override fun onDragEnd(cancelled: Boolean) = Unit
-    }
 }
 
 /**
  * Converts GardenStage's spatial tap and drag callbacks (SP-06) into [GestureSink] calls. App-scoped, so DBG commands
- * reach the same path on the headless host. [pxToMeters] comes from the Stage's density and length converter.
+ * reach the same path on the headless host. [pxToMeters] comes from the Stage's density and length converter, and
+ * [resolve] from the assemblers that know which entity is which.
  */
 class GardenGestures(private val sink: () -> GestureSink) {
     var content: SpatialViewContent? = null
     var pxToMeters: (Float) -> Double = { 0.0 }
+    var resolve: (Entity) -> TapTarget = { TapTarget.Ground }
 
     fun onTap(value: SpatialTapValue) {
         val p = value.position
@@ -65,20 +75,35 @@ class GardenGestures(private val sink: () -> GestureSink) {
                 }.getOrNull()
             }
         val hit = stage?.let { Vec3(it.x.toDouble(), it.y.toDouble(), it.z.toDouble()) }
-        sink().onTap(TapSample(p.x, p.y, p.z, hit, value.targetEntity))
+        val entity = value.targetEntity
+        sink().onTap(TapSample(p.x, p.y, p.z, hit, entity, entity?.let(resolve) ?: TapTarget.Ground))
     }
 
     /** A hit at a Stage point through the same path as a real tap, for debug commands. */
     fun onSyntheticHit(x: Double, y: Double, z: Double) {
-        sink().onTap(TapSample(0f, 0f, 0f, Vec3(x, y, z), null))
+        sink().onTap(TapSample(0f, 0f, 0f, Vec3(x, y, z), null, TapTarget.Ground))
+    }
+
+    /** A pinch on an item through the same path as a real tap, for debug commands. */
+    fun onSyntheticItemTap(uid: String) {
+        sink().onTap(TapSample(0f, 0f, 0f, null, null, TapTarget.Item(uid)))
+    }
+
+    /** One complete drag by a Stage translation through the same path as a real drag, for debug commands. */
+    fun onSyntheticDrag(uid: String, dx: Double, dz: Double) {
+        sink().onDragStart()
+        sink().onDrag(DragSample(0f, 0f, 0f, dx, 0.0, dz, null, uid))
+        sink().onDragEnd(false)
     }
 
     fun onDragStart() = sink().onDragStart()
 
     fun onDrag(value: SpatialDragValue) {
         val d = value.dragAmount
+        val entity = value.targetEntity
+        val uid = (entity?.let(resolve) as? TapTarget.Item)?.uid
         // View space is +y down; Stage space is +y up.
-        sink().onDrag(DragSample(d.x, d.y, d.z, pxToMeters(d.x), -pxToMeters(d.y), pxToMeters(d.z), value.targetEntity))
+        sink().onDrag(DragSample(d.x, d.y, d.z, pxToMeters(d.x), -pxToMeters(d.y), pxToMeters(d.z), entity, uid))
     }
 
     fun onDragEnd(cancelled: Boolean) = sink().onDragEnd(cancelled)

@@ -64,7 +64,7 @@ class DragProbe(private val session: GardenSession) {
 
     fun onDrag(sample: DragSample) {
         val entity = cube ?: return
-        if (sample.target != entity) return
+        if (sample.entity != entity) return
         if (!dragging) {
             dragging = true
             log("start", sample)

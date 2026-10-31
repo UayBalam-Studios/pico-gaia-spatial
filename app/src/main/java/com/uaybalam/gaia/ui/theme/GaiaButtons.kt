@@ -7,6 +7,8 @@ import com.pico.spatial.ui.design.ButtonColors
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.IconButtonDefaults
 import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.SwitchColors
+import com.pico.spatial.ui.design.SwitchDefaults
 import com.uaybalam.gaia.config.VisualConfig
 
 /** Button colors and shape from the mockups (UI-23). */
@@ -27,6 +29,31 @@ object GaiaButtons {
             containerColor = PicoTheme.colorScheme.fillSecondary,
             contentColor = PicoTheme.colorScheme.labelPrimary,
         )
+
+    /** The dock's full-width rows: white 10%. */
+    @Composable
+    fun row(): ButtonColors =
+        ButtonDefaults.buttonColors(
+            containerColor = VisualConfig.buyRowFill,
+            contentColor = PicoTheme.colorScheme.labelPrimary,
+        )
+
+    /** The dock's Delete: its error tint (UI-23). */
+    @Composable
+    fun dangerIcon(): ButtonColors =
+        IconButtonDefaults.iconButtonColors(containerColor = VisualConfig.deleteFill, contentColor = VisualConfig.deleteIcon)
+
+    /** The nudge pad's arrows: white 10%. */
+    @Composable
+    fun nudgeIcon(): ButtonColors =
+        IconButtonDefaults.iconButtonColors(
+            containerColor = VisualConfig.nudgeFill,
+            contentColor = PicoTheme.colorScheme.labelPrimary,
+        )
+
+    /** Switches are green when on (UI-23). */
+    @Composable
+    fun switchColors(): SwitchColors = SwitchDefaults.switchColors(checkedTrackColor = VisualConfig.switchOn)
 
     /** A round IconButton on white 8%, or white 22% when it's on. */
     @Composable

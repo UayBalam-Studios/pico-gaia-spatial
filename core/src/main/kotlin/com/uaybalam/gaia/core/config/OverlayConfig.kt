@@ -45,11 +45,29 @@ object OverlayConfig {
     const val PIN_LABEL_UP_M = 1.35
 
     const val MARKER_DISC_M = 0.25
+    const val MARKER_DISC_SEGMENTS = 32
+    const val MARKER_LIFT_M = 0.004
     const val MARKER_POLE_W_M = 0.03
     const val MARKER_POLE_H_M = 1.20
     const val MARKER_LABEL_UP_M = 1.35
 
     const val GUIDE_DISC_M = 0.15
+    const val GUIDE_LIFT_M = 0.004
+    const val GUIDE_LINE_WIDTH_M = 0.06
+    const val GUIDE_LABEL_UP_M = 0.40
+    const val GUIDE_REFRESH_HZ = 10
+    const val GUIDE_REFRESH_MOVE_M = 0.05
+    const val LIVE_LENGTH_ROUND_M = 0.1
+    const val LIVE_LABEL_HZ = 2
+    const val FLAG_THICK_M = 0.01
+    const val MOVING_PULSE_HZ = 1.0
+    const val MOVING_PULSE_MIN = 0.40
+    const val RING_PULSE_RAD_S = 3.0
+    const val RING_PULSE_MEAN = 0.86
+    const val RING_PULSE_SWING = 0.14
+    const val FADE_OPACITY = 0.50f
+    const val FADE_OUTLINE_OPACITY = 0.40f
+    const val SEGMENTS_GUIDE_DISC = 32
     const val POST_COLLIDER_M = 0.25
     const val MAX_Y_M = 2.5
 }

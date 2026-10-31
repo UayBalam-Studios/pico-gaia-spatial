@@ -1,0 +1,5 @@
+# Launch: catalog_loaded count=20
+12:09:34.919 EVT app_started
+12:09:34.945 EVT catalog_loaded count=20 ms=13
+12:09:35.245 EVT lifecycle container=planner state=foreground
+12:09:35.343 EVT launch_window_shown elapsed_ms=522

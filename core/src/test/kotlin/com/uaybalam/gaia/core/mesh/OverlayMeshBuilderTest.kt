@@ -1,5 +1,7 @@
 package com.uaybalam.gaia.core.mesh
 
+import com.uaybalam.gaia.core.geom.Obb
+import com.uaybalam.gaia.core.geom.Vec2
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -88,6 +90,59 @@ class OverlayMeshBuilderTest {
         val vx = p(2, 0) - p(0, 0)
         val vz = p(2, 2) - p(0, 2)
         return uz * vx - ux * vz
+    }
+
+    @Test
+    fun theAlignedGridSitsOnWholeSteps() {
+        val grid = OverlayMeshBuilder.alignedGrid(0.13, -0.2, 1.0, 0.25, 0.01, 0.0)
+        // x lines from −0.75 to 1.00 (8), z lines from −1.00 to 0.75 (8).
+        assertEquals(16 * 2, grid.triangleCount)
+        val xs = grid.positions.filterIndexed { i, _ -> i % 3 == 0 }
+        assertTrue(xs.any { kotlin.math.abs(it - (-0.75f + 0.005f)) < DELTA })
+        assertTrue(xs.any { kotlin.math.abs(it - (1.00f + 0.005f)) < DELTA })
+    }
+
+    @Test
+    fun theRingHasItsRadii() {
+        val ring = OverlayMeshBuilder.ring(1.0, 2.0, 1.0, 0.8, 48, 0.006)
+        assertEquals(96, ring.triangleCount)
+        val xs = ring.positions.filterIndexed { i, _ -> i % 3 == 0 }
+        assertEquals(2f, xs.max(), DELTA)
+        assertEquals(0f, xs.min(), DELTA)
+        assertAllFacingUp(ring)
+    }
+
+    @Test
+    fun theOutlineFollowsTheFootprint() {
+        val outline = OverlayMeshBuilder.outline(Obb(Vec2.ZERO, 0.95, 0.55, 90.0), 0.03, 0.005)
+        assertEquals(8, outline.triangleCount)
+        val xs = outline.positions.filterIndexed { i, _ -> i % 3 == 0 }
+        val zs = outline.positions.filterIndexed { i, _ -> i % 3 == 2 }
+        assertEquals(0.565f, xs.max(), DELTA)
+        assertEquals(0.965f, zs.max(), DELTA)
+        assertAllFacingUp(outline)
+    }
+
+    @Test
+    fun footprintsAreTwoTrianglesEach() {
+        val mesh = OverlayMeshBuilder.footprints(listOf(Obb(Vec2.ZERO, 1.0, 1.0, 0.0), Obb(Vec2(5.0, 0.0), 1.0, 1.0, 30.0)), 0.003)
+        assertEquals(4, mesh.triangleCount)
+        assertAllFacingUp(mesh)
+    }
+
+    /** Each triangle's normal, from its winding, points up: counterclockwise seen from above. */
+    private fun assertAllFacingUp(mesh: MeshData) {
+        for (t in 0 until mesh.triangleCount) {
+            val a = mesh.indices[t * 3]
+            val b = mesh.indices[t * 3 + 1]
+            val c = mesh.indices[t * 3 + 2]
+            val p = mesh.positions
+            val ux = p[b * 3] - p[a * 3]
+            val uz = p[b * 3 + 2] - p[a * 3 + 2]
+            val vx = p[c * 3] - p[a * 3]
+            val vz = p[c * 3 + 2] - p[a * 3 + 2]
+            assertTrue("triangle $t", uz * vx - ux * vz > 0f)
+        }
     }
 
     private companion object {

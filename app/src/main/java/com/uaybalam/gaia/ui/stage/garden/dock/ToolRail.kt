@@ -1,6 +1,7 @@
 package com.uaybalam.gaia.ui.stage.garden.dock
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -9,39 +10,61 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The dock's tool rail (UI-15). A tool whose phase hasn't arrived isn't shown, so Phase 1 has Site, always active. */
+/** The dock's tool rail (UI-15). A tool whose phase hasn't arrived isn't shown; debug builds add Probes. */
 @Composable
-fun ToolRail(modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.Start) {
-        Column(
-            modifier =
-                Modifier.size(UiConfig.DOCK_RAIL_BUTTON_WIDTH, UiConfig.DOCK_BUTTON_DP)
-                    .clip(RoundedCornerShape(UiConfig.DOCK_RAIL_CORNER))
-                    .background(VisualConfig.selectedButton),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_gaia_site),
-                contentDescription = null,
-                tint = PicoTheme.colorScheme.labelPrimary,
-                modifier = Modifier.size(UiConfig.DOCK_RAIL_ICON),
-            )
-            Text(
-                text = stringResource(R.string.tool_site),
-                color = PicoTheme.colorScheme.labelPrimary,
-                style = GaiaType.caption,
-            )
+fun ToolRail(active: DockTool, hasProbes: Boolean, onTool: (DockTool) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_RAIL_GAP),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        RailButton(R.drawable.ic_gaia_add, R.string.tool_add, active == DockTool.ADD) { onTool(DockTool.ADD) }
+        RailButton(R.drawable.ic_gaia_select, R.string.tool_select, active == DockTool.SELECT) { onTool(DockTool.SELECT) }
+        RailButton(R.drawable.ic_gaia_site, R.string.tool_site, active == DockTool.SITE) { onTool(DockTool.SITE) }
+        if (hasProbes) {
+            RailButton(R.drawable.ic_gaia_sun, R.string.tool_probes, active == DockTool.PROBES) { onTool(DockTool.PROBES) }
         }
+    }
+}
+
+@Composable
+private fun RailButton(icon: Int, caption: Int, active: Boolean, onClick: () -> Unit) {
+    Column(
+        modifier =
+            Modifier.size(UiConfig.DOCK_RAIL_BUTTON_WIDTH, UiConfig.DOCK_BUTTON_DP)
+                .clip(RoundedCornerShape(UiConfig.DOCK_RAIL_CORNER))
+                .spatialHoverEffect()
+                .clickable(onClick = onClick)
+                .background(if (active) VisualConfig.selectedButton else Color.Transparent),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = PicoTheme.colorScheme.labelPrimary,
+            modifier = Modifier.size(UiConfig.DOCK_RAIL_ICON),
+        )
+        Text(
+            text = stringResource(caption),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.caption,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }

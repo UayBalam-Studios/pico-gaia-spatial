@@ -1,0 +1,6 @@
+# select 1, link 1 with the fake opener
+12:10:14.977 EVT debug_cmd cmd=select arg=1
+12:10:14.977 EVT item_selected uid=i_fa939d22 type=bed
+12:10:15.346 EVT debug_cmd cmd=link arg=1
+12:10:15.347 EVT link_captured url=https://www.amazon.com.mx/s?k=cama+de+cultivo+elevada
+12:10:15.347 EVT amazon_link_opened type=bed idx=1 region=MX ok=true handler=fake reason=-

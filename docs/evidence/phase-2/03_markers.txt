@@ -1,0 +1,22 @@
+# The new-marker checks, the labels and the rebase
+12:09:41.877 EVT debug_cmd cmd=ground_tap arg="0 -1"
+12:09:41.878 EVT align_step step=PINCH_B purpose=NEW_MARKERS
+12:09:42.626 EVT debug_cmd cmd=hmd_pose arg="0 -1.5 270"
+12:09:43.700 EVT fake_pose_reached x=0.00 z=-1.50 heading=270.00
+12:09:44.716 EVT dock_moved reason=follow
+12:09:45.093 EVT debug_cmd cmd=ground_tap arg="0 -2.5"
+12:09:45.094 EVT notice key=markers_close
+12:09:45.827 EVT debug_cmd cmd=ground_tap arg="0 -4"
+12:09:45.827 EVT notice key=walk_closer
+12:09:46.572 EVT debug_cmd cmd=hmd_pose arg="5 -0.5 270"
+12:09:50.218 EVT fake_pose_reached x=5.00 z=-0.50 heading=270.00
+12:09:50.844 EVT debug_cmd cmd=ground_tap arg="6 -1"
+12:09:50.844 EVT align_step step=LABELS purpose=A
+12:09:50.844 EVT notice key=markers_short
+12:09:51.233 EVT dock_moved reason=follow
+12:09:51.576 EVT debug_cmd cmd=marker_label arg="A Gate post"
+12:09:51.576 EVT align_step step=LABELS purpose=B
+12:09:51.937 EVT debug_cmd cmd=marker_label arg="B Shed corner"
+12:09:51.938 EVT align_done source=START psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+12:09:51.938 EVT align_step step=ALIGNED purpose=-
+12:09:51.938 EVT markers_set dist=6.00

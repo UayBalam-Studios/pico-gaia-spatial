@@ -20,6 +20,7 @@ object DockConfig {
     const val GLIDE_MS = 400L
     const val MINIMAP_RADIUS_M = 15.0
     const val MINIMAP_HZ = 5
+    const val MINIMAP_MARGIN_DP = 8.0
 
     const val NOTICE_W_M = 0.40
     const val NOTICE_H_M = 0.08
