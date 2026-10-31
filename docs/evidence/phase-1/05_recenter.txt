@@ -1,0 +1,4 @@
+10-30 23:39:11.632  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_jump arg="11 0 300"
+10-30 23:39:11.668  4859  4859 I Gaia    : EVT recenter_detected dpos=1.00 dyaw=30.00
+10-30 23:39:12.127  4859  4859 I Gaia    : EVT perf_frame p95_us=625 max_us=1970 ticks=240
+10-30 23:39:12.836  4859  4859 I Gaia    : EVT dock_moved reason=follow

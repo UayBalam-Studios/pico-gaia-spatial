@@ -1,0 +1,8 @@
+10-31 00:01:37.835 11321 11321 I Gaia    : EVT stage_opened style=mixed ms=329
+10-31 00:01:37.848 11321 11321 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-31 00:01:37.848 11321 11321 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-31 00:01:44.379 11321 11321 I Gaia    : EVT state stage_open=true host=stage align=none ground_y=0.00 hmd=provider dock_pinned=false probe_yaw=0.00 head_x=0.00 head_y=1.65 head_z=-0.26 heading=270.00 head_valid=true
+10-31 00:01:44.712 11321 11321 I Gaia    : EVT probe_stage ok=true style=mixed space=FULL_SPACE host=stage
+10-31 00:01:44.712 11321 11321 I Gaia    : EVT probe_hmd ok=true source=provider
+10-31 00:01:44.713 11321 11321 I Gaia    : EVT probe_origin x=0.00 y=1.65 z=-0.26 fwd_x=0.00 fwd_z=-1.00 valid=true
+10-31 00:01:44.713 11321 11321 I Gaia    : EVT probe_limb mode=Visible

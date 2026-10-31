@@ -1,0 +1,14 @@
+10-30 23:38:46.154  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd arg=fake
+10-30 23:38:46.158  4859  4859 I Gaia    : EVT hmd_pose_source source=fake ok=true
+10-30 23:38:46.509  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+10-30 23:38:46.543  4859  4859 I Gaia    : EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+10-30 23:38:49.200  4859  4859 I Gaia    : EVT debug_cmd cmd=ground arg=up
+10-30 23:38:49.201  4859  4859 I Gaia    : EVT ground_set y=0.02 source=check
+10-30 23:38:49.534  4859  4859 I Gaia    : EVT debug_cmd cmd=ground arg=up
+10-30 23:38:49.534  4859  4859 I Gaia    : EVT ground_set y=0.04 source=check
+10-30 23:38:49.862  4859  4859 I Gaia    : EVT debug_cmd cmd=ground arg=up
+10-30 23:38:49.863  4859  4859 I Gaia    : EVT ground_set y=0.06 source=check
+10-30 23:38:50.201  4859  4859 I Gaia    : EVT debug_cmd cmd=ground arg=ok
+10-30 23:38:50.530  4859  4859 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+10-30 23:38:50.531  4859  4859 I Gaia    : EVT state stage_open=true host=stage align=none ground_y=0.06 hmd=fake dock_pinned=false probe_yaw=0.00 head_x=0.00 head_y=1.60 head_z=0.00 heading=270.00 he
+10-30 23:38:52.086  4859  4859 I Gaia    : EVT perf_frame p95_us=427 max_us=767 ticks=240

@@ -1,0 +1,26 @@
+10-30 23:41:42.014  6317  6317 I Gaia    : EVT debug_cmd cmd=hmd arg=provider
+10-30 23:41:42.390  6317  6317 I Gaia    : EVT debug_cmd cmd=garden_open arg=-
+10-30 23:41:42.392  6317  6317 I Gaia    : EVT garden_host host=stage
+10-30 23:41:42.393  6317  6317 I Gaia    : EVT garden_open_requested source=debug
+10-30 23:41:42.631  6317  6317 I Gaia    : EVT stage_opened style=mixed ms=237
+10-30 23:41:42.642  6317  6317 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-30 23:41:42.643  6317  6317 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-30 23:41:42.643  6317  6317 I Gaia    : EVT ground_set y=0.00 source=system
+10-30 23:41:42.645  6317  6317 I Gaia    : EVT window_minimized ok=true
+10-30 23:41:42.646  6317  6317 I Gaia    : EVT lifecycle container=garden state=foreground
+10-30 23:41:43.124  6317  6317 I Gaia    : EVT garden_ready ms=731 tris=68 items=0
+10-30 23:41:43.629  6317  6317 I Gaia    : EVT dock_moved reason=start
+10-30 23:41:43.634  6317  6317 I Gaia    : EVT lifecycle container=planner state=background
+10-30 23:41:47.196  6317  6317 I Gaia    : EVT debug_cmd cmd=probe_anchor arg=load
+10-30 23:41:47.232  6317  6317 I Gaia    : EVT probe_anchor op=load ok=true ms=34
+10-30 23:41:50.889  6317  6317 I Gaia    : EVT debug_cmd cmd=probe_anchor arg=remove
+10-30 23:41:50.903  6317  6317 I Gaia    : EVT probe_anchor op=remove ok=true ms=14
+10-30 23:41:52.711  6317  6317 I Gaia    : EVT perf_frame p95_us=783 max_us=5953 ticks=221
+10-30 23:41:53.578  6317  6317 I Gaia    : EVT debug_cmd cmd=probe_anchor arg=load
+10-30 23:41:53.579  6317  6317 I Gaia    : EVT probe_anchor op=load ok=false reason=no_saved_id
+10-30 23:41:56.264  6317  6317 I Gaia    : EVT debug_cmd cmd=garden_close arg=-
+10-30 23:41:56.281  6317  6317 I Gaia    : EVT window_restored ok=true when=before_close
+10-30 23:41:56.303  6317  6317 I Gaia    : EVT lifecycle container=planner state=foreground
+10-30 23:41:56.873  6317  6317 I Gaia    : EVT lifecycle container=garden state=background
+10-30 23:41:56.964  6317  6317 I Gaia    : EVT garden_disposed
+10-30 23:41:56.972  6317  6317 I Gaia    : EVT stage_closed reason=debug

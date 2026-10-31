@@ -1,0 +1,3 @@
+10-31 00:01:07.518 11321 11321 I Gaia    : EVT debug_cmd cmd=probe_preview arg=on
+10-31 00:01:07.775 11321 11321 I Gaia    : EVT probe_preview rendered=true attach=true tap=false drag=false bg=OPAQUE dp_per_m=1250.00
+10-31 00:01:15.572 11321 11321 I Gaia    : EVT debug_cmd cmd=probe_preview arg=off

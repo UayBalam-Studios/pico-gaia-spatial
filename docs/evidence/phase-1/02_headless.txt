@@ -1,0 +1,27 @@
+10-30 23:43:47.607  6889  6889 I Gaia    : EVT debug_cmd cmd=garden_host arg=headless
+10-30 23:43:47.607  6889  6889 I Gaia    : EVT garden_host host=headless pending=true
+10-30 23:43:47.953  6889  6889 I Gaia    : EVT debug_cmd cmd=hmd arg=fake
+10-30 23:43:48.305  6889  6889 I Gaia    : EVT debug_cmd cmd=garden_open arg=-
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT garden_host host=headless
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT garden_open_requested source=debug
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT stage_opened style=mixed ms=0
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT hmd_pose_source source=fake ok=true
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT ground_set y=0.00 source=system
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT window_minimized ok=false
+10-30 23:43:48.306  6889  6889 I Gaia    : EVT garden_ready ms=0 tris=0 items=0
+10-30 23:43:48.334  6889  6889 I Gaia    : EVT dock_moved reason=start
+10-30 23:43:48.335  6889  6889 I Gaia    : EVT perf_frame p95_us=552 max_us=7559 ticks=141
+10-30 23:43:50.987  6889  6889 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+10-30 23:43:51.001  6889  6889 I Gaia    : EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+10-30 23:43:52.671  6889  6889 I Gaia    : EVT debug_cmd cmd=ground arg=up
+10-30 23:43:52.672  6889  6889 I Gaia    : EVT ground_set y=0.02 source=check
+10-30 23:43:53.016  6889  6889 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=2
+10-30 23:43:53.017  6889  6889 I Gaia    : EVT probe_tap disc=2 dist=3.000 err=0.000 hit_x=0.000 hit_z=-3.000 hit_y=0.020 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:43:53.365  6889  6889 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+10-30 23:43:53.366  6889  6889 I Gaia    : EVT state stage_open=true host=headless align=none ground_y=0.02 hmd=fake dock_pinned=false probe_yaw=0.00 head_x=0.00 head_y=1.60 head_z=0.00 heading=270.00
+10-30 23:43:55.060  6889  6889 I Gaia    : EVT debug_cmd cmd=garden_close arg=-
+10-30 23:43:55.061  6889  6889 I Gaia    : EVT window_restored ok=false when=before_close
+10-30 23:43:55.061  6889  6889 I Gaia    : EVT stage_closed reason=debug
+10-30 23:43:57.748  6889  6889 I Gaia    : EVT debug_cmd cmd=garden_host arg=stage
+10-30 23:43:57.748  6889  6889 I Gaia    : EVT garden_host host=stage pending=true
+10-30 23:43:58.088  6889  6889 I Gaia    : EVT debug_cmd cmd=hmd arg=provider

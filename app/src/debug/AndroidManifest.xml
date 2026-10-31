@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: DBG commands via `am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia`. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <receiver
+            android:name=".debug.DebugCommandReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.uaybalam.gaia.DEBUG" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

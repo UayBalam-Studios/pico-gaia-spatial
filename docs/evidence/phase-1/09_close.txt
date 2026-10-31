@@ -1,0 +1,6 @@
+10-30 23:45:37.028  7590  7590 I Gaia    : EVT debug_cmd cmd=garden_close arg=-
+10-30 23:45:37.063  7590  7590 I Gaia    : EVT window_restored ok=true when=before_close
+10-30 23:45:37.100  7590  7590 I Gaia    : EVT lifecycle container=planner state=foreground
+10-30 23:45:37.653  7590  7590 I Gaia    : EVT lifecycle container=garden state=background
+10-30 23:45:37.739  7590  7590 I Gaia    : EVT garden_disposed
+10-30 23:45:37.748  7590  7590 I Gaia    : EVT stage_closed reason=debug

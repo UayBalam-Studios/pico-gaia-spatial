@@ -3,12 +3,16 @@ package com.uaybalam.gaia.platform
 import android.app.Application
 import com.pico.spatial.ui.foundation.dsl.launch
 import com.uaybalam.gaia.log.GaiaLog
-import com.uaybalam.gaia.mainApp
 
-class SpatialApplication : Application() {
+class GaiaApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
     override fun onCreate() {
         super.onCreate()
         GaiaLog.evt("app_started")
+        container = AppContainer(this)
+        container.debugHooks.install(container)
         launch(::mainApp)
     }
 }
