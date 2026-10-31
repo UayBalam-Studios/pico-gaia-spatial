@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gaia · Outdoor checklist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1520px; height: 1040px; overflow: hidden; background: #3b3530; font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; color: #ffffff">
+  <img src="/_blob/a841fc1d80993af672333ad75312a0c7" alt="" style="position: absolute; left: -500px; top: -120px; width: 2560px; height: 1440px; object-fit: cover">
+  <div style="position: absolute; left: 120px; top: 112px; width: 1280px; height: 800px">
+    <dc-import name="Planner" scene="checklist" hint-size="1280px,800px"></dc-import>
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 692px; top: 938px; width: 136px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.62); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2)"></div>
+  <div aria-hidden="true" style="position: absolute; left: 120px; top: 112px; width: 1280px; height: 800px; border-radius: 44px; background: rgba(8, 10, 8, 0.42)"></div>
+  <div role="dialog" aria-modal="true" aria-labelledby="checklist-title" style="position: absolute; left: 420px; top: 196px; width: 680px; box-sizing: border-box; padding: 34px 36px 32px; border-radius: 40px; display: flex; flex-direction: column; gap: 18px; background: rgba(30, 35, 31, 0.9); backdrop-filter: blur(60px) saturate(130%) brightness(0.6); -webkit-backdrop-filter: blur(60px) saturate(130%) brightness(0.6); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 40px 110px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16)">
+    <div aria-hidden="true" style="width: 64px; height: 64px; border-radius: 32px; background: rgba(255, 211, 107, 0.16); display: flex; align-items: center; justify-content: center">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#ffd36b" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+    </div>
+    <h2 id="checklist-title" style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 800">Before you go outside</h2>
+    <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 18px; line-height: 26px; color: #e3e9e0">
+      <li style="display: flex; gap: 14px"><span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 9px; border-radius: 4px; background: #ffd36b; flex-shrink: 0"></span>Use Gaia in the shade, on a cloudy day or near dusk. Direct sunlight can permanently damage the headset's screens.</li>
+      <li style="display: flex; gap: 14px"><span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 9px; border-radius: 4px; background: #ffd36b; flex-shrink: 0"></span>Never leave the headset lenses-up in the sun. When it's off your head, keep it face-down in the shade or in its case.</li>
+      <li style="display: flex; gap: 14px"><span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 9px; border-radius: 4px; background: #ffd36b; flex-shrink: 0"></span>Clear away hoses, tools and toys. Watch for steps, pools, slopes and pets, and stay away from roads.</li>
+      <li style="display: flex; gap: 14px"><span aria-hidden="true" style="width: 8px; height: 8px; margin-top: 9px; border-radius: 4px; background: #ffd36b; flex-shrink: 0"></span>Virtual items can hide real obstacles. Walk slowly.</li>
+    </ul>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 6px">
+      <button type="button" style="height: 60px; border-radius: 30px; border: 0; background: rgba(255, 255, 255, 0.12); color: #ffffff; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer">Not now</button>
+      <button type="button" style="height: 60px; border-radius: 30px; border: 0; background: #f4f6f1; color: #17201a; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer">I'm ready</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1520,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

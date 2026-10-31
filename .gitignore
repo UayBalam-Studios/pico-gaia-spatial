@@ -1,0 +1,53 @@
+# Gradle files
+.gradle/
+build/
+*/build/
+
+# Kotlin 2.x compiler session data
+.kotlin/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Log/OS Files
+*.log
+.DS_Store
+
+# Android Studio generated files and folders
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+output.json
+
+# IntelliJ
+*.iml
+.idea/
+misc.xml
+deploymentTargetDropDown.xml
+render.experimental.xml
+
+# Keystore files
+*.jks
+*.keystore
+
+# Google Services (e.g. APIs or Firebase)
+google-services.json
+
+# Android Profiling
+*.hprof
+
+# Tools: Python caches and generated output
+tools/__pycache__/
+tools/out/
+
+# Written by `pico-cli setup --scope local`: machine-specific paths, or re-synced by setup
+.pico/
+.pico-env.json
+.claude/settings.json
+.claude/settings.local.json
+.claude/skills/
+.claude/hooks/
+
+# Phase evidence is always tracked
+!docs/evidence/**

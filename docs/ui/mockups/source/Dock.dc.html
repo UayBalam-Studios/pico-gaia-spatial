@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gaia Garden Dock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1024px; height: 640px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; position: relative; overflow: hidden; border-radius: 40px; background: rgba(22, 28, 23, 0.8); backdrop-filter: blur(50px) saturate(130%) brightness(0.6); -webkit-backdrop-filter: blur(50px) saturate(130%) brightness(0.6); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14); font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; color: #ffffff">
+
+  <div style="height: 72px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 8px; flex-shrink: 0">
+    <div style="font-size: 20px; line-height: 24px; font-weight: 800; white-space: nowrap">My homestead</div>
+    <div style="height: 36px; padding: 0 14px 0 12px; border-radius: 18px; background: {{chip.bg}}; color: {{chip.fg}}; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; white-space: nowrap">
+      <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: {{chip.dot}}"></span>
+      {{chip.text}}
+    </div>
+    <div style="flex: 1"></div>
+    <div style="font-size: 20px; line-height: 24px; font-weight: 800; color: #b9e27f; white-space: nowrap; padding-right: 6px">{{cost}}</div>
+    <button type="button" aria-label="Undo" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.08); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
+    </button>
+    <button type="button" aria-label="Redo" disabled style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.08); color: #ffffff; opacity: 0.38; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
+    </button>
+    <button type="button" aria-label="Pin dock" aria-pressed="false" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.08); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>
+    </button>
+    <button type="button" style="height: 64px; padding: 0 24px 0 20px; border: 0; border-radius: 32px; background: #f4f6f1; color: #17201a; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 10px; cursor: pointer; flex-shrink: 0; white-space: nowrap">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+      Leave garden
+    </button>
+  </div>
+
+  <sc-if value="{{hasBanner}}" hint-placeholder-val="{{ false }}">
+    <div style="height: 56px; box-sizing: border-box; margin: 0 0 0 8px; padding: 0 8px 0 18px; border-radius: 28px; background: rgba(245, 200, 76, 0.16); box-shadow: inset 0 0 0 1px rgba(245, 200, 76, 0.45); display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f5c84c" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+      <span style="flex: 1; font-size: 16px; line-height: 20px; font-weight: 700; color: #ffe7a6">20 minutes outside — time for a break in the shade.</span>
+      <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.14); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Leave garden</button>
+    </div>
+  </sc-if>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+
+    <nav aria-label="Tools" style="width: 96px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px">
+      <button type="button" aria-pressed="{{rail.addOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.add}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M12 8v8"></path><path d="M8 12h8"></path></svg>
+        Add
+      </button>
+      <button type="button" aria-pressed="{{rail.selectOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.select}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 3l14 7-6.2 2.1L10.6 19z"></path><path d="m13 13 5 5"></path></svg>
+        Select
+      </button>
+      <button type="button" aria-pressed="{{rail.measureOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.measure}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>
+        Measure
+      </button>
+      <button type="button" aria-pressed="{{rail.boundaryOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.boundary}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 5.5 12 3l7 4-2 12.5H6.5z"></path><circle cx="5" cy="5.5" r="1.4"></circle><circle cx="19" cy="7" r="1.4"></circle><circle cx="17" cy="19.5" r="1.4"></circle><circle cx="6.5" cy="19.5" r="1.4"></circle></svg>
+        Boundary
+      </button>
+      <button type="button" aria-pressed="{{rail.pinsOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.pins}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        Pins
+      </button>
+      <button type="button" aria-pressed="{{rail.sunOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.sun}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+        Sun
+      </button>
+      <button type="button" aria-pressed="{{rail.siteOn}}" style="width: 72px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: {{rail.site}}; color: #ffffff; font: inherit; font-size: 12px; line-height: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>
+        Site
+      </button>
+    </nav>
+
+    <section aria-label="{{panelName}}" style="width: 544px; flex-shrink: 0; height: {{contentH}}px; position: relative; overflow: hidden">
+
+      <sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+        <div style="height: {{contentH}}px; display: flex; flex-direction: column">
+          <div style="flex: 1; min-height: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); mask-image: linear-gradient(to bottom, #000 88%, transparent 100%)">
+            <div style="font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.1em; color: #b4beb0; padding: 6px 4px 8px">PLANTS</div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+              <sc-for list="{{plants}}" as="c" hint-placeholder-count="8">
+                <button type="button" aria-label="{{c.name}}, {{c.price}}" style="height: 124px; box-sizing: border-box; border: 0; border-radius: 22px; background: {{c.bg}}; box-shadow: {{c.ring}}; color: #ffffff; font: inherit; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer">
+                  <span style="width: 72px; height: 72px; border-radius: 16px; background: #ece6d8; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                    <img src="{{c.thumb}}" alt="" style="width: 72px; height: 72px; object-fit: contain">
+                  </span>
+                  <span style="max-width: 110px; font-size: 12px; line-height: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span>
+                  <span style="font-size: 12px; line-height: 14px; font-weight: 800; color: #b9e27f">{{c.price}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.1em; color: #b4beb0; padding: 18px 4px 8px">STRUCTURES &amp; INFRASTRUCTURE</div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+              <sc-for list="{{structures}}" as="c" hint-placeholder-count="12">
+                <button type="button" aria-label="{{c.name}}, {{c.price}}" style="height: 124px; box-sizing: border-box; border: 0; border-radius: 22px; background: {{c.bg}}; box-shadow: {{c.ring}}; color: #ffffff; font: inherit; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer">
+                  <span style="width: 72px; height: 72px; border-radius: 16px; background: #ece6d8; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                    <img src="{{c.thumb}}" alt="" style="width: 72px; height: 72px; object-fit: contain">
+                  </span>
+                  <span style="max-width: 110px; font-size: 12px; line-height: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span>
+                  <span style="font-size: 12px; line-height: 14px; font-weight: 800; color: #b9e27f">{{c.price}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="height: 88px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px">
+            <div style="font-size: 14px; line-height: 18px; color: #dbe2d8; padding: 0 4px">Pinch the ground where it goes, or use Place here.</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button type="button" style="height: 64px; padding: 0 22px 0 18px; border: 0; border-radius: 32px; background: {{placeBg}}; color: {{placeFg}}; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 2v14"></path><path d="m19 9-7 7-7-7"></path><path d="M5 21h14"></path></svg>
+                Place here
+              </button>
+              <div style="height: 64px; padding: 0 14px; border-radius: 32px; background: rgba(255, 255, 255, 0.06); display: flex; align-items: center; gap: 10px">
+                <span id="keep-placing" style="font-size: 15px; font-weight: 700; white-space: nowrap">Keep placing</span>
+                <button type="button" role="switch" aria-checked="{{keepOn}}" aria-labelledby="keep-placing" style="width: 54px; height: 32px; border: 0; border-radius: 16px; padding: 3px; background: {{keepBg}}; display: flex; justify-content: {{keepJustify}}; cursor: pointer">
+                  <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3)"></span>
+                </button>
+              </div>
+              <div style="flex: 1"></div>
+              <button type="button" style="height: 64px; padding: 0 22px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isItem}}" hint-placeholder-val="{{ true }}">
+        <div style="height: 536px; display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 88px; display: flex; align-items: center; gap: 14px; flex-shrink: 0">
+            <div style="width: 80px; height: 80px; border-radius: 20px; background: #ece6d8; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <img src="{{thumbBed}}" alt="Raised garden bed model" style="width: 78px; height: 78px; object-fit: contain">
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 26px; line-height: 30px; font-weight: 800">Raised garden bed</h2>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                <span style="padding: 3px 10px; border-radius: 12px; background: rgba(185, 226, 127, 0.16); color: #b9e27f; font-size: 15px; line-height: 20px; font-weight: 800">Est. $1,100 MXN</span>
+                <span style="font-size: 15px; line-height: 20px; color: #c9d1c6">1.90 × 1.10 m · 0.42 m tall</span>
+              </div>
+            </div>
+          </div>
+          <div style="height: 72px; box-sizing: border-box; padding: 2px 4px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; font-size: 15px; line-height: 22px; color: #e8ede6">
+            <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 18px; border-top: 2px dashed rgba(255, 255, 255, 0.8)"></span>0.70 m to Raised garden bed 2</div>
+            <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 18px; border-top: 2px dashed rgba(255, 255, 255, 0.8)"></span>1.10 m to Raised garden bed 3</div>
+            <div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 18px; border-top: 2px dashed rgba(255, 255, 255, 0.8)"></span>4.85 m to the boundary (A → B)</div>
+          </div>
+          <div style="height: 268px; display: flex; gap: 16px; flex-shrink: 0">
+            <div style="width: 280px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Move" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 2v20"></path><path d="m15 19-3 3-3-3"></path><path d="m19 9 3 3-3 3"></path><path d="M2 12h20"></path><path d="m5 9-3 3 3 3"></path><path d="m9 5 3-3 3 3"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Move</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Bring here" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 3v12"></path><path d="m18 9-6 6-6-6"></path><path d="M4 20c2.5-1.3 5.2-2 8-2s5.5.7 8 2"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Bring here</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Duplicate" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Duplicate</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Rotate 15° left" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">15° left</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Rotate 15° right" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">15° right</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Rotate 90°" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 9V7a2 2 0 0 0-2-2h-6"></path><path d="m15 2-3 3 3 3"></path><path d="M20 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">90°</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Raise" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 3h14"></path><path d="m18 13-6-6-6 6"></path><path d="M12 7v14"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Raise</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Lower" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 17V3"></path><path d="m6 11 6 6 6-6"></path><path d="M19 21H5"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Lower</span>
+              </div>
+              <div style="height: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <button type="button" aria-label="Delete" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(226, 84, 58, 0.18); color: #ffb4a4; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+                </button>
+                <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: #dbe2d8; white-space: nowrap">Delete</span>
+              </div>
+            </div>
+            <div style="width: 248px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+              <div style="width: 208px; height: 208px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <div style="font-size: 11px; line-height: 13px; font-weight: 700; color: #b4beb0; display: flex; align-items: flex-start">Nudge (relative to you)</div>
+                <button type="button" aria-label="Nudge forward" style="width: 64px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button>
+                <div></div>
+                <button type="button" aria-label="Nudge left" style="width: 64px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+                <div aria-hidden="true" style="display: flex; align-items: center; justify-content: center"><span style="width: 14px; height: 14px; border-radius: 7px; border: 2px solid rgba(255, 255, 255, 0.5)"></span></div>
+                <button type="button" aria-label="Nudge right" style="width: 64px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+                <div></div>
+                <button type="button" aria-label="Nudge back" style="width: 64px; height: 64px; border-radius: 20px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></button>
+                <div></div>
+              </div>
+              <button type="button" style="width: 208px; height: 48px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M3 20h18"></path><rect x="6" y="7" width="12" height="9" rx="1.5"></rect></svg>
+                Square to edge
+              </button>
+            </div>
+          </div>
+          <button type="button" style="height: 56px; flex-shrink: 0; border: 0; border-radius: 28px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+            Buy on Amazon MX
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isLabels}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.1em; color: #b4beb0">SITE MARKERS · STEP 3 OF 3</div>
+          <h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 800">What is marker B?</h2>
+          <div style="border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 6px 14px; display: flex; flex-direction: column">
+            <div style="height: 48px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #2ec4d6; color: #0d2a2e; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center">A</span>
+              Gate
+              <span style="flex: 1"></span>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9be0a9" style="stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            </div>
+            <div style="height: 48px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+              <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #2ec4d6; color: #0d2a2e; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center">B</span>
+              <span style="color: #c9d1c6">Pick a name below</span>
+              <span style="flex: 1"></span>
+              <span style="font-size: 15px; color: #c9d1c6">15.16 m apart</span>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{labelChips}}" as="l" hint-placeholder-count="6">
+              <button type="button" aria-pressed="{{l.on}}" style="height: 64px; border: 0; border-radius: 32px; background: {{l.bg}}; color: {{l.fg}}; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">{{l.text}}</button>
+            </sc-for>
+          </div>
+          <div style="flex: 1"></div>
+          <div style="display: flex; gap: 10px; padding-bottom: 4px">
+            <button type="button" style="height: 64px; padding: 0 26px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Back</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isWalk}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.1em; color: #b4beb0">WALK YOUR PROPERTY LINE</div>
+          <div style="border-radius: 22px; background: rgba(255, 206, 84, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 206, 84, 0.4); padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 26px; line-height: 32px; font-weight: 800">Corner 4 · last side 15.65 m</div>
+          </div>
+          <div style="font-size: 15px; line-height: 21px; color: #dbe2d8">Stand at a corner and pinch the ground at it, or use Corner at my feet.</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="height: 48px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700"><span>A → B</span><span style="color: #dbe2d8">21.70 m</span></div>
+            <div style="height: 48px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700"><span>B → C</span><span style="color: #dbe2d8">15.65 m</span></div>
+          </div>
+          <div style="flex: 1"></div>
+          <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: #f4f6f1; color: #17201a; font: inherit; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg>
+            Corner at my feet
+          </button>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 4px">
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Undo corner</button>
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Finish</button>
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Cancel</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isEdges}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <div style="font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 0.1em; color: #b4beb0">BOUNDARY · WALKED</div>
+            <div style="font-size: 15px; color: #dbe2d8">340 m² · 74.70 m around</div>
+          </div>
+          <div style="border-radius: 22px; background: rgba(255, 206, 84, 0.12); box-shadow: inset 0 0 0 2px #ffce54; padding: 6px 8px 8px 16px; display: flex; flex-direction: column; gap: 6px">
+            <button type="button" aria-pressed="true" style="height: 52px; border: 0; padding: 0 8px 0 0; background: transparent; color: #ffffff; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>A → B</span><span>21.70 m</span></button>
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: #f4f6f1; color: #17201a; font: inherit; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 21V8l2-3 2 3v13"></path><path d="M16 21V8l2-3 2 3v13"></path><path d="M10 21V8l2-3 2 3v13"></path><path d="M2 11h20"></path><path d="M2 17h20"></path></svg>
+              Fence this edge (12 panels · Est. $7,200 MXN)
+            </button>
+          </div>
+          <button type="button" style="height: 56px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.06); color: #ffffff; font: inherit; padding: 0 16px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>B → C</span><span style="color: #dbe2d8">15.65 m</span></button>
+          <button type="button" style="height: 56px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.06); color: #ffffff; font: inherit; padding: 0 16px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>C → D</span><span style="color: #dbe2d8">21.70 m</span></button>
+          <button type="button" style="height: 56px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.06); color: #ffffff; font: inherit; padding: 0 16px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span>D → A</span><span style="color: #dbe2d8">15.65 m</span></button>
+          <div style="font-size: 14px; line-height: 20px; color: #c9d1c6; padding: 0 4px">Pinch a side to type its measured length.</div>
+          <div style="flex: 1"></div>
+          <button type="button" style="height: 64px; margin-bottom: 4px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Walk it again</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSun}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 14px">
+          <div role="radiogroup" aria-label="Sun time" style="height: 64px; border-radius: 32px; background: rgba(255, 255, 255, 0.08); padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+            <button type="button" role="radio" aria-checked="false" style="border: 0; border-radius: 28px; background: transparent; color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Now</button>
+            <button type="button" role="radio" aria-checked="true" style="border: 0; border-radius: 28px; background: #f4f6f1; color: #17201a; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Pick a time</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button type="button" aria-label="A day earlier" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+            <div style="flex: 1; text-align: center; font-size: 20px; font-weight: 800">Jun 21, 2026</div>
+            <button type="button" aria-label="A day later" style="width: 64px; height: 64px; border-radius: 32px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button type="button" style="height: 64px; padding: 0 20px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Today</button>
+          </div>
+          <div style="border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between">
+              <label for="sun-time" style="font-size: 15px; font-weight: 700; color: #dbe2d8">Time</label>
+              <span style="font-size: 26px; line-height: 30px; font-weight: 800">18:00</span>
+            </div>
+            <input id="sun-time" type="range" min="240" max="1380" step="15" value="1080" style="width: 100%; height: 32px; margin: 0; accent-color: #f4f6f1">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #b4beb0"><span>04:00</span><span>23:00</span></div>
+          </div>
+          <div style="height: 64px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between">
+            <span id="sun-shadows" style="font-size: 17px; font-weight: 700">Sun shadows</span>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="sun-shadows" style="width: 54px; height: 32px; border: 0; border-radius: 16px; padding: 3px; background: #6fb04a; display: flex; justify-content: flex-end; cursor: pointer"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff"></span></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffd36b" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+            <span style="font-size: 18px; line-height: 24px; font-weight: 800">Sun 71° west of north, 17° up</span>
+          </div>
+          <div style="flex: 1"></div>
+          <button type="button" style="height: 64px; margin-bottom: 4px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"></path></svg>
+            I'm facing north
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSelect}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="border-radius: 24px; background: rgba(255, 255, 255, 0.06); padding: 22px 22px; display: flex; flex-direction: column; gap: 10px">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#dbe2d8" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 3l14 7-6.2 2.1L10.6 19z"></path><path d="m13 13 5 5"></path></svg>
+            <div style="font-size: 24px; line-height: 30px; font-weight: 800">Pinch an item to select it.</div>
+            <div style="font-size: 16px; line-height: 22px; color: #dbe2d8">33 items · Est. $29,825 MXN</div>
+          </div>
+          <div style="height: 64px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between">
+            <span id="fade-items" style="font-size: 17px; font-weight: 700">Fade items</span>
+            <button type="button" role="switch" aria-checked="false" aria-labelledby="fade-items" style="width: 54px; height: 32px; border: 0; border-radius: 16px; padding: 3px; background: rgba(255, 255, 255, 0.25); display: flex; justify-content: flex-start; cursor: pointer"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff"></span></button>
+          </div>
+          <div style="height: 64px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between">
+            <span id="labels-switch" style="font-size: 17px; font-weight: 700">Labels</span>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="labels-switch" style="width: 54px; height: 32px; border: 0; border-radius: 16px; padding: 3px; background: #6fb04a; display: flex; justify-content: flex-end; cursor: pointer"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff"></span></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isSite}}" hint-placeholder-val="{{ false }}">
+        <div style="height: {{contentH}}px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 10px">
+          <div style="border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 18px; font-weight: 800">Aligned · anchors</span><span style="font-size: 15px; color: #c9d1c6">±0.03 m</span></div>
+            <div style="font-size: 15px; line-height: 21px; color: #dbe2d8">A · Gate — B · House corner, 15.16 m apart</div>
+            <div style="font-size: 15px; line-height: 21px; color: #9be0a9">Anchors saved on this headset</div>
+          </div>
+          <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Re-align with markers</button>
+          <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Re-align by two corners</button>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Change markers</button>
+            <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Ground check</button>
+          </div>
+          <div style="height: 64px; border-radius: 22px; background: rgba(255, 255, 255, 0.06); padding: 0 12px 0 18px; display: flex; align-items: center; justify-content: space-between">
+            <span id="detect-ground" style="font-size: 17px; font-weight: 700">Detect ground</span>
+            <button type="button" role="switch" aria-checked="true" aria-labelledby="detect-ground" style="width: 54px; height: 32px; border: 0; border-radius: 16px; padding: 3px; background: #6fb04a; display: flex; justify-content: flex-end; cursor: pointer"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff"></span></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isMeasure}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-size: 18px; line-height: 24px; font-weight: 800">Pinch two points on the ground.</div>
+          <button type="button" style="height: 64px; border: 0; border-radius: 32px; background: #f4f6f1; color: #17201a; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg>
+            From my feet
+          </button>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <button type="button" style="height: 56px; border: 0; border-radius: 18px; background: rgba(61, 139, 253, 0.16); box-shadow: inset 0 0 0 2px #3d8bfd; color: #ffffff; font: inherit; padding: 0 16px; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 12px; cursor: pointer"><span aria-hidden="true" style="width: 22px; height: 4px; border-radius: 2px; background: #3d8bfd"></span>1 · 8.77 m</button>
+            <button type="button" style="height: 56px; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.06); color: #ffffff; font: inherit; padding: 0 16px; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 12px; cursor: pointer"><span aria-hidden="true" style="width: 22px; height: 4px; border-radius: 2px; background: #3d8bfd"></span>2 · 2.45 m</button>
+          </div>
+          <div style="flex: 1"></div>
+          <button type="button" style="height: 64px; margin-bottom: 4px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">Clear all</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isPins}}" hint-placeholder-val="{{ false }}">
+        <div style="height: 536px; box-sizing: border-box; padding: 6px 4px 0; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{pinKinds}}" as="k" hint-placeholder-count="6">
+              <button type="button" aria-pressed="{{k.on}}" style="height: 64px; border: 0; border-radius: 32px; background: {{k.bg}}; color: {{k.fg}}; font: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: {{k.dot}}; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7)"></span>{{k.text}}</button>
+            </sc-for>
+          </div>
+          <div style="font-size: 15px; line-height: 21px; color: #dbe2d8; padding: 0 4px">Pinch the ground where it goes.</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="height: 64px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #3f86b0"></span>
+              <span style="flex: 1; font-size: 17px; font-weight: 700">Water spigot</span>
+              <button type="button" style="height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Rename</button>
+              <button type="button" style="height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Delete</button>
+            </div>
+            <div style="height: 64px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px">
+              <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 7px; background: #4d8531"></span>
+              <span style="flex: 1; font-size: 17px; font-weight: 700">Tree</span>
+              <button type="button" style="height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Rename</button>
+              <button type="button" style="height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, 0.1); color: #ffffff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Delete</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+
+    <aside aria-label="Mini-map" style="width: 352px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 4px">
+      <img src="{{mini}}" alt="Heading-up map of the plan around you" style="width: 320px; height: 320px">
+      <div style="width: 320px; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; color: #dbe2d8">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2ec4d6" style="stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        {{status}}
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["selected","main","markers","placing","boundary","fence","sun","select","site","measure","pins"],"default":"selected","section":"State"},"$preview":{"width":1024,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const scene = this.props.scene ?? 'selected';
+    const TH = {
+      tomato: '/_blob/0ae667356d22f849a85692daec9b96b6', lettuce: '/_blob/b5a4f024f5a3ba0b46fa7c1f669e7f39',
+      grape: '/_blob/3a60c57ebfe0816a145873d3a4763374', corn: '/_blob/31074dab3b381c5bdfd4b52df36257c8',
+      pumpkin: '/_blob/bcc2e4012f31647f6b6d4cbc97501a58', herbspiral: '/_blob/600c24b6d428faef2cf706fd09e5da6f',
+      fruittree: '/_blob/eb2360c17cc30b8b08c4a04b002aeb01', berry: '/_blob/c6817149f7379b1e96e25c38505b9716',
+      compost: '/_blob/c943fa6b0912d062deee593ad19bdbf4', coop: '/_blob/7c0c0ee8958cf80b8c6f241b04153b82',
+      bed: '/_blob/adcf211ed6a65bb967e9159839d096ea', greenhouse: '/_blob/2ef5e05d167da9f7be9953dd1749fcc9',
+      shed: '/_blob/fbd7e2406fb427c3dbd2f19947134c69', barrel: '/_blob/653f8f98c546af1fe0a15be18d69e01e',
+      beehive: '/_blob/8dc25a066f4dfd6e401d8b05ac2b80d3', fence: '/_blob/05650bf27fe6001111943a2f0a894234',
+      tank: '/_blob/21e1f5705e6071d295f74d78a9dcd55b', solar: '/_blob/93f186ca11ca0841413bcd215be6dff7',
+      path: '/_blob/61fc5ea69d45421ab123ad201031206f', hutch: '/_blob/099e1291af59bd7a19df6d36e917fa72'
+    };
+    const MINI = { main: '/_blob/3babec00f661d99cdb3649b3b7b9c99f', markers: '/_blob/9c48ef0c5f11de772666077f797dedf5', placing: '/_blob/4baf76cd66e6d1929598d4c2788561bd', selected: '/_blob/a295ec0e9b158dede3b19d482e46ec6e', boundary: '/_blob/c9490358fb186abe351a3a66b023d1d4', fence: '/_blob/70c37cf2661fe88fa37236f885ddfbb7', sun: '/_blob/13f82bb99d89b6b93af3bb802740a6cb' };
+    const CAT = [
+      ['tomato', 'Tomato plant', 45, 'P'], ['lettuce', 'Lettuce', 35, 'P'], ['grape', 'Grape vine', 350, 'P'], ['corn', 'Corn stalks', 60, 'P'],
+      ['pumpkin', 'Pumpkin patch', 55, 'P'], ['herbspiral', 'Herb spiral', 180, 'P'], ['fruittree', 'Fruit tree (dwarf)', 450, 'P'], ['berry', 'Berry bushes', 250, 'P'],
+      ['compost', 'Compost box', 1200, 'S'], ['coop', 'Chicken coop', 2800, 'S'], ['bed', 'Raised garden bed', 1100, 'S'], ['greenhouse', 'Small greenhouse', 3500, 'S'],
+      ['shed', 'Garden shed', 12000, 'S'], ['barrel', 'Rain barrel', 1400, 'S'], ['beehive', 'Beehive', 2200, 'S'], ['fence', 'Fence panel / gate', 600, 'S'],
+      ['tank', 'Water tank (1,100 L)', 2600, 'S'], ['solar', 'Solar panel', 4200, 'S'], ['path', 'Path stones', 180, 'S'], ['hutch', 'Rabbit hutch', 2400, 'S']
+    ];
+    const SC = {
+      selected: { panel: 'item', tool: 'select', chip: 'anchors', cost: 29825, mini: 'selected', status: "You're 11.6 m from marker B" },
+      main: { panel: 'add', tool: 'add', chip: 'anchors', cost: 29825, mini: 'main', status: "You're 13.2 m from marker B" },
+      markers: { panel: 'labels', tool: 'site', chip: 'aligning', cost: 0, mini: 'markers', status: "You're 7.6 m from marker B" },
+      placing: { panel: 'add', tool: 'add', armed: 'bed', chip: 'anchors', cost: 3990, mini: 'placing', status: "You're 11.0 m from marker B" },
+      boundary: { panel: 'walk', tool: 'boundary', chip: 'anchors', cost: 10575, mini: 'boundary', status: "You're 12.7 m from marker B" },
+      fence: { panel: 'edges', tool: 'boundary', chip: 'anchors', cost: 29825, mini: 'fence', status: "You're 18.9 m from marker B" },
+      sun: { panel: 'sun', tool: 'sun', chip: 'anchors', cost: 29825, mini: 'sun', status: "You're 13.2 m from marker B" },
+      select: { panel: 'select', tool: 'select', chip: 'anchors', cost: 29825, mini: 'main', status: "You're 13.2 m from marker B" },
+      site: { panel: 'site', tool: 'site', chip: 'anchors', cost: 29825, mini: 'main', status: "You're 13.2 m from marker B", banner: true },
+      measure: { panel: 'measure', tool: 'measure', chip: 'anchors', cost: 29825, mini: 'main', status: "You're 13.2 m from marker B" },
+      pins: { panel: 'pins', tool: 'pins', chip: 'anchors', cost: 29825, mini: 'main', status: "You're 13.2 m from marker B" }
+    };
+    const s = SC[scene] || SC.selected;
+    const money = (n) => 'Est. $' + n.toLocaleString('en-US') + ' MXN';
+    const card = (c) => ({
+      name: c[1], price: 'Est. $' + c[2].toLocaleString('en-US'), thumb: TH[c[0]],
+      bg: c[0] === s.armed ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.07)',
+      ring: c[0] === s.armed ? 'inset 0 0 0 3px #ffffff' : 'none'
+    });
+    const on = 'rgba(255, 255, 255, 0.22)', off = 'transparent';
+    const tool = (t) => (s.tool === t ? on : off);
+    const chips = {
+      anchors: { text: 'Aligned · anchors', bg: 'rgba(111, 208, 140, 0.16)', fg: '#c9f2d5', dot: '#6fd08c' },
+      aligning: { text: 'Aligning…', bg: 'rgba(255, 255, 255, 0.1)', fg: '#ffffff', dot: 'rgba(255, 255, 255, 0.6)' }
+    };
+    const kinds = [['Water spigot', '#3f86b0'], ['Power outlet', '#f1c33d'], ['Tree', '#4d8531'], ['Utility line', '#e07f34'], ['Gate', '#b98a58'], ['Pin', '#ffffff']];
+    const labelNames = ['Fence post', 'Gate', 'House corner', 'Tree', 'Stake', 'Other'];
+    return {
+      chip: chips[s.chip],
+      cost: money(s.cost),
+      mini: MINI[s.mini],
+      status: s.status,
+      hasBanner: !!s.banner,
+      contentH: s.banner ? 480 : 536,
+      panelName: { item: 'Item', add: 'Add', labels: 'Site markers', walk: 'Boundary', edges: 'Boundary', sun: 'Sun', select: 'Select', site: 'Site', measure: 'Measure', pins: 'Pins' }[s.panel],
+      rail: {
+        add: tool('add'), select: tool('select'), measure: tool('measure'), boundary: tool('boundary'), pins: tool('pins'), sun: tool('sun'), site: tool('site'),
+        addOn: String(s.tool === 'add'), selectOn: String(s.tool === 'select'), measureOn: String(s.tool === 'measure'), boundaryOn: String(s.tool === 'boundary'),
+        pinsOn: String(s.tool === 'pins'), sunOn: String(s.tool === 'sun'), siteOn: String(s.tool === 'site')
+      },
+      plants: CAT.filter((c) => c[3] === 'P').map(card),
+      structures: CAT.filter((c) => c[3] === 'S').map(card),
+      placeBg: s.armed ? '#f4f6f1' : 'rgba(255, 255, 255, 0.1)',
+      placeFg: s.armed ? '#17201a' : '#ffffff',
+      keepOn: s.armed ? 'true' : 'false',
+      keepBg: s.armed ? '#6fb04a' : 'rgba(255, 255, 255, 0.25)',
+      keepJustify: s.armed ? 'flex-end' : 'flex-start',
+      thumbBed: TH.bed,
+      labelChips: labelNames.map((t) => ({ text: t, on: String(t === 'House corner'), bg: t === 'House corner' ? '#f4f6f1' : 'rgba(255, 255, 255, 0.1)', fg: t === 'House corner' ? '#17201a' : '#ffffff' })),
+      pinKinds: kinds.map((k, i) => ({ text: k[0], dot: k[1], on: String(i === 0), bg: i === 0 ? '#f4f6f1' : 'rgba(255, 255, 255, 0.1)', fg: i === 0 ? '#17201a' : '#ffffff' })),
+      isAdd: s.panel === 'add', isItem: s.panel === 'item', isLabels: s.panel === 'labels', isWalk: s.panel === 'walk', isEdges: s.panel === 'edges',
+      isSun: s.panel === 'sun', isSelect: s.panel === 'select', isSite: s.panel === 'site', isMeasure: s.panel === 'measure', isPins: s.panel === 'pins'
+    };
+  }
+}
+</script>
+</body>
+</html>

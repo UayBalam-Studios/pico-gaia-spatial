@@ -1,0 +1,67 @@
+# pico-cli app logcat -p com.uaybalam.gaia -l E -n 0 (Gaia's process, error level and above)
+--------- beginning of main
+10-30 17:19:58.539 10421 10421 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+10-30 17:19:58.540 10421 10421 E BoostFramework: BoostFramework() : Exception_1 = java.lang.ClassNotFoundException: com.qualcomm.qti.Performance
+10-30 17:19:58.541 10421 10421 E BoostFramework: BoostFramework() Ux Perf: Exception = java.lang.ClassNotFoundException: com.qualcomm.qti.UxPerformance
+10-30 17:19:58.750 10421 10421 E libc    : The property "ro.build.fingerprint" has a value with length 108 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+10-30 17:19:58.841 10421 10421 E SimpleTimeTrace: loadLibraryContext:215.353012 ms
+10-30 17:19:58.844 10421 10421 E SPPackGlue: type check failed: [12423309027427213622][12313712703045756264] has different sizeof p:[32] :e[96] ControllerActionResult:[int64_t]
+10-30 17:19:58.848 10421 10421 E SimpleTimeTrace: Bindings:7.013000 ms
+10-30 17:19:58.881 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.881 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.881 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.888 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.888 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.888 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.888 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-MetricsManager: onSessionPostCreated, mode:0
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-SpatialContext: registerSession sess:12970367461577797328 ret:1
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-MetricsManager: onSessionPreInit:com.uaybalam.gaia-session
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.889 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.890 10421 10421 E SPC-gaia17-AsyncTaskHandlerRegister: set callback success
+10-30 17:19:58.890 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.890 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.890 10421 10421 E SPC-gaia17-MetricsManager: onSessionReady
+10-30 17:19:58.890 10421 10421 E SPC-gaia17-SpatialSession: beginSession:com.uaybalam.gaia-instance
+10-30 17:19:58.891 10421 10421 E SPC-gaia17-SpatialSession: onSessionBegin: com.uaybalam.gaia-instance
+10-30 17:19:58.892 10421 10421 E SPC-gaia17-Global: JobSystem::initInMainThread() can only call one time!
+10-30 17:19:58.892 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.892 10421 10421 E SPC-gaia17-IPCClientService: send async, cb is null
+10-30 17:19:58.892 10421 10421 E SPC-gaia17-PerfProfiler: perfL: PerfProfiler::OnSessionBegin 1
+10-30 17:19:58.892 10421 10421 E SPC-gaia17-MetricsManager: onSessionPostBegin
+10-30 17:19:58.895 10421 10447 E m.uaybalam.gaia: [###][###:174]: set property persist.pxr.log.com.uaybalam.gaia failed.
+10-30 17:19:58.895 10421 10421 E SimpleTimeTrace: loadLibraryContext:0.813000 ms
+10-30 17:19:58.896 10421 10447 E PxrNotificationClient: [PxrNotificationClient][###][###:150]: binder status check failed! info: Status(-8, EX_SERVICE_SPECIFIC): '-22: ', errorMessage: 
+10-30 17:19:58.897 10421 10447 E PxrConfigServiceClient: [###][###:62]: find configname: spruntime.input value is null, please check it!
+10-30 17:19:58.900 10421 10421 E SPPackGlue: type check failed: [12423309027427213622][12313712703045756264] has different sizeof p:[32] :e[96] ControllerActionResult:[int64_t]
+10-30 17:19:58.913 10421 10421 E SimpleTimeTrace: Bindings:17.148001 ms
+10-30 17:19:59.008 10421 10421 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-30 17:19:59.033 10421 10466 E MESA    : Failed to open rendernode: No such file or directory
+--------- beginning of system
+10-30 17:19:59.042 10421 10421 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-30 17:19:59.051 10421 10421 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-30 17:19:59.073 10421 10421 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+10-30 17:19:59.074 10421 10421 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+10-30 17:19:59.117 10421 10472 E HostConnection: process name: 10472:com.uaybalam.gaia
+10-30 17:20:00.156 10421 10466 E SPC-gaia17-MetricsManager: onSessionPostCreated, mode:0
+10-30 17:20:00.156 10421 10466 E SPC-gaia17-SpatialContext: registerSession sess:12970367461577819824 ret:2
+10-30 17:20:00.156 10421 10466 E SPC-gaia17-MetricsManager: onSessionPreInit:com.uaybalam.gaia
+10-30 17:20:00.156 10421 10466 E SPC-gaia17-MetricsManager: onSessionReady
+10-30 17:20:00.156 10421 10466 E SPC-gaia17-SpatialSession: beginSession:com.uaybalam.gaia-instance
+10-30 17:20:00.157 10421 10466 E SPC-gaia17-SpatialSession: onSessionBegin: com.uaybalam.gaia-instance
+10-30 17:20:00.157 10421 10466 E SPC-gaia17-PerfProfiler: perfL: PerfProfiler::OnSessionBegin 1
+10-30 17:20:00.157 10421 10466 E SPC-gaia17-MetricsManager: onSessionPostBegin
+10-30 17:20:00.159 10421 10447 E PXR-HWUI: [###][###:62]: find configname: spruntime.input value is null, please check it!
+10-30 17:20:00.162 10421 10466 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 45834559543050261, linkConfigFlags: 1
+
+# pico-cli log -b crash -n 0, lines naming com.uaybalam.gaia
+(none)
+
+# pico-cli log -n 0, FATAL EXCEPTION or ANR lines naming com.uaybalam.gaia
+(none)
+
+# pico-cli log -n 0, every FATAL EXCEPTION or ANR line (any app)
+(none)

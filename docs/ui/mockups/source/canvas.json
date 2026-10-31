@@ -1,0 +1,207 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-24T00:02:49Z"
+ },
+ "title": "Gaia Spatial Mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2560,
+   "h": 1440,
+   "title": "01 · The plan at life size in your own yard"
+  },
+  "Scene-Markers.dc.html": {
+   "x": 2640,
+   "y": 0,
+   "w": 2560,
+   "h": 1440,
+   "title": "02 · First visit: two site markers"
+  },
+  "Scene-Placing.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 2560,
+   "h": 1440,
+   "title": "03 · Placing a raised bed"
+  },
+  "Scene-Selected.dc.html": {
+   "x": 7920,
+   "y": 0,
+   "w": 2560,
+   "h": 1440,
+   "title": "04 · Selected: clearances and the buy link"
+  },
+  "Scene-Boundary.dc.html": {
+   "x": 0,
+   "y": 1880,
+   "w": 2560,
+   "h": 1440,
+   "title": "05 · Walking the property line"
+  },
+  "Scene-Fence.dc.html": {
+   "x": 2640,
+   "y": 1880,
+   "w": 2560,
+   "h": 1440,
+   "title": "06 · A fenced edge, pins and a tape"
+  },
+  "Scene-Sun.dc.html": {
+   "x": 5280,
+   "y": 1880,
+   "w": 2560,
+   "h": 1440,
+   "title": "07 · Sun shadows for Jun 21 at 18:00"
+  },
+  "Scene-Walking.dc.html": {
+   "x": 7920,
+   "y": 1880,
+   "w": 2560,
+   "h": 1440,
+   "title": "08 · Walking: nearby items fade"
+  },
+  "Dock.dc.html": {
+   "x": 0,
+   "y": 3760,
+   "w": 1024,
+   "h": 640,
+   "title": "Garden Dock component · 1024 × 640 dp"
+  },
+  "Dock-Select.dc.html": {
+   "x": 1104,
+   "y": 3760,
+   "w": 1184,
+   "h": 800,
+   "title": "Dock · nothing selected"
+  },
+  "Dock-Site.dc.html": {
+   "x": 2368,
+   "y": 3760,
+   "w": 1184,
+   "h": 800,
+   "title": "Dock · Site, with the break reminder"
+  },
+  "Dock-Measure.dc.html": {
+   "x": 3632,
+   "y": 3760,
+   "w": 1184,
+   "h": 800,
+   "title": "Dock · Measure"
+  },
+  "Dock-Pins.dc.html": {
+   "x": 4896,
+   "y": 3760,
+   "w": 1184,
+   "h": 800,
+   "title": "Dock · Pins"
+  },
+  "Planner.dc.html": {
+   "x": 0,
+   "y": 5000,
+   "w": 1280,
+   "h": 800,
+   "title": "PlannerWindow component · 1280 × 800 dp"
+  },
+  "Window-Launch.dc.html": {
+   "x": 1360,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "PlannerWindow · back from the garden"
+  },
+  "Dialog-Checklist.dc.html": {
+   "x": 2960,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "Outdoor checklist before Go to garden"
+  },
+  "Pane-Item.dc.html": {
+   "x": 4560,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "Item pane with buy links"
+  },
+  "Pane-Shopping.dc.html": {
+   "x": 6160,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "Shopping list"
+  },
+  "Pane-Plans.dc.html": {
+   "x": 7760,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "Plans, snapshots and export"
+  },
+  "Pane-Settings.dc.html": {
+   "x": 9360,
+   "y": 5000,
+   "w": 1520,
+   "h": 1040,
+   "title": "Settings"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Scene-Markers.dc.html",
+  "Scene-Placing.dc.html",
+  "Scene-Selected.dc.html",
+  "Scene-Boundary.dc.html",
+  "Scene-Fence.dc.html",
+  "Scene-Sun.dc.html",
+  "Scene-Walking.dc.html",
+  "Dock.dc.html",
+  "Dock-Select.dc.html",
+  "Dock-Site.dc.html",
+  "Dock-Measure.dc.html",
+  "Dock-Pins.dc.html",
+  "Planner.dc.html",
+  "Window-Launch.dc.html",
+  "Dialog-Checklist.dc.html",
+  "Pane-Item.dc.html",
+  "Pane-Shopping.dc.html",
+  "Pane-Plans.dc.html",
+  "Pane-Settings.dc.html"
+ ],
+ "notes": {
+  "row1": {
+   "x": 0,
+   "y": -300,
+   "text": "Gaia in your own yard · Garden mode at life size",
+   "kind": "title1",
+   "maxW": 10480
+  },
+  "row2": {
+   "x": 0,
+   "y": 1580,
+   "text": "Mapping the property, the sun and walking safely",
+   "kind": "title1",
+   "maxW": 10480
+  },
+  "row3": {
+   "x": 0,
+   "y": 3460,
+   "text": "Garden Dock · 1024 × 640 dp",
+   "kind": "title1",
+   "maxW": 6080
+  },
+  "row4": {
+   "x": 0,
+   "y": 4700,
+   "text": "PlannerWindow · 1280 × 800 dp · the indoor companion",
+   "kind": "title1",
+   "maxW": 10880
+  }
+ },
+ "designSystems": []
+}

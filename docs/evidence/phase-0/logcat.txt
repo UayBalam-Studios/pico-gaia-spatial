@@ -1,0 +1,14 @@
+# pico-cli log -t Gaia -n 0 (emulator-5554, 2026-10-30)
+10-30 17:19:58.570 10421 10421 I Gaia    : EVT app_started
+
+# pico-cli log -n 0 | grep com.uaybalam.gaia | grep -E 'onCreateSolveTransform|ActivityManager|ActivityTaskManager' (launch context)
+10-30 17:19:58.152   819  2355 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=com.uaybalam.gaia/.platform.LaunchActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+10-30 17:19:58.166  1271  1271 I WorldSpaceNative: ContainerTransformSolverComponent::onCreateSolveTransform ContainerName:YourPlanarWindowContainer ContainerID:12 ContainerPackageName:com.uaybalam.gaia.
+10-30 17:19:58.166  1271  1271 I WorldSpaceNative: ContainerTransformSolverComponent::onCreateSolveTransform  ContainerID=12 PackageName=com.uaybalam.gaia ContainerName=YourPlanarWindowContainer StartupParams=callerContainerID:11 callerPackageName:com.uaybalam
+10-30 17:19:58.225   819   859 I ActivityManager: Start proc 10421:com.uaybalam.gaia/u0a93 for top-activity {com.uaybalam.gaia/com.uaybalam.gaia.platform.LaunchActivity}
+10-30 17:20:00.184   819   838 I TransferServer: SysDisplayed app uid : 10093 packageName: com.uaybalam.gaia   activityName:com.uaybalam.gaia/.platform.LaunchActivity   launch duration : 2083 launchTime:-1
+10-30 17:20:00.185   819   838 I TransferServer: SysDisplayed app uid : 10093 packageName: com.uaybalam.gaia   activityName:com.uaybalam.gaia/.platform.LaunchActivity   launch duration : 2083 launchTime:-1
+10-30 17:20:00.185   819   838 I ActivityTaskManager: Displayed com.uaybalam.gaia/.platform.LaunchActivity for user 0: +2s83ms   systype : 10 startTime: 1793405998152
+10-30 17:20:02.046 10421 10456 I PXR-HWUI: [###][###:894]: FirstFrameRelease(Displayed) WN=com.uaybalam.gaia/com.uaybalam.gaia.platform.LaunchActivity#194 NC=5 FD=131 SZ=765 FR=1
+10-30 17:20:02.937   819   834 I ContainerManager: logContainerDisplayed id=12, pkg=com.uaybalam.gaia, name=YourPlanarWindowContainer, v=true, f=true, t=window_group, c=none, life=foreground, size(2160, 1280, 1280), spatialApp=true, entityId=2439631618441424, 
+10-30 17:20:02.937   819   834 W ContainerManager: Displayed com.uaybalam.gaia/.platform.LaunchActivity for user 0: 4836ms frameNumber: 1 startProc: true
