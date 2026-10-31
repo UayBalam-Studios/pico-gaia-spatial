@@ -1,0 +1,63 @@
+10-30 23:39:48.162  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_jump arg="3 0 270"
+10-30 23:39:48.169  4859  4859 I Gaia    : EVT recenter_detected dpos=8.00 dyaw=30.00
+10-30 23:39:49.335  4859  4859 I Gaia    : EVT dock_moved reason=follow
+10-30 23:39:50.869  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_stage arg=-
+10-30 23:39:50.870  4859  4859 I Gaia    : EVT probe_stage ok=true style=mixed space=FULL_SPACE host=stage
+10-30 23:39:50.870  4859  4859 I Gaia    : EVT probe_hmd ok=true source=fake
+10-30 23:39:50.870  4859  4859 I Gaia    : EVT probe_origin x=3.00 y=1.60 z=0.00 fwd_x=0.00 fwd_z=-1.00 valid=true
+10-30 23:39:50.870  4859  4859 I Gaia    : EVT probe_limb mode=Visible
+10-30 23:39:50.907  4859  4859 I Gaia    : EVT probe_window op=restore ok=true
+10-30 23:39:50.918  4859  4859 I Gaia    : EVT lifecycle container=planner state=foreground
+10-30 23:39:51.329  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_anchor arg=create
+10-30 23:39:51.385  4859  4859 I Gaia    : EVT probe_anchor op=create ok=true ms=54 dpos=0.00 dyaw=0.00
+10-30 23:39:51.685  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_planes arg=-
+10-30 23:39:51.697  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=0 min_y=- max_y=- area=- all=0
+10-30 23:39:52.035  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_mesh arg=-
+10-30 23:39:52.038  4859  4859 I Gaia    : EVT probe_mesh state=INITIALIZED
+10-30 23:39:52.038  4859  4859 I Gaia    : EVT probe_tracking state=pose_valid documented=false
+10-30 23:39:52.168  4859  4859 I Gaia    : EVT perf_frame p95_us=417 max_us=3999 ticks=241
+10-30 23:39:52.378  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_permission arg=-
+10-30 23:39:52.378  4859  4859 I Gaia    : EVT probe_permission name=world_anchors required=false granted=true
+10-30 23:39:52.378  4859  4859 I Gaia    : EVT probe_permission name=planes required=false granted=true
+10-30 23:39:52.378  4859  4859 I Gaia    : EVT probe_permission name=hmd required=false granted=true
+10-30 23:39:52.379  4859  4859 I Gaia    : EVT probe_permission name=hands required=false granted=true
+10-30 23:39:52.410  4859  4859 I Gaia    : EVT probe_window op=minimize ok=true
+10-30 23:39:52.727  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_light arg=-
+10-30 23:39:52.782  4859  4859 I Gaia    : EVT lifecycle container=planner state=background
+10-30 23:39:52.806  4859  4859 I Gaia    : EVT probe_mesh_thread mesh_ms=30 mesh_thread=off_main texture_ms=33 texture_thread=off_main main_ms=13
+10-30 23:39:52.806  4859  4859 I Gaia    : EVT probe_light mode=LIT_SHADOWS faces=front_back=red,right_bottom=green,top=blue,left=white
+10-30 23:39:53.068  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_blend arg=-
+10-30 23:39:53.111  4859  4859 I Gaia    : EVT probe_blend state=on blending=TRANSPARENT
+10-30 23:39:53.698  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:39:55.700  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:39:56.395  4859  4859 I Gaia    : EVT probe_anchor op=live ok=true dpos=0.00
+10-30 23:39:57.702  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:39:59.703  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:01.705  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:01.903  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_opacity arg=-
+10-30 23:40:01.909  4859  4859 I Gaia    : EVT probe_opacity ok=true opacity=0.50
+10-30 23:40:02.168  4859  4859 I Gaia    : EVT perf_frame p95_us=434 max_us=3121 ticks=240
+10-30 23:40:02.245  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_hover arg=on
+10-30 23:40:02.249  4859  4859 I Gaia    : EVT probe_hover on=true ok=true
+10-30 23:40:03.706  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:05.707  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:07.708  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:09.709  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:09.820  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+10-30 23:40:09.835  4859  4859 I Gaia    : EVT recenter_detected dpos=3.01 dyaw=45.00
+10-30 23:40:11.002  4859  4859 I Gaia    : EVT dock_moved reason=follow
+10-30 23:40:11.712  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:12.169  4859  4859 I Gaia    : EVT perf_frame p95_us=388 max_us=1414 ticks=240
+10-30 23:40:13.006  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_dock arg=-
+10-30 23:40:13.017  4859  4859 I Gaia    : EVT probe_dock dp_per_m=1250.00 rule_dp_per_m=1250.00 panel_dp=800.00 config=1600.00
+10-30 23:40:13.714  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:15.715  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:17.715  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:19.490  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_browser_stage arg=-
+10-30 23:40:19.555  4859  4859 I Gaia    : EVT probe_browser_open ok=true handler=com.picoxr.browser reason=-
+10-30 23:40:19.716  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:21.208  4859  4859 I Gaia    : EVT lifecycle container=planner state=foreground
+10-30 23:40:21.718  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-30 23:40:22.169  4859  4859 I Gaia    : EVT perf_frame p95_us=413 max_us=1338 ticks=239
+10-30 23:40:22.562  4859  4859 I Gaia    : EVT probe_browser_stage outcome=coexists
+10-30 23:40:23.720  4859  4859 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57

@@ -1,4 +1,48 @@
 <resources>
     <string name="app_name">Gaia</string>
-    <string name="hello">Hello, Spatial SDK!</string>
+    <string name="ph_app_mark">G</string>
+    <string name="plan_first_name">My homestead</string>
+    <string name="go_to_garden">Go to garden</string>
+    <string name="leave_garden">Leave garden</string>
+
+    <string name="garden_card_title">Plan it where it grows</string>
+    <string name="garden_status_new">Not placed in your garden yet</string>
+    <string name="tip_shade">Go in the shade, on a cloudy day or near dusk.</string>
+    <string name="tip_lenses">Never leave the headset lenses-up in the sun.</string>
+    <string name="tip_hazards">Clear trip hazards and stay away from pools, steps and roads.</string>
+    <string name="garden_indoor_caption">Garden mode also works in a large, clear room.</string>
+
+    <string name="checklist_title">Before you go outside</string>
+    <string name="checklist_sun">Use Gaia in the shade, on a cloudy day or near dusk. Direct sunlight can permanently damage the headset\'s screens.</string>
+    <string name="checklist_lenses">Never leave the headset lenses-up in the sun. When it\'s off your head, keep it face-down in the shade or in its case.</string>
+    <string name="checklist_area">Clear away hoses, tools and toys. Watch for steps, pools, slopes and pets, and stay away from roads.</string>
+    <string name="checklist_obstacles">Virtual items can hide real obstacles. Walk slowly.</string>
+    <string name="im_ready">I\'m ready</string>
+    <string name="not_now">Not now</string>
+    <string name="exit_reminder">Taking the headset off? Keep the lenses out of the sun — face-down in the shade or in its case.</string>
+    <string name="stage_failed">Couldn\'t open the garden view.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="empty_plan">Nothing planned yet. Go to your garden and place your first item.</string>
+    <string name="estimated_cost">ESTIMATED COST</string>
+    <string name="cost_zero">$0 MXN</string>
+    <string name="est_price">Est. %1$s</string>
+    <plurals name="items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <string name="not_aligned">Not aligned</string>
+    <string name="pin_dock">Pin dock</string>
+    <string name="tool_site">Site</string>
+    <string name="ground_check_title">Does the grid sit on the ground?</string>
+    <string name="raise">Raise</string>
+    <string name="lower">Lower</string>
+    <string name="looks_right">Looks right</string>
+    <string name="ground_check">Ground check</string>
+
+    <string name="notice_tracking">Tracking lost — stand still and look around.</string>
+    <string name="notice_head_tracking">Some tools need head tracking.</string>
+    <string name="notice_controller">Use a controller to point and select.</string>
+    <string name="notice_dock_unpinned">Dock unpinned — it\'s back with you.</string>
 </resources>

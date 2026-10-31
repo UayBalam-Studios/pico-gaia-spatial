@@ -1,0 +1,7 @@
+10-30 23:39:19.867  4859  4859 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+10-30 23:39:19.868  4859  4859 I Gaia    : EVT state stage_open=true host=stage align=none ground_y=0.06 hmd=fake dock_pinned=false probe_yaw=0.00 head_x=11.00 head_y=1.60 head_z=0.00 heading=300.00 h
+10-30 23:39:20.193  4859  4859 I Gaia    : EVT debug_cmd cmd=frame_probe arg=on
+10-30 23:39:22.127  4859  4859 I Gaia    : EVT perf_frame p95_us=348 max_us=716 ticks=240
+10-30 23:39:25.410  4859  4859 I Gaia    : EVT debug_cmd cmd=frame_probe arg=off
+10-30 23:39:25.744  4859  4859 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+10-30 23:39:25.745  4859  4859 I Gaia    : EVT state stage_open=true host=stage align=none ground_y=0.06 hmd=fake dock_pinned=false probe_yaw=155.01 head_x=11.00 head_y=1.60 head_z=0.00 heading=300.00

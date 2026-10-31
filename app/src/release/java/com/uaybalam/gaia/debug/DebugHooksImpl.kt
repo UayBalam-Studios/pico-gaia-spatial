@@ -1,0 +1,37 @@
+package com.uaybalam.gaia.debug
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.uaybalam.gaia.data.hmd.HmdPoseSource
+import com.uaybalam.gaia.domain.GardenHost
+import com.uaybalam.gaia.ecs.FrameDriver
+import com.uaybalam.gaia.ecs.GardenAssembler
+import com.uaybalam.gaia.ecs.GestureSink
+import com.uaybalam.gaia.platform.AppContainer
+import com.uaybalam.gaia.platform.DebugHooks
+
+/** Release builds contain no probes, fakes or debug commands (TECH-03). */
+class DebugHooksImpl : DebugHooks {
+    override fun install(container: AppContainer) = Unit
+
+    override fun gardenHost(): GardenHost? = null
+
+    override fun hmdPoseSource(): HmdPoseSource? = null
+
+    override fun gestureSink(): GestureSink = GestureSink.None
+
+    override fun frameObserver(): FrameDriver.Observer? = null
+
+    override fun onGardenAssembled(scene: GardenAssembler) = Unit
+
+    override fun onGardenDisposed() = Unit
+
+    @Composable
+    override fun DockProbes(modifier: Modifier) = Unit
+
+    @Composable
+    override fun plannerProbeShowing(): Boolean = false
+
+    @Composable
+    override fun PlannerProbe(modifier: Modifier) = Unit
+}

@@ -1,0 +1,5 @@
+# DBG probe_browser_stage with the Stage closed (task 11, from PlannerWindow): the same link, INTENT_FLAGS empty
+10-31 00:01:17.605 11321 11321 I Gaia    : EVT debug_cmd cmd=probe_browser_stage arg=-
+10-31 00:01:17.631 11321 11321 I Gaia    : EVT probe_browser_open ok=true handler=com.picoxr.browser reason=-
+# ResumedActivity after it:
+ResumedActivity: ActivityRecord{19903700 u0 com.picoxr.browser/.platform.BrowserActivity t51}

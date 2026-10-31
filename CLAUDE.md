@@ -37,20 +37,65 @@ Log tag: Gaia
 
 **Window size unit: dp.** The generated manifest sets `pico.spatial.windowcontainer.defaultsize.unit` to `dp`; the only other value is `meters`. At runtime the template's 1080x640 window logs `size(2160, 1280, 1280)` at density 320, so 2 px per dp.
 
-Mixed-reality probe answers (YAW_SIGN, UPPER_LIMB_MODE, MINIMIZE_OK, Stage origin and forward, HMD pose space, recenter event, TAP_SPACE, DRAG_MODE, ground-pinch error by distance and input, DOCK_DP_PER_M, PREVIEW_MODE, WINDOW_DP_PER_M, PREVIEW_DEPTH_M, PREVIEW_ATTACH, PREVIEW_BG, ANCHORS_AVAILABLE, ANCHOR_PERSIST, ANCHOR_TRANSFORM_LIVE, GROUND_MODE, TRACKING_STATE_AVAILABLE, tracking range and drift, LIGHT_MODE, FLIP_V, WINDING_CCW, ITEM_HOVER, FADE_MODE, BUY_FROM_STAGE, STAGE_FADE, required permissions, intent flags, mesh threading, the outdoor go/no-go): <recorded in Phase 1>. Indoor probe answers (PICKER_AVAILABLE, EXPORT_MODE, KEY_EVENTS): <recorded in Phase 6>.
+Indoor probe answers (PICKER_AVAILABLE, EXPORT_MODE, KEY_EVENTS): <recorded in Phase 6>.
 
-## Emulator support (knowledge base 6.1; Phase 1's probes confirm at runtime)
-No knowledge base page confirms Mixed Stages, world anchors, plane tracking or HMD tracking on the emulator. None of them is on the unsupported list in `spatial-toolkit_pico-emulator_understand-the-differences-between-the-pico-emulator-and-the-actual-device.md` (the differences doc). The "pico-conjure" notes are that project's runtime records on the same bundle, on a Windows host, not knowledge base facts or Gaia results. If a probe fails here, D-33 and R-11 apply: the headless garden host and fakes drive the same code, and acceptance is on the headset.
+## Mixed-reality probe answers (Phase 1, 2026-10-31)
+**Emulator-only so far.** No headset was connected (R-12), so these come from the emulator (bundle 6.1.0), the knowledge base and the 6.1.9 jars. `PlatformConfig` (`GardenConfig` for `DRAG_MODE`) keeps the PRD's default wherever only the headset can answer. Three values differ, on evidence: `TAP_SPACE`, `FLIP_V` and `WINDOW_DP_PER_M`. Evidence is in docs/evidence/phase-1/. The last column is what the human device steps in docs/PROGRESS.md still have to settle. Phase 2's first task applies this table and asks the human about anything still open.
+
+| Answer | Config now | Known so far | The headset settles |
+| --- | --- | --- | --- |
+| `YAW_SIGN` | +1 | `frame_probe` advanced 155.01° in about 5 s; the fixed camera can't confirm the direction | Spin direction |
+| `UPPER_LIMB_MODE` | `Visible` | Documented values: `Default`, `Visible`, `Hidden` | Real hands show over virtual content |
+| `MINIMIZE_OK` | false | `window_minimized ok=true`, `window_restored ok=true when=before_close`. The API doc says minimize and restore work only while a Stage is open, so restore runs just before closing, and again after a close if it's still needed | What happens to PlannerWindow and other apps' windows |
+| Stage origin and forward | n/a | Documented: the origin is at the soles of the user's feet (`spatial-sdk_environmental-awareness-(mixed-reality)_spatial-anchor.md`). Emulator at open: head (0, 1.65, −0.26), facing −Z, heading 270 (`probe_origin`, `dump_state`) | Origin under the feet; −Z at open |
+| HMD pose space | n/a | Not Stage space until converted. As `spatial-sdk_tracking_hmd-tracking.md` shows, `ProviderHmdPoseSource` converts with the root's `convertPositionFrom(pose.position, null)` and `convertRotationFrom`. The first sample after `start()` is all zeros and counts as no data | — |
+| Recenter event | n/a | None documented, so `RecenterDetector` is the only path. `hmd_jump` → `recenter_detected dpos=1.00 dyaw=30.00` | Whether a real recenter fires it |
+| `TAP_SPACE` | `VIEW_LOCAL` | The API reference says `SpatialTapValue.position` is px in view-local space. `GardenGestures` converts it with `content.convertPosition(p, ViewCoordinateSpace.Local, content.localSpatialCoordinateSpace)`. Only the synthetic path has run (err 0.000 on all 8 discs), never a real pinch | Ground pinch probe; the stop rule (R-02) rests on it |
+| `DRAG_MODE` | `AS_REPORTED` | No real drag has run | Drag probe |
+| Ground-pinch error by distance and input | n/a | No real pinch has run | Ground pinch probe [outdoor] |
+| `DOCK_DP_PER_M` | 1600 | This now means the dock's layout units per meter. `PhysicalLengthConverter`'s rule gives 1250 dp/m here, so the 0.64 m panel holds 800 dp; `GardenDock` scales its density so UI-15's 1024 × 640 layout still fills it (`probe_dock dp_per_m=1250 rule_dp_per_m=1250 panel_dp=800`). `W_DP` and `H_DP` stay 1024 and 640 | The 0.10 m bars match; the text stays readable |
+| `PREVIEW_MODE` | `MAP_2D` | `probe_preview rendered=true attach=true`; `tap` and `drag` stay false until a real pinch | `SPATIAL_VIEW` only if it renders and takes pinches |
+| `WINDOW_DP_PER_M` | 1250 | The same rule as the dock, so the probe's Compose bar is 125 dp | The 0.10 m bars match |
+| `PREVIEW_DEPTH_M` | 0.20 | A flat capture can't show clipping | The human's answer from the side |
+| `PREVIEW_ATTACH` | `QUADS` | The attachment label composes and shows on the emulator | Whether to use attachments |
+| `PREVIEW_BG` | `OPAQUE` | The knowledge base doesn't say a SpatialView shows what's behind it. On the emulator the gradient shows around the cube | Whether the gradient shows |
+| `ANCHORS_AVAILABLE` | false | Create (31–54 ms), load (34 ms) and remove (14–24 ms) work; read-back `dpos` and `dyaw` are 0. Needs Full Space and no permission; the calls run on Main; no `WorldTrackingResult` errors seen | Anchor probe |
+| `ANCHOR_PERSIST` | `NONE` | `RESTART` on the emulator: load works after a force-stop and relaunch. Reboot untested | Reopen, restart, reboot, 20 m walk, with a tape |
+| `ANCHOR_TRANSFORM_LIVE` | false | `op=live dpos=0.00` over 5 s, but nothing can drift on the emulator | Same steps |
+| `GROUND_MODE` | `FLAT` | Simulated room: 57 planes, 1 FLOOR reporting y 0.40, 14.30 m². It says nothing about grass. `probe_mesh state=INITIALIZED` | Plane probe [outdoor] |
+| `TRACKING_STATE_AVAILABLE` | false | No tracking state is documented for the head pose (`probe_tracking documented=false`) | — |
+| Tracking range and drift | n/a | The emulator's head doesn't move | 15, 30 and 45 m walk [outdoor] |
+| `LIGHT_MODE` | `LIT_SHADOWS` | The cube renders with the probe light on, but the fixed camera cuts it off, so a cast shadow can't be judged | Shaded faces; shadow on the plate |
+| `FLIP_V` | true | The runtime samples `uv0` from a bottom-left origin, which the knowledge base doesn't document. With false, the probe labels drew upside down and the palette's rows swapped; with true, the cube shows top blue, front red, right green as laid out. GlobeHop recorded the same | Swatches on the expected faces |
+| `WINDING_CCW` | true | Outside faces render | Same step |
+| `ITEM_HOVER` | false | `probe_hover ok=true`; no real pointer has hovered it | Subtle and pleasant? |
+| `FADE_MODE` | `OUTLINES` | `probe_opacity ok=true`; the cube renders at 50% (08_opacity.png) | See-through over passthrough |
+| `BUY_FROM_STAGE` | `LEAVE` | `probe_browser_stage outcome=coexists`; the browser window draws over the dock (08_browser_stage.png) | `DIRECT` only if the browser is usable there |
+| `STAGE_FADE` | false | No Stage transition is documented. `OpacityControllerComponent` affects a node and all its children (`spatial-sdk_rendering_opacity-control.md`), so SP-08 allows a fade on GardenRoot | Decide with `FADE_MODE` |
+| Required permissions | none | The knowledge base lists none for anchors, planes, HMD or hands (`probe_permission required=false`, four times) | A provider reporting `WITHOUT_PERMISSION` |
+| Intent flags | none | The knowledge base documents none. The link opens with no extra flags from the Stage and from PlannerWindow (08_browser_window.png) | Same step |
+| Mesh threading | n/a | `MeshResource.createWithMeshModel` (26–37 ms) and `TextureResource.create` (17–33 ms) run off Main. Materials, entities and components stay on Main (10–13 ms) | — |
+| Outdoor go/no-go | n/a | Needs the yard | 15 minutes in shade; OQ-01 |
+
+**Memory baseline:** TOTAL PSS 135,079 KB (emulator, debug build, 10 s after `garden_ready`, probe content off; docs/evidence/phase-1/meminfo_baseline.txt). The headset's number goes here too.
+
+**Lifecycle on the emulator:**
+- **HOME.** `pico-cli shell "input keyevent KEYCODE_HOME"` opens the launcher over the window, and launching an app dismisses it. It logs no `lifecycle` line: the resumed activity becomes `com.picoxr.systemui` with the window in front and stays Gaia's `SpatialStubActivity` with the garden open. So background and foreground are human steps.
+- **Minimized window closed during the Stage.** Nothing on the emulator can reach it, so that's a human step too.
+- **Process death.** Relaunch is clean, with one window. The system restores nothing.
+
+## Emulator support (knowledge base 6.1 and Gaia's Phase 1 runs)
+No knowledge base page confirms Mixed Stages, world anchors, plane tracking or HMD tracking on the emulator. None of them is on the unsupported list in `spatial-toolkit_pico-emulator_understand-the-differences-between-the-pico-emulator-and-the-actual-device.md` (the differences doc). The "Gaia" notes are this project's own runs on bundle 6.1.0 on this Mac, not knowledge base facts. If a probe fails here, D-33 and R-11 apply: the headless garden host and fakes drive the same code, and acceptance is on the headset.
 
 | Capability | What's known |
 | --- | --- |
-| Stages in the Mixed style | Not on the unsupported list. pico-conjure: a Mixed Stage opens with the emulator's simulated room behind it |
-| Passthrough | No real camera feed. The emulator has no physical passthrough cameras (`spatial-ml_troubleshooting.md`), and the differences doc lists Video Seethrough as unsupported for the Unity and Unreal SDKs; its Spatial SDK list doesn't mention it |
-| World anchors | Not on the unsupported list; they need Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_spatial-anchor.md`). pico-conjure: create, load and remove work, and anchors survive an app restart |
-| Plane tracking | Not on the unsupported list; it needs Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_plane-detection.md`). pico-conjure: the simulated room delivers about 57 planes |
-| HMD tracking | Not on the unsupported list; it needs Full Space (`spatial-sdk_tracking_hmd-tracking.md`). pico-conjure: tracking starts, and the head stays fixed at y 1.65 m |
-| Spatial gestures | Supported. Eye-hand or controller simulation with the mouse; in eye-hand mode the hand can't move along z, so move the camera instead. Settings → Labs → Hand Tracking uses the Mac's camera and supports every Spatial SDK gesture (`spatial-toolkit_pico-emulator_hand-tracking.md`). Poke isn't supported |
-| Browser | Resolves. `https://www.amazon.com.mx` → `com.picoxr.browser/com.google.android.apps.chrome.IntentDispatcher` (checked 2026-10-30) |
+| Stages in the Mixed style | Not on the unsupported list. Gaia: opens in 139–329 ms in `FULL_SPACE`, with the simulated room behind it. `FrameSystem` ticks at about 24 Hz, so the timing checks run on the Stage host |
+| Passthrough | No real camera feed. The emulator has no physical passthrough cameras (`spatial-ml_troubleshooting.md`), and the differences doc lists Video Seethrough as unsupported for the Unity and Unreal SDKs; its Spatial SDK list doesn't mention it. Gaia: virtual content draws over the simulated room |
+| World anchors | Not on the unsupported list; they need Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_spatial-anchor.md`). Gaia: create, load and remove work, and an anchor survives a force-stop and relaunch |
+| Plane tracking | Not on the unsupported list; it needs Full Space (`spatial-sdk_environmental-awareness-(mixed-reality)_plane-detection.md`). Gaia: the simulated room delivers 57 planes, 1 of them FLOOR |
+| HMD tracking | Not on the unsupported list; it needs Full Space (`spatial-sdk_tracking_hmd-tracking.md`). Gaia: `hmd_tracking start=SUCCESS support=SUPPORTED`, and the head stays fixed at (0, 1.65, −0.26) |
+| Spatial gestures | Supported. Eye-hand or controller simulation with the mouse; in eye-hand mode the hand can't move along z, so move the camera instead. Settings → Labs → Hand Tracking uses the Mac's camera and supports every Spatial SDK gesture (`spatial-toolkit_pico-emulator_hand-tracking.md`). Poke isn't supported. Gaia: Phase 1 ran only the synthetic paths, not a real pinch or drag |
+| Browser | Resolves. `https://www.amazon.com.mx` → `com.picoxr.browser/com.google.android.apps.chrome.IntentDispatcher` (checked 2026-10-30). Gaia: the link opens from the Stage and from PlannerWindow, and the page loads |
 | Document picker | Resolves. `OPEN_DOCUMENT` with `*/*` → `com.android.documentsui/.picker.PickActivity` (checked 2026-10-30) |
 | Not supported | Body and object tracking, SpatialML (other pages say basic support, with no camera, depth or microphone input), 8K and HEVC video, high-definition UI rendering, foveated rendering. Lower resolution and a smaller FOV than the headset |
 
@@ -64,14 +109,15 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
     - `--force`: overwrites an existing Gradle project.
 - **How this project was created.** `pico-cli project create --template planar --name Gaia --package com.uaybalam.gaia --sdk-type spatial --dir ../gaia-scaffold` (template 6.1, SDK 6.1.9). Its contents were moved into the repo root and the sibling folder removed.
 - **Entry chain:**
-  - `platform/SpatialApplication.kt` is the Application. It emits `app_started`, then calls `launch(::mainApp)`. Phase 1 renames it `GaiaApp` (§5.2).
+  - `platform/GaiaApp.kt` is the Application. It emits `app_started`, builds `AppContainer`, installs the debug hooks, then calls `launch(::mainApp)`.
   - `platform/LaunchActivity.kt` (`SpatialLaunchActivity`) is the launcher.
-  - `Main.kt` holds `mainApp`: `DefaultWindowContainer` with `PicoTheme { HomePage() }`. `content/HomePage.kt` is the template's empty page.
-- **Launcher window meta-data (the template's, until Phase 1):**
-  - id `YourPlanarWindowContainer`
+  - `platform/MainApp.kt` holds `mainApp`: `DefaultWindowContainer` with `PlannerWindow`, and `Stage(id = "garden", immersion = Immersion.Default)` with `GardenStage`. Both sit in `LocalAppContainer` and `PicoTheme`.
+  - `domain/StageGardenHost.kt` opens the Stage in the Mixed style through `Context.openStage`, so no Composable is needed.
+- **Launcher window meta-data:**
+  - id `planner`
   - style `1` (Planar)
-  - `1080x640` dp
-  - resizetype `1` (ContentMinSize)
+  - `1280x800` dp
+  - resizetype `2` (ContentSize); `windowConstraints` with min = max in `MainApp.kt` pins the size
   - resizerestriction `0`
   - worldscaletype `1` (Dynamic)
   - captionbar `0`
@@ -79,6 +125,25 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - **Template sample asset:** `app/src/main/assets/box.usdz` (unused).
 - **Modules:** `:app` (Android) and `:core` (pure Kotlin JVM through `org.jetbrains.kotlin.jvm` at the pinned Kotlin version, with JUnit from the version catalog).
 - **Files `pico-cli setup` manages aren't tracked:** `.pico/`, `.pico-env.json`, `.claude/settings*.json`, `.claude/skills/` and `.claude/hooks/`. On a fresh clone, run setup first (docs/PROGRESS.md, Part A, has the command).
+
+## UI and SDK notes (Phase 1)
+**PicoTheme type roles (UI-25), in `ui/theme/GaiaType.kt`:**
+
+| PRD role | Mockup size (dp) | PicoTheme role |
+| --- | --- | --- |
+| headline | 24–30 | `headlineLarge` |
+| title | 17–22 | `titleLarge` |
+| body | 15–18 | `bodyLarge` |
+| label | 12–13 (caps, 800 weight) | `labelMedium` |
+| caption | 11–14 | `bodySmall` |
+
+**SDK facts the docs don't make obvious (6.1.9):**
+- `Context.openStage(id, StageStyle.Mixed, null, UpperLimbRenderMode.Visible)`, `closeStage()`, `minimizeWindowContainer(id, tag)` and `restoreWindowContainer(id, tag)` all work from app scope.
+- `Vector3` and `Quat` are immutable, so `frame_probe` steps through 360 preallocated quaternions. `Entity.transform` updates in place.
+- The runtime keeps one System per scene, so `FrameDriver.tick` works from absolute time and dedupes by it.
+- `LocalSnackbarHostState.current.show` with a plain message paints dark text. On a dark plate, use the composable `message` overload. A `LaunchedEffect` keyed on a flag must clear the flag after `show` returns, or the key change cancels the snack.
+- `AlertDialog` has no width parameter: use `modifier = Modifier.width(...)` and `cornerRadius`. The first dialog in a process takes a few seconds on the emulator, so wait 5 s before capturing it.
+- Buttons are square unless given a shape: `GaiaButtons.pill` is `CircleShape`.
 
 ## Commands
 Run every command from the repo root. pico-cli 0.6.1 takes the space form (`group cmd`) in `--help`; each command below was checked with `--help`.
@@ -89,6 +154,8 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
 - Lint: `./gradlew :app:lintDebug`
 
 **Environment check.** `pico-cli doctor --agent-tool claude-code --platform spatial --format json`. pico-cli 0.6.1 has no `--project` flag, so run it from the repo root. Knowledge: `pico-cli knowledge doctor --format json`.
+
+**Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
 
 **Tools.**
 - Models (Phase 5): `python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `python3 tools/gen_models.py --self-test`
@@ -108,11 +175,11 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - Events only: `pico-cli log -t Gaia -n 0`.
   - Crashes: `pico-cli log -b crash -n 0`. The buffer covers every app, so filter for `com.uaybalam.gaia`.
 - Crash watch: `pico-cli app watch-crash com.uaybalam.gaia --monitor-timeout <seconds>`. Add `--start --activity .platform.LaunchActivity` to launch first.
-- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`.
+- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`. Add `--replace` to overwrite a file. To get the dock in front of the fixed camera: DBG `hmd fake`, `hmd_jump "0 -0.3 315"`, then wait about 2.5 s.
 - Recording: `pico-cli capture record -o docs/evidence/phase-N/<name>.mp4 -t <seconds>`
 - Profiler: `pico-cli perf doctor` · `pico-cli perf session|trace|live|daemon` (options from `--help`). Its dependencies aren't installed; `pico-cli perf doctor install --all` installs them (ask the human first).
-- Shell: `pico-cli shell "<command>"`. Never use `input tap` for spatial containers. `pico-cli adb:shell` is a hidden alias that also works. Avoid `pico-cli device:shell`: it dropped the arguments to `getprop` and listed every property.
-- Debug input (debug builds, from Phase 1): `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<value>'"`. docs/PRD.md writes this as "DBG <cmd> [arg]".
+- Shell: `pico-cli shell "<command>"`. Never use `input tap` for spatial containers. `pico-cli adb:shell` is a hidden alias that also works. Avoid `pico-cli device:shell`: it dropped the arguments to `getprop` and listed every property. To wait between commands in a script, use `pico-cli shell "sleep <seconds>"`: Claude Code's shell blocks a foreground `sleep`.
+- Debug input (debug builds, from Phase 1): `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<value>'"`. docs/PRD.md writes this as "DBG <cmd> [arg]". Beyond §5.7, `probe_content on|off` shows or hides the probe content (off for the memory baseline).
 
 ## Rules
 - Work one phase at a time. Stop at the end of each phase and wait for the human.

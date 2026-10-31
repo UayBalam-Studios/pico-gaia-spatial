@@ -1,0 +1,16 @@
+10-30 23:39:15.078  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=1
+10-30 23:39:15.079  4859  4859 I Gaia    : EVT probe_tap disc=1 dist=1.000 err=0.000 hit_x=0.000 hit_z=-1.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:15.410  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=2
+10-30 23:39:15.411  4859  4859 I Gaia    : EVT probe_tap disc=2 dist=3.000 err=0.000 hit_x=0.000 hit_z=-3.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:15.757  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=3
+10-30 23:39:15.758  4859  4859 I Gaia    : EVT probe_tap disc=3 dist=6.000 err=0.000 hit_x=0.000 hit_z=-6.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:16.106  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=4
+10-30 23:39:16.107  4859  4859 I Gaia    : EVT probe_tap disc=4 dist=10.000 err=0.000 hit_x=0.000 hit_z=-10.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:16.440  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=5
+10-30 23:39:16.441  4859  4859 I Gaia    : EVT probe_tap disc=5 dist=3.606 err=0.000 hit_x=2.000 hit_z=-3.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:16.781  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=6
+10-30 23:39:16.782  4859  4859 I Gaia    : EVT probe_tap disc=6 dist=3.606 err=0.000 hit_x=-2.000 hit_z=-3.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:17.116  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=7
+10-30 23:39:17.116  4859  4859 I Gaia    : EVT probe_tap disc=7 dist=6.708 err=0.000 hit_x=3.000 hit_z=-6.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00
+10-30 23:39:17.453  4859  4859 I Gaia    : EVT debug_cmd cmd=probe_tap_marker arg=8
+10-30 23:39:17.454  4859  4859 I Gaia    : EVT probe_tap disc=8 dist=6.708 err=0.000 hit_x=-3.000 hit_z=-6.000 hit_y=0.060 raw_x=0.00 raw_y=0.00 raw_z=0.00

@@ -1,0 +1,335 @@
+package com.uaybalam.gaia.debug
+
+import android.os.StrictMode
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonDefaults
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.Text
+import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.data.hmd.HmdPoseSource
+import com.uaybalam.gaia.debug.probes.AnchorProbe
+import com.uaybalam.gaia.debug.probes.BlendProbe
+import com.uaybalam.gaia.debug.probes.DockProbe
+import com.uaybalam.gaia.debug.probes.DragProbe
+import com.uaybalam.gaia.debug.probes.FrameProbe
+import com.uaybalam.gaia.debug.probes.GroundTapProbe
+import com.uaybalam.gaia.debug.probes.LightProbe
+import com.uaybalam.gaia.debug.probes.PlaneProbe
+import com.uaybalam.gaia.debug.probes.PlatformProbes
+import com.uaybalam.gaia.debug.probes.PreviewProbeView
+import com.uaybalam.gaia.debug.probes.StageProbe
+import com.uaybalam.gaia.domain.CloseReason
+import com.uaybalam.gaia.domain.GardenHost
+import com.uaybalam.gaia.domain.OpenSource
+import com.uaybalam.gaia.ecs.DragSample
+import com.uaybalam.gaia.ecs.FrameDriver
+import com.uaybalam.gaia.ecs.GardenAssembler
+import com.uaybalam.gaia.ecs.GestureSink
+import com.uaybalam.gaia.ecs.TapSample
+import com.uaybalam.gaia.log.GaiaLog
+import com.uaybalam.gaia.platform.AppContainer
+import com.uaybalam.gaia.platform.DebugCommand
+import com.uaybalam.gaia.platform.DebugHooks
+import com.uaybalam.gaia.ui.theme.GaiaButtons
+import kotlinx.coroutines.launch
+
+/**
+ * Debug builds: StrictMode (TECH-09), the DBG commands (§5.7), the fakes, the headless host and the Phase 1 probes. Commands
+ * call the same session methods as the UI, and gestures go through the same path, so a check exercises the real code.
+ */
+class DebugHooksImpl : DebugHooks {
+    private lateinit var container: AppContainer
+    private lateinit var settings: DebugSettings
+    private lateinit var tapProbe: GroundTapProbe
+    private lateinit var dragProbe: DragProbe
+    private lateinit var anchorProbe: AnchorProbe
+    private lateinit var planeProbe: PlaneProbe
+    private lateinit var lightProbe: LightProbe
+    private lateinit var blendProbe: BlendProbe
+    private lateinit var dockProbe: DockProbe
+    private lateinit var stageProbe: StageProbe
+    private lateinit var platformProbes: PlatformProbes
+    private lateinit var frameProbe: FrameProbe
+
+    private val fakeHmd = FakeHmdPoseSource()
+    private val headless = HeadlessGardenHost { container.frameDriver }
+    private var scene: GardenAssembler? = null
+    private var previewOn by mutableStateOf(false)
+    private val frames = FrameStats()
+
+    override fun install(container: AppContainer) {
+        this.container = container
+        val app = container.app
+        val session = container.gardenSession
+        val scope = container.appScope
+        val context = { container.activities.contextOr(app) }
+        settings = DebugSettings(app)
+        tapProbe = GroundTapProbe(session, container.gardenGestures)
+        dragProbe = DragProbe(session)
+        anchorProbe = AnchorProbe(session, settings, scope)
+        planeProbe = PlaneProbe(session, scope)
+        lightProbe = LightProbe(session, scope)
+        blendProbe = BlendProbe(session)
+        dockProbe = DockProbe(session)
+        stageProbe = StageProbe(session, context, container::selectedHost, scope)
+        platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, scope)
+        frameProbe = FrameProbe { lightProbe.cubeEntity }
+        container.frameDriver.add(frameProbe)
+        StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build())
+        StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().penaltyLog().build())
+        scope.launch { container.debugCommands.collect(::handle) }
+    }
+
+    override fun gardenHost(): GardenHost? = if (settings.headlessHost) headless else null
+
+    override fun hmdPoseSource(): HmdPoseSource? = if (settings.fakeHmd) fakeHmd else null
+
+    override fun gestureSink(): GestureSink = sink
+
+    override fun frameObserver(): FrameDriver.Observer = frames
+
+    override fun onGardenAssembled(scene: GardenAssembler) {
+        this.scene = scene
+        anchorProbe.attach(scene)
+        lightProbe.attach(scene)
+        blendProbe.attach(scene)
+        dockProbe.attach(scene)
+        if (settings.probeContent) showProbeContent(scene)
+    }
+
+    override fun onGardenDisposed() {
+        planeProbe.stop()
+        anchorProbe.detach()
+        lightProbe.detach()
+        blendProbe.detach()
+        dockProbe.detach()
+        tapProbe.detach()
+        dragProbe.detach()
+        scene = null
+    }
+
+    private fun showProbeContent(garden: GardenAssembler) {
+        tapProbe.attach(garden)
+        dragProbe.attach(garden)
+    }
+
+    private val sink =
+        object : GestureSink {
+            override fun onTap(sample: TapSample) = tapProbe.onTap(sample)
+
+            override fun onDragStart() = dragProbe.onDragStart()
+
+            override fun onDrag(sample: DragSample) = dragProbe.onDrag(sample)
+
+            override fun onDragEnd(cancelled: Boolean) = dragProbe.onDragEnd(cancelled)
+        }
+
+    @Composable
+    override fun plannerProbeShowing(): Boolean = previewOn
+
+    @Composable
+    override fun PlannerProbe(modifier: Modifier) = PreviewProbeView(modifier)
+
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    override fun DockProbes(modifier: Modifier) {
+        Column(
+            modifier =
+                modifier
+                    .clip(RoundedCornerShape(UiConfig.DOCK_PANEL_CORNER))
+                    .background(VisualConfig.probeFill)
+                    .padding(UiConfig.DOCK_PANEL_PADDING),
+            verticalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+        ) {
+            Text(text = "Probes", color = PicoTheme.colorScheme.labelPrimary, style = PicoTheme.typography.titleMedium)
+            Box(
+                Modifier.width((DOCK_BAR_M * PlatformConfig.DOCK_DP_PER_M).dp)
+                    .height(DOCK_BAR_HEIGHT.dp)
+                    .background(VisualConfig.white)
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+                verticalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+            ) {
+                PROBE_BUTTONS.forEach { (label, cmd, arg) ->
+                    Button(
+                        onClick = { handle(DebugCommand(cmd, arg)) },
+                        size = ButtonDefaults.buttonSize(height = UiConfig.MIN_TARGET_DP),
+                        shape = GaiaButtons.pill,
+                    ) {
+                        Text(text = label)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handle(command: DebugCommand) {
+        val session = container.gardenSession
+        val arg = command.arg
+        when (command.cmd) {
+            "garden_host" -> {
+                settings.headlessHost = arg == "headless"
+                GaiaLog.evt("garden_host", "host" to if (settings.headlessHost) "headless" else "stage", "pending" to true)
+            }
+            "hmd" -> {
+                settings.fakeHmd = arg == "fake"
+                session.onHmdSourceChanged()
+            }
+            "hmd_pose" -> parsePose(arg)?.let { (x, z, heading) -> fakeHmd.moveTo(x, z, heading) }
+            "hmd_jump" -> parsePose(arg)?.let { (x, z, heading) -> fakeHmd.jumpTo(x, z, heading) }
+            "go_garden" -> session.goToGarden(OpenSource.DEBUG)
+            "garden_open" -> session.openGarden(OpenSource.DEBUG)
+            "garden_close" -> session.leaveGarden(CloseReason.DEBUG)
+            "checklist" ->
+                when (arg) {
+                    "reset" -> session.resetChecklist()
+                    "accept" -> session.acceptChecklist()
+                    "decline" -> session.declineChecklist()
+                }
+            "ground" ->
+                when (arg) {
+                    "up" -> session.groundUp()
+                    "down" -> session.groundDown()
+                    "ok" -> session.groundOk()
+                }
+            "pin_dock" -> session.setDockPinned(arg == "on")
+            "probe_stage" -> stageProbe.run()
+            "probe_light" -> lightProbe.toggle()
+            "probe_blend" -> blendProbe.toggle()
+            "probe_opacity" -> lightProbe.toggleOpacity()
+            "probe_planes" -> planeProbe.runPlanes()
+            "probe_mesh" -> {
+                planeProbe.runMesh()
+                planeProbe.runTracking()
+            }
+            "probe_browser_stage" -> platformProbes.runBrowserFromStage()
+            "probe_permission" -> platformProbes.runPermissions()
+            "probe_dock" -> dockProbe.run()
+            "probe_hover" -> lightProbe.setHover(arg == "on")
+            "probe_preview" -> previewOn = arg == "on"
+            "probe_tap_marker" -> arg?.toIntOrNull()?.let(tapProbe::hitMarker)
+            "probe_anchor" -> anchorProbe.run(arg)
+            "probe_content" -> setProbeContent(arg == "on")
+            "probe_result" -> recordResult(arg)
+            "frame_probe" -> frameProbe.on = arg == "on"
+            "dump_state" -> dumpState()
+        }
+    }
+
+    /** Debug addition to §5.7: the discs and drag cube off, for the memory baseline (task 12). */
+    private fun setProbeContent(on: Boolean) {
+        settings.probeContent = on
+        val garden = scene ?: return
+        if (on) {
+            showProbeContent(garden)
+        } else {
+            tapProbe.detach()
+            dragProbe.detach()
+        }
+    }
+
+    private fun recordResult(arg: String?) {
+        val parts = arg?.split("=", limit = 2) ?: return
+        if (parts.size != 2) return
+        settings.putProbeResult(parts[0], parts[1])
+        GaiaLog.evt("probe_result", "key" to parts[0], "value" to parts[1])
+    }
+
+    private fun dumpState() {
+        val session = container.gardenSession
+        val state = session.state.value
+        GaiaLog.evt(
+            "state",
+            "stage_open" to state.stageOpen,
+            "host" to state.hostKind,
+            "align" to "none",
+            "ground_y" to state.groundOffsetM,
+            "hmd" to state.hmdKind,
+            "dock_pinned" to state.dockPinned,
+            "probe_yaw" to frameProbe.yawDeg,
+            "head_x" to session.hmd.x,
+            "head_y" to session.hmd.y,
+            "head_z" to session.hmd.z,
+            "heading" to session.hmd.headingDeg,
+            "head_valid" to session.hmd.valid,
+        )
+    }
+
+    private fun parsePose(arg: String?): Triple<Double, Double, Double>? {
+        val values = arg?.trim()?.split(WHITESPACE)?.mapNotNull(String::toDoubleOrNull) ?: return null
+        return if (values.size == POSE_VALUES) Triple(values[0], values[1], values[2]) else null
+    }
+
+    /** `perf_frame p95_us max_us` every 10 s while ticks arrive (§5.7). */
+    private class FrameStats : FrameDriver.Observer {
+        private val samples = LongArray(CAPACITY)
+        private var count = 0
+        private var lastReportMs = NEVER
+
+        override fun onTick(durationNanos: Long, nowMs: Long) {
+            if (lastReportMs == NEVER) lastReportMs = nowMs
+            if (count < CAPACITY) samples[count++] = durationNanos
+            if (nowMs - lastReportMs < REPORT_MS || count == 0) return
+            samples.sort(0, count)
+            val p95 = samples[(count * P95).toInt().coerceAtMost(count - 1)]
+            GaiaLog.evt("perf_frame", "p95_us" to p95 / NANOS_PER_US, "max_us" to samples[count - 1] / NANOS_PER_US, "ticks" to count)
+            count = 0
+            lastReportMs = nowMs
+        }
+
+        private companion object {
+            const val CAPACITY = 2048
+            const val REPORT_MS = 10_000L
+            const val P95 = 0.95
+            const val NANOS_PER_US = 1000L
+            const val NEVER = Long.MIN_VALUE
+        }
+    }
+
+    private companion object {
+        val WHITESPACE = Regex("\\s+")
+        const val POSE_VALUES = 3
+        const val DOCK_BAR_M = 0.10
+        const val DOCK_BAR_HEIGHT = 6
+        val PROBE_BUTTONS =
+            listOf(
+                Triple("Stage", "probe_stage", null),
+                Triple("Dock bars", "probe_dock", null),
+                Triple("Light", "probe_light", null),
+                Triple("Blend", "probe_blend", null),
+                Triple("Opacity", "probe_opacity", null),
+                Triple("Hover on", "probe_hover", "on"),
+                Triple("Hover off", "probe_hover", "off"),
+                Triple("Spin on", "frame_probe", "on"),
+                Triple("Spin off", "frame_probe", "off"),
+                Triple("Anchor create", "probe_anchor", "create"),
+                Triple("Anchor load", "probe_anchor", "load"),
+                Triple("Anchor remove", "probe_anchor", "remove"),
+                Triple("Planes", "probe_planes", null),
+                Triple("Mesh", "probe_mesh", null),
+                Triple("Browser", "probe_browser_stage", null),
+                Triple("Permissions", "probe_permission", null),
+                Triple("State", "dump_state", null),
+            )
+    }
+}

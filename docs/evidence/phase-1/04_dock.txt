@@ -1,0 +1,14 @@
+10-30 23:38:52.937  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="1.6 0 270"
+10-30 23:38:54.085  4859  4859 I Gaia    : EVT fake_pose_reached x=1.60 z=0.00 heading=270.00
+10-30 23:38:55.168  4859  4859 I Gaia    : EVT dock_moved reason=follow
+10-30 23:38:57.139  4859  4859 I Gaia    : EVT debug_cmd cmd=pin_dock arg=on
+10-30 23:38:57.469  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="4 0 270"
+10-30 23:38:59.210  4859  4859 I Gaia    : EVT fake_pose_reached x=4.00 z=0.00 heading=270.00
+10-30 23:39:01.149  4859  4859 I Gaia    : EVT debug_cmd cmd=pin_dock arg=off
+10-30 23:39:01.183  4859  4859 I Gaia    : EVT dock_moved reason=unpin
+10-30 23:39:02.086  4859  4859 I Gaia    : EVT perf_frame p95_us=362 max_us=841 ticks=240
+10-30 23:39:02.831  4859  4859 I Gaia    : EVT debug_cmd cmd=pin_dock arg=on
+10-30 23:39:03.189  4859  4859 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="10 0 270"
+10-30 23:39:06.378  4859  4859 I Gaia    : EVT notice key=dock_unpinned
+10-30 23:39:07.469  4859  4859 I Gaia    : EVT fake_pose_reached x=10.00 z=0.00 heading=270.00
+10-30 23:39:08.543  4859  4859 I Gaia    : EVT dock_moved reason=far

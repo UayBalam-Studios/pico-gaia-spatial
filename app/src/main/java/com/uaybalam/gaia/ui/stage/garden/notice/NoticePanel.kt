@@ -1,0 +1,57 @@
+package com.uaybalam.gaia.ui.stage.garden.notice
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.Text
+import com.uaybalam.gaia.R
+import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.domain.NoticeKey
+import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
+import com.uaybalam.gaia.ui.theme.GaiaType
+
+/** The notice plate (UI-22): bold body text on a dark plate. NoticePlacer positions and hides its entity. */
+@Composable
+fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val key = state.notice ?: return
+    Row(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(UiConfig.NOTICE_CORNER))
+                .background(VisualConfig.noticeFill)
+                .padding(UiConfig.NOTICE_PADDING),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(noticeText(key)),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.body,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+/** The text of each notice this phase can raise. */
+fun noticeText(key: NoticeKey): Int =
+    when (key) {
+        NoticeKey.TRACKING -> R.string.notice_tracking
+        NoticeKey.HEAD_TRACKING -> R.string.notice_head_tracking
+        NoticeKey.CONTROLLER -> R.string.notice_controller
+        NoticeKey.DOCK_UNPINNED -> R.string.notice_dock_unpinned
+    }

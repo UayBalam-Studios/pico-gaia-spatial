@@ -1,0 +1,12 @@
+# HOME keyevent with PlannerWindow in front: every Gaia line logged in the next 4 s
+# ResumedActivity after it:
+ResumedActivity: ActivityRecord{164261628 u0 com.picoxr.systemui/.platform.MainActivity t7}
+# HOME keyevent with the garden open: every Gaia line logged in the next 4 s (dump_state sent after 3 s)
+10-31 00:02:07.219 11321 11321 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-31 00:02:07.877 11321 11321 I Gaia    : EVT perf_frame p95_us=575 max_us=1543 ticks=240
+10-31 00:02:09.220 11321 11321 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+10-31 00:02:09.771 11321 11321 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+10-31 00:02:09.771 11321 11321 I Gaia    : EVT state stage_open=true host=stage align=none ground_y=0.00 hmd=provider dock_pinned=false probe_yaw=0.00 head_x=0.00 head_y=1.65 head_z=-0.26 heading=270.00 head_valid=true
+10-31 00:02:11.221 11321 11321 I Gaia    : EVT probe_planes state=RUNNING floors=1 min_y=0.40 max_y=0.40 area=14.30 all=57
+# ResumedActivity after it:
+ResumedActivity: ActivityRecord{123637938 u0 com.uaybalam.gaia/com.pico.spatial.ui.platform.stub.SpatialStubActivity t53}
