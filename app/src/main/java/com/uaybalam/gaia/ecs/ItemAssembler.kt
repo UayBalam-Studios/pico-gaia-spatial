@@ -61,6 +61,7 @@ class ItemAssembler(
     private var dragUid: String? = null
     private var dragAt: Vec2? = null
     private var faded = emptySet<String>()
+    private var collidersOn = true
 
     /** Runs once each time every item has its entity. */
     var onBuilt: (() -> Unit)? = null
@@ -78,6 +79,21 @@ class ItemAssembler(
         this.dragAt = dragAt
         this.faded = faded
         rebuild()
+    }
+
+    /** During alignment steps a pinch has to reach the real ground, so items take no hits (FR-06, SP-06). */
+    fun setCollidersOn(on: Boolean) {
+        if (collidersOn == on) return
+        collidersOn = on
+        entities.values.forEach(::applyCollider)
+    }
+
+    private fun applyCollider(entity: ItemEntity) {
+        if (collidersOn) {
+            entity.root.components.set(CollisionComponent(listOf(shapeFor(entity.type)), physics))
+        } else {
+            entity.root.components.remove(CollisionComponent::class.java)
+        }
     }
 
     private fun rebuild() {
@@ -110,7 +126,7 @@ class ItemAssembler(
         val model = Entity().apply { components.set(ModelComponent(mesh, materials.item(type))) }
         val itemRoot =
             Entity().apply {
-                components.set(CollisionComponent(listOf(shapeFor(type)), physics))
+                if (collidersOn) components.set(CollisionComponent(listOf(shapeFor(type)), physics))
                 components.set(InteractableComponent())
                 if (PlatformConfig.ITEM_HOVER) components.set(HoverEffectComponent())
                 addChild(model)

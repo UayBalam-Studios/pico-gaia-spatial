@@ -31,7 +31,7 @@ class AlignmentFlowStartTest {
         send(AlignEvent.Pinch(Vec2(x, z), Vec2(userX, userZ)))
 
     private fun startToNewMarkers() {
-        send(AlignEvent.Start)
+        send(AlignEvent.Start())
         assertEquals(AlignStep.GroundCheck, state.step)
         send(AlignEvent.GroundOk)
     }
@@ -49,7 +49,7 @@ class AlignmentFlowStartTest {
         assertEquals(AlignSource.START, state.source)
         assertTransform(0.0, 0.0, 0.0)
         assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
-        assertEquals("start", AlignmentFlow.reduce(AlignState(), AlignEvent.Start, plan, NOW).events[0]["from"])
+        assertEquals("start", AlignmentFlow.reduce(AlignState(), AlignEvent.Start(), plan, NOW).events[0]["from"])
         assertEquals(listOf("align_done", "align_step"), last.events.map { it.name })
         assertEquals(NOW, plan.site.lastAlignedAtMs)
     }
@@ -146,8 +146,8 @@ class AlignmentFlowStartTest {
     @Test
     fun `re-entry pinches the markers`() {
         plan = markedPlan()
-        send(AlignEvent.Start)
-        assertEquals("markers", AlignmentFlow.reduce(AlignState(), AlignEvent.Start, plan, NOW).events[0]["from"])
+        send(AlignEvent.Start())
+        assertEquals("markers", AlignmentFlow.reduce(AlignState(), AlignEvent.Start(), plan, NOW).events[0]["from"])
         send(AlignEvent.GroundOk)
         assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
         assertEquals(null, state.transform)
@@ -163,7 +163,7 @@ class AlignmentFlowStartTest {
     @Test
     fun `a long pinch asks to check the residual`() {
         plan = markedPlan()
-        send(AlignEvent.Start)
+        send(AlignEvent.Start())
         send(AlignEvent.GroundOk)
         pinch(0.0, -1.0, 0.0, 0.0)
         pinch(6.3, -1.0, 6.0, -1.0)
@@ -211,7 +211,7 @@ class AlignmentFlowStartTest {
     @Test
     fun `the ground check moves the alignment and returns to it`() {
         plan = markedPlan()
-        send(AlignEvent.Start)
+        send(AlignEvent.Start())
         send(AlignEvent.GroundUp)
         assertEquals(0.02, state.groundY, EPS)
         send(AlignEvent.GroundOk)

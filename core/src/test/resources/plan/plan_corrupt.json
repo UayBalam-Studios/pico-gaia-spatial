@@ -1,0 +1,6 @@
+{"schema":"gaia.plan","version":1,"id":"p_corrupt000001","name":"Cut short",
+ "createdAt":"2026-10-23T21:40:00Z","updatedAt":"2026-10-23T21:55:12Z","units":"METRIC","region":"MX",
+ "plot":{"shape":"NONE","vertices":[],"source":"NONE",
+         "importInfo":null,"northBearingDeg":null,"northSource":"NONE","location":null},
+ "site":{"markers":[],"lastAlignedAt":null},
+ "items":[{"uid":"i_0a1b2c3d","type":"bed","x":3.0,"z":4.5,"yawD

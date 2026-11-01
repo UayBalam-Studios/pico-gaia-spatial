@@ -123,6 +123,9 @@ class DockFollow {
         return event
     }
 
+    /** How far the dock is from the head. */
+    fun distanceTo(headX: Double, headY: Double, headZ: Double): Double = distance3d(headX, headY, headZ)
+
     /** Writes the place the dock would go for this head pose into the target fields. */
     fun computeTarget(headX: Double, headY: Double, headZ: Double, headingDeg: Double) {
         val direction = Math.toRadians(headingDeg + DockConfig.YAW_OFFSET_DEG)

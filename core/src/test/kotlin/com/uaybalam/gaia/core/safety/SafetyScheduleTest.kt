@@ -34,6 +34,33 @@ class SafetyScheduleTest {
     }
 
     @Test
+    fun theStoredDaySurvivesARestart() {
+        // The day comes back from `checklist_last_day`, so it's only an input here.
+        val stored = LocalDate.parse(today.toString())
+        assertFalse(SafetySchedule.checklistDue(ChecklistMode.DAILY, stored, today))
+        assertTrue(SafetySchedule.checklistDue(ChecklistMode.DAILY, stored, today.plusDays(1)))
+    }
+
+    @Test
+    fun everyVisitIgnoresTheStoredDay() {
+        assertTrue(SafetySchedule.checklistDue(ChecklistMode.EVERY, today, today))
+        assertTrue(SafetySchedule.checklistDue(ChecklistMode.EVERY, null, today))
+    }
+
+    @Test
+    fun aFifteenMinuteBreakRemindsAtFifteenAndThirty() {
+        assertEquals(0, SafetySchedule.breaksDue(minutes(15) - 1, 15))
+        assertEquals(1, SafetySchedule.breaksDue(minutes(15), 15))
+        assertEquals(1, SafetySchedule.breaksDue(minutes(30) - 1, 15))
+        assertEquals(2, SafetySchedule.breaksDue(minutes(30), 15))
+    }
+
+    @Test
+    fun breakRemindersCanBeOff() {
+        assertEquals(0, SafetySchedule.breaksDue(minutes(90), 0))
+    }
+
+    @Test
     fun theCountRestartsWhenTheStageReopens() {
         assertEquals(2, SafetySchedule.breaksDue(minutes(45), 20))
         // A reopened Stage counts from its own open time.

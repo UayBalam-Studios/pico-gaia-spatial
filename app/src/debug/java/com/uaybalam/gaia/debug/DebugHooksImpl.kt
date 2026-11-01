@@ -26,6 +26,10 @@ import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.editor.EditorMode
+import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.data.anchors.AnchorStore
+import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.debug.probes.AnchorProbe
@@ -49,6 +53,7 @@ import com.uaybalam.gaia.ecs.GestureSink
 import com.uaybalam.gaia.ecs.TapSample
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.AppContainer
+import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.DebugCommand
 import com.uaybalam.gaia.platform.DebugHooks
 import com.uaybalam.gaia.ui.theme.GaiaButtons
@@ -75,6 +80,8 @@ class DebugHooksImpl : DebugHooks {
 
     private lateinit var planCommands: DebugPlanCommands
     private val fakeHmd = FakeHmdPoseSource()
+    private lateinit var fakeAnchors: FakeAnchorStore
+    private val realAnchors by lazy { WorldAnchorStore(available = true, scope = container.appScope) }
     private val fakeLinks = FakeLinkOpener(fail = false)
     private val failingLinks = FakeLinkOpener(fail = true)
     private val headless = HeadlessGardenHost { container.frameDriver }
@@ -89,6 +96,7 @@ class DebugHooksImpl : DebugHooks {
         val scope = container.appScope
         val context = { container.activities.contextOr(app) }
         settings = DebugSettings(app)
+        fakeAnchors = FakeAnchorStore(app, settings)
         tapProbe = GroundTapProbe(session, container.gardenGestures)
         dragProbe = DragProbe(session)
         anchorProbe = AnchorProbe(session, settings, scope)
@@ -109,6 +117,13 @@ class DebugHooksImpl : DebugHooks {
     override fun gardenHost(): GardenHost? = if (settings.headlessHost) headless else null
 
     override fun hmdPoseSource(): HmdPoseSource? = if (settings.fakeHmd) fakeHmd else null
+
+    override fun anchorStore(): AnchorStore? =
+        when (settings.anchors) {
+            ANCHORS_FAKE -> fakeAnchors
+            ANCHORS_REAL -> realAnchors
+            else -> null
+        }
 
     override fun linkOpener(): LinkOpener? =
         when (settings.linkOpener) {
@@ -250,6 +265,11 @@ class DebugHooksImpl : DebugHooks {
             "probe_result" -> recordResult(arg)
             "frame_probe" -> frameProbe.on = arg == "on"
             "dump_state" -> dumpState()
+            "anchors" -> settings.anchors = arg
+            "anchor_mode" -> arg?.let { settings.anchorMode = it }
+            "recenter" -> recenter()
+            "anchor_shift" -> anchorShift(arg)
+            "pause_resume" -> pauseResume()
             else -> planCommands.handle(command.cmd, arg)
         }
     }
@@ -264,6 +284,31 @@ class DebugHooksImpl : DebugHooks {
             tapProbe.detach()
             dragProbe.detach()
         }
+    }
+
+    /** DBG `recenter`: what a recenter looks like from here. The head and the fake anchors' Stage poses jump together. */
+    private fun recenter() {
+        val hmd = container.gardenSession.hmd
+        val head = Vec2(hmd.x, hmd.z)
+        val next = head + Vec2(RECENTER_DX_M, 0.0)
+        fakeAnchors.moveWithHead(head, next, RECENTER_TURN_DEG)
+        fakeHmd.jumpTo(next.x, next.z, hmd.headingDeg + RECENTER_TURN_DEG)
+    }
+
+    /** DBG `anchor_shift "dx dz"`: the fake anchors move while the head doesn't, as a live transform update would. */
+    private fun anchorShift(arg: String?) {
+        val values = arg?.trim()?.split(WHITESPACE)?.mapNotNull(String::toDoubleOrNull) ?: return
+        if (values.size != 2) return
+        fakeAnchors.moveWithHead(Vec2.ZERO, Vec2(values[0], values[1]), 0.0)
+    }
+
+    /** DBG `pause_resume`: the garden's lifecycle events, in order, as the Stage would see them (SP-11). */
+    private fun pauseResume() {
+        val session = container.gardenSession
+        GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "background")
+        session.onBackground()
+        GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "foreground")
+        session.onForeground()
     }
 
     private fun recordResult(arg: String?) {
@@ -301,6 +346,10 @@ class DebugHooksImpl : DebugHooks {
             "tz" to transform?.tz,
             "markers" to plan.plan.site.markers.joinToString(",") { "${it.id}:${fmt(it.x)}:${fmt(it.z)}" },
             "faded" to state.faded.size,
+            "plan" to plan.plan.id,
+            "plans" to container.planLibrary.index.value.plans.size,
+            "anchors" to MarkerId.entries.joinToString(",") { "${it.name}:${plan.plan.site.marker(it)?.anchorId ?: "none"}" },
+            "stale" to state.align.stale,
             "head_x" to session.hmd.x,
             "head_y" to session.hmd.y,
             "head_z" to session.hmd.z,
@@ -344,6 +393,10 @@ class DebugHooksImpl : DebugHooks {
 
     private companion object {
         val WHITESPACE = Regex("\\s+")
+        const val ANCHORS_FAKE = "fake"
+        const val ANCHORS_REAL = "real"
+        const val RECENTER_DX_M = 1.0
+        const val RECENTER_TURN_DEG = 30.0
         const val OPENER_FAKE = "fake"
         const val OPENER_FAIL = "fail"
         const val POSE_VALUES = 3

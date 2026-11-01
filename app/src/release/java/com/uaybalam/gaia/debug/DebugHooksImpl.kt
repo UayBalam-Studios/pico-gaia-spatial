@@ -2,6 +2,7 @@ package com.uaybalam.gaia.debug
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
@@ -18,6 +19,8 @@ class DebugHooksImpl : DebugHooks {
     override fun gardenHost(): GardenHost? = null
 
     override fun hmdPoseSource(): HmdPoseSource? = null
+
+    override fun anchorStore(): AnchorStore? = null
 
     override fun linkOpener(): LinkOpener? = null
 

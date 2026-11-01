@@ -51,6 +51,19 @@ object GaiaButtons {
             contentColor = PicoTheme.colorScheme.labelPrimary,
         )
 
+    /** The Plans pane's Delete: its error tint (UI-23). */
+    @Composable
+    fun dangerRow(): ButtonColors =
+        ButtonDefaults.buttonColors(containerColor = VisualConfig.paneDangerFill, contentColor = VisualConfig.deleteIcon)
+
+    /** A header button: white 8%, or white 26% while its pane is open (UI-02). */
+    @Composable
+    fun headerIcon(selected: Boolean): ButtonColors =
+        IconButtonDefaults.iconButtonColors(
+            containerColor = if (selected) VisualConfig.headerSelected else VisualConfig.secondaryButton,
+            contentColor = PicoTheme.colorScheme.labelPrimary,
+        )
+
     /** Switches are green when on (UI-23). */
     @Composable
     fun switchColors(): SwitchColors = SwitchDefaults.switchColors(checkedTrackColor = VisualConfig.switchOn)

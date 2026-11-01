@@ -170,6 +170,7 @@ class GardenAssembler(
         val dragAt: Vec2?,
         val faded: Set<String>,
         val showLabels: Boolean,
+        val labelScale: Double,
         val revealedMarker: MarkerId?,
         val align: AlignState,
         val grid: GridMode,
@@ -196,6 +197,7 @@ class GardenAssembler(
                     dragAt = dragging?.candidate(plan.snap),
                     faded = garden.faded,
                     showLabels = garden.showLabels,
+                    labelScale = garden.labelScale,
                     revealedMarker = garden.revealedMarker,
                     align = garden.align,
                     grid =
@@ -215,12 +217,15 @@ class GardenAssembler(
         input = next
         if (previous?.align?.groundY != next.align.groundY) setGroundY(next.align.groundY)
         if (previous?.align?.transform != next.align.transform) setAlignment(next.align.transform)
+        items.setCollidersOn(next.align.step == AlignStep.Aligned)
+        overlays.setCollidersOn(next.align.step == AlignStep.Aligned)
         items.sync(next.items, next.catalog, next.dragUid, next.dragAt, next.faded)
         updateShadows(next, previous)
         overlays.setMarkers(next.markers)
         updateSelection(next)
         if (previous?.align != next.align || previous.units != next.units) guides.update(next.align, next.units)
         setGrid(next.grid, next.gridStepM)
+        labels.scale = next.labelScale
         labels.setPlanLabels(planLabels(next))
     }
 

@@ -8,10 +8,36 @@ import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.max
 
 /** What the user did during alignment (FR-06, UI-18). Points are Stage meters. */
 sealed interface AlignEvent {
-    data object Start : AlignEvent
+    /** A garden visit begins. [anchorsAvailable] is whether this headset's anchor store can be used (FR-07). */
+    data class Start(val anchorsAvailable: Boolean = false) : AlignEvent
+
+    /** What a load found by its deadline. [reason] says why it found nothing, when it knows. */
+    data class AnchorsLoaded(val token: Int, val poses: Map<MarkerId, AnchorPose>, val reason: String? = null) : AlignEvent
+
+    /** "Pinch my markers instead", during the load. */
+    data object PinchInstead : AlignEvent
+
+    /** The Site panel's Re-align with markers. */
+    data object RealignMarkers : AlignEvent
+
+    /** The Site panel's Change markers. */
+    data object ChangeMarkers : AlignEvent
+
+    /** Cancel in a step started from ALIGNED. */
+    data object Cancel : AlignEvent
+
+    /** The Stage frame may have moved: a recenter, or coming back from the background (FR-06, FR-30). */
+    data class Rebase(val reason: String, val anchorsAvailable: Boolean = false) : AlignEvent
+
+    /** The anchors' current poses, while ALIGNED(ANCHORS) and only if their transforms update live (FR-07). */
+    data class Refresh(val poses: Map<MarkerId, AnchorPose>) : AlignEvent
+
+    /** DBG `align_identity`: ALIGNED(MARKERS) with ψ 0 and t (0, 0), keeping the plan's markers. */
+    data object DebugIdentity : AlignEvent
 
     data object GroundUp : AlignEvent
 
@@ -43,17 +69,30 @@ sealed interface AlignEvent {
 /** A notice the flow asks for (UI-22). */
 enum class AlignNotice { WALK_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT }
 
-/** The flow's answer: its new state, the plan actions to apply, and what to log and show. */
+/** What the flow asks the anchor store for (FR-07). The flow is pure, so `GardenSession` runs these. */
+sealed interface AnchorRequest {
+    /** Load [ids], and answer with [AlignEvent.AnchorsLoaded] carrying [token]. */
+    data class Load(val token: Int, val ids: Map<MarkerId, String>) : AnchorRequest
+
+    /** Remove the plan's [old] anchors, then create both at their markers. */
+    data class ReplaceBoth(val old: Map<MarkerId, String>) : AnchorRequest
+
+    /** Create the one anchor that didn't load. */
+    data class CreateMissing(val marker: MarkerId) : AnchorRequest
+}
+
+/** The flow's answer: its new state, the plan actions to apply, what to log and show, and what to ask of the anchors. */
 class AlignResult(
     val state: AlignState,
     val events: List<Evt> = emptyList(),
     val actions: List<PlanAction> = emptyList(),
     val notices: List<AlignNotice> = emptyList(),
+    val anchors: AnchorRequest? = null,
 )
 
 /**
- * The alignment state machine (FR-06), pure: START, GROUND_CHECK, NEW_MARKERS with LABELS and the rebase, MARKERS and
- * RESIDUAL_CHECK. Anchors, corners and Rebase arrive in Phases 3 and 4.
+ * The alignment state machine (FR-06), pure: START, LOADING_ANCHORS with ANCHOR_ONE, GROUND_CHECK, NEW_MARKERS with LABELS and
+ * the rebase, MARKERS and RESIDUAL_CHECK, Re-align, Change markers and Rebase. Corners arrive in Phase 4.
  */
 object AlignmentFlow {
     /** Editing waits until the plan is ALIGNED and has both markers (FR-04, FR-06). */
@@ -61,7 +100,15 @@ object AlignmentFlow {
 
     fun reduce(state: AlignState, event: AlignEvent, plan: Plan, nowMs: Long): AlignResult =
         when (event) {
-            AlignEvent.Start -> start(state, plan)
+            is AlignEvent.Start -> start(state, event, plan, nowMs)
+            is AlignEvent.AnchorsLoaded -> anchorsLoaded(state, event, plan, nowMs)
+            AlignEvent.PinchInstead -> pinchInstead(state)
+            AlignEvent.RealignMarkers -> realign(state, plan, PinchPurpose.MARKERS)
+            AlignEvent.ChangeMarkers -> realign(state, plan, PinchPurpose.NEW_MARKERS)
+            AlignEvent.Cancel -> cancel(state)
+            is AlignEvent.Rebase -> rebase(state, event, plan, nowMs)
+            is AlignEvent.Refresh -> refresh(state, event, plan)
+            AlignEvent.DebugIdentity -> debugIdentity(state, nowMs)
             AlignEvent.GroundUp -> ground(state, GroundModel.raised(state.groundY))
             AlignEvent.GroundDown -> ground(state, GroundModel.lowered(state.groundY))
             AlignEvent.GroundOk -> groundOk(state, plan, nowMs)
@@ -71,15 +118,157 @@ object AlignmentFlow {
             AlignEvent.Back -> back(state)
             is AlignEvent.Label -> label(state, event, plan)
             AlignEvent.ResidualTry -> residualTry(state)
-            AlignEvent.ResidualUse -> residualUse(state, nowMs)
+            AlignEvent.ResidualUse -> residualUse(state, plan, nowMs)
             AlignEvent.DebugSkip -> debugSkip(state, nowMs)
         }
 
-    private fun start(state: AlignState, plan: Plan): AlignResult {
+    private fun start(state: AlignState, event: AlignEvent.Start, plan: Plan, nowMs: Long): AlignResult {
+        val fresh = AlignState(groundY = state.groundY, loadToken = state.loadToken)
+        val ids = anchorIds(plan)
+        if (event.anchorsAvailable && plan.site.hasMarkers && ids.isNotEmpty()) {
+            val loading = load(fresh, ids, nowMs)
+            return AlignResult(loading.state, listOf(Evt("align_started", "from" to "anchors")) + loading.events, anchors = loading.anchors)
+        }
         val from = if (plan.site.hasMarkers) "markers" else "start"
-        val next = AlignState(step = AlignStep.GroundCheck, groundY = state.groundY)
+        val next = fresh.copy(step = AlignStep.GroundCheck)
         return AlignResult(next, listOf(Evt("align_started", "from" to from), stepEvt(AlignStep.GroundCheck)))
     }
+
+    private fun anchorIds(plan: Plan): Map<MarkerId, String> =
+        plan.site.markers.mapNotNull { marker -> marker.anchorId?.let { marker.id to it } }.toMap()
+
+    /** Starts a load with a new deadline. Any answer to an earlier one no longer counts. */
+    private fun load(state: AlignState, ids: Map<MarkerId, String>, nowMs: Long): AlignResult {
+        val token = state.loadToken + 1
+        val next = state.copy(step = AlignStep.LoadingAnchors, loadToken = token, loadStartedAtMs = nowMs)
+        return AlignResult(
+            next,
+            listOf(stepEvt(AlignStep.LoadingAnchors), Evt("anchors_load_started", "count" to ids.size)),
+            anchors = AnchorRequest.Load(token, ids),
+        )
+    }
+
+    /** FR-06: both anchors → ANCHORS, one → ANCHOR_ONE and FR-07 re-creates the other, none → pinch the markers. */
+    private fun anchorsLoaded(state: AlignState, event: AlignEvent.AnchorsLoaded, plan: Plan, nowMs: Long): AlignResult {
+        if (state.step != AlignStep.LoadingAnchors || event.token != state.loadToken) return AlignResult(state)
+        val markerA = plan.site.marker(MarkerId.A)
+        val markerB = plan.site.marker(MarkerId.B)
+        if (markerA == null || markerB == null) return loadFailed(state, event.reason ?: REASON_NONE, emptyList())
+        val perMarker = anchorIds(plan).keys.map { Evt("anchor_loaded", "marker" to it, "ok" to (it in event.poses)) }
+        if (event.poses.isEmpty()) return loadFailed(state, event.reason ?: REASON_NONE, perMarker)
+        val planA = Vec2(markerA.x, markerA.z)
+        val planB = Vec2(markerB.x, markerB.z)
+        val loaded = perMarker + Evt("anchors_loaded", "count" to event.poses.size, "ms" to nowMs - state.loadStartedAtMs)
+        val poseA = event.poses[MarkerId.A]
+        val poseB = event.poses[MarkerId.B]
+        if (poseA != null && poseB != null) {
+            val fit = solveBoth(planA, planB, poseA, poseB)
+            val result = aligned(state.copy(anchorPoses = event.poses), AlignSource.ANCHORS, fit, nowMs)
+            return AlignResult(result.state, loaded + groundEvt(fit.transform.groundY) + result.events, result.actions)
+        }
+        val which = if (poseA != null) MarkerId.A else MarkerId.B
+        val pose = (poseA ?: poseB)!!
+        val transform =
+            AlignMath.solveOneAnchor(which, planA, planB, Vec2(pose.x, pose.z), Vec2(pose.axisX, pose.axisZ), pose.y)
+        val result = aligned(state.copy(anchorPoses = event.poses), AlignSource.ANCHOR_ONE, TwoPointFit(transform, 0.0), nowMs)
+        val missing = if (which == MarkerId.A) MarkerId.B else MarkerId.A
+        return AlignResult(
+            result.state,
+            loaded + groundEvt(pose.y) + result.events,
+            result.actions,
+            anchors = AnchorRequest.CreateMissing(missing),
+        )
+    }
+
+    private fun solveBoth(planA: Vec2, planB: Vec2, poseA: AnchorPose, poseB: AnchorPose): TwoPointFit =
+        AlignMath.solveTwoPoint(planA, planB, Vec2(poseA.x, poseA.z), Vec2(poseB.x, poseB.z), (poseA.y + poseB.y) / 2)
+
+    private fun groundEvt(y: Double) = Evt("ground_set", "y" to y, "source" to "anchors")
+
+    /** Nothing found: a first load goes on to pinching, and a Rebase's reload leaves the alignment in place, stale. */
+    private fun loadFailed(state: AlignState, reason: String, perMarker: List<Evt>): AlignResult {
+        val failed = perMarker + Evt("anchors_load_failed", "reason" to reason)
+        val rebase = state.rebaseReason
+        if (rebase != null) {
+            val next = state.copy(step = AlignStep.Aligned, stale = true, rebaseReason = null)
+            return AlignResult(next, failed + Evt("align_stale", "reason" to rebase) + stepEvt(AlignStep.Aligned))
+        }
+        return AlignResult(state.copy(step = AlignStep.GroundCheck), failed + stepEvt(AlignStep.GroundCheck))
+    }
+
+    private fun pinchInstead(state: AlignState): AlignResult {
+        if (state.step != AlignStep.LoadingAnchors) return AlignResult(state)
+        if (state.rebaseReason != null) {
+            return toStep(state.copy(rebaseReason = null, fromAligned = true), AlignStep.PinchA(PinchPurpose.MARKERS))
+        }
+        return toStep(state, AlignStep.GroundCheck)
+    }
+
+    /** Re-align with markers, or Change markers: only from ALIGNED, and the plan stays shown meanwhile (FR-06). */
+    private fun realign(state: AlignState, plan: Plan, purpose: PinchPurpose): AlignResult {
+        if (state.step != AlignStep.Aligned || !plan.site.hasMarkers) return AlignResult(state)
+        return toStep(cleared(state).copy(fromAligned = true), AlignStep.PinchA(purpose))
+    }
+
+    private fun cancel(state: AlignState): AlignResult {
+        if (!state.fromAligned) return AlignResult(state)
+        return toStep(cleared(state).copy(fromAligned = false), AlignStep.Aligned)
+    }
+
+    /** The stored points belong to the old Stage frame, so a Rebase discards them. */
+    private fun rebase(state: AlignState, event: AlignEvent.Rebase, plan: Plan, nowMs: Long): AlignResult =
+        when (val step = state.step) {
+            AlignStep.Aligned -> rebaseAligned(state, event, plan, nowMs)
+            AlignStep.LoadingAnchors -> load(state, anchorIds(plan), nowMs)
+            is AlignStep.PinchA -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
+            is AlignStep.PinchB -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
+            is AlignStep.Labels -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.NEW_MARKERS))
+            AlignStep.ResidualCheck -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.MARKERS))
+            AlignStep.GroundCheck, AlignStep.NotStarted -> AlignResult(state)
+        }
+
+    private fun rebaseAligned(state: AlignState, event: AlignEvent.Rebase, plan: Plan, nowMs: Long): AlignResult {
+        val ids = anchorIds(plan)
+        val fromAnchors = state.source == AlignSource.ANCHORS || state.source == AlignSource.ANCHOR_ONE
+        if (fromAnchors && event.anchorsAvailable && ids.isNotEmpty()) {
+            return load(state.copy(rebaseReason = event.reason), ids, nowMs)
+        }
+        return AlignResult(state.copy(stale = true), listOf(Evt("align_stale", "reason" to event.reason)))
+    }
+
+    /** FR-07: re-solves when an anchor has moved or turned by more than its epsilon since the last solve. */
+    private fun refresh(state: AlignState, event: AlignEvent.Refresh, plan: Plan): AlignResult {
+        if (state.step != AlignStep.Aligned || state.source != AlignSource.ANCHORS) return AlignResult(state)
+        val markerA = plan.site.marker(MarkerId.A) ?: return AlignResult(state)
+        val markerB = plan.site.marker(MarkerId.B) ?: return AlignResult(state)
+        val poseA = event.poses[MarkerId.A] ?: return AlignResult(state)
+        val poseB = event.poses[MarkerId.B] ?: return AlignResult(state)
+        val lastA = state.anchorPoses[MarkerId.A] ?: return AlignResult(state)
+        val lastB = state.anchorPoses[MarkerId.B] ?: return AlignResult(state)
+        val moved = max(distance(poseA, lastA), distance(poseB, lastB))
+        val turned = max(turn(poseA, lastA), turn(poseB, lastB))
+        if (moved <= AlignConfig.ANCHOR_MOVE_EPS_M && turned <= AlignConfig.ANCHOR_TURN_EPS_DEG) return AlignResult(state)
+        val fit = solveBoth(Vec2(markerA.x, markerA.z), Vec2(markerB.x, markerB.z), poseA, poseB)
+        val next =
+            state.copy(
+                transform = fit.transform,
+                groundY = fit.transform.groundY,
+                residualM = fit.residualM,
+                anchorPoses = event.poses,
+            )
+        return AlignResult(next, listOf(Evt("align_refreshed", "dpos" to moved)))
+    }
+
+    private fun distance(a: AnchorPose, b: AnchorPose): Double = Vec2(a.x, a.z).distanceTo(Vec2(b.x, b.z))
+
+    private fun turn(a: AnchorPose, b: AnchorPose): Double =
+        Angles.between(AlignMath.headingOf(a.axisX, a.axisZ), AlignMath.headingOf(b.axisX, b.axisZ))
+
+    private fun debugIdentity(state: AlignState, nowMs: Long): AlignResult =
+        aligned(state, AlignSource.MARKERS, TwoPointFit(AlignTransform(0.0, 0.0, 0.0, state.groundY), 0.0), nowMs)
+
+    private fun cleared(state: AlignState): AlignState =
+        state.copy(a = null, b = null, labelA = null, labelB = null, pendingFit = null)
 
     private fun ground(state: AlignState, y: Double): AlignResult {
         if (state.step != AlignStep.GroundCheck || y == state.groundY) return AlignResult(state)
@@ -142,18 +331,22 @@ object AlignmentFlow {
                 listOf(Evt("align_residual_high", "residual" to fit.residualM), stepEvt(AlignStep.ResidualCheck)),
             )
         }
-        return aligned(state, AlignSource.MARKERS, fit, nowMs)
+        return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
     }
+
+    /** FR-07: a pinched alignment puts new anchors where the markers really are. */
+    private fun replacingAnchors(result: AlignResult, plan: Plan): AlignResult =
+        AlignResult(result.state, result.events, result.actions, result.notices, AnchorRequest.ReplaceBoth(anchorIds(plan)))
 
     private fun residualTry(state: AlignState): AlignResult {
         if (state.step != AlignStep.ResidualCheck) return AlignResult(state)
         return toStep(state.copy(a = null, b = null, pendingFit = null), AlignStep.PinchA(PinchPurpose.MARKERS))
     }
 
-    private fun residualUse(state: AlignState, nowMs: Long): AlignResult {
+    private fun residualUse(state: AlignState, plan: Plan, nowMs: Long): AlignResult {
         val fit = state.pendingFit
         if (state.step != AlignStep.ResidualCheck || fit == null) return AlignResult(state)
-        return aligned(state, AlignSource.MARKERS, fit, nowMs)
+        return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
     }
 
     /** NEW_MARKERS: the separation must be in range; a short pair only gets a notice. */
@@ -178,7 +371,8 @@ object AlignmentFlow {
 
     /**
      * Both labels chosen. An empty plan rebases: A becomes the origin and +X points at B (D-07), so the snap grid lines up
-     * with the markers. Otherwise the markers land where they are in the current plan frame.
+     * with the markers. Otherwise the markers land where they are in the current plan frame, and Change markers never
+     * rebases. Either way FR-07 replaces the anchors.
      */
     private fun finishNewMarkers(state: AlignState, plan: Plan): AlignResult {
         val a = state.a
@@ -187,10 +381,11 @@ object AlignmentFlow {
         val labelB = state.labelB
         val transform = state.transform
         if (a == null || b == null || labelA == null || labelB == null || transform == null) return AlignResult(state)
-        val done = state.copy(step = AlignStep.Aligned, a = null, b = null, labelA = null, labelB = null)
-        if (!plan.isEmpty) {
+        val done = cleared(state).copy(step = AlignStep.Aligned, fromAligned = false)
+        val anchors = AnchorRequest.ReplaceBoth(anchorIds(plan))
+        if (!plan.isEmpty || state.fromAligned) {
             val action = PlanAction.SetMarkers(AlignMath.toPlan(transform, a), labelA, AlignMath.toPlan(transform, b), labelB)
-            return AlignResult(done, listOf(stepEvt(AlignStep.Aligned)), listOf(action))
+            return AlignResult(done, listOf(stepEvt(AlignStep.Aligned)), listOf(action), anchors = anchors)
         }
         val psi = Angles.normalize(Math.toDegrees(atan2(b.z - a.z, b.x - a.x)))
         val rebased = TwoPointFit(AlignTransform(psi, a.x, a.z, state.groundY), 0.0)
@@ -199,12 +394,13 @@ object AlignmentFlow {
             done.copy(transform = rebased.transform, source = AlignSource.START, residualM = 0.0),
             listOf(doneEvt(AlignSource.START, rebased), stepEvt(AlignStep.Aligned)),
             listOf(action),
+            anchors = anchors,
         )
     }
 
     private fun back(state: AlignState): AlignResult =
         when (val step = state.step) {
-            is AlignStep.PinchA -> toStep(state.copy(a = null), AlignStep.GroundCheck)
+            is AlignStep.PinchA -> if (state.fromAligned) cancel(state) else toStep(state.copy(a = null), AlignStep.GroundCheck)
             is AlignStep.PinchB -> toStep(state.copy(a = null), AlignStep.PinchA(step.purpose))
             is AlignStep.Labels ->
                 if (step.marker == MarkerId.B) {
@@ -233,10 +429,13 @@ object AlignmentFlow {
                 transform = fit.transform,
                 source = source,
                 residualM = fit.residualM,
+                groundY = fit.transform.groundY,
                 a = null,
                 b = null,
                 pendingFit = null,
                 stale = false,
+                fromAligned = false,
+                rebaseReason = null,
             )
         return AlignResult(next, listOf(doneEvt(source, fit), stepEvt(AlignStep.Aligned)), listOf(PlanAction.TouchAligned(nowMs)))
     }
@@ -257,6 +456,7 @@ object AlignmentFlow {
     private fun stepEvt(step: AlignStep): Evt =
         when (step) {
             AlignStep.NotStarted -> Evt("align_step", "step" to "NOT_STARTED", "purpose" to null)
+            AlignStep.LoadingAnchors -> Evt("align_step", "step" to "LOADING_ANCHORS", "purpose" to null)
             AlignStep.GroundCheck -> Evt("align_step", "step" to "GROUND_CHECK", "purpose" to null)
             is AlignStep.PinchA -> Evt("align_step", "step" to "PINCH_A", "purpose" to step.purpose)
             is AlignStep.PinchB -> Evt("align_step", "step" to "PINCH_B", "purpose" to step.purpose)
@@ -265,6 +465,7 @@ object AlignmentFlow {
             AlignStep.Aligned -> Evt("align_step", "step" to "ALIGNED", "purpose" to null)
         }
 
+    private const val REASON_NONE = "none"
     private const val DEBUG_LABEL_A = "Debug A"
     private const val DEBUG_LABEL_B = "Debug B"
     private const val DEBUG_SEPARATION_M = 5.0

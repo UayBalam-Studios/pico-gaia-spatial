@@ -12,6 +12,7 @@ object Units {
     private const val SQ_METERS_PER_HECTARE = 10_000.0
     private const val SQ_METERS_PER_ACRE = 4046.8564224
     private const val ACRES_SHOWN_FROM_SQ_M = 1011.71
+    private const val STEP_EPSILON = 1e-6
 
     private val IMPERIAL_COUNTRIES = setOf("US", "LR", "MM")
 
@@ -38,6 +39,17 @@ object Units {
         when (system) {
             UnitSystem.METRIC -> String.format(Locale.US, "%.1f m", meters)
             UnitSystem.IMPERIAL -> imperial(meters)
+        }
+
+    /** A grid step (FR-24): "0.25 m", or "0.5 ft" and "2 ft". */
+    fun gridStep(meters: Double, system: UnitSystem): String =
+        when (system) {
+            UnitSystem.METRIC -> length(meters, system)
+            UnitSystem.IMPERIAL -> {
+                val feet = meters / METERS_PER_FOOT
+                val whole = feet.roundToLong()
+                if (abs(feet - whole) < STEP_EPSILON) "$whole ft" else String.format(Locale.US, "%.1f ft", feet)
+            }
         }
 
     /** "100 m²" or "2.50 ha", or "1,076 ft²" or "1.24 ac". */

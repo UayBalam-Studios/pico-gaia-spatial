@@ -1,0 +1,102 @@
+# recenter from anchors re-solves; recenter from markers goes stale
+15:07:51.522 EVT debug_cmd cmd=anchor_mode arg=ok
+15:07:51.881 EVT debug_cmd cmd=garden_close arg=-
+15:07:51.884 EVT window_restored ok=true when=before_close
+15:07:51.887 EVT lifecycle container=planner state=foreground
+15:07:52.371 EVT lifecycle container=garden state=background
+15:07:52.381 EVT garden_disposed
+15:07:52.387 EVT stage_closed reason=debug
+15:07:55.226 EVT debug_cmd cmd=garden_open arg=-
+15:07:55.226 EVT garden_host host=stage
+15:07:55.226 EVT garden_open_requested source=debug
+15:07:55.255 EVT stage_opened style=mixed ms=29
+15:07:55.255 EVT hmd_pose_source source=fake ok=true
+15:07:55.255 EVT ground_set y=0.00 source=system
+15:07:55.256 EVT window_minimized ok=true
+15:07:55.256 EVT align_started from=anchors
+15:07:55.256 EVT align_step step=LOADING_ANCHORS purpose=-
+15:07:55.256 EVT anchors_load_started count=2
+15:07:55.256 EVT anchor_loaded marker=A ok=true
+15:07:55.256 EVT anchor_loaded marker=B ok=true
+15:07:55.256 EVT anchors_loaded count=2 ms=0
+15:07:55.256 EVT ground_set y=0.00 source=anchors
+15:07:55.256 EVT align_done source=ANCHORS psi=30.00 tx=1.50 tz=1.13 residual=0.00
+15:07:55.256 EVT align_step step=ALIGNED purpose=-
+15:07:55.257 EVT lifecycle container=garden state=foreground
+15:07:55.263 EVT dock_moved reason=start
+15:07:55.292 EVT plan_visible ms=25
+15:07:55.565 EVT lifecycle container=planner state=background
+15:07:55.571 EVT plan_saved id=p_dbc96fcfe83c ms=3 bytes=895
+15:07:57.889 EVT debug_cmd cmd=recenter arg=-
+15:07:57.894 EVT recenter_detected dpos=1.00 dyaw=30.00
+15:07:57.894 EVT align_step step=LOADING_ANCHORS purpose=-
+15:07:57.894 EVT anchors_load_started count=2
+15:07:57.894 EVT anchor_loaded marker=A ok=true
+15:07:57.894 EVT anchor_loaded marker=B ok=true
+15:07:57.894 EVT anchors_loaded count=2 ms=0
+15:07:57.894 EVT ground_set y=0.00 source=anchors
+15:07:57.894 EVT align_done source=ANCHORS psi=60.00 tx=5.13 tz=-0.95 residual=0.00
+15:07:57.894 EVT align_step step=ALIGNED purpose=-
+15:07:58.697 EVT plan_saved id=p_dbc96fcfe83c ms=3 bytes=895
+15:07:58.994 EVT dock_moved reason=follow
+15:07:59.902 EVT debug_cmd cmd=anchor_mode arg=fail
+15:08:00.253 EVT debug_cmd cmd=garden_close arg=-
+15:08:00.255 EVT window_restored ok=true when=before_close
+15:08:00.260 EVT lifecycle container=planner state=foreground
+15:08:00.746 EVT lifecycle container=garden state=background
+15:08:00.761 EVT garden_disposed
+15:08:00.765 EVT stage_closed reason=debug
+15:08:03.571 EVT debug_cmd cmd=garden_open arg=-
+15:08:03.571 EVT garden_host host=stage
+15:08:03.571 EVT garden_open_requested source=debug
+15:08:03.602 EVT stage_opened style=mixed ms=31
+15:08:03.602 EVT hmd_pose_source source=fake ok=true
+15:08:03.602 EVT ground_set y=0.00 source=system
+15:08:03.603 EVT window_minimized ok=true
+15:08:03.603 EVT align_started from=anchors
+15:08:03.603 EVT align_step step=LOADING_ANCHORS purpose=-
+15:08:03.603 EVT anchors_load_started count=2
+15:08:03.603 EVT anchor_loaded marker=A ok=false
+15:08:03.603 EVT anchor_loaded marker=B ok=false
+15:08:03.603 EVT anchors_load_failed reason=debug
+15:08:03.603 EVT align_step step=GROUND_CHECK purpose=-
+15:08:03.604 EVT lifecycle container=garden state=foreground
+15:08:03.613 EVT dock_moved reason=start
+15:08:03.678 EVT garden_ready ms=107 tris=92 items=2
+15:08:03.914 EVT lifecycle container=planner state=background
+15:08:04.501 EVT debug_cmd cmd=ground arg=ok
+15:08:04.501 EVT align_step step=PINCH_A purpose=MARKERS
+15:08:05.396 EVT debug_cmd cmd=hmd_jump arg="1.5 2 270"
+15:08:05.411 EVT recenter_detected dpos=6.89 dyaw=30.00
+15:08:05.411 EVT align_step step=PINCH_A purpose=MARKERS
+15:08:06.527 EVT dock_moved reason=follow
+15:08:08.642 EVT debug_cmd cmd=hmd_pose arg="1.5 2 270"
+15:08:08.644 EVT fake_pose_reached x=1.50 z=2.00 heading=270.00
+15:08:09.545 EVT debug_cmd cmd=ground_tap arg="1.5 1.134"
+15:08:09.545 EVT align_step step=PINCH_B purpose=MARKERS
+15:08:10.989 EVT debug_cmd cmd=hmd_pose arg="6.7 5 270"
+15:08:15.278 EVT fake_pose_reached x=6.70 z=5.00 heading=270.00
+15:08:15.697 EVT debug_cmd cmd=ground_tap arg="6.696 4.134"
+15:08:15.698 EVT align_done source=MARKERS psi=30.00 tx=1.50 tz=1.13 residual=0.00
+15:08:15.698 EVT align_step step=ALIGNED purpose=-
+15:08:15.698 EVT anchor_removed marker=A ok=true
+15:08:15.698 EVT anchor_removed marker=B ok=true
+15:08:15.698 EVT anchor_created marker=A ok=true reason=-
+15:08:15.698 EVT anchor_created marker=B ok=true reason=-
+15:08:15.700 EVT plan_visible ms=1
+15:08:16.294 EVT dock_moved reason=follow
+15:08:16.501 EVT plan_saved id=p_dbc96fcfe83c ms=2 bytes=895
+15:08:17.969 EVT debug_cmd cmd=recenter arg=-
+15:08:17.977 EVT recenter_detected dpos=1.00 dyaw=30.00
+15:08:17.977 EVT align_stale reason=recenter
+15:08:19.094 EVT dock_moved reason=follow
+15:08:19.419 EVT debug_cmd cmd=dump_state arg=-
+15:08:19.420 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=2 items_xz=i_2286afdb:2.00:-2.00,i_76639862:0.00:-0.25 region=MX units=METRIC psi=30.00 tx=1.50 tz=1.13 markers=A:0.00:0.00,B:6.00:0.00 faded=0 plan=p_dbc96fcfe83c plans=2 anchors=A:110b61e8-d90b-492f-910a-d6b8efcf99d6,B:e59aa6fc-7561-496b-affb-c0e3099f4d4e stale=true head_x=7.70 head_y=1.60 head_z=5.00 heading=300.00 head_valid=true
+15:08:21.671 EVT debug_cmd cmd=hmd_eye arg=1.95
+15:08:22.021 EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+15:08:22.027 EVT recenter_detected dpos=9.35 dyaw=15.00
+15:08:22.028 EVT align_stale reason=recenter
+15:08:22.044 EVT items_faded count=1 reason=walking
+15:08:22.844 EVT items_faded count=0 reason=walking
+15:08:23.128 EVT dock_moved reason=follow
+15:08:28.551 EVT debug_cmd cmd=hmd_eye arg=1.60

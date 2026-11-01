@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
+import com.pico.spatial.ui.design.CircularProgressIndicator
 import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.IconButton
 import com.pico.spatial.ui.design.IconButtonDefaults
@@ -63,6 +64,8 @@ class AlignActions(
     val onLabel: (MarkerId, String) -> Unit,
     val onResidualTry: () -> Unit,
     val onResidualUse: () -> Unit,
+    val onCancel: () -> Unit,
+    val onPinchInstead: () -> Unit,
 )
 
 /** The current alignment step in the dock's content area (UI-18), which replaces the tool panels until it's done. */
@@ -75,12 +78,13 @@ fun AlignStepPanel(
     modifier: Modifier = Modifier,
 ) {
     when (val step = align.step) {
+        AlignStep.LoadingAnchors -> FindingStep(actions, modifier)
         AlignStep.GroundCheck -> GroundCheckStep(actions, modifier)
         is AlignStep.PinchA ->
             if (step.purpose == PinchPurpose.NEW_MARKERS) {
-                NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, canUseFeet, actions, modifier)
+                NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, canUseFeet, align.fromAligned, actions, modifier)
             } else {
-                MarkerPinch(MarkerId.A, plan, canUseFeet, actions, modifier)
+                MarkerPinch(MarkerId.A, plan, canUseFeet, align.fromAligned, actions, modifier)
             }
         is AlignStep.PinchB ->
             if (step.purpose == PinchPurpose.NEW_MARKERS) {
@@ -89,15 +93,43 @@ fun AlignStepPanel(
                     stringResource(R.string.new_markers_second),
                     stringResource(R.string.notice_markers_short),
                     canUseFeet,
+                    false,
                     actions,
                     modifier,
                 )
             } else {
-                MarkerPinch(MarkerId.B, plan, canUseFeet, actions, modifier)
+                MarkerPinch(MarkerId.B, plan, canUseFeet, false, actions, modifier)
             }
         is AlignStep.Labels -> LabelStep(step.marker, align, plan, actions, modifier)
         AlignStep.ResidualCheck -> ResidualStep(align.residualM, plan, actions, modifier)
         AlignStep.NotStarted, AlignStep.Aligned -> Unit
+    }
+}
+
+/** Waiting for the anchors, up to 8 s (UI-18), with a way out for someone already standing at a marker. */
+@Composable
+private fun FindingStep(actions: AlignActions, modifier: Modifier) {
+    Column(
+        modifier = modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator()
+            Text(text = stringResource(R.string.finding_garden), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
+        }
+        Spacer(Modifier.weight(1f))
+        Button(
+            onClick = actions.onPinchInstead,
+            modifier = Modifier.fillMaxWidth(),
+            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
+            shape = GaiaButtons.pill,
+            colors = GaiaButtons.secondary(),
+        ) {
+            Text(text = stringResource(R.string.pinch_markers_instead))
+        }
     }
 }
 
@@ -156,7 +188,7 @@ private fun StepButton(icon: Int, label: Int, onClick: () -> Unit) {
 
 /** Steps 1 and 2 of new markers. [hint] shows under the text on the second, which is where a short pair gets noticed. */
 @Composable
-private fun NewMarkerPinch(step: Int, text: String, hint: String?, canUseFeet: Boolean, actions: AlignActions, modifier: Modifier) {
+private fun NewMarkerPinch(step: Int, text: String, hint: String?, canUseFeet: Boolean, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
@@ -165,13 +197,13 @@ private fun NewMarkerPinch(step: Int, text: String, hint: String?, canUseFeet: B
         Text(text = text, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
         hint?.let { Text(text = it, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body) }
         Spacer(Modifier.weight(1f))
-        PinchControls(canUseFeet, actions)
+        PinchControls(canUseFeet, cancels, actions)
     }
 }
 
 /** Returning to a plan: stand by each marker and pinch at it (F6). */
 @Composable
-private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, actions: AlignActions, modifier: Modifier) {
+private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     val label = plan.site.marker(id)?.label.orEmpty()
     Column(
         modifier = modifier.fillMaxHeight(),
@@ -183,12 +215,12 @@ private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, actions: 
             style = GaiaType.title,
         )
         Spacer(Modifier.weight(1f))
-        PinchControls(canUseFeet, actions)
+        PinchControls(canUseFeet, cancels, actions)
     }
 }
 
 @Composable
-private fun PinchControls(canUseFeet: Boolean, actions: AlignActions) {
+private fun PinchControls(canUseFeet: Boolean, cancels: Boolean, actions: AlignActions) {
     Column(verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP)) {
         // Without a head pose, "at my feet" is hidden (FR-30).
         if (canUseFeet) {
@@ -202,19 +234,23 @@ private fun PinchControls(canUseFeet: Boolean, actions: AlignActions) {
                 Text(text = stringResource(R.string.here_at_my_feet))
             }
         }
-        BackButton(actions.onBack)
+        // The first pinch of a step started from ALIGNED has nothing to go back to: it returns to the alignment.
+        if (cancels) StepButton(R.string.cancel, actions.onCancel) else BackButton(actions.onBack)
     }
 }
 
 @Composable
-private fun BackButton(onClick: () -> Unit) {
+private fun BackButton(onClick: () -> Unit) = StepButton(R.string.back, onClick)
+
+@Composable
+private fun StepButton(text: Int, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
         shape = GaiaButtons.pill,
         colors = GaiaButtons.secondary(),
     ) {
-        Text(text = stringResource(R.string.back))
+        Text(text = stringResource(text))
     }
 }
 

@@ -40,7 +40,7 @@ import com.uaybalam.gaia.core.map.MapTransform
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.NoticeKey
-import com.uaybalam.gaia.ui.stage.garden.notice.noticeText
+import com.uaybalam.gaia.ui.stage.garden.notice.noticeString
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.min
 
@@ -55,6 +55,7 @@ fun MiniMap(
     catalog: Catalog?,
     selectedUid: String?,
     notice: NoticeKey?,
+    breakMinutes: Int?,
     user: State<UserPose?>,
     modifier: Modifier = Modifier,
 ) {
@@ -90,7 +91,7 @@ fun MiniMap(
             if (pose != null) drawUserArrow()
         }
         Spacer(Modifier.height(UiConfig.DOCK_STATUS_GAP))
-        StatusLine(plan, notice, user)
+        StatusLine(plan, notice, breakMinutes, user)
     }
 }
 
@@ -158,10 +159,10 @@ private fun DrawScope.drawUserArrow() {
 }
 
 @Composable
-private fun StatusLine(plan: Plan, notice: NoticeKey?, user: State<UserPose?>) {
+private fun StatusLine(plan: Plan, notice: NoticeKey?, breakMinutes: Int?, user: State<UserPose?>) {
     val text =
         when {
-            notice != null -> stringResource(noticeText(notice))
+            notice != null -> noticeString(notice, breakMinutes)
             else -> nearestMarker(plan, user.value)
         } ?: return
     Row(

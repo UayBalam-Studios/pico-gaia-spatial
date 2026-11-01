@@ -7,7 +7,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | 0 — Environment & scaffold | Done on the emulator (2026-10-30). The human device steps are still open |
 | 1 — Spatial shell & mixed-reality probes | Done on the emulator (2026-10-31). The human device steps, the perf gate and the stop rule are still open |
 | 2 — Core vertical slice: life-size items in your garden | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
-| 3 — Saved plans & site alignment | Not started |
+| 3 — Saved plans & site alignment | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 4 — Map the property in place | Not started |
 | 5 — Life-size models, sun & shadows | Not started |
 | 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Not started |
@@ -366,3 +366,106 @@ Steps marked [outdoor] need the yard, in shade.
 
 ### Next
 Say "Continue with the next phase in docs/PRD.md" to run Phase 3 (saved plans and site alignment). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.
+
+## Phase 3 — Saved plans & site alignment
+Done on the emulator, 2026-10-31. The human stayed on the emulator, so R-12's fallback applies again: the human device steps, the perf gate, Phase 1's stop rule (R-01, R-02) and Phase 2's real-mouse pass stay open. How anchors behave outdoors is the biggest unknown left. Saving, plans and Settings would survive a stop-rule failure; the anchor and re-alignment work may not.
+
+### Done
+- **Codecs and naming (task 1).** `PlanCodec`, `IndexCodec`, `PlanNaming`, `SaveConfig`, the five plan fixtures and `docs/schema/gaia-plan-v1.schema.json`.
+- **Stores and autosave (task 2).** `FilePlanStore` with atomic writes and corrupt-file renames, and `AutoSaver` with its 800 ms debounce and flushes. `PlanLibrary` restores the plan at launch, off Main.
+- **Anchors (task 3).** `AnchorNaming`, `AnchorStore`, `WorldAnchorStore`, `FakeAnchorStore` with FR-07's four modes, and `SiteAnchors`, which runs creates and removals in order.
+- **Alignment (task 4).** `AlignmentFlow` gains LOADING_ANCHORS, ANCHOR_ONE, "Pinch my markers instead", Re-align with markers, Change markers, Cancel, Rebase in every state, and the refresh. `GardenSession` runs the flow's anchor requests and rebases on `recenter_detected` and on resume. In alignment steps the item and marker colliders are off, and in steps started from ALIGNED the plan shows per `FADE_MODE`.
+- **Dock (task 5).** The full `SitePanel`, the Finding step, Cancel, and the banner row for the break reminder and a kept residual. The status line and pole labels were already in from Phase 2.
+- **PlannerWindow (task 6).** The header's name button, Plans and Settings, `PlansPane`, `SettingsPane`, `PrefsSettingsStore`, and the "Couldn't save" snackbar. Label size, dock follow, fades, reduce motion and snap all read Settings now.
+- **Safety (task 7).** The checklist's day and mode persist, and the break reminder shows its notice and banner.
+- **Plan lifecycle (task 8).** New, Rename, Duplicate (new ids, no anchor ids), Delete (with its anchors) and Open, with names from strings.xml.
+- **Tests and debug (tasks 9, 10).** `GardenScenarioTest`'s three visits, §5.7's Phase 3 rows and `state`'s new keys.
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-3/, all on the final build at about 60 FPS, except the two captures and the file marked as a temporary build. Every check drives the session through DBG, so none of them proves a real pinch, drag or button press.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `:app:assembleDebug`, `:app:assembleRelease` | Pass; 35.8 MB debug, 28.1 MB unsigned release | — |
+| `testDebugUnitTest :core:test` | 280 of 280 pass, from clean: 266 in `:core`, 14 in `:app` | — |
+| `:app:lintDebug` | Pass: 0 errors, 35 warnings. All are on template files and version reminders, except `ExportedReceiver` on the debug-only receiver and `PluralsCandidate` on `break_reminder`, which is always 15 minutes or more | — |
+| Design-style verifier | PASS: 0 errors, 0 warnings, with 4 new color tokens | — |
+| Plan schema | `plan_v1`, `plan_noboundary` and `plan_unknown_field` validate, and `plan_v2` is refused, under JSON Schema 2020-12 (`jsonschema` 4.26 in a throwaway venv outside the project) | — |
+| Anchors after a restart | Markers → `anchor_created` for A and B; a bed and a tomato → `plan_saved`; `kill_now` and relaunch → `plan_loaded … items=2`; `anchors_load_started count=2`, `anchors_loaded count=2`, `align_done source=ANCHORS psi=0.00 tx=0.00 tz=-1.00 residual=0.00`. Both `state` lines have the same `items_xz` | 01_anchors.txt |
+| One anchor | `anchor_mode one` → `align_done source=ANCHOR_ONE`, then `anchor_created marker=B ok=true` | 02_one.txt |
+| Anchors fail | `anchors_load_failed`, `align_step step=GROUND_CHECK`; the §6.8 visit 2 spots → `align_done source=MARKERS psi=30.00 tx=1.50 tz=1.13 residual=0.00`, then `anchor_removed` × 2 and `anchor_created` × 2 | 03_markers.txt |
+| Residual | B 0.5 m long → `align_residual_high residual=0.50`; `residual try` → PINCH_A; the right pinches → `residual=0.00` | 04_residual.txt |
+| Rebase | Anchors: `recenter_detected dpos=1.00 dyaw=30.00`, `anchors_load_started`, `align_done source=ANCHORS psi=60.00 tx=5.13 tz=-0.95`, which matches the head's move by hand. Markers: `align_stale reason=recenter`, and `state` shows `stale=true` | 05_rebase.txt |
+| Resume | `lifecycle container=garden state=background`, `state=foreground`, then `align_stale reason=resume` from markers, and the anchors reloading from anchors | 06_resume.txt |
+| Plans | With the garden open: `stage_closed reason=plan`, `plan_created`; `plan_opened`; `plan_deleted` with `anchor_removed` × 2 | 07_plans.txt |
+| Settings | `settings_changed` for every setting and back; the Item pane in feet and inches | 08_settings.txt, 08_imperial.png |
+| Corrupt file | Through `run-as`: `plan_corrupt file=plans/<id>/plan.json`, renamed `plan.json.corrupt-<epochMs>`, and `plan_loaded` of the next valid plan, with no crash | 09_corrupt.txt |
+| Real anchor store (added) | DBG `anchors real`, the SDK's own calls: `anchor_created ok=true` × 2; reopen → `anchors_loaded count=2 ms=529`; kill and relaunch → `ms=501`, `align_done source=ANCHORS psi=0.00 tx=0.00 tz=-1.00`. Deleting outside Full Space → `anchor_removed ok=false` × 2 and both ids in `orphanAnchors`; the next garden open → `ok=true` × 2 and the list empty | 10_real_anchors.txt |
+| Live refresh (added) | A temporary build with `ANCHOR_TRANSFORM_LIVE = true`: `anchor_shift "0.03 0"` → `align_refreshed dpos=0.03`. Restored; `PlatformConfig.kt` has no diff | 12_refresh.txt |
+| Screens | Match mockups 11, 19 and 20 in layout and text, without what later phases add: the Plans pane, Settings (upper, and lower from the temporary build), the Site panel, Re-align with its Cancel and the items as outlines, the residual step and banner, the Finding step, the break banner and the stale chip | 19_plans.png, 20_settings.png, 20_settings_lower.png, dock_site.png, dock_realign.png, dock_residual.png, dock_residual_banner.png, dock_finding.png, dock_banner.png, dock_stale.png |
+| No FATAL or ANR | Nothing naming Gaia in the crash buffer, the main log or the events buffer since this emulator boot, no StrictMode lines, and no Gaia frames in the error log. Dropbox's two entries are from Phase 2's session this morning | 99_errors.txt |
+
+**Emulator timing, recorded only** (the gate is on the headset), at 60/60 with 20 items: `plan_saved` 3–5 ms, `plan_loaded` 60 ms, `plan_visible` 175 ms, `catalog_loaded` 13 ms, `launch_window_shown` 529 ms, `stage_opened` 44–51 ms. Anchors to `align_done` take about 0.5 s on the real store here (11_perf.txt, 10_real_anchors.txt).
+
+### Permissions in the merged manifest (§5.2)
+Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx.core), in debug and release. Phase 1 found no required permission, so `SystemPermissionGate` asks for nothing and no `permission_result` lines appear.
+
+### Deviations
+- **Removing anchors waits for Full Space.** The SDK refuses anchor calls outside a Stage (confirmed: `ok=false`), and FR-35 closes the Stage before a delete, so a deleted plan's anchors go in an `orphanAnchors` list in `index.json`, and the next garden open removes them. The fake store removes at once, which is what 07_plans.txt shows.
+- **`index.json` has two additions.** `orphanAnchors`, and `firstType` per plan for the Plans pane's tile until Phase 6's thumbnails. Readers ignore unknown fields, and the schema covers only the plan file.
+- **`DBG anchors real` turns the real store on** whatever `ANCHORS_AVAILABLE` says, so the emulator and headset can try it without a rebuild. A normal build still follows the config, which stays false.
+- **`AnchorStore`'s shape.** `create` returns `AnchorCreate` rather than `Result`, and `load` returns `AnchorLoad` with a reason rather than a bare map, so `anchors_load_failed` and `anchor_created` can say why. The update subscription keeps held anchors current on UPDATED and LOADED; a load asks again until its deadline rather than relying on events.
+- **Colliders are off in every alignment step,** as SP-06's table says, not only in steps started from ALIGNED as FR-06 words it.
+- **Behavior the PRD leaves open:**
+  - "Dock follows me" off means no automatic glides, but past 5 m the dock still comes back, so Leave garden stays in reach (D-27).
+  - Duplicate opens the copy, like New, and clears "Last visit".
+  - Back on the first pinch of a step started from ALIGNED is Cancel.
+  - The break banner stays until you leave the garden. A residual kept with Use anyway keeps its banner until the next fresh alignment.
+  - A units change resets the grid step to that system's default, because the choices differ.
+  - Settings win over a plan file's units and region when it opens, without changing `updatedAt`.
+  - `plan_loaded` also fires on Open, and `cost_total` when a plan opens.
+- **UI differences from the mockups and UI text:**
+  - The banner's 1 dp border is dropped (rule R10), and it has 8 dp gaps, so content is 464 dp tall with it rather than 480. With four tools on the rail nothing needs more until Phase 5.
+  - The banner's Leave garden is a custom pill: a `Button` has no room for the words at 131 dp.
+  - Store rows are `Option` alone, not `ListItem` + `Option`: an `Option` holds its own label.
+  - `plan_meta` is a plural, so one item doesn't read "1 items".
+- **Evidence.** The PRD's check 07 expects "Plan 2", but check 01 already made one, so that `plan_new` makes "Plan 3". The name isn't logged; `PlanNamingTest` covers it, and 19_plans.png shows "Plan 2" from a first `plan_new`. `12_refresh.txt` and `20_settings_lower.png` come from a temporary build, because nothing else can scroll the pane or turn the refresh on.
+- **The 70 × 70 m scenario** in §6.8 waits for Phase 4's corners.
+- **Files beyond the PRD's list.**
+  - `:core`: `settings/AppSettings`, `garden/AnchorError`, and a `Units.gridStep` helper.
+  - `:app`: `domain/{PlanLibrary,SiteAnchors,SettingsSession}`, `inspector/PaneParts`, the `ic_gaia_{plans,settings,chevron_down}` icons, and `FilePlanStoreTest`.
+- **On the PRD's list but unchanged.** `SystemPermissionGate.kt` and the manifest (no permission required), `SafetySchedule.kt` (it already takes the stored day), `FrameDriver.kt` and `DebugCommandReceiver.kt`. The checklist and break tests are in `SafetyScheduleTest`.
+- **Log lines beyond §5.7.**
+  - Extra DBG: `anchor_mode hold`, `anchor_shift`, `break_now`, `pane`, `align_cancel`, `pinch_instead` and `fade_walking`.
+  - Extra EVT line: `plan_save_failed id reason`.
+
+### Known issues
+- **Anchors far from the user may not load.** The knowledge base says to keep anchors within 3 m of the user, with retrieval reaching 5 m at most. FR-07 creates both while you stand at B, so A can be up to 60 m away. ANCHOR_ONE and the marker pinches cover a lost anchor. If A rarely loads on the headset, creating each anchor at its own marker would be a small change.
+- **Low contrast on light glass, more of it.** Besides the accent cost and aligned chip, the green "Anchors saved" line, the banner's text, the "Check alignment" chip and the Plans pane's Delete are hard to read on the emulator's bright glass. The mockups' glass is dark, so the headset's readability step decides.
+- **`hmd_jump` reads as a recenter now,** which is correct, and restarts the marker steps or marks the alignment stale. Scripts have to walk with `hmd_pose` between pinches. CLAUDE.md has the note.
+- **`recenter` needs frames under 50 ms apart,** so it can't fire at 2–3/60 on the emulator. The runs here held 60/60, with the display kept awake by `caffeinate`.
+- **Emulator state.** Started for this phase and left running, with Gaia stopped and installed at the final build. No other project's app was on screen, and the browser wasn't open, so no capture needed cropping.
+- **Still from earlier phases.** `WindowLeaked` at every Stage close, `AttachmentPanelComponent already exists` at each open, `perf.doctor` warns, and Pillow waits for Phase 5.
+
+### Still open on the emulator
+Phase 2's pass with real mouse gestures. Its steps are in that phase's section, and it would also be the first real test of Re-align's pinches.
+
+### Still open on the headset
+- **Perf gate.** `plan_saved ms` ≤ 50 with 20 items; `plan_loaded ms` ≤ 100; anchors → `align_done` within 8 s; `plan_visible ms` ≤ 500; no frame drops during autosave.
+- **Phase 1's and Phase 2's checklists, perf gates and the stop rule (R-01, R-02).** All still open.
+
+### Human device checklist (PICO Space Pro; open, can wait for hardware per R-12)
+Steps marked [outdoor] need the yard, in shade. Anchors stay off in a normal build until Phase 1's anchor probe flips `ANCHORS_AVAILABLE`, so run DBG `anchors real` first to test them.
+- [ ] [outdoor] Set markers on two real landmarks and place 5 items; leave the garden, restart the app and go back: the items are where you left them. Tape one bed corner against a real reference: within 0.15 m (record cm and whether anchors or markers aligned it).
+- [ ] Restart the headset and go back: record which source aligned and the offset.
+- [ ] [outdoor] Come back on another day or in different light: record whether the anchors load and the offset.
+- [ ] Duplicate the plan (its markers have no anchors) and open it in the garden: pinch the two markers and the plan appears in place; pinch one marker 0.5 m off on purpose and the residual warning appears.
+- [ ] Recenter in the garden: an anchor alignment fixes itself; a marker alignment shows "Check alignment", and Re-align works.
+- [ ] Take the headset off for 30 s and put it back on: the plan is still in place, or the chip asks you to check.
+- [ ] Settings: imperial units everywhere; a 15-minute break reminder; the checklist once a day versus every visit.
+
+Added to the PRD's steps:
+- [ ] [outdoor] Far anchors: set markers 15 m or more apart, then come back and open the garden standing at A, then at B. Record which anchors load from where (`anchor_loaded`, `anchors_loaded`), and how long they take.
+
+### Next
+Say "Continue with the next phase in docs/PRD.md" to run Phase 4 (map the property in place). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.

@@ -1,0 +1,45 @@
+# anchor_mode fail: pinching the markers at the visit-2 spots, then new anchors
+15:07:01.217 EVT debug_cmd cmd=anchor_mode arg=fail
+15:07:01.571 EVT debug_cmd cmd=garden_close arg=-
+15:07:01.575 EVT window_restored ok=true when=before_close
+15:07:01.582 EVT lifecycle container=planner state=foreground
+15:07:02.063 EVT lifecycle container=garden state=background
+15:07:02.077 EVT garden_disposed
+15:07:02.081 EVT stage_closed reason=debug
+15:07:04.949 EVT debug_cmd cmd=garden_open arg=-
+15:07:04.949 EVT garden_host host=stage
+15:07:04.949 EVT garden_open_requested source=debug
+15:07:04.976 EVT stage_opened style=mixed ms=27
+15:07:04.976 EVT hmd_pose_source source=fake ok=true
+15:07:04.976 EVT ground_set y=0.00 source=system
+15:07:04.977 EVT window_minimized ok=true
+15:07:04.977 EVT align_started from=anchors
+15:07:04.977 EVT align_step step=LOADING_ANCHORS purpose=-
+15:07:04.977 EVT anchors_load_started count=2
+15:07:04.977 EVT anchor_loaded marker=A ok=false
+15:07:04.977 EVT anchor_loaded marker=B ok=false
+15:07:04.977 EVT anchors_load_failed reason=debug
+15:07:04.977 EVT align_step step=GROUND_CHECK purpose=-
+15:07:04.977 EVT lifecycle container=garden state=foreground
+15:07:04.984 EVT dock_moved reason=start
+15:07:05.023 EVT garden_ready ms=74 tris=92 items=2
+15:07:05.298 EVT lifecycle container=planner state=background
+15:07:06.435 EVT debug_cmd cmd=ground arg=ok
+15:07:06.435 EVT align_step step=PINCH_A purpose=MARKERS
+15:07:07.886 EVT debug_cmd cmd=hmd_pose arg="1.5 2 270"
+15:07:09.677 EVT fake_pose_reached x=1.50 z=2.00 heading=270.00
+15:07:10.694 EVT dock_moved reason=follow
+15:07:10.708 EVT debug_cmd cmd=ground_tap arg="1.5 1.134"
+15:07:10.709 EVT align_step step=PINCH_B purpose=MARKERS
+15:07:12.160 EVT debug_cmd cmd=hmd_pose arg="6.7 5 270"
+15:07:16.444 EVT fake_pose_reached x=6.70 z=5.00 heading=270.00
+15:07:16.845 EVT debug_cmd cmd=ground_tap arg="6.696 4.134"
+15:07:16.846 EVT align_done source=MARKERS psi=30.00 tx=1.50 tz=1.13 residual=0.00
+15:07:16.846 EVT align_step step=ALIGNED purpose=-
+15:07:16.846 EVT anchor_removed marker=A ok=true
+15:07:16.846 EVT anchor_removed marker=B ok=true
+15:07:16.846 EVT anchor_created marker=A ok=true reason=-
+15:07:16.846 EVT anchor_created marker=B ok=true reason=-
+15:07:16.848 EVT plan_visible ms=1
+15:07:17.461 EVT dock_moved reason=follow
+15:07:17.649 EVT plan_saved id=p_dbc96fcfe83c ms=3 bytes=895

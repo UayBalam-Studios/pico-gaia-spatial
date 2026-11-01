@@ -9,11 +9,14 @@ interface IdGen {
 
     fun itemUid(): String = next(ITEM_PREFIX, ITEM_DIGITS)
 
+    fun pinUid(): String = next(PIN_PREFIX, ITEM_DIGITS)
+
     fun planId(): String = next(PLAN_PREFIX, PLAN_DIGITS)
 
     private companion object {
         const val ITEM_PREFIX = "i"
         const val ITEM_DIGITS = 8
+        const val PIN_PREFIX = "n"
         const val PLAN_PREFIX = "p"
         const val PLAN_DIGITS = 12
     }

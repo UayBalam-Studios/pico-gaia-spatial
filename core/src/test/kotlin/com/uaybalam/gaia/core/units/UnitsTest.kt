@@ -49,6 +49,15 @@ class UnitsTest {
     }
 
     @Test
+    fun `grid steps read in the unit system's own terms`() {
+        assertEquals("0.25 m", Units.gridStep(0.25, UnitSystem.METRIC))
+        assertEquals("1.00 m", Units.gridStep(1.0, UnitSystem.METRIC))
+        assertEquals("0.5 ft", Units.gridStep(0.1524, UnitSystem.IMPERIAL))
+        assertEquals("1 ft", Units.gridStep(0.3048, UnitSystem.IMPERIAL))
+        assertEquals("3 ft", Units.gridStep(0.9144, UnitSystem.IMPERIAL))
+    }
+
+    @Test
     fun `inputs accept a comma or a dot`() {
         assertEquals(3.25, Units.parseLength("3,25", UnitSystem.METRIC)!!, 1e-12)
         assertEquals(3.25, Units.parseLength(" 3.25 ", UnitSystem.METRIC)!!, 1e-12)

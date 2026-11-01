@@ -1,7 +1,11 @@
 package com.uaybalam.gaia.ui.stage.garden.dock
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,29 +16,41 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pico.spatial.ui.design.Icon
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.pico.spatial.ui.foundation.material.backgroundMaterial
 import com.pico.spatial.ui.platform.Material
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.config.AlignConfig
 import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.PlacementConfig
 import com.uaybalam.gaia.core.editor.EditorMode
+import com.uaybalam.gaia.core.garden.AlignSource
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.money.MoneyFormat
@@ -42,6 +58,8 @@ import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.ui.stage.garden.GardenUiState
 import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
+import com.uaybalam.gaia.ui.theme.GaiaType
+import kotlin.math.abs
 
 /**
  * The Garden Dock's frame (UI-15, SP-07): 16 + 96 + 544 + 352 + 16 = 1024 dp wide inside a 0.64 × 0.40 m panel. The panel
@@ -92,11 +110,19 @@ fun GardenDock(
                     onTogglePin = viewModel::onTogglePin,
                     onLeave = viewModel::onLeave,
                 )
-                Spacer(Modifier.height(UiConfig.DOCK_TOP_GAP))
+                val banner = bannerText(state)
+                if (banner != null) {
+                    Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
+                    DockBanner(banner, onLeave = viewModel::onLeave.takeIf { state.breakMinutes != null })
+                    Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
+                } else {
+                    Spacer(Modifier.height(UiConfig.DOCK_TOP_GAP))
+                }
                 Row(Modifier.fillMaxWidth().weight(1f)) {
                     ToolRail(
                         active = if (state.showsAlignStep) DockTool.SITE else state.tool,
                         hasProbes = hasProbes,
+                        compact = banner != null,
                         onTool = viewModel::onTool,
                         modifier = Modifier.width(UiConfig.DOCK_RAIL_WIDTH).fillMaxHeight(),
                     )
@@ -106,10 +132,77 @@ fun GardenDock(
                         catalog = state.catalog,
                         selectedUid = state.editor.selectedUid,
                         notice = state.notice,
+                        breakMinutes = state.breakMinutes,
                         user = user,
                         modifier = Modifier.width(UiConfig.DOCK_MAP_COLUMN).fillMaxHeight(),
                     )
                 }
+            }
+        }
+    }
+}
+
+/** What the banner row says, or null: the break reminder, else a residual the user chose to keep (UI-15). */
+@Composable
+private fun bannerText(state: GardenUiState): String? {
+    val minutes = state.breakMinutes
+    val align = state.align
+    return when {
+        minutes != null -> stringResource(R.string.break_reminder, minutes)
+        align.step == AlignStep.Aligned && align.source == AlignSource.MARKERS && abs(align.residualM) > AlignConfig.RESIDUAL_WARN_M ->
+            stringResource(
+                if (align.residualM > 0) R.string.residual_far else R.string.residual_near,
+                Units.length(abs(align.residualM), state.plan.units),
+            )
+        else -> null
+    }
+}
+
+/** The banner row (UI-15, mockup 11). [onLeave] is the break reminder's own Leave garden. */
+@Composable
+private fun DockBanner(text: String, onLeave: (() -> Unit)?) {
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .height(UiConfig.DOCK_BANNER_HEIGHT)
+                .clip(RoundedCornerShape(UiConfig.DOCK_BANNER_CORNER))
+                .background(VisualConfig.bannerFill)
+                .padding(start = UiConfig.DOCK_BANNER_PADDING_START, end = UiConfig.DOCK_BANNER_PADDING_END),
+        horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_gaia_sun),
+            contentDescription = null,
+            tint = VisualConfig.bannerAmber,
+            modifier = Modifier.size(UiConfig.DOCK_BANNER_ICON),
+        )
+        Text(
+            text = text,
+            color = VisualConfig.bannerText,
+            style = GaiaType.body,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            modifier = Modifier.weight(1f),
+        )
+        if (onLeave != null) {
+            // A Button's own padding leaves "Leave garden" no room at 131 dp.
+            Box(
+                modifier =
+                    Modifier.size(UiConfig.DOCK_BANNER_LEAVE_W, UiConfig.DOCK_BANNER_LEAVE_H)
+                        .clip(CircleShape)
+                        .spatialHoverEffect()
+                        .clickable(onClick = onLeave)
+                        .background(VisualConfig.bannerButton),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.leave_garden),
+                    color = PicoTheme.colorScheme.labelPrimary,
+                    style = GaiaType.body,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -188,9 +281,15 @@ private fun SiteContent(state: GardenUiState, viewModel: GardenViewModel, modifi
     val apart = if (a != null && b != null) Units.length(kotlin.math.hypot(b.x - a.x, b.z - a.z), state.plan.units) else ""
     SitePanel(
         source = stringResource(alignedText(state.align.source)),
-        residual = stringResource(R.string.residual_fact, Units.length(kotlin.math.abs(state.align.residualM), state.plan.units)),
+        residual = stringResource(R.string.residual_fact, Units.length(abs(state.align.residualM), state.plan.units)),
         markers = stringResource(R.string.site_markers_fact, MarkerId.A.name, a?.label.orEmpty(), MarkerId.B.name, b?.label.orEmpty(), apart),
-        onGroundCheck = viewModel::onGroundCheck,
+        anchors =
+            when {
+                a?.anchorId != null && b?.anchorId != null -> AnchorsState.SAVED
+                state.anchorsUnsaved -> AnchorsState.COULD_NOT_SAVE
+                else -> AnchorsState.NOT_SAVED
+            },
+        actions = viewModel.siteActions,
         modifier = modifier,
     )
 }

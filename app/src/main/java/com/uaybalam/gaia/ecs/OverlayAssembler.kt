@@ -42,6 +42,9 @@ class OverlayAssembler(
     private var discMesh: MeshResource? = null
     private var poleMesh: MeshResource? = null
     private var markers = emptyList<SiteMarker>()
+    private var markerShape: ShapeResource? = null
+    private var markerPhysics: PhysicsMaterialResource? = null
+    private var collidersOn = true
 
     private val ring = Entity().also { it.enabled = false; root.addChild(it) }
     private val outline = Entity().also { it.enabled = false; root.addChild(it) }
@@ -76,6 +79,39 @@ class OverlayAssembler(
         }
     }
 
+    /** During alignment steps a pinch has to reach the real ground, not a possibly misplaced marker (FR-06, SP-06). */
+    fun setCollidersOn(on: Boolean) {
+        if (collidersOn == on) return
+        collidersOn = on
+        markerEntities.values.forEach(::applyCollider)
+    }
+
+    private fun applyCollider(entity: Entity) {
+        if (collidersOn) {
+            entity.components.set(CollisionComponent(listOf(markerCollider()), markerMaterial()))
+        } else {
+            entity.components.remove(CollisionComponent::class.java)
+        }
+    }
+
+    private fun markerCollider(): ShapeResource =
+        markerShape ?: ShapeResource.createBox(
+            Vector3(
+                OverlayConfig.POST_COLLIDER_M.toFloat(),
+                OverlayConfig.MARKER_POLE_H_M.toFloat(),
+                OverlayConfig.POST_COLLIDER_M.toFloat(),
+            ),
+        ).offsetByTranslation(Vector3(0f, (OverlayConfig.MARKER_POLE_H_M / 2).toFloat(), 0f)).also {
+            it.toGlobal()
+            markerShape = it
+        }
+
+    private fun markerMaterial(): PhysicsMaterialResource =
+        markerPhysics ?: PhysicsMaterialResource().also {
+            it.toGlobal()
+            markerPhysics = it
+        }
+
     private fun buildMarkerMeshes() {
         scope.launch {
             val disc =
@@ -108,18 +144,10 @@ class OverlayAssembler(
     }
 
     private fun createMarker(id: MarkerId, disc: MeshResource, pole: MeshResource): Entity {
-        val collider =
-            ShapeResource.createBox(
-                Vector3(
-                    OverlayConfig.POST_COLLIDER_M.toFloat(),
-                    OverlayConfig.MARKER_POLE_H_M.toFloat(),
-                    OverlayConfig.POST_COLLIDER_M.toFloat(),
-                ),
-            ).offsetByTranslation(Vector3(0f, (OverlayConfig.MARKER_POLE_H_M / 2).toFloat(), 0f))
         val entity =
             Entity().apply {
                 components.set(ModelComponent(pole, materials.marker))
-                components.set(CollisionComponent(listOf(collider), PhysicsMaterialResource()))
+                if (collidersOn) components.set(CollisionComponent(listOf(markerCollider()), markerMaterial()))
                 components.set(InteractableComponent())
                 if (PlatformConfig.ITEM_HOVER) components.set(HoverEffectComponent())
                 addChild(Entity().apply { components.set(ModelComponent(disc, materials.marker)) })
@@ -211,6 +239,8 @@ class OverlayAssembler(
     fun dispose() {
         discMesh?.close()
         poleMesh?.close()
+        markerShape?.close()
+        markerPhysics?.close()
         ringMeshes.values.forEach { it.close() }
         outlineMeshes.values.forEach { it.close() }
     }

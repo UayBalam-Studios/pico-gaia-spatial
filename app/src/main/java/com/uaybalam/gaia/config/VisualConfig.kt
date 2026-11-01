@@ -58,6 +58,15 @@ object VisualConfig {
     val snackFill = Color(0xE00C0E0C) // design-style: fixed-figma-color mockup snackbar, #0c0e0c at 88%
     val noticeFill = Color(0xD10C0E0C) // design-style: fixed-figma-color mockup notice plate, #0c0e0c at 82%
     val mapDisc = Color(0xFF1F2A20) // design-style: fixed-figma-color mockup mini-map disc
+    val anchorsSaved = Color(0xFF9BE0A9) // design-style: fixed-figma-color mockup anchors saved
+    val bannerAmber = Color(0xFFF5C84C) // design-style: fixed-figma-color mockup dock banner
+    val bannerFill = bannerAmber.copy(alpha = 0.16f)
+    val bannerText = Color(0xFFFFE7A6) // design-style: fixed-figma-color mockup dock banner text
+    val bannerButton = white.copy(alpha = 0.14f)
+    val headerSelected = white.copy(alpha = 0.26f)
+    val headerDivider = white.copy(alpha = 0.18f)
+    val paneDangerFill = Color(0x24FF9B85) // design-style: fixed-figma-color mockup Plans pane Delete, #ff9b85 at 14%
+    val planRowFill = white.copy(alpha = 0.06f)
     val probeFill = Color(0x33F1C33D) // design-style: fixed-figma-color debug Probes panel, #f1c33d at 20%
     val previewBackdrop =
         listOf(

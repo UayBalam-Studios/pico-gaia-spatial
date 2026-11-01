@@ -1,0 +1,22 @@
+# With the garden open: New closes the Stage first; opening the first plan; deleting the one with anchors. Plans: p_eae2cda6cd4e, p_dbc96fcfe83c (deleted), p_a041f46dc9f2
+15:08:41.530 EVT debug_cmd cmd=plan_new arg=-
+15:08:41.533 EVT window_restored ok=true when=before_close
+15:08:41.537 EVT lifecycle container=planner state=foreground
+15:08:42.014 EVT lifecycle container=garden state=background
+15:08:42.027 EVT garden_disposed
+15:08:42.031 EVT stage_closed reason=plan
+15:08:42.032 EVT cost_total region=MX amount=0 count=0
+15:08:42.048 EVT plan_created id=p_a041f46dc9f2
+15:08:43.650 EVT debug_cmd cmd=dump_state arg=-
+15:08:43.650 EVT state stage_open=false host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=0 items_xz="" region=MX units=METRIC psi=60.00 tx=5.13 tz=-0.95 markers="" faded=0 plan=p_a041f46dc9f2 plans=3 anchors=A:none,B:none stale=false head_x=0.00 head_y=1.60 head_z=-0.30 heading=315.00 head_valid=true
+15:08:44.593 EVT debug_cmd cmd=plan_open arg=p_eae2cda6cd4e
+15:08:44.594 EVT cost_total region=MX amount=0 count=0
+15:08:44.595 EVT plan_opened id=p_eae2cda6cd4e
+15:08:44.595 EVT plan_loaded id=p_eae2cda6cd4e items=0 ms=1
+15:08:45.397 EVT plan_saved id=p_eae2cda6cd4e ms=3 bytes=534
+15:08:45.502 EVT debug_cmd cmd=plan_delete arg=p_dbc96fcfe83c
+15:08:45.504 EVT plan_deleted id=p_dbc96fcfe83c
+15:08:45.504 EVT anchor_removed marker=A ok=true
+15:08:45.504 EVT anchor_removed marker=B ok=true
+15:08:47.571 EVT debug_cmd cmd=dump_state arg=-
+15:08:47.571 EVT state stage_open=false host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=0 items_xz="" region=MX units=METRIC psi=60.00 tx=5.13 tz=-0.95 markers="" faded=0 plan=p_eae2cda6cd4e plans=2 anchors=A:none,B:none stale=false head_x=0.00 head_y=1.60 head_z=-0.30 heading=315.00 head_valid=true

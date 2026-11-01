@@ -45,6 +45,8 @@ Indoor probe answers (PICKER_AVAILABLE, EXPORT_MODE, KEY_EVENTS): <recorded in P
 
 **Phase 2 applied this table with no value changes,** because the human chose to stay on the emulator for now. Phase 2 is the first code to read `FADE_MODE`, `LIGHT_MODE`, `ITEM_HOVER` and `BUY_FROM_STAGE`, so both sides of each are built and the headset can flip them with a config change. A temporary flip of each on the Stage (`UNLIT_BAKED`, `ITEM_HOVER` true, `FADE_MODE` `OPACITY`, `BUY_FROM_STAGE` `DIRECT`) didn't crash.
 
+**Phase 3 kept the same values,** including `ANCHORS_AVAILABLE = false` and `ANCHOR_TRANSFORM_LIVE = false`, so outside DBG `anchors real` a real build pinches the markers each visit until the headset's anchor probe says otherwise. On the emulator the real store creates, reloads after a force-stop and relaunch, and puts the plan back at the same transform (docs/evidence/phase-3/10_real_anchors.txt). A temporary flip of `ANCHOR_TRANSFORM_LIVE` gives `align_refreshed` (12_refresh.txt).
+
 | Answer | Config now | Known so far | The headset settles |
 | --- | --- | --- | --- |
 | `YAW_SIGN` | +1 | `frame_probe` advanced 155.01° in about 5 s; the fixed camera can't confirm the direction | Spin direction |
@@ -62,7 +64,7 @@ Indoor probe answers (PICKER_AVAILABLE, EXPORT_MODE, KEY_EVENTS): <recorded in P
 | `PREVIEW_DEPTH_M` | 0.20 | A flat capture can't show clipping | The human's answer from the side |
 | `PREVIEW_ATTACH` | `QUADS` | The attachment label composes and shows on the emulator | Whether to use attachments |
 | `PREVIEW_BG` | `OPAQUE` | The knowledge base doesn't say a SpatialView shows what's behind it. On the emulator the gradient shows around the cube | Whether the gradient shows |
-| `ANCHORS_AVAILABLE` | false | Create (31–54 ms), load (34 ms) and remove (14–24 ms) work; read-back `dpos` and `dyaw` are 0. Needs Full Space and no permission; the calls run on Main; no `WorldTrackingResult` errors seen | Anchor probe |
+| `ANCHORS_AVAILABLE` | false | Create (31–54 ms), load (34 ms) and remove (14–24 ms) work; read-back `dpos` and `dyaw` are 0. Needs Full Space and no permission; the calls run on Main. Outside Full Space a remove fails, so a deleted plan's anchors wait in `index.json` for the next visit (Phase 3) | Anchor probe |
 | `ANCHOR_PERSIST` | `NONE` | `RESTART` on the emulator: load works after a force-stop and relaunch. Reboot untested | Reopen, restart, reboot, 20 m walk, with a tape |
 | `ANCHOR_TRANSFORM_LIVE` | false | `op=live dpos=0.00` over 5 s, but nothing can drift on the emulator | Same steps |
 | `GROUND_MODE` | `FLAT` | Simulated room: 57 planes, 1 FLOOR reporting y 0.40, 14.30 m². It says nothing about grass. `probe_mesh state=INITIALIZED` | Plane probe [outdoor] |
@@ -155,6 +157,14 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - `ShapeResource.offsetByTranslation(Vector3)` puts a collider off its entity's origin, so an item's root can hold the collider while its model child is disabled.
 - `SpatialDragValue.dragAmount` is the per-event delta in px.
 
+**SDK facts from Phase 3 (6.1.9):**
+- `WorldTrackingManager` works only in Full Space. On the emulator `removeAnchor` outside a Stage reports failure, and the same call in the next Stage succeeds.
+- `loadAnchor()` with no UUIDs loads all of the app's anchors. A batch of UUIDs fails as a whole with −7 if any is missing (Conjure's finding), so `WorldAnchorStore` loads all and filters, and asks again until the deadline.
+- `WorldAnchor.transform` is in the platform's space, so positions go through the content root with `convertPositionTo` and `convertPositionFrom`, like head poses. The local +X axis is `transform.quaternion.rotateVector(Vector3(1f, 0f, 0f))`.
+- A collider is removed with `components.remove(CollisionComponent::class.java)` and comes back with a new `CollisionComponent` around the same `toGlobal()` shape and physics material.
+- `Option` holds its own label and selected state, so it's the row, not something inside a `ListItem`: with no content it draws as a wide empty bar. `SegmentItem` takes `Modifier.weight(1f)` from `SegmentControl`'s RowScope.
+- A `Button` at 131 dp has no room for "Leave garden" after its own padding, so that one is a custom pill.
+
 ## Commands
 Run every command from the repo root. pico-cli 0.6.1 takes the space form (`group cmd`) in `--help`; each command below was checked with `--help`.
 
@@ -165,7 +175,7 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
 
 **Environment check.** `pico-cli doctor --agent-tool claude-code --platform spatial --format json`. pico-cli 0.6.1 has no `--project` flag, so run it from the repo root. Knowledge: `pico-cli knowledge doctor --format json`.
 
-**Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20 --design-color tile=#ECE6D8 --design-color switchOn=#6FB04A --design-color alignedDot=#6FD08C --design-color alignedText=#C9F2D5 --design-color staleDot=#F1C33D --design-color marker=#2EC4D6 --design-color onMarker=#0C0E0C --design-color selection=#FFCE54 --design-color deleteFill=#2EE2543A --design-color deleteIcon=#FFB3A3 --design-color mapFootprintEdge=#59000000`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
+**Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20 --design-color tile=#ECE6D8 --design-color switchOn=#6FB04A --design-color alignedDot=#6FD08C --design-color alignedText=#C9F2D5 --design-color staleDot=#F1C33D --design-color marker=#2EC4D6 --design-color onMarker=#0C0E0C --design-color selection=#FFCE54 --design-color deleteFill=#2EE2543A --design-color deleteIcon=#FFB3A3 --design-color mapFootprintEdge=#59000000 --design-color anchorsSaved=#9BE0A9 --design-color bannerAmber=#F5C84C --design-color bannerText=#FFE7A6 --design-color paneDangerFill=#24FF9B85`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
 
 **Tools.**
 - Models (Phase 5): `python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `python3 tools/gen_models.py --self-test`
@@ -191,13 +201,16 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - At 2–3/60 the logic still works, but the frame loop ticks at about 1 Hz, the dock takes seconds to update, and the system can raise an "isn't responding" prompt with no Gaia frames in its stack.
   - So scripted captures wait for the EVT line, then settle: 3 s at 60/60, 12–20 s at 2/60.
 - Crash watch: `pico-cli app watch-crash com.uaybalam.gaia --monitor-timeout <seconds>`. Add `--start --activity .platform.LaunchActivity` to launch first.
-- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`. Add `--replace` to overwrite a file. To get the dock in front of the fixed camera: DBG `hmd fake`, `hmd_eye 1.95`, `hmd_jump "0 -0.3 315"`, then wait about 2.5 s at 60/60.
+- Screenshot: `pico-cli capture screenshot -o docs/evidence/phase-N/<name>.png`. On the emulator it captures the fixed camera's view, 2160×2158, including any other app's windows. `--spatial --size <WIDTHxHEIGHT>` is for the headset: the emulator's `screencap` rejects `--spatial`. Add `--replace` to overwrite a file. To get the dock in front of the fixed camera: DBG `hmd fake`, `hmd_eye 1.95`, then `hmd_jump "0 -0.3 315"` before the garden opens, or `hmd_pose "0 -0.3 315"` once it's open (a jump in the garden reads as a recenter), then wait about 2.5 s at 60/60.
 - Recording: `pico-cli capture record -o docs/evidence/phase-N/<name>.mp4 -t <seconds>`
 - Profiler: `pico-cli perf doctor` · `pico-cli perf session|trace|live|daemon` (options from `--help`). Its dependencies aren't installed; `pico-cli perf doctor install --all` installs them (ask the human first).
 - Shell: `pico-cli shell "<command>"`. Never use `input tap` for spatial containers. `pico-cli adb:shell` is a hidden alias that also works. Avoid `pico-cli device:shell`: it dropped the arguments to `getprop` and listed every property. To wait between commands in a script, use `pico-cli shell "sleep <seconds>"`: Claude Code's shell blocks a foreground `sleep`.
 - Debug input (debug builds, from Phase 1): `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<value>'"`. docs/PRD.md writes this as "DBG <cmd> [arg]".
   - Beyond §5.7: `probe_content on|off` (off by default; while it's on, gestures go to the probes, and the dock's debug Probes tool has the same switch), `hmd_eye <m>` (the fake head's height), `link_opener fail` (FakeLinkOpener refuses, which shows the failure dialog), `link_dialog copy|close`, `dock_tool add|select|site|probes`, and `residual try|use` a phase early.
-  - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. It also resets the region and units, which come from the device locale until Phase 3 (DBG `region MX`, `units metric`).
+  - From Phase 3: `anchors real` turns the real store on whatever `ANCHORS_AVAILABLE` says, `anchor_mode hold` finds nothing until the deadline, `anchor_shift "dx dz"` moves the fake anchors without moving the head, `break_now` fires the break reminder, `pane plans|settings|summary` shows a pane, and `align_cancel`, `pinch_instead` and `fade_walking on|off` press their controls.
+  - **`hmd_jump` is a recenter now.** Inside the garden it fires `recenter_detected` and `Rebase`, which restarts the marker steps or marks the alignment stale. Between pinches, walk with `hmd_pose` and wait for `fake_pose_reached`. `recenter` needs frames under 50 ms apart, so it can't fire at 2–3/60.
+  - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. That also clears saved plans and Settings, and the region and units go back to the device locale's (DBG `region MX`, `units metric`).
+  - Saved plans: `pico-cli shell "run-as com.uaybalam.gaia cat files/plans/index.json"`, and `files/plans/<id>/plan.json`.
 
 ## Rules
 - Work one phase at a time. Stop at the end of each phase and wait for the human.

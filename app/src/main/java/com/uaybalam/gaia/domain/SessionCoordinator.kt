@@ -8,21 +8,20 @@ import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.editor.EditorNotice
 import com.uaybalam.gaia.core.editor.EditorReducer
-import com.uaybalam.gaia.core.editor.SnapSettings
 import com.uaybalam.gaia.core.editor.UndoEntry
 import com.uaybalam.gaia.core.editor.UndoStack
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.log.Evt
-import com.uaybalam.gaia.core.money.Region
+import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanReducer
 import com.uaybalam.gaia.core.plan.PlanResult
 import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.core.plan.ReducerContext
 import com.uaybalam.gaia.core.plan.Rejection
-import com.uaybalam.gaia.core.units.UnitSystem
+import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.log.GaiaLog
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +39,7 @@ class SessionCoordinator(
     private val catalogs: CatalogSource,
     private val ids: IdGen,
     private val clock: Clock,
+    private val settings: SettingsSession,
     scope: CoroutineScope,
 ) {
     private val catalog: Catalog
@@ -53,6 +53,7 @@ class SessionCoordinator(
                 }
             }
         }
+        scope.launch { settings.state.collect(::applySettings) }
     }
 
     /** Runs an editor intent, and the plan action it asks for. */
@@ -129,13 +130,25 @@ class SessionCoordinator(
         if (apply(PlanAction.ClearItems).rejection == null) dropMissingSelection()
     }
 
-    fun setRegion(region: Region) {
-        apply(PlanAction.SetRegion(region))
+    /**
+     * Another plan opens (FR-35): a new undo stack, nothing selected, and Settings' units and region written into it, because
+     * Settings win over what the file says (FR-39). `SetUnits` and `SetRegion` don't move `updatedAtMs`.
+     */
+    fun replacePlan(plan: Plan) {
+        val current = settings.state.value
+        val opened = plan.copy(units = current.units, region = current.region)
+        session.placedAtMs.clear()
+        session.update { SessionState(opened, totals = PlanTotals.of(opened, catalog), snap = current.snap, ready = true) }
+        if (catalogs.state.value is CatalogState.Ready) logCost(session.state.value.totals)
     }
 
-    fun setUnits(units: UnitSystem) {
-        apply(PlanAction.SetUnits(units))
-        session.update { it.copy(snap = SnapSettings.defaultFor(units)) }
+    /** Settings apply live (FR-39), and units and region also go into the open plan so its file carries them. */
+    private fun applySettings(current: AppSettings) {
+        val state = session.state.value
+        if (!state.ready) return
+        if (state.plan.units != current.units) apply(PlanAction.SetUnits(current.units))
+        if (state.plan.region != current.region) apply(PlanAction.SetRegion(current.region))
+        if (state.snap != current.snap) session.update { it.copy(snap = current.snap) }
     }
 
     private fun logCost(totals: PlanTotals) {

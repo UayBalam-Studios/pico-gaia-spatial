@@ -1,0 +1,11 @@
+# A corrupt plan.json in p_eae2cda6cd4e: renamed, and the next valid plan opens
+15:09:08.834 EVT debug_cmd cmd=deselect arg=-
+15:09:08.834 EVT item_deselected reason=ground
+15:09:12.254 EVT debug_cmd cmd=kill_now arg=-
+15:09:15.166 EVT app_started
+15:09:15.193 EVT catalog_loaded count=20 ms=15
+15:09:15.315 EVT plan_corrupt file=plans/p_eae2cda6cd4e/plan.json
+15:09:15.315 EVT cost_total region=MX amount=0 count=0
+15:09:15.315 EVT plan_loaded id=p_a041f46dc9f2 items=0 ms=44
+15:09:15.423 EVT lifecycle container=planner state=foreground
+15:09:15.470 EVT launch_window_shown elapsed_ms=383

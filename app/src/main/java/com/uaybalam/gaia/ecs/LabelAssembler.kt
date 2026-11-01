@@ -55,6 +55,14 @@ class LabelAssembler(
     private var builtHeading = 0.0
     private var atlasFull = false
 
+    /** Settings' label size (UI-25). */
+    var scale = 1.0
+        set(value) {
+            if (field == value) return
+            field = value
+            requestBuild()
+        }
+
     fun setPlanLabels(labels: List<LabelSpec>) {
         planLabels = labels
         requestBuild()
@@ -142,7 +150,7 @@ class LabelAssembler(
         val toViewer = viewer - Vec2(at.x, at.z)
         val length = toViewer.length()
         val facing = if (length > 0.0) toViewer * (1 / length) else Vec2(0.0, 1.0)
-        val height = label.textM * LabelConfig.CELL_HEIGHT_PX / LabelConfig.TEXT_PX
+        val height = label.textM * scale * LabelConfig.CELL_HEIGHT_PX / LabelConfig.TEXT_PX
         val aspect = (cell.u1 - cell.u0) / (cell.v1 - cell.v0)
         return LabelQuad(at.x, at.y, at.z, facing.x, facing.z, height * aspect, height, cell)
     }

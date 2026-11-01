@@ -1,0 +1,9 @@
+{"schema":"gaia.plan","version":1,"id":"p_unknownfield","name":"Unknown field","addedLater":{"anything":[1,2,3]},
+ "createdAt":"2026-10-23T21:40:00Z","updatedAt":"2026-10-23T21:55:12Z","units":"METRIC","region":"UK",
+ "plot":{"shape":"NONE","vertices":[],"source":"NONE",
+         "importInfo":null,"northBearingDeg":null,"northSource":"NONE","location":null},
+ "site":{"markers":[],"lastAlignedAt":null},
+ "items":[{"uid":"i_0a1b2c3d","type":"bed","x":3.0,"z":4.5,"yawDeg":90.0,"dy":0.0,"color":"red"}],
+ "pins":[],"measurements":[],
+ "sun":{"mode":"NOW","date":null,"minuteOfDay":600,"shadows":false},
+ "map":{"zoomLevel":0,"centerX":0.0,"centerZ":0.0,"northUp":false,"azimuthDeg":52.0,"elevationDeg":33.0}}

@@ -9,6 +9,7 @@ object AlignConfig {
     const val RESIDUAL_WARN_M = 0.25
     const val SIDE_OFFER_MIN_M = 0.05
     const val ANCHOR_LOAD_TIMEOUT_MS = 8000L
+    const val ANCHOR_RETRY_MS = 1000L
     const val ANCHOR_REFRESH_MS = 2000L
     const val ANCHOR_MOVE_EPS_M = 0.02
     const val ANCHOR_TURN_EPS_DEG = 0.5

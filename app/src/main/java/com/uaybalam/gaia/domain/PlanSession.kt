@@ -17,12 +17,13 @@ data class SessionState(
     val editor: EditorState = EditorState(),
     val totals: PlanTotals = PlanTotals(plan.region, 0, 0, emptyList()),
     val snap: SnapSettings = SnapSettings.defaultFor(plan.units),
+    val ready: Boolean = false,
 )
 
 /**
  * The app-scoped plan (§5.3). PlannerWindow and the garden read the same state, so a selection in one shows in the other,
- * and the Stage opening or closing touches none of it. In memory until Phase 3. `SessionCoordinator` is its only writer.
- * Main thread.
+ * and the Stage opening or closing touches none of it. It starts with an empty plan that isn't [SessionState.ready], until
+ * `PlanLibrary` has read the saved one off Main. `SessionCoordinator` is its only writer. Main thread.
  */
 class PlanSession(initial: Plan) {
     private val _state = MutableStateFlow(SessionState(initial))

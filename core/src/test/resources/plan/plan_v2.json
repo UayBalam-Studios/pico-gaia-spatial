@@ -1,0 +1,8 @@
+{"schema":"gaia.plan","version":2,"id":"p_fromthefuture","name":"From the future",
+ "createdAt":"2026-10-23T21:40:00Z","updatedAt":"2026-10-23T21:55:12Z","units":"METRIC","region":"MX",
+ "plot":{"shape":"NONE","vertices":[],"source":"NONE",
+         "importInfo":null,"northBearingDeg":null,"northSource":"NONE","location":null},
+ "site":{"markers":[],"lastAlignedAt":null},
+ "items":[],"pins":[],"measurements":[],
+ "sun":{"mode":"NOW","date":null,"minuteOfDay":600,"shadows":false},
+ "map":{"zoomLevel":0,"centerX":0.0,"centerZ":0.0,"northUp":false}}

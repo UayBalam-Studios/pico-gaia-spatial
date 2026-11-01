@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -23,13 +23,27 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The Site panel in Phase 2 (UI-18): the status card and Ground check. Re-align and Change markers arrive in Phase 3. */
+/** What the Site panel's buttons do. */
+class SiteActions(
+    val onRealign: () -> Unit,
+    val onChangeMarkers: () -> Unit,
+    val onGroundCheck: () -> Unit,
+)
+
+/** How the plan's anchors stand (FR-07, UI-18). */
+enum class AnchorsState { SAVED, NOT_SAVED, COULD_NOT_SAVE }
+
+/**
+ * The Site panel (UI-18, mockup 11): the status card, Re-align with markers, Change markers and Ground check. Re-align by two
+ * corners arrives with Phase 4's boundaries, and Detect ground with Phase 5.
+ */
 @Composable
 fun SitePanel(
     source: String,
     residual: String,
     markers: String,
-    onGroundCheck: () -> Unit,
+    anchors: AnchorsState,
+    actions: SiteActions,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -39,11 +53,11 @@ fun SitePanel(
         Column(
             modifier =
                 Modifier.fillMaxWidth()
-                    .height(UiConfig.DOCK_STATUS_CARD)
+                    .heightIn(min = UiConfig.DOCK_STATUS_CARD)
                     .clip(RoundedCornerShape(UiConfig.DOCK_PANEL_CORNER))
                     .background(VisualConfig.rowFill)
                     .padding(UiConfig.DOCK_PANEL_PADDING),
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP),
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(text = source, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
@@ -51,16 +65,40 @@ fun SitePanel(
                 Text(text = residual, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body)
             }
             Text(text = markers, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body, maxLines = 1)
-            Text(text = stringResource(R.string.anchors_not_saved), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
+            AnchorsLine(anchors)
         }
-        Button(
-            onClick = onGroundCheck,
-            modifier = Modifier.fillMaxWidth(),
-            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
-            shape = GaiaButtons.pill,
-            colors = GaiaButtons.secondary(),
-        ) {
-            Text(text = stringResource(R.string.ground_check))
+        SiteButton(R.string.realign_markers, actions.onRealign, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP)) {
+            SiteButton(R.string.change_markers, actions.onChangeMarkers, Modifier.weight(1f))
+            SiteButton(R.string.ground_check, actions.onGroundCheck, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun AnchorsLine(anchors: AnchorsState) {
+    val text =
+        when (anchors) {
+            AnchorsState.SAVED -> R.string.anchors_saved
+            AnchorsState.NOT_SAVED -> R.string.anchors_not_saved
+            AnchorsState.COULD_NOT_SAVE -> R.string.anchors_unsaved
+        }
+    Text(
+        text = stringResource(text),
+        color = if (anchors == AnchorsState.SAVED) VisualConfig.anchorsSaved else PicoTheme.colorScheme.labelSecondary,
+        style = GaiaType.body,
+    )
+}
+
+@Composable
+private fun SiteButton(text: Int, onClick: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
+        shape = GaiaButtons.pill,
+        colors = GaiaButtons.row(),
+    ) {
+        Text(text = stringResource(text))
     }
 }
