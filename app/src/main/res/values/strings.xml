@@ -2,6 +2,8 @@
     <string name="app_name">Gaia</string>
     <string name="ph_app_mark">G</string>
     <string name="plan_first_name">My homestead</string>
+    <string name="plan_base_name">Plan %1$d</string>
+    <string name="plan_copy_name">%1$s copy</string>
     <string name="go_to_garden">Go to garden</string>
     <string name="leave_garden">Leave garden</string>
 
@@ -149,4 +151,58 @@
     <string name="notice_head_tracking">Some tools need head tracking.</string>
     <string name="notice_controller">Use a controller to point and select.</string>
     <string name="notice_dock_unpinned">Dock unpinned — it\'s back with you.</string>
+
+    <string name="finding_garden">Finding your garden…</string>
+    <string name="pinch_markers_instead">Pinch my markers instead</string>
+    <string name="realign_markers">Re-align with markers</string>
+    <string name="change_markers">Change markers</string>
+    <string name="anchors_saved">Anchors saved on this headset</string>
+    <string name="anchors_unsaved">This headset couldn\'t save anchors — you\'ll pinch your markers each visit.</string>
+    <string name="break_reminder">%1$d minutes outside — time for a break in the shade.</string>
+
+    <string name="open_plans">Open plans</string>
+    <string name="plans_title">Plans</string>
+    <string name="plan_name_label">Plan name</string>
+    <string name="new_plan">New plan</string>
+    <string name="tap_again_delete">Tap again to delete</string>
+    <string name="other_plans_caps">OTHER PLANS</string>
+    <plurals name="plan_meta">
+        <item quantity="one">Updated %1$s · %2$d item</item>
+        <item quantity="other">Updated %1$s · %2$d items</item>
+    </plurals>
+    <string name="save_failed">Couldn\'t save. Your changes are kept until you close Gaia.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="outdoors_caps">OUTDOORS</string>
+    <string name="outdoor_checklist">Outdoor checklist</string>
+    <string name="once_a_day">Once a day</string>
+    <string name="every_visit">Every visit</string>
+    <string name="break_setting">Break reminder</string>
+    <string name="break_15">15</string>
+    <string name="break_20">20</string>
+    <string name="break_30">30 min</string>
+    <string name="off">Off</string>
+    <string name="dock_follows">Dock follows me</string>
+    <string name="fade_walking">Fade items while I walk</string>
+    <string name="labels_in_garden">Labels in the garden</string>
+    <string name="snap_to_grid">Snap to grid</string>
+    <string name="reduce_motion">Reduce motion</string>
+    <string name="units">Units</string>
+    <string name="metric">Metric</string>
+    <string name="imperial">Imperial</string>
+    <string name="grid_step">Grid step</string>
+    <string name="label_size">Label size</string>
+    <string name="label_percent">%1$d%%</string>
+    <string name="store">Store</string>
+    <string name="store_mx">Amazon México (MXN)</string>
+    <string name="store_us">Amazon.com (USD)</string>
+    <string name="store_uk">Amazon.co.uk (GBP)</string>
+    <string name="about">About</string>
+    <string name="about_version">Gaia %1$s</string>
+    <string name="about_studio">Made by Uay Balam Studios</string>
+    <string name="about_models">Item models adapted from the Backyard Farm Planner prototype.</string>
+    <string name="about_prices">Prices are estimates for planning. Amazon prices and availability vary.</string>
+    <string name="about_amazon">Gaia isn\'t affiliated with Amazon. Amazon is a trademark of Amazon.com, Inc. or its affiliates.</string>
+    <string name="about_links">Buy links open Amazon search results in your browser. Gaia doesn\'t see or store anything you do there.</string>
+    <string name="about_privacy">Your plans and garden markers stay on this headset. Gaia never records what the cameras see.</string>
 </resources>

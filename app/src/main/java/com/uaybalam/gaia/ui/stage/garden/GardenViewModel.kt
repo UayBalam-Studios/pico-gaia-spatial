@@ -21,6 +21,7 @@ import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.ui.stage.garden.dock.AlignActions
 import com.uaybalam.gaia.ui.stage.garden.dock.ItemActions
+import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,8 @@ data class GardenUiState(
     val tool: DockTool,
     val fadeManual: Boolean,
     val showLabels: Boolean,
+    val anchorsUnsaved: Boolean,
+    val breakMinutes: Int?,
 ) {
     /** Until the plan is aligned with both markers, the current step replaces the tool panels (UI-15). */
     val showsAlignStep: Boolean
@@ -80,6 +83,15 @@ class GardenViewModel(
             onLabel = { marker: MarkerId, label: String -> session.chooseLabel(marker, label) },
             onResidualTry = session::residualTry,
             onResidualUse = session::residualUse,
+            onCancel = session::alignCancel,
+            onPinchInstead = session::pinchInstead,
+        )
+
+    val siteActions =
+        SiteActions(
+            onRealign = session::realignMarkers,
+            onChangeMarkers = session::changeMarkers,
+            onGroundCheck = session::groundCheckAgain,
         )
 
     val itemActions =
@@ -132,8 +144,6 @@ class GardenViewModel(
 
     fun onShowLabels(on: Boolean) = session.setShowLabels(on)
 
-    fun onGroundCheck() = session.groundCheckAgain()
-
     /** Move again while MOVING cancels it (FR-10). */
     private fun onMove() {
         if (plans.state.value.editor.mode is EditorMode.Moving) session.cancel() else session.beginMove()
@@ -163,6 +173,8 @@ class GardenViewModel(
             tool = garden.dockTool,
             fadeManual = garden.fadeManual,
             showLabels = garden.showLabels,
+            anchorsUnsaved = garden.anchorsUnsaved,
+            breakMinutes = garden.breakMinutes,
         )
 
     private companion object {

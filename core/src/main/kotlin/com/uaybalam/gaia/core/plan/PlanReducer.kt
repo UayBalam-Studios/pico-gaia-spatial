@@ -146,8 +146,7 @@ object PlanReducer {
     }
 
     private fun rename(plan: Plan, action: PlanAction.Rename, ctx: ReducerContext): PlanResult {
-        val name = action.name.trim()
-        if (name.length !in 1..MAX_NAME_CHARS) return PlanResult(plan, rejection = Rejection.NAME_INVALID)
+        val name = PlanNaming.cleaned(action.name) ?: return PlanResult(plan, rejection = Rejection.NAME_INVALID)
         return PlanResult(plan.copy(name = name).touched(ctx))
     }
 
@@ -162,5 +161,4 @@ object PlanReducer {
     private fun Plan.touched(ctx: ReducerContext): Plan = copy(updatedAtMs = ctx.clock.epochMs())
 
     private const val TOLERANCE = 1e-9
-    private const val MAX_NAME_CHARS = 40
 }

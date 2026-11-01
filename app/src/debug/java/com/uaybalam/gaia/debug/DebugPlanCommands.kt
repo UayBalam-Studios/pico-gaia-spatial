@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.debug
 
+import android.os.Process
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.NudgeDir
 import com.uaybalam.gaia.core.editor.Snap
@@ -10,16 +11,19 @@ import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.PlaceSource
 import com.uaybalam.gaia.core.plan.PlanAction
+import com.uaybalam.gaia.core.safety.ChecklistMode
+import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.AppContainer
+import com.uaybalam.gaia.ui.windows.planner.InspectorPane
 
 /**
- * The Phase 2 rows of §5.7's debug commands, plus `residual` from Phase 3's, `link_dialog` for the failure dialog's
- * buttons and `dock_tool` for the rail. Each goes through what its button or pinch would call, and gestures through `GardenGestures`, so a check
- * exercises the real paths on either host. Uids can be written as the nth item in placement order; link numbers are
- * 1-based. Main thread.
+ * The Phase 2 and 3 rows of §5.7's debug commands, plus `link_dialog` for the failure dialog's buttons, `dock_tool` for the rail,
+ * `fade_walking` for its Settings switch, `break_now` to see the reminder and `pane` to show a pane. Each goes through what its button or pinch would
+ * call, and gestures through `GardenGestures`, so a check exercises the real paths on either host. Uids can be written as the
+ * nth item in placement order; link numbers are 1-based. Main thread.
  */
 class DebugPlanCommands(private val app: AppContainer, private val settings: DebugSettings) {
     private val garden get() = app.gardenSession
@@ -55,11 +59,32 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
             "buy_garden" -> linkIndex(arg)?.let(garden::buyFromDock)
             "link_opener" -> settings.linkOpener = arg ?: "real"
             "link_dialog" -> if (arg == "copy") app.linkCoordinator.onLinkCopied() else app.linkCoordinator.dismissFailure()
-            "region" -> Region.entries.firstOrNull { it.name == arg }?.let(app.sessionCoordinator::setRegion)
-            "units" ->
-                app.sessionCoordinator.setUnits(if (arg == "imperial") UnitSystem.IMPERIAL else UnitSystem.METRIC)
+            "region" -> Region.entries.firstOrNull { it.name == arg }?.let(app.settings::setRegion)
+            "units" -> app.settings.setUnits(if (arg == "imperial") UnitSystem.IMPERIAL else UnitSystem.METRIC)
             "fade" -> garden.setFadeManual(arg == "on")
             "dock_tool" -> DockTool.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let(garden::setDockTool)
+            "realign" -> if (arg == "markers") garden.realignMarkers()
+            "change_markers" -> garden.changeMarkers()
+            "align_identity" -> garden.debugAlignIdentity()
+            "align_cancel" -> garden.alignCancel()
+            "pinch_instead" -> garden.pinchInstead()
+            "plan_new" -> app.planLibrary.create()
+            "plan_dup" -> app.planLibrary.duplicate()
+            "plan_delete" -> arg?.let(app.planLibrary::delete)
+            "plan_open" -> arg?.let(app.planLibrary::open)
+            "plan_rename" -> arg?.let(app.planLibrary::rename)
+            "snap" -> app.settings.setSnapOn(arg == "on")
+            "grid_step" -> arg?.toDoubleOrNull()?.let(app.settings::setGridStep)
+            "reduce_motion" -> app.settings.setReduceMotion(arg == "on")
+            "show_labels" -> app.settings.setShowLabels(arg == "on")
+            "dock_follow" -> app.settings.setDockFollow(arg == "on")
+            "fade_walking" -> app.settings.setFadeWalking(arg == "on")
+            "label_scale" -> LabelScale.parse(arg?.toDoubleOrNull())?.let(app.settings::setLabelScale)
+            "checklist_mode" -> app.settings.setChecklistMode(if (arg == "every") ChecklistMode.EVERY else ChecklistMode.DAILY)
+            "break_minutes" -> arg?.toIntOrNull()?.let(app.settings::setBreakMinutes)
+            "break_now" -> garden.debugBreakNow()
+            "kill_now" -> Process.killProcess(Process.myPid())
+            "pane" -> InspectorPane.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let { app.inspectorPane.value = it }
             else -> GaiaLog.evt("debug_unknown", "cmd" to cmd)
         }
     }

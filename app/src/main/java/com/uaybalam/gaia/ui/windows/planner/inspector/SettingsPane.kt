@@ -1,0 +1,234 @@
+package com.uaybalam.gaia.ui.windows.planner.inspector
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import com.pico.spatial.ui.design.Option
+import com.pico.spatial.ui.design.PicoTheme
+import com.pico.spatial.ui.design.SegmentControl
+import com.pico.spatial.ui.design.SegmentControlDefaults
+import com.pico.spatial.ui.design.SegmentItem
+import com.pico.spatial.ui.design.Text
+import com.uaybalam.gaia.R
+import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.config.SafetyConfig
+import com.uaybalam.gaia.core.money.Region
+import com.uaybalam.gaia.core.safety.ChecklistMode
+import com.uaybalam.gaia.core.settings.AppSettings
+import com.uaybalam.gaia.core.settings.LabelScale
+import com.uaybalam.gaia.core.units.UnitSystem
+import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.ui.stage.garden.dock.GaiaSwitch
+import com.uaybalam.gaia.ui.theme.GaiaType
+import kotlin.math.abs
+
+/** What the Settings pane's controls do. Each applies live (FR-39). */
+class SettingsActions(
+    val onBack: () -> Unit,
+    val onChecklistMode: (ChecklistMode) -> Unit,
+    val onBreakMinutes: (Int) -> Unit,
+    val onDockFollow: (Boolean) -> Unit,
+    val onFadeWalking: (Boolean) -> Unit,
+    val onShowLabels: (Boolean) -> Unit,
+    val onSnapOn: (Boolean) -> Unit,
+    val onReduceMotion: (Boolean) -> Unit,
+    val onUnits: (UnitSystem) -> Unit,
+    val onGridStep: (Double) -> Unit,
+    val onLabelScale: (LabelScale) -> Unit,
+    val onRegion: (Region) -> Unit,
+)
+
+/** The Settings pane (UI-08, mockup 20), in the PRD's order. */
+@Composable
+fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
+    ) {
+        PaneTitle(R.string.settings_title, actions.onBack)
+        CapsLabel(R.string.outdoors_caps)
+        Titled(R.string.outdoor_checklist) {
+            Segments(
+                options =
+                    listOf(
+                        ChecklistMode.DAILY to stringResource(R.string.once_a_day),
+                        ChecklistMode.EVERY to stringResource(R.string.every_visit),
+                    ),
+                selected = settings.checklistMode,
+                onSelect = actions.onChecklistMode,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Titled(R.string.break_setting) {
+            Segments(
+                options = SafetyConfig.BREAK_CHOICES_MIN.map { it to stringResource(breakLabel(it)) },
+                selected = settings.breakMinutes,
+                onSelect = actions.onBreakMinutes,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Column {
+            SwitchRow(R.string.dock_follows, settings.dockFollow, actions.onDockFollow)
+            SwitchRow(R.string.fade_walking, settings.fadeWalking, actions.onFadeWalking)
+            SwitchRow(R.string.labels_in_garden, settings.showLabels, actions.onShowLabels)
+            SwitchRow(R.string.snap_to_grid, settings.snapOn, actions.onSnapOn)
+            SwitchRow(R.string.reduce_motion, settings.reduceMotion, actions.onReduceMotion)
+        }
+        OnTitleRow(R.string.units) {
+            Segments(
+                options = listOf(UnitSystem.METRIC to stringResource(R.string.metric), UnitSystem.IMPERIAL to stringResource(R.string.imperial)),
+                selected = settings.units,
+                onSelect = actions.onUnits,
+                modifier = Modifier.width(UiConfig.SEGMENT_ON_ROW_WIDTH),
+            )
+        }
+        OnTitleRow(R.string.grid_step) {
+            val steps = AppSettings.gridSteps(settings.units)
+            Segments(
+                options = steps.map { it to Units.gridStep(it, settings.units) },
+                selected = steps.firstOrNull { abs(it - settings.gridStepM) < STEP_EPSILON } ?: settings.gridStepM,
+                onSelect = actions.onGridStep,
+                modifier = Modifier.width(UiConfig.SEGMENT_ON_ROW_WIDTH),
+            )
+        }
+        OnTitleRow(R.string.label_size) {
+            Segments(
+                options = LabelScale.entries.map { it to stringResource(R.string.label_percent, it.percent) },
+                selected = settings.labelScale,
+                onSelect = actions.onLabelScale,
+                modifier = Modifier.width(UiConfig.SEGMENT_ON_ROW_WIDTH),
+            )
+        }
+        Titled(R.string.store) {
+            Column(verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP)) {
+                Region.entries.forEach { region ->
+                    StoreRow(region, region == settings.region) { actions.onRegion(region) }
+                }
+            }
+        }
+        About()
+    }
+}
+
+private fun breakLabel(minutes: Int): Int =
+    when (minutes) {
+        BREAK_15 -> R.string.break_15
+        BREAK_20 -> R.string.break_20
+        BREAK_30 -> R.string.break_30
+        else -> R.string.off
+    }
+
+private fun storeLabel(region: Region): Int =
+    when (region) {
+        Region.MX -> R.string.store_mx
+        Region.US -> R.string.store_us
+        Region.UK -> R.string.store_uk
+    }
+
+/** A setting under its title. */
+@Composable
+private fun Titled(title: Int, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(UiConfig.SETTINGS_TITLE_GAP)) {
+        SettingTitle(title)
+        content()
+    }
+}
+
+/** A setting on its title's row. */
+@Composable
+private fun OnTitleRow(title: Int, content: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f)) { SettingTitle(title) }
+        content()
+    }
+}
+
+@Composable
+private fun SettingTitle(title: Int) {
+    Text(text = stringResource(title), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.body, fontWeight = FontWeight.Bold)
+}
+
+/** A SegmentControl with the mockups' selected fill (SP-12: 44 dp segments in a 52 dp control). */
+@Composable
+private fun <T> Segments(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier) {
+    SegmentControl(modifier = modifier.height(UiConfig.SEGMENT_HEIGHT), cornerRadius = UiConfig.SEGMENT_CORNER) {
+        options.forEach { (value, label) ->
+            SegmentItem(
+                selected = value == selected,
+                onClick = { onSelect(value) },
+                modifier = Modifier.weight(1f).height(UiConfig.SEGMENT_ITEM_HEIGHT),
+                colors =
+                    SegmentControlDefaults.colors(
+                        selectedItemBackgroundColor = VisualConfig.primaryFill,
+                        selectedItemContentColor = VisualConfig.onPrimaryFill,
+                    ),
+                title = { Text(text = label, maxLines = 1) },
+            )
+        }
+    }
+}
+
+/** The whole row toggles (SP-12). */
+@Composable
+private fun SwitchRow(title: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(UiConfig.SETTINGS_SWITCH_ROW).clickable { onChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(Modifier.weight(1f)) { SettingTitle(title) }
+        GaiaSwitch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun StoreRow(region: Region, selected: Boolean, onSelect: () -> Unit) {
+    // The SDK's Option holds its own label and selected state, so it is the row.
+    Option(
+        selected = selected,
+        onSelectChange = { onSelect() },
+        modifier = Modifier.fillMaxWidth().height(UiConfig.SETTINGS_STORE_ROW),
+    ) {
+        Text(text = stringResource(storeLabel(region)))
+    }
+}
+
+/** UI-08's text, which PRIV-05 says stays exactly this. */
+@Composable
+private fun About() {
+    val context = LocalContext.current
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    Titled(R.string.about) {
+        Column(verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP)) {
+            AboutLine(stringResource(R.string.about_version, version))
+            AboutLine(stringResource(R.string.about_studio))
+            AboutLine(stringResource(R.string.about_models))
+            AboutLine(stringResource(R.string.about_prices))
+            AboutLine(stringResource(R.string.about_amazon))
+            AboutLine(stringResource(R.string.about_links))
+            AboutLine(stringResource(R.string.about_privacy))
+        }
+    }
+}
+
+@Composable
+private fun AboutLine(text: String) {
+    Text(text = text, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
+}
+
+private const val BREAK_15 = 15
+private const val BREAK_20 = 20
+private const val BREAK_30 = 30
+private const val STEP_EPSILON = 1e-6

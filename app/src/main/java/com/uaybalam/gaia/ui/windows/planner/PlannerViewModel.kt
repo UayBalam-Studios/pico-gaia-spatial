@@ -6,20 +6,40 @@ import com.uaybalam.gaia.core.editor.DeselectReason
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.EditorState
 import com.uaybalam.gaia.core.plan.Plan
+import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanTotals
+import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.domain.AutoSaver
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GardenState
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.OpenSource
+import com.uaybalam.gaia.domain.PlanLibrary
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SessionState
+import com.uaybalam.gaia.domain.SettingsSession
+import com.uaybalam.gaia.ui.windows.planner.inspector.PlansActions
+import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsActions
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** Which pane the Inspector shows beside Summary and the Item pane (UI-01). */
+enum class InspectorPane { SUMMARY, PLANS, SETTINGS }
+
+/** The Plans and Settings panes' data, and a failed save to tell the user about (F13). */
+data class LibraryUiState(
+    val pane: InspectorPane,
+    val settings: AppSettings,
+    val index: PlanIndex,
+    val saveFailed: Boolean,
+)
 
 /** What PlannerWindow shows: the same plan and selection the garden has (§5.3). */
 data class PlannerUiState(
@@ -41,10 +61,48 @@ class PlannerViewModel(
     private val session: GardenSession,
     plans: PlanSession,
     private val coordinator: SessionCoordinator,
+    private val saver: AutoSaver,
+    private val library: PlanLibrary,
+    private val settings: SettingsSession,
     private val links: LinkCoordinator,
     catalogs: CatalogSource,
-    scope: CoroutineScope,
+    private val pane: MutableStateFlow<InspectorPane>,
+    private val scope: CoroutineScope,
 ) {
+    val libraryState: StateFlow<LibraryUiState> =
+        combine(pane, settings.state, library.index, saver.saveFailed, ::LibraryUiState)
+            .stateIn(
+                scope,
+                SharingStarted.Eagerly,
+                LibraryUiState(pane.value, settings.state.value, library.index.value, saver.saveFailed.value),
+            )
+
+    val plansActions =
+        PlansActions(
+            onBack = ::onBackToSummary,
+            onRename = library::rename,
+            onNew = library::create,
+            onDuplicate = library::duplicate,
+            onDelete = library::delete,
+            onOpen = library::open,
+        )
+
+    val settingsActions =
+        SettingsActions(
+            onBack = ::onBackToSummary,
+            onChecklistMode = settings::setChecklistMode,
+            onBreakMinutes = settings::setBreakMinutes,
+            onDockFollow = settings::setDockFollow,
+            onFadeWalking = settings::setFadeWalking,
+            onShowLabels = settings::setShowLabels,
+            onSnapOn = settings::setSnapOn,
+            onReduceMotion = settings::setReduceMotion,
+            onUnits = settings::setUnits,
+            onGridStep = settings::setGridStep,
+            onLabelScale = settings::setLabelScale,
+            onRegion = settings::setRegion,
+        )
+
     val state: StateFlow<PlannerUiState> =
         combine(session.state, plans.state, catalogs.state, links.failedUrl, ::uiState)
             .stateIn(
@@ -59,6 +117,30 @@ class PlannerViewModel(
 
     fun onChecklistNotNow() = session.declineChecklist()
 
+    /** The name button always opens Plans. */
+    fun onOpenPlans() = showPane(InspectorPane.PLANS)
+
+    /** A header button opens its pane, or closes it if it's open (UI-02). */
+    fun onTogglePlans() = togglePane(InspectorPane.PLANS)
+
+    fun onToggleSettings() = togglePane(InspectorPane.SETTINGS)
+
+    fun onBackToSummary() {
+        pane.value = InspectorPane.SUMMARY
+    }
+
+    private fun togglePane(target: InspectorPane) {
+        if (pane.value == target) onBackToSummary() else showPane(target)
+    }
+
+    /** A pane's back button returns to Summary (UI-01), so any selection ends here. */
+    private fun showPane(target: InspectorPane) {
+        pane.value = target
+        coordinator.edit(EditorIntent.Deselect(DeselectReason.CANCEL), canEdit = true, user = null)
+    }
+
+    fun onSaveFailureShown() = saver.onSaveFailureShown()
+
     fun onExitReminderShown() = session.onExitReminderShown()
 
     fun onOpenFailureShown() = session.onOpenFailureShown()
@@ -67,12 +149,18 @@ class PlannerViewModel(
 
     fun onPlannerForeground() = session.onPlannerForeground()
 
+    /** SP-11: the window going to the background flushes autosave, which also covers closing it. */
+    fun onPlannerBackground() {
+        scope.launch { saver.flush() }
+    }
+
     fun onUndo() = coordinator.undo()
 
     fun onRedo() = coordinator.redo()
 
     /** A row selects the item here and in the garden, which read the same plan session (UI-04). */
     fun onSelect(uid: String) {
+        pane.value = InspectorPane.SUMMARY
         coordinator.edit(EditorIntent.Select(uid), canEdit = true, user = null)
     }
 
@@ -100,7 +188,7 @@ class PlannerViewModel(
             canUndo = plan.undo.canUndo,
             canRedo = plan.undo.canRedo,
             catalog = (catalog as? CatalogState.Ready)?.catalog,
-            catalogLoading = catalog is CatalogState.Loading,
+            catalogLoading = catalog is CatalogState.Loading || !plan.ready,
             failedUrl = failedUrl,
         )
 }

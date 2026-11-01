@@ -1,0 +1,116 @@
+# New plan, markers with fake anchors, a bed and a tomato, kill and relaunch, then the anchors align it; both state lines show the same items_xz
+15:06:13.325 EVT debug_cmd cmd=anchors arg=fake
+15:06:13.685 EVT debug_cmd cmd=anchor_mode arg=ok
+15:06:14.046 EVT debug_cmd cmd=plan_new arg=-
+15:06:14.047 EVT cost_total region=US amount=0 count=0
+15:06:14.052 EVT plan_created id=p_dbc96fcfe83c
+15:06:15.552 EVT debug_cmd cmd=hmd arg=fake
+15:06:15.910 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+15:06:16.265 EVT debug_cmd cmd=garden_open arg=-
+15:06:16.265 EVT garden_host host=stage
+15:06:16.265 EVT garden_open_requested source=debug
+15:06:16.319 EVT stage_opened style=mixed ms=53
+15:06:16.319 EVT hmd_pose_source source=fake ok=true
+15:06:16.319 EVT ground_set y=0.00 source=system
+15:06:16.319 EVT window_minimized ok=true
+15:06:16.320 EVT align_started from=start
+15:06:16.320 EVT align_step step=GROUND_CHECK purpose=-
+15:06:16.320 EVT lifecycle container=garden state=foreground
+15:06:16.332 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+15:06:16.332 EVT dock_moved reason=start
+15:06:16.429 EVT garden_ready ms=164 tris=68 items=0
+15:06:16.637 EVT lifecycle container=planner state=background
+15:06:17.204 EVT debug_cmd cmd=ground arg=ok
+15:06:17.205 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+15:06:17.205 EVT align_step step=PINCH_A purpose=NEW_MARKERS
+15:06:17.206 EVT plan_visible ms=0
+15:06:18.011 EVT plan_saved id=p_dbc96fcfe83c ms=5 bytes=552
+15:06:18.097 EVT debug_cmd cmd=ground_tap arg="0 -1"
+15:06:18.098 EVT align_step step=PINCH_B purpose=NEW_MARKERS
+15:06:19.541 EVT debug_cmd cmd=hmd_pose arg="5 -0.5 270"
+15:06:23.127 EVT fake_pose_reached x=5.00 z=-0.50 heading=270.00
+15:06:24.144 EVT dock_moved reason=follow
+15:06:24.251 EVT debug_cmd cmd=ground_tap arg="6 -1"
+15:06:24.252 EVT align_step step=LABELS purpose=A
+15:06:24.252 EVT notice key=markers_short
+15:06:25.181 EVT debug_cmd cmd=marker_label arg="A Gate post"
+15:06:25.181 EVT align_step step=LABELS purpose=B
+15:06:26.157 EVT debug_cmd cmd=marker_label arg="B Shed corner"
+15:06:26.157 EVT align_done source=START psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+15:06:26.157 EVT align_step step=ALIGNED purpose=-
+15:06:26.157 EVT markers_set dist=6.00
+15:06:26.158 EVT anchor_created marker=A ok=true reason=-
+15:06:26.158 EVT anchor_created marker=B ok=true reason=-
+15:06:26.963 EVT plan_saved id=p_dbc96fcfe83c ms=4 bytes=747
+15:06:29.261 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+15:06:32.844 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+15:06:33.861 EVT dock_moved reason=follow
+15:06:34.003 EVT debug_cmd cmd=region arg=MX
+15:06:34.004 EVT settings_changed key=region value=MX
+15:06:34.004 EVT cost_total region=MX amount=0 count=0
+15:06:34.359 EVT debug_cmd cmd=units arg=metric
+15:06:34.359 EVT settings_changed key=units value=METRIC
+15:06:34.723 EVT debug_cmd cmd=arm arg=bed
+15:06:34.724 EVT item_armed type=bed keep=false
+15:06:34.724 EVT mode_changed from=IDLE to=ARMED
+15:06:35.165 EVT plan_saved id=p_dbc96fcfe83c ms=6 bytes=745
+15:06:35.636 EVT debug_cmd cmd=ground_tap arg="2 -3"
+15:06:35.636 EVT item_placed uid=i_2286afdb type=bed x=2.00 z=-2.00 yaw=30.00 source=pinch dist=3.61
+15:06:35.636 EVT cost_total region=MX amount=1100 count=1
+15:06:35.636 EVT item_disarmed reason=placed
+15:06:35.636 EVT mode_changed from=ARMED to=IDLE
+15:06:35.636 EVT item_selected uid=i_2286afdb type=bed
+15:06:35.647 EVT item_entity_ready uid=i_2286afdb ms=11
+15:06:36.458 EVT plan_saved id=p_dbc96fcfe83c ms=17 bytes=818
+15:06:36.558 EVT debug_cmd cmd=arm arg=tomato
+15:06:36.558 EVT item_deselected reason=mode
+15:06:36.558 EVT item_armed type=tomato keep=false
+15:06:36.558 EVT mode_changed from=IDLE to=ARMED
+15:06:37.462 EVT debug_cmd cmd=here arg=-
+15:06:37.462 EVT item_placed uid=i_76639862 type=tomato x=0.00 z=-0.25 yaw=0.00 source=here dist=-
+15:06:37.462 EVT cost_total region=MX amount=1145 count=2
+15:06:37.462 EVT item_disarmed reason=placed
+15:06:37.462 EVT mode_changed from=ARMED to=IDLE
+15:06:37.462 EVT item_selected uid=i_76639862 type=tomato
+15:06:37.476 EVT item_entity_ready uid=i_76639862 ms=14
+15:06:37.644 EVT items_faded count=1 reason=near
+15:06:38.265 EVT plan_saved id=p_dbc96fcfe83c ms=3 bytes=895
+15:06:41.288 EVT debug_cmd cmd=dump_state arg=-
+15:06:41.288 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_76639862 armed=- keep=false items=2 items_xz=i_2286afdb:2.00:-2.00,i_76639862:0.00:-0.25 region=MX units=METRIC psi=0.00 tx=0.00 tz=-1.00 markers=A:0.00:0.00,B:6.00:0.00 faded=1 plan=p_dbc96fcfe83c plans=2 anchors=A:dc4c3799-ff5e-4e61-a051-fbc68169941f,B:2d5c1bf9-162a-4369-bf69-79e947ec4cf1 stale=false head_x=0.00 head_y=1.60 head_z=0.00 heading=270.00 head_valid=true
+15:06:42.197 EVT debug_cmd cmd=garden_close arg=-
+15:06:42.200 EVT window_restored ok=true when=before_close
+15:06:42.204 EVT lifecycle container=planner state=foreground
+15:06:42.681 EVT lifecycle container=garden state=background
+15:06:42.699 EVT garden_disposed
+15:06:42.720 EVT stage_closed reason=debug
+15:06:45.555 EVT debug_cmd cmd=kill_now arg=-
+15:06:48.475 EVT app_started
+15:06:48.499 EVT catalog_loaded count=20 ms=13
+15:06:48.648 EVT cost_total region=MX amount=1145 count=2
+15:06:48.648 EVT plan_loaded id=p_dbc96fcfe83c items=2 ms=69
+15:06:48.769 EVT lifecycle container=planner state=foreground
+15:06:48.829 EVT launch_window_shown elapsed_ms=432
+15:06:50.444 EVT debug_cmd cmd=garden_open arg=-
+15:06:50.444 EVT garden_host host=stage
+15:06:50.445 EVT garden_open_requested source=debug
+15:06:50.487 EVT stage_opened style=mixed ms=42
+15:06:50.487 EVT hmd_pose_source source=fake ok=true
+15:06:50.488 EVT ground_set y=0.00 source=system
+15:06:50.488 EVT window_minimized ok=true
+15:06:50.488 EVT align_started from=anchors
+15:06:50.489 EVT align_step step=LOADING_ANCHORS purpose=-
+15:06:50.489 EVT anchors_load_started count=2
+15:06:50.489 EVT anchor_loaded marker=A ok=true
+15:06:50.489 EVT anchor_loaded marker=B ok=true
+15:06:50.489 EVT anchors_loaded count=2 ms=1
+15:06:50.489 EVT ground_set y=0.00 source=anchors
+15:06:50.489 EVT align_done source=ANCHORS psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+15:06:50.489 EVT align_step step=ALIGNED purpose=-
+15:06:50.490 EVT lifecycle container=garden state=foreground
+15:06:50.499 EVT dock_moved reason=start
+15:06:50.499 EVT items_faded count=1 reason=near
+15:06:50.710 EVT plan_visible ms=182
+15:06:50.798 EVT lifecycle container=planner state=background
+15:06:50.813 EVT plan_saved id=p_dbc96fcfe83c ms=13 bytes=895
+15:06:52.517 EVT debug_cmd cmd=dump_state arg=-
+15:06:52.518 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=2 items_xz=i_2286afdb:2.00:-2.00,i_76639862:0.00:-0.25 region=MX units=METRIC psi=0.00 tx=0.00 tz=-1.00 markers=A:0.00:0.00,B:6.00:0.00 faded=1 plan=p_dbc96fcfe83c plans=2 anchors=A:dc4c3799-ff5e-4e61-a051-fbc68169941f,B:2d5c1bf9-162a-4369-bf69-79e947ec4cf1 stale=false head_x=0.00 head_y=1.60 head_z=0.00 heading=270.00 head_valid=true

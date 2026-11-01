@@ -2,6 +2,7 @@ package com.uaybalam.gaia.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
@@ -24,6 +25,9 @@ interface DebugHooks {
 
     /** The fake pose while DBG `hmd fake` is on; null = HMD tracking. */
     fun hmdPoseSource(): HmdPoseSource?
+
+    /** The store DBG `anchors` picked; null = the real one, on only if `ANCHORS_AVAILABLE`. */
+    fun anchorStore(): AnchorStore?
 
     /** The fake or failing opener while DBG `link_opener` picked one; null = the browser. */
     fun linkOpener(): LinkOpener?

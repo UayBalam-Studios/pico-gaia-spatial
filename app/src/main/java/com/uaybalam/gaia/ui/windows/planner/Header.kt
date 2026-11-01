@@ -1,6 +1,7 @@
 package com.uaybalam.gaia.ui.windows.planner
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +26,7 @@ import com.pico.spatial.ui.design.IconButton
 import com.pico.spatial.ui.design.IconButtonDefaults
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
@@ -32,16 +35,20 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
- * The header (UI-02) in Phase 2: the app mark, the name and plan, Undo, Redo and "Go to garden". A control whose phase hasn't
- * arrived isn't shown, so the plot chip and the pane buttons come later, and the name isn't a button yet.
+ * The header (UI-02) in Phase 3: the app mark, the name and plan, which opens Plans, Undo, Redo, Plans, Settings and "Go to
+ * garden". A control whose phase hasn't arrived isn't shown, so the plot chip, Add items and Shopping list come later.
  */
 @Composable
 fun Header(
     planName: String,
     canUndo: Boolean,
     canRedo: Boolean,
+    pane: InspectorPane,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
+    onOpenPlans: () -> Unit,
+    onTogglePlans: () -> Unit,
+    onToggleSettings: () -> Unit,
     onGoToGarden: (OpenSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -50,23 +57,21 @@ fun Header(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppMark()
-        Spacer(Modifier.width(UiConfig.HEADER_GAP))
-        Column {
-            Text(
-                text = stringResource(R.string.app_name),
-                color = PicoTheme.colorScheme.labelPrimary,
-                style = GaiaType.title,
-            )
-            Text(
-                text = planName,
-                color = PicoTheme.colorScheme.labelSecondary,
-                style = GaiaType.body,
-            )
-        }
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        NameButton(planName, onOpenPlans)
         Spacer(Modifier.weight(1f))
         HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
         HeaderIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        Box(
+            Modifier.size(UiConfig.HEADER_DIVIDER_W, UiConfig.HEADER_DIVIDER_H)
+                .background(VisualConfig.headerDivider),
+        )
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        HeaderIcon(R.drawable.ic_gaia_plans, R.string.plans_title, true, onTogglePlans, pane == InspectorPane.PLANS)
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        HeaderIcon(R.drawable.ic_gaia_settings, R.string.settings_title, true, onToggleSettings, pane == InspectorPane.SETTINGS)
         Spacer(Modifier.width(UiConfig.HEADER_GAP))
         Button(
             onClick = { onGoToGarden(OpenSource.BUTTON) },
@@ -89,13 +94,46 @@ fun Header(
     }
 }
 
+/** "Gaia" over the plan's name, which opens the Plans pane (UI-02). */
 @Composable
-private fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit) {
+private fun NameButton(planName: String, onClick: () -> Unit) {
+    val description = stringResource(R.string.open_plans)
+    Column(
+        modifier =
+            Modifier.height(UiConfig.BUTTON_DP)
+                .clip(RoundedCornerShape(UiConfig.HEADER_NAME_CORNER))
+                .spatialHoverEffect()
+                .clickable(onClickLabel = description, onClick = onClick)
+                .padding(horizontal = UiConfig.HEADER_NAME_PADDING),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.title,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_CHEVRON_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = planName, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body, maxLines = 1)
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_chevron_down),
+                contentDescription = null,
+                tint = PicoTheme.colorScheme.labelSecondary,
+                modifier = Modifier.size(UiConfig.HEADER_CHEVRON),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
         size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
-        colors = GaiaButtons.roundIcon(),
+        colors = GaiaButtons.headerIcon(selected),
     ) {
         Icon(
             painter = painterResource(icon),

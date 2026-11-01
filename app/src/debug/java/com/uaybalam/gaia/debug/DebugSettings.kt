@@ -24,6 +24,16 @@ class DebugSettings(context: Context) {
         get() = prefs.getString(LINK_OPENER, REAL) ?: REAL
         set(value) = prefs.edit { putString(LINK_OPENER, value) }
 
+    /** DBG `anchors`: real or fake; null until it's used. */
+    var anchors: String?
+        get() = prefs.getString(ANCHORS, null)
+        set(value) = prefs.edit { putString(ANCHORS, value) }
+
+    /** DBG `anchor_mode`: FakeAnchorStore's behavior. */
+    var anchorMode: String
+        get() = prefs.getString(ANCHOR_MODE, FakeAnchorStore.MODE_OK) ?: FakeAnchorStore.MODE_OK
+        set(value) = prefs.edit { putString(ANCHOR_MODE, value) }
+
     var probeAnchorId: String?
         get() = prefs.getString(PROBE_ANCHOR, null)
         set(value) = prefs.edit { putString(PROBE_ANCHOR, value) }
@@ -40,6 +50,8 @@ class DebugSettings(context: Context) {
         const val PROVIDER = "provider"
         const val PROBE_CONTENT = "probe_content"
         const val LINK_OPENER = "link_opener"
+        const val ANCHORS = "anchors"
+        const val ANCHOR_MODE = "anchor_mode"
         const val REAL = "real"
         const val PROBE_ANCHOR = "probe_anchor"
         const val RESULT_PREFIX = "probe_result_"

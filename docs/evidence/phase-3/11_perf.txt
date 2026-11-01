@@ -1,0 +1,15 @@
+# 20 items, FPS=60/60 at the end: plan_saved, plan_loaded, anchors_loaded, plan_visible, with the fake anchor store
+15:12:58.047 EVT plan_saved id=p_d66657a56f37 ms=3 bytes=534
+15:13:07.047 EVT plan_saved id=p_d66657a56f37 ms=5 bytes=2068
+15:13:13.870 EVT stage_opened style=mixed ms=51
+15:13:13.971 EVT garden_ready ms=152 tris=308 items=20
+15:13:14.787 EVT plan_visible ms=1
+15:13:15.589 EVT plan_saved id=p_d66657a56f37 ms=3 bytes=2090
+15:13:24.742 EVT plan_saved id=p_d66657a56f37 ms=3 bytes=2287
+15:13:35.163 EVT catalog_loaded count=20 ms=13
+15:13:35.305 EVT plan_loaded id=p_d66657a56f37 items=20 ms=60
+15:13:35.594 EVT launch_window_shown elapsed_ms=529
+15:13:37.584 EVT stage_opened style=mixed ms=44
+15:13:37.586 EVT anchors_loaded count=2 ms=1
+15:13:37.825 EVT plan_visible ms=175
+15:13:37.904 EVT plan_saved id=p_d66657a56f37 ms=5 bytes=2287

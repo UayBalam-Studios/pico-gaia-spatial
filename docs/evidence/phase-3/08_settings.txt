@@ -1,0 +1,47 @@
+# Imperial units in the Item pane, then each setting and back to the defaults
+15:08:49.798 EVT debug_cmd cmd=place arg="bed 1 1 0"
+15:08:49.799 EVT item_placed uid=i_a4f9fad2 type=bed x=1.00 z=1.00 yaw=0.00 source=debug dist=-
+15:08:49.799 EVT cost_total region=MX amount=1100 count=1
+15:08:50.604 EVT plan_saved id=p_eae2cda6cd4e ms=5 bytes=605
+15:08:50.713 EVT debug_cmd cmd=select arg=1
+15:08:50.713 EVT item_selected uid=i_a4f9fad2 type=bed
+15:08:51.614 EVT debug_cmd cmd=units arg=imperial
+15:08:51.614 EVT settings_changed key=units value=IMPERIAL
+15:08:52.418 EVT plan_saved id=p_eae2cda6cd4e ms=3 bytes=607
+15:08:57.486 EVT debug_cmd cmd=break_minutes arg=15
+15:08:57.486 EVT settings_changed key=break_minutes value=15
+15:08:58.403 EVT debug_cmd cmd=checklist_mode arg=every
+15:08:58.403 EVT settings_changed key=checklist_mode value=EVERY
+15:08:59.306 EVT debug_cmd cmd=snap arg=off
+15:08:59.306 EVT settings_changed key=snap_on value=false
+15:08:59.658 EVT debug_cmd cmd=snap arg=on
+15:08:59.658 EVT settings_changed key=snap_on value=true
+15:09:00.021 EVT debug_cmd cmd=grid_step arg=0.6096
+15:09:00.021 EVT settings_changed key=grid_step_m value=0.61
+15:09:00.963 EVT debug_cmd cmd=label_scale arg=1.5
+15:09:00.963 EVT settings_changed key=label_scale value=1.50
+15:09:01.318 EVT debug_cmd cmd=reduce_motion arg=on
+15:09:01.318 EVT settings_changed key=reduce_motion value=true
+15:09:01.676 EVT debug_cmd cmd=show_labels arg=off
+15:09:01.676 EVT settings_changed key=show_labels value=false
+15:09:02.035 EVT debug_cmd cmd=dock_follow arg=off
+15:09:02.035 EVT settings_changed key=dock_follow value=false
+15:09:02.391 EVT debug_cmd cmd=fade_walking arg=off
+15:09:02.391 EVT settings_changed key=fade_walking value=false
+15:09:04.092 EVT debug_cmd cmd=units arg=metric
+15:09:04.092 EVT settings_changed key=units value=METRIC
+15:09:04.448 EVT debug_cmd cmd=break_minutes arg=20
+15:09:04.448 EVT settings_changed key=break_minutes value=20
+15:09:04.808 EVT debug_cmd cmd=checklist_mode arg=daily
+15:09:04.808 EVT settings_changed key=checklist_mode value=DAILY
+15:09:04.898 EVT plan_saved id=p_eae2cda6cd4e ms=6 bytes=605
+15:09:05.168 EVT debug_cmd cmd=label_scale arg=1.0
+15:09:05.168 EVT settings_changed key=label_scale value=1.00
+15:09:05.524 EVT debug_cmd cmd=reduce_motion arg=off
+15:09:05.524 EVT settings_changed key=reduce_motion value=false
+15:09:05.881 EVT debug_cmd cmd=show_labels arg=on
+15:09:05.881 EVT settings_changed key=show_labels value=true
+15:09:06.248 EVT debug_cmd cmd=dock_follow arg=on
+15:09:06.248 EVT settings_changed key=dock_follow value=true
+15:09:06.606 EVT debug_cmd cmd=fade_walking arg=on
+15:09:06.606 EVT settings_changed key=fade_walking value=true

@@ -120,21 +120,6 @@ fun ItemPane(
 }
 
 @Composable
-private fun RoundButton(icon: Int, description: Int, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
-        colors = GaiaButtons.roundIcon(),
-    ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = stringResource(description),
-            modifier = Modifier.size(UiConfig.BUTTON_ICON),
-        )
-    }
-}
-
-@Composable
 private fun BuyRow(label: String, region: Region, onClick: () -> Unit) {
     ListItem(
         modifier =

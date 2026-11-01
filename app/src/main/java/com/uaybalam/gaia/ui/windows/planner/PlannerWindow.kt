@@ -48,6 +48,8 @@ import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.windows.planner.dialogs.BrowserFailureDialog
 import com.uaybalam.gaia.ui.windows.planner.dialogs.OutdoorChecklistDialog
 import com.uaybalam.gaia.ui.windows.planner.inspector.ItemPane
+import com.uaybalam.gaia.ui.windows.planner.inspector.PlansPane
+import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.SummaryPane
 
 /**
@@ -65,16 +67,25 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.gardenSession,
                 app.planSession,
                 app.sessionCoordinator,
+                app.autoSaver,
+                app.planLibrary,
+                app.settings,
                 app.linkCoordinator,
                 app.catalogRepository,
+                app.inspectorPane,
                 scope,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val library by viewModel.libraryState.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
 
-    ContainerLifecycle(container = ContainerIds.PLANNER, onForeground = viewModel::onPlannerForeground)
+    ContainerLifecycle(
+        container = ContainerIds.PLANNER,
+        onForeground = viewModel::onPlannerForeground,
+        onBackground = viewModel::onPlannerBackground,
+    )
     LaunchedEffect(Unit) { LaunchReport.once() }
 
     Column(modifier = modifier.fillMaxSize().padding(UiConfig.WINDOW_PADDING)) {
@@ -82,8 +93,12 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
             planName = state.plan.name,
             canUndo = state.canUndo,
             canRedo = state.canRedo,
+            pane = library.pane,
             onUndo = viewModel::onUndo,
             onRedo = viewModel::onRedo,
+            onOpenPlans = viewModel::onOpenPlans,
+            onTogglePlans = viewModel::onTogglePlans,
+            onToggleSettings = viewModel::onToggleSettings,
             onGoToGarden = viewModel::onGoToGarden,
         )
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
@@ -95,7 +110,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 GardenCard(state.plan.site, state.plan.units, viewModel::onGoToGarden, mainArea)
             }
             Spacer(Modifier.width(UiConfig.BODY_GAP))
-            Inspector(state, viewModel, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+            Inspector(state, library, viewModel, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
         }
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
         Footer(MoneyFormat.format(state.totals.total, state.plan.region), state.totals.count)
@@ -114,12 +129,12 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
             onClose = viewModel::onFailureClosed,
         )
     }
-    WindowMessages(state, viewModel, linksCopied)
+    WindowMessages(state, library.saveFailed, viewModel, linksCopied)
 }
 
-/** The Inspector column (UI-01): the Item pane while an item is selected, otherwise Summary. */
+/** The Inspector column (UI-01): Plans or Settings when opened, the Item pane while an item is selected, otherwise Summary. */
 @Composable
-private fun Inspector(state: PlannerUiState, viewModel: PlannerViewModel, modifier: Modifier = Modifier) {
+private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel: PlannerViewModel, modifier: Modifier = Modifier) {
     val item = state.editor.selectedUid?.let(state.plan::item)
     val type = item?.let { state.catalog?.get(it.typeId) }
     Box(
@@ -129,22 +144,25 @@ private fun Inspector(state: PlannerUiState, viewModel: PlannerViewModel, modifi
                 .background(VisualConfig.inspectorFill)
                 .padding(UiConfig.INSPECTOR_PADDING),
     ) {
-        if (item != null && type != null) {
-            ItemPane(item, type, state.plan.region, state.plan.units, viewModel::onCloseItem, viewModel::onBuy)
-        } else {
-            SummaryPane(state.plan, state.totals, state.catalogLoading, viewModel::onSelect, viewModel::onClearItems)
+        when {
+            library.pane == InspectorPane.PLANS -> PlansPane(state.plan, library.index, state.catalog, viewModel.plansActions)
+            library.pane == InspectorPane.SETTINGS -> SettingsPane(library.settings, viewModel.settingsActions)
+            item != null && type != null ->
+                ItemPane(item, type, state.plan.region, state.plan.units, viewModel::onCloseItem, viewModel::onBuy)
+            else -> SummaryPane(state.plan, state.totals, state.catalogLoading, viewModel::onSelect, viewModel::onClearItems)
         }
     }
 }
 
-/** The window's one-line messages (SP-13): the exit reminder after every Stage close, and a failed open. */
+/** The window's one-line messages (SP-13): the exit reminder after every Stage close, a failed open and a failed save. */
 @Composable
-private fun WindowMessages(state: PlannerUiState, viewModel: PlannerViewModel, linksCopied: Int) {
+private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, viewModel: PlannerViewModel, linksCopied: Int) {
     val snack = LocalSnackbarHostState.current
     val exitReminder = stringResource(R.string.exit_reminder)
     val stageFailed = stringResource(R.string.stage_failed)
     val tryAgain = stringResource(R.string.try_again)
     val linkCopied = stringResource(R.string.snack_link_copied)
+    val saveFailedText = stringResource(R.string.save_failed)
     val sun = painterResource(R.drawable.ic_gaia_sun)
     // Each flag is cleared after its snack ends: clearing it changes the effect's key, which would cancel the snack.
     LaunchedEffect(state.exitReminderPending) {
@@ -182,6 +200,14 @@ private fun WindowMessages(state: PlannerUiState, viewModel: PlannerViewModel, l
     }
     LaunchedEffect(linksCopied) {
         if (linksCopied > 0) snack.show(message = linkCopied)
+    }
+    LaunchedEffect(saveFailed) {
+        if (!saveFailed) return@LaunchedEffect
+        try {
+            snack.show(message = saveFailedText)
+        } finally {
+            viewModel.onSaveFailureShown()
+        }
     }
 }
 

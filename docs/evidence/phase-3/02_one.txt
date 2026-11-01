@@ -1,0 +1,31 @@
+# anchor_mode one: only A loads, and B is re-created
+15:06:54.701 EVT debug_cmd cmd=anchor_mode arg=one
+15:06:55.060 EVT debug_cmd cmd=garden_close arg=-
+15:06:55.064 EVT window_restored ok=true when=before_close
+15:06:55.069 EVT lifecycle container=planner state=foreground
+15:06:55.548 EVT lifecycle container=garden state=background
+15:06:55.573 EVT garden_disposed
+15:06:55.585 EVT stage_closed reason=debug
+15:06:58.412 EVT debug_cmd cmd=garden_open arg=-
+15:06:58.412 EVT garden_host host=stage
+15:06:58.412 EVT garden_open_requested source=debug
+15:06:58.446 EVT stage_opened style=mixed ms=34
+15:06:58.446 EVT hmd_pose_source source=fake ok=true
+15:06:58.447 EVT ground_set y=0.00 source=system
+15:06:58.447 EVT window_minimized ok=true
+15:06:58.447 EVT align_started from=anchors
+15:06:58.447 EVT align_step step=LOADING_ANCHORS purpose=-
+15:06:58.447 EVT anchors_load_started count=2
+15:06:58.447 EVT anchor_loaded marker=A ok=true
+15:06:58.447 EVT anchor_loaded marker=B ok=false
+15:06:58.447 EVT anchors_loaded count=1 ms=0
+15:06:58.447 EVT ground_set y=0.00 source=anchors
+15:06:58.447 EVT align_done source=ANCHOR_ONE psi=0.00 tx=0.00 tz=-1.00 residual=0.00
+15:06:58.447 EVT align_step step=ALIGNED purpose=-
+15:06:58.448 EVT anchor_created marker=B ok=true reason=-
+15:06:58.448 EVT lifecycle container=garden state=foreground
+15:06:58.454 EVT dock_moved reason=start
+15:06:58.454 EVT items_faded count=1 reason=near
+15:06:58.602 EVT plan_visible ms=135
+15:06:58.766 EVT lifecycle container=planner state=background
+15:06:58.776 EVT plan_saved id=p_dbc96fcfe83c ms=9 bytes=895

@@ -36,6 +36,28 @@ object UiConfig {
     val BUTTON_ICON_GAP = 10.dp
 
     val HEADER_ICON_GAP = 8.dp
+    val HEADER_DIVIDER_W = 1.dp
+    val HEADER_DIVIDER_H = 32.dp
+    val HEADER_NAME_CORNER = 18.dp
+    val HEADER_NAME_PADDING = 8.dp
+    val HEADER_CHEVRON = 16.dp
+    val HEADER_CHEVRON_GAP = 4.dp
+    val PLAN_ROW = 80.dp
+    val PLAN_ROW_CORNER = 20.dp
+    val PLAN_ROW_PADDING_START = 8.dp
+    val PLAN_ROW_PADDING_END = 16.dp
+    val PLAN_ROW_GAP = 14.dp
+    val PLAN_TILE = 64.dp
+    val PLAN_TILE_CORNER = 14.dp
+    val PLAN_SWATCH = 40.dp
+    val FIELD_LABEL_GAP = 4.dp
+    val SETTINGS_SWITCH_ROW = 66.dp
+    val SETTINGS_TITLE_GAP = 6.dp
+    val SEGMENT_HEIGHT = 52.dp
+    val SEGMENT_ITEM_HEIGHT = 44.dp
+    val SEGMENT_CORNER = 26.dp
+    val SEGMENT_ON_ROW_WIDTH = 300.dp
+    val SETTINGS_STORE_ROW = 56.dp
     val PANE_GAP = 12.dp
     val ROW_GAP = 4.dp
     val TILE_GAP = 8.dp
@@ -141,6 +163,15 @@ object UiConfig {
     val DOCK_LABEL_CHIP_GAP = 10.dp
     val DOCK_LABEL_ROW = 52.dp
     val DOCK_CHECK_ICON = 20.dp
+    val DOCK_RAIL_BUTTON_COMPACT = 61.dp
+    val DOCK_BANNER_HEIGHT = 56.dp
+    val DOCK_BANNER_CORNER = 28.dp
+    val DOCK_BANNER_GAP = 8.dp
+    val DOCK_BANNER_PADDING_START = 16.dp
+    val DOCK_BANNER_PADDING_END = 8.dp
+    val DOCK_BANNER_ICON = 24.dp
+    val DOCK_BANNER_LEAVE_W = 131.dp
+    val DOCK_BANNER_LEAVE_H = 44.dp
     val DISABLED_ALPHA = 0.38f
 
     val NOTICE_CORNER = 28.dp

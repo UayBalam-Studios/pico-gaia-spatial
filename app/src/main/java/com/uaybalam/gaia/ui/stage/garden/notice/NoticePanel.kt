@@ -19,6 +19,7 @@ import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.domain.NoticeKey
 import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -39,7 +40,7 @@ fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(noticeText(key)),
+            text = noticeString(key, state.breakMinutes),
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.body,
             fontWeight = FontWeight.Bold,
@@ -47,9 +48,19 @@ fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** The text of each notice (UI-22). */
-fun noticeText(key: NoticeKey): Int =
+/** A notice's words (UI-22). */
+@Composable
+fun noticeString(key: NoticeKey, breakMinutes: Int?): String =
+    if (key == NoticeKey.BREAK) {
+        stringResource(R.string.break_reminder, breakMinutes ?: SafetyConfig.BREAK_DEFAULT_MIN)
+    } else {
+        stringResource(noticeText(key))
+    }
+
+/** The text of each notice (UI-22). The break reminder's has a number, so [noticeString] fills it in. */
+private fun noticeText(key: NoticeKey): Int =
     when (key) {
+        NoticeKey.BREAK -> R.string.break_reminder
         NoticeKey.TOO_FAR -> R.string.notice_too_far
         NoticeKey.WALK_CLOSER -> R.string.notice_walk_closer
         NoticeKey.TRACKING -> R.string.notice_tracking

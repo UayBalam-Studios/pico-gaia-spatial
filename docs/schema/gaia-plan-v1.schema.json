@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gaia-plan-v1.schema.json",
+  "title": "Gaia plan file, gaia.plan version 1",
+  "description": "A homestead plan (PRD DATA-03). Coordinates are plan meters; yawDeg is clockwise seen from above. Readers ignore unknown fields, and a version above 1 is refused.",
+  "type": "object",
+  "required": ["schema", "version", "id", "name", "createdAt", "updatedAt", "units", "region", "plot", "site", "items", "pins", "measurements", "sun", "map"],
+  "properties": {
+    "schema": { "const": "gaia.plan" },
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "createdAt": { "$ref": "#/$defs/instant" },
+    "updatedAt": { "$ref": "#/$defs/instant" },
+    "units": { "enum": ["METRIC", "IMPERIAL"] },
+    "region": { "enum": ["MX", "US", "UK"] },
+    "plot": { "$ref": "#/$defs/plot" },
+    "site": { "$ref": "#/$defs/site" },
+    "items": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/item" } },
+    "pins": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/pin" } },
+    "measurements": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/measurement" } },
+    "sun": { "$ref": "#/$defs/sun" },
+    "map": { "$ref": "#/$defs/map" }
+  },
+  "$defs": {
+    "instant": { "type": "string", "format": "date-time" },
+    "point": {
+      "description": "A plan point, [x, z] in meters.",
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": false
+    },
+    "plot": {
+      "type": "object",
+      "required": ["shape", "vertices", "source", "importInfo", "northBearingDeg", "northSource", "location"],
+      "properties": {
+        "shape": { "enum": ["NONE", "RECT", "POLYGON"] },
+        "vertices": {
+          "description": "Empty with shape NONE and source NONE, otherwise 3 to 64 corners.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/point" }
+        },
+        "source": { "enum": ["NONE", "TYPED", "EDITED", "IMPORTED", "WALKED"] },
+        "importInfo": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["format", "fileName", "points"],
+              "properties": {
+                "format": { "type": "string" },
+                "fileName": { "type": "string" },
+                "points": { "type": "integer", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "northBearingDeg": { "type": ["number", "null"] },
+        "northSource": { "enum": ["NONE", "TYPED", "FACED", "IMPORTED"] },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["lat", "lon"],
+              "properties": {
+                "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+                "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["markers", "lastAlignedAt"],
+      "properties": {
+        "markers": {
+          "description": "Empty, or exactly A and B.",
+          "oneOf": [
+            { "type": "array", "maxItems": 0 },
+            {
+              "type": "array",
+              "prefixItems": [
+                { "$ref": "#/$defs/marker", "properties": { "id": { "const": "A" } } },
+                { "$ref": "#/$defs/marker", "properties": { "id": { "const": "B" } } }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          ]
+        },
+        "lastAlignedAt": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/instant" }] }
+      }
+    },
+    "marker": {
+      "type": "object",
+      "required": ["id", "x", "z", "label", "anchorId"],
+      "properties": {
+        "id": { "enum": ["A", "B"] },
+        "x": { "type": "number" },
+        "z": { "type": "number" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "anchorId": { "description": "The platform's anchor id. Null in exports.", "type": ["string", "null"] }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["uid", "type", "x", "z", "yawDeg", "dy"],
+      "properties": {
+        "uid": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "x": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "z": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "yawDeg": { "type": "number" },
+        "dy": { "type": "number", "minimum": -0.5, "maximum": 0.5 }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": ["uid", "kind", "label", "x", "z"],
+      "properties": {
+        "uid": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["WATER", "POWER", "TREE", "UTILITY", "GATE", "OTHER"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "x": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "required": ["a", "b"],
+      "properties": {
+        "a": { "$ref": "#/$defs/point" },
+        "b": { "$ref": "#/$defs/point" }
+      }
+    },
+    "sun": {
+      "type": "object",
+      "required": ["mode", "date", "minuteOfDay", "shadows"],
+      "properties": {
+        "mode": { "enum": ["NOW", "CHOSEN"] },
+        "date": { "oneOf": [{ "type": "null" }, { "type": "string", "format": "date" }] },
+        "minuteOfDay": { "type": "integer", "minimum": 0, "maximum": 1439 },
+        "shadows": { "type": "boolean" }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": ["zoomLevel", "centerX", "centerZ", "northUp"],
+      "properties": {
+        "zoomLevel": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "centerX": { "type": "number" },
+        "centerZ": { "type": "number" },
+        "northUp": { "type": "boolean" }
+      }
+    }
+  }
+}
