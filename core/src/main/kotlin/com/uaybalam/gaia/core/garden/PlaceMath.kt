@@ -17,7 +17,7 @@ data class Placement(val x: Double, val z: Double, val yawDeg: Double)
 
 /**
  * Placing in the garden (FR-09, FR-10), in plan meters. [psi0Deg][faceUser] is the site frame's turn (FR-42): yaws round to
- * 15° steps in that frame. It stays 0 until Phase 4's boundaries.
+ * 15° steps in that frame.
  */
 object PlaceMath {
     /** The yaw that points an item's local +Z at the user. Very close to the user, it follows their heading instead. */

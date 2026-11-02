@@ -10,17 +10,10 @@ import kotlin.math.sin
  * Local +X is (cos yaw, sin yaw) and local +Z is (−sin yaw, cos yaw).
  */
 data class Obb(val center: Vec2, val halfW: Double, val halfD: Double, val yawDeg: Double) {
-    val xAxis: Vec2
-        get() {
-            val radians = Math.toRadians(yawDeg)
-            return Vec2(cos(radians), sin(radians))
-        }
+    // Worked out once: the placement rules read the axes for every pair of items (FR-20).
+    val xAxis: Vec2 = Vec2(cos(Math.toRadians(yawDeg)), sin(Math.toRadians(yawDeg)))
 
-    val zAxis: Vec2
-        get() {
-            val radians = Math.toRadians(yawDeg)
-            return Vec2(-sin(radians), cos(radians))
-        }
+    val zAxis: Vec2 = Vec2(-xAxis.z, xAxis.x)
 
     /** The four corners, in order around the rectangle. */
     fun corners(): List<Vec2> {
@@ -51,12 +44,16 @@ data class Obb(val center: Vec2, val halfW: Double, val halfD: Double, val yawDe
     /** The SAT penetration depth against [other]: the smallest overlap along the four axes, or 0 when they're apart. */
     fun penetration(other: Obb): Double {
         val d = other.center - center
-        var smallest = Double.MAX_VALUE
-        for (axis in listOf(xAxis, zAxis, other.xAxis, other.zAxis)) {
-            val overlap = extentAlong(axis) + other.extentAlong(axis) - abs(d.dot(axis))
-            if (overlap <= 0.0) return 0.0
-            smallest = min(smallest, overlap)
-        }
-        return smallest
+        val alongX = overlapAlong(xAxis, other, d)
+        if (alongX <= 0.0) return 0.0
+        val alongZ = overlapAlong(zAxis, other, d)
+        if (alongZ <= 0.0) return 0.0
+        val alongOtherX = overlapAlong(other.xAxis, other, d)
+        if (alongOtherX <= 0.0) return 0.0
+        val alongOtherZ = overlapAlong(other.zAxis, other, d)
+        if (alongOtherZ <= 0.0) return 0.0
+        return min(min(alongX, alongZ), min(alongOtherX, alongOtherZ))
     }
+
+    private fun overlapAlong(axis: Vec2, other: Obb, d: Vec2): Double = extentAlong(axis) + other.extentAlong(axis) - abs(d.dot(axis))
 }

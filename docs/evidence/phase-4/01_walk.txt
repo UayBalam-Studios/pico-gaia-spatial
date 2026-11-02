@@ -1,0 +1,80 @@
+# PRD check 01: walk the line; the fifth pinch near the first corner finishes
+21:43:27.139 EVT debug_cmd cmd=plan_new arg=-
+21:43:27.141 EVT cost_total region=MX amount=0 count=0
+21:43:27.148 EVT plan_created id=p_20e56c32c2af
+21:43:30.666 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+21:43:30.994 EVT debug_cmd cmd=garden_open arg=-
+21:43:30.995 EVT garden_host host=stage
+21:43:30.995 EVT garden_open_requested source=debug
+21:43:31.174 EVT stage_opened style=mixed ms=178
+21:43:31.174 EVT hmd_pose_source source=fake ok=true
+21:43:31.174 EVT ground_set y=0.00 source=system
+21:43:31.175 EVT window_minimized ok=true
+21:43:31.177 EVT align_started from=start
+21:43:31.177 EVT align_step step=GROUND_CHECK purpose=-
+21:43:31.178 EVT lifecycle container=garden state=foreground
+21:43:31.205 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+21:43:31.205 EVT dock_moved reason=start
+21:43:31.985 EVT lifecycle container=planner state=background
+21:43:32.333 EVT garden_ready ms=1338 tris=68 items=0
+21:43:35.699 EVT debug_cmd cmd=ground arg=ok
+21:43:35.700 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:43:35.700 EVT align_step step=PINCH_A purpose=NEW_MARKERS
+21:43:35.704 EVT plan_visible ms=0
+21:43:36.510 EVT plan_saved id=p_20e56c32c2af ms=8 bytes=550
+21:43:38.395 EVT debug_cmd cmd=here arg=-
+21:43:38.395 EVT align_step step=PINCH_B purpose=NEW_MARKERS
+21:43:41.111 EVT debug_cmd cmd=hmd_pose arg="5 0.5 270"
+21:43:44.085 EVT fake_pose_reached x=5.00 z=0.50 heading=270.00
+21:43:45.088 EVT debug_cmd cmd=ground_tap arg="6 0"
+21:43:45.089 EVT align_step step=LABELS purpose=A
+21:43:45.089 EVT notice key=markers_short
+21:43:46.182 EVT dock_moved reason=follow
+21:43:46.435 EVT debug_cmd cmd=marker_label arg="A Gate"
+21:43:46.435 EVT align_step step=LABELS purpose=B
+21:43:47.889 EVT debug_cmd cmd=marker_label arg="B Tree"
+21:43:47.890 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:43:47.890 EVT align_step step=ALIGNED purpose=-
+21:43:47.891 EVT markers_set dist=6.00
+21:43:48.703 EVT plan_saved id=p_20e56c32c2af ms=10 bytes=665
+21:43:50.121 EVT debug_cmd cmd=walk_start arg=-
+21:43:50.122 EVT boundary_walk_started
+21:43:50.123 EVT mode_changed from=IDLE to=WALKING
+21:43:50.134 EVT overlays_built ms=4 layers=1
+21:43:52.457 EVT debug_cmd cmd=hmd_pose arg="1 1 270"
+21:43:55.150 EVT fake_pose_reached x=1.00 z=1.00 heading=270.00
+21:43:56.135 EVT debug_cmd cmd=ground_tap arg="0 0"
+21:43:56.136 EVT boundary_corner_added n=1 x=0.00 z=0.00 how=pinch edge=-
+21:43:57.087 EVT dock_moved reason=follow
+21:43:57.135 EVT overlays_built ms=995 layers=3
+21:43:58.510 EVT debug_cmd cmd=hmd_pose arg="9 1 270"
+21:44:04.139 EVT fake_pose_reached x=9.00 z=1.00 heading=270.00
+21:44:05.135 EVT debug_cmd cmd=ground_tap arg="10 0"
+21:44:05.135 EVT boundary_corner_added n=2 x=10.00 z=0.00 how=pinch edge=0
+21:44:06.097 EVT overlays_built ms=958 layers=3
+21:44:06.105 EVT dock_moved reason=follow
+21:44:07.415 EVT debug_cmd cmd=hmd_pose arg="9 7 270"
+21:44:12.120 EVT fake_pose_reached x=9.00 z=7.00 heading=270.00
+21:44:13.118 EVT dock_moved reason=follow
+21:44:13.296 EVT debug_cmd cmd=ground_tap arg="10 8"
+21:44:13.297 EVT boundary_corner_added n=3 x=10.00 z=8.00 how=pinch edge=1
+21:44:14.103 EVT overlays_built ms=803 layers=3
+21:44:15.586 EVT debug_cmd cmd=hmd_pose arg="1 7 270"
+21:44:21.100 EVT fake_pose_reached x=1.00 z=7.00 heading=270.00
+21:44:23.097 EVT dock_moved reason=follow
+21:44:23.668 EVT debug_cmd cmd=ground_tap arg="0 8"
+21:44:23.669 EVT boundary_corner_added n=4 x=0.00 z=8.00 how=pinch edge=2
+21:44:24.100 EVT overlays_built ms=427 layers=3
+21:44:25.864 EVT debug_cmd cmd=hmd_pose arg="1 1 270"
+21:44:30.106 EVT fake_pose_reached x=1.00 z=1.00 heading=270.00
+21:44:31.105 EVT dock_moved reason=follow
+21:44:31.753 EVT debug_cmd cmd=ground_tap arg="0.3 0.2"
+21:44:31.755 EVT boundary_walk_finished vertices=4 area=80.00 perimeter=36.00
+21:44:31.755 EVT plot_changed shape=POLYGON vertices=4 area=80.00 perimeter=36.00 source=WALKED
+21:44:31.756 EVT cost_total region=MX amount=0 count=0
+21:44:31.756 EVT mode_changed from=WALKING to=IDLE
+21:44:31.757 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:44:32.151 EVT overlays_built ms=381 layers=4
+21:44:32.564 EVT plan_saved id=p_20e56c32c2af ms=6 bytes=711
+21:44:35.371 EVT debug_cmd cmd=dump_state arg=-
+21:44:35.372 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=0 items_xz="" region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:6.00:0.00 faded=0 plan=p_20e56c32c2af plans=2 anchors=A:none,B:none stale=false vertices=0.00:0.00,10.00:0.00,10.00:8.00,0.00:8.00 statuses="" measurements=0 pins=0 head_x=1.00 head_y=1.60 head_z=1.00 heading=270.00 head_valid=true

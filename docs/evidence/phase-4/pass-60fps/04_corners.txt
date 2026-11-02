@@ -1,0 +1,52 @@
+# PRD check 04: a typed plot placed by two corners, with the side offer
+18:31:47.132 EVT debug_cmd cmd=plan_new arg=-
+18:31:47.147 EVT window_restored ok=true when=before_close
+18:31:47.183 EVT lifecycle container=planner state=foreground
+18:31:47.769 EVT lifecycle container=garden state=background
+18:31:47.843 EVT garden_disposed
+18:31:47.919 EVT stage_closed reason=plan
+18:31:47.920 EVT cost_total region=MX amount=0 count=0
+18:31:47.921 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+18:31:48.076 EVT plan_created id=p_0ea7efe76f46
+18:31:52.530 EVT debug_cmd cmd=plot_rect arg="15 10"
+18:31:52.531 EVT plot_changed shape=RECT vertices=4 area=150.00 perimeter=50.00 source=TYPED
+18:31:52.532 EVT cost_total region=MX amount=0 count=0
+18:31:52.537 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+18:31:53.358 EVT plan_saved id=p_0ea7efe76f46 ms=23 bytes=572
+18:31:54.454 EVT debug_cmd cmd=garden_open arg=-
+18:31:54.455 EVT garden_host host=stage
+18:31:54.455 EVT garden_open_requested source=debug
+18:31:54.603 EVT stage_opened style=mixed ms=147
+18:31:54.603 EVT hmd_pose_source source=fake ok=true
+18:31:54.603 EVT ground_set y=0.00 source=system
+18:31:54.604 EVT window_minimized ok=true
+18:31:54.605 EVT align_started from=corners
+18:31:54.605 EVT align_step step=GROUND_CHECK purpose=-
+18:31:54.605 EVT lifecycle container=garden state=foreground
+18:31:54.627 EVT dock_moved reason=start
+18:31:54.921 EVT garden_ready ms=466 tris=68 items=0
+18:31:54.937 EVT overlays_built ms=285 layers=4
+18:31:54.943 EVT lifecycle container=planner state=background
+18:31:58.256 EVT debug_cmd cmd=ground arg=ok
+18:31:58.257 EVT align_step step=PINCH_A purpose=CORNERS
+18:32:02.055 EVT debug_cmd cmd=hmd_pose arg="0 1 270"
+18:32:02.762 EVT fake_pose_reached x=0.00 z=1.00 heading=270.00
+18:32:04.020 EVT debug_cmd cmd=ground_tap arg="0 0"
+18:32:04.021 EVT align_step step=PINCH_B purpose=CORNERS
+18:32:07.966 EVT debug_cmd cmd=hmd_pose arg="14 1 270"
+18:32:17.961 EVT fake_pose_reached x=14.00 z=1.00 heading=270.00
+18:32:19.010 EVT dock_moved reason=follow
+18:32:19.358 EVT debug_cmd cmd=ground_tap arg="14.62 0"
+18:32:19.358 EVT corners_matched i=0 j=1 residual=-0.38
+18:32:19.358 EVT align_step step=SIDE_OFFER purpose=-
+18:32:23.081 EVT debug_cmd cmd=side_offer arg=update
+18:32:23.082 EVT side_updated edge=0 from=15.00 to=14.62
+18:32:23.082 EVT align_done source=CORNERS psi=0.00 tx=7.31 tz=5.00 residual=0.00
+18:32:23.082 EVT align_step step=ALIGNED purpose=-
+18:32:23.083 EVT plot_changed shape=RECT vertices=4 area=146.20 perimeter=49.24 source=EDITED
+18:32:23.083 EVT cost_total region=MX amount=0 count=0
+18:32:23.083 EVT markers_set dist=14.62
+18:32:23.085 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+18:32:23.091 EVT plan_visible ms=4
+18:32:23.377 EVT overlays_built ms=281 layers=4
+18:32:23.905 EVT plan_saved id=p_0ea7efe76f46 ms=18 bytes=811

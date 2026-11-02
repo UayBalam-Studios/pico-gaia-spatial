@@ -9,6 +9,7 @@ object OverlayConfig {
     const val RING_LIFT_M = 0.006
     const val OUTLINE_WIDTH_M = 0.03
     const val OUTLINE_LIFT_M = 0.005
+    const val WARNING_OUTLINE_LIFT_M = 0.006
 
     const val RIBBON_WIDTH_M = 0.06
     const val RIBBON_LIFT_M = 0.006
@@ -19,6 +20,7 @@ object OverlayConfig {
     const val POST_POLE_W_M = 0.03
     const val POST_POLE_H_M = 0.45
     const val POST_PLATE_M = 0.10
+    const val POST_PLUS_BAR_M = 0.025
     const val EDGE_LABEL_UP_M = 0.55
     const val EDGE_LABEL_OUT_M = 0.30
 

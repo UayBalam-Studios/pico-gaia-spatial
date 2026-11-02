@@ -2,6 +2,7 @@ package com.uaybalam.gaia.config
 
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.toColorInt
+import com.uaybalam.gaia.core.plan.PinKind
 
 /**
  * The mockups' colors (UI-23, D-50) as app-owned tokens; text and fills on the window glass otherwise keep PicoTheme's
@@ -31,6 +32,7 @@ object VisualConfig {
     val armedFill = white.copy(alpha = 0.18f)
     val rowFill = white.copy(alpha = 0.06f)
     val buyRowFill = white.copy(alpha = 0.10f)
+    val plotChipFill = white.copy(alpha = 0.10f)
     val nudgeFill = white.copy(alpha = 0.10f)
     val nudgeRing = white.copy(alpha = 0.40f)
     val accentChipFill = accent.copy(alpha = 0.16f)
@@ -75,8 +77,50 @@ object VisualConfig {
             Color(0xFFF5EAD2), // design-style: fixed-figma-color mockup preview backdrop, bottom
         )
 
+    val walkCardFill = selection.copy(alpha = 0.12f)
+    val walkCardRing = selection.copy(alpha = 0.40f)
+    val edgeCardFill = selection.copy(alpha = 0.12f)
+    val measure = Color(0xFF3D8BFD) // design-style: fixed-figma-color mockup measure tape
+    val measureRowFill = measure.copy(alpha = 0.16f)
+    val mapBoundaryFill = Color(0x298CC154) // design-style: fixed-figma-color mockup map boundary fill, #8cc154 at 16%
+    val invalid = Color(0xFFE2543A) // design-style: fixed-figma-color mockup outside the boundary
+    val warningChipFill = staleDot.copy(alpha = 0.16f)
+    val pinRowSelected = white.copy(alpha = 0.14f)
+    val pinWater = Color(0xFF3F86B0) // design-style: fixed-figma-color mockup water pin
+    val pinTree = Color(0xFF4D8531) // design-style: fixed-figma-color mockup tree pin
+    val pinUtility = Color(0xFFE07F34) // design-style: fixed-figma-color mockup utility pin
+    val pinGate = Color(0xFFB98A58) // design-style: fixed-figma-color mockup gate pin
+
+    /** A pin kind's color (SP-05). */
+    fun pinColor(kind: PinKind): Color =
+        when (kind) {
+            PinKind.WATER -> pinWater
+            PinKind.POWER -> staleDot
+            PinKind.TREE -> pinTree
+            PinKind.UTILITY -> pinUtility
+            PinKind.GATE -> pinGate
+            PinKind.OTHER -> white
+        }
+
     const val GRID_ALPHA = 0.35f
     const val SELECTION_3D = 0xFFFFCE54.toInt()
+    const val BOUNDARY_ALPHA = 0.85f
+    const val SELECTED_CORNER_3D = 0xFFFF8A3D.toInt()
+    const val INVALID_3D = 0xFFE2543A.toInt()
+    const val WARNING_3D = 0xFFF1C33D.toInt()
+    const val MEASURE_3D = 0xFF3D8BFD.toInt()
+
+    /** A pin kind's color on the ground (SP-05). */
+    fun pin3d(kind: PinKind): Int =
+        when (kind) {
+            PinKind.WATER -> 0xFF3F86B0.toInt()
+            PinKind.POWER -> WARNING_3D
+            PinKind.TREE -> 0xFF4D8531.toInt()
+            PinKind.UTILITY -> 0xFFE07F34.toInt()
+            PinKind.GATE -> 0xFFB98A58.toInt()
+            PinKind.OTHER -> WHITE_3D
+        }
+
     const val MARKER_3D = 0xFF2EC4D6.toInt()
     const val WHITE_3D = 0xFFFFFFFF.toInt()
     const val BLACK_3D = 0xFF000000.toInt()

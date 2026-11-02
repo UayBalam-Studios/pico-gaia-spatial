@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -25,9 +26,12 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The dock's tool rail (UI-15). A tool whose phase hasn't arrived isn't shown; debug builds add Probes. */
+/**
+ * The dock's tool rail (UI-15). A tool whose phase hasn't arrived isn't shown; debug builds add Probes. While [walking], only Boundary
+ * and Site answer (FR-17), so the rest dim.
+ */
 @Composable
-fun ToolRail(active: DockTool, hasProbes: Boolean, compact: Boolean, onTool: (DockTool) -> Unit, modifier: Modifier = Modifier) {
+fun ToolRail(active: DockTool, hasProbes: Boolean, compact: Boolean, walking: Boolean, onTool: (DockTool) -> Unit, modifier: Modifier = Modifier) {
     // The buttons shrink while the banner shows (UI-15).
     val height = if (compact) UiConfig.DOCK_RAIL_BUTTON_COMPACT else UiConfig.DOCK_BUTTON_DP
     Column(
@@ -35,20 +39,24 @@ fun ToolRail(active: DockTool, hasProbes: Boolean, compact: Boolean, onTool: (Do
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_RAIL_GAP),
         horizontalAlignment = Alignment.Start,
     ) {
-        RailButton(R.drawable.ic_gaia_add, R.string.tool_add, active == DockTool.ADD, height) { onTool(DockTool.ADD) }
-        RailButton(R.drawable.ic_gaia_select, R.string.tool_select, active == DockTool.SELECT, height) { onTool(DockTool.SELECT) }
+        RailButton(R.drawable.ic_gaia_add, R.string.tool_add, active == DockTool.ADD, height, walking) { onTool(DockTool.ADD) }
+        RailButton(R.drawable.ic_gaia_select, R.string.tool_select, active == DockTool.SELECT, height, walking) { onTool(DockTool.SELECT) }
+        RailButton(R.drawable.ic_gaia_measure, R.string.tool_measure, active == DockTool.MEASURE, height, walking) { onTool(DockTool.MEASURE) }
+        RailButton(R.drawable.ic_gaia_boundary, R.string.tool_boundary, active == DockTool.BOUNDARY, height) { onTool(DockTool.BOUNDARY) }
+        RailButton(R.drawable.ic_gaia_marker_pin, R.string.tool_pins, active == DockTool.PINS, height, walking) { onTool(DockTool.PINS) }
         RailButton(R.drawable.ic_gaia_site, R.string.tool_site, active == DockTool.SITE, height) { onTool(DockTool.SITE) }
         if (hasProbes) {
-            RailButton(R.drawable.ic_gaia_sun, R.string.tool_probes, active == DockTool.PROBES, height) { onTool(DockTool.PROBES) }
+            RailButton(R.drawable.ic_gaia_sun, R.string.tool_probes, active == DockTool.PROBES, height, walking) { onTool(DockTool.PROBES) }
         }
     }
 }
 
 @Composable
-private fun RailButton(icon: Int, caption: Int, active: Boolean, height: Dp, onClick: () -> Unit) {
+private fun RailButton(icon: Int, caption: Int, active: Boolean, height: Dp, dim: Boolean = false, onClick: () -> Unit) {
     Column(
         modifier =
             Modifier.size(UiConfig.DOCK_RAIL_BUTTON_WIDTH, height)
+                .alpha(if (dim) UiConfig.DOCK_RAIL_DIM_ALPHA else 1f)
                 .clip(RoundedCornerShape(UiConfig.DOCK_RAIL_CORNER))
                 .spatialHoverEffect()
                 .clickable(onClick = onClick)

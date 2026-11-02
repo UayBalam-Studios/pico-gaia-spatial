@@ -1,0 +1,14 @@
+# PRD check 07: a water pin, renamed
+18:33:43.391 EVT debug_cmd cmd=pin_kind arg=water
+18:33:43.392 EVT mode_changed from=MEASURING to=IDLE
+18:33:43.392 EVT mode_changed from=IDLE to=PINNING
+18:33:44.730 EVT debug_cmd cmd=pin_add arg="0.4 7.6"
+18:33:44.731 EVT pin_added uid=n_788b93c7 kind=WATER
+18:33:44.732 EVT cost_total region=MX amount=3600 count=6
+18:33:44.732 EVT pin_selected uid=n_788b93c7
+18:33:44.782 EVT overlays_built ms=45 layers=1
+18:33:45.555 EVT plan_saved id=p_5c0ff0d50d39 ms=22 bytes=1340
+18:33:47.069 EVT debug_cmd cmd=pin_rename arg="1 Spigot by the porch"
+18:33:47.070 EVT pin_renamed uid=n_788b93c7
+18:33:47.070 EVT cost_total region=MX amount=3600 count=6
+18:33:47.889 EVT plan_saved id=p_5c0ff0d50d39 ms=16 bytes=1347

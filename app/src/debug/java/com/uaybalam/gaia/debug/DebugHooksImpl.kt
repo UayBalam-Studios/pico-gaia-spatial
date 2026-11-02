@@ -107,7 +107,7 @@ class DebugHooksImpl : DebugHooks {
         stageProbe = StageProbe(session, context, container::selectedHost, scope)
         platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, scope)
         frameProbe = FrameProbe { lightProbe.cubeEntity }
-        planCommands = DebugPlanCommands(container, settings)
+        planCommands = DebugPlanCommands(context, container, settings)
         container.frameDriver.add(frameProbe)
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build())
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().penaltyLog().build())
@@ -350,6 +350,10 @@ class DebugHooksImpl : DebugHooks {
             "plans" to container.planLibrary.index.value.plans.size,
             "anchors" to MarkerId.entries.joinToString(",") { "${it.name}:${plan.plan.site.marker(it)?.anchorId ?: "none"}" },
             "stale" to state.align.stale,
+            "vertices" to plan.plan.plot.vertices.joinToString(",") { "${fmt(it.x)}:${fmt(it.z)}" },
+            "statuses" to container.planRules.state.value.result.statuses.entries.joinToString(",") { (uid, status) -> "$uid:${status.key}" },
+            "measurements" to plan.plan.measurements.size,
+            "pins" to plan.plan.pins.size,
             "head_x" to session.hmd.x,
             "head_y" to session.hmd.y,
             "head_z" to session.hmd.z,

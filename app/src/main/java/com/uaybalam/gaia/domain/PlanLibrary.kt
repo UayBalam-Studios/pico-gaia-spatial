@@ -108,6 +108,15 @@ class PlanLibrary(
             GaiaLog.evt("plan_duplicated", "src" to source.id, "id" to copy.id)
         }
 
+    /** A whole plan from elsewhere, as a new plan under a new id, opened at once (DBG `fixture_plan`). */
+    fun addPlan(plan: Plan) =
+        change {
+            val now = clock.epochMs()
+            val added = plan.copy(id = ids.planId(), createdAtMs = now, updatedAtMs = now)
+            adopt(added)
+            GaiaLog.evt("plan_created", "id" to added.id)
+        }
+
     /** Rename: 1–40 characters after trimming, on the open plan. An invalid name changes nothing. */
     fun rename(name: String) {
         val plan = plans.state.value.plan

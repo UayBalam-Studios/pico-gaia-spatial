@@ -75,6 +75,10 @@ object Units {
         return if (system == UnitSystem.IMPERIAL) value * METERS_PER_FOOT else value
     }
 
+    /** A length as a text field starts it: meters in metric, decimal feet in imperial, with no unit (FR-25). */
+    fun lengthInput(meters: Double, system: UnitSystem): String =
+        decimals(if (system == UnitSystem.IMPERIAL) meters / METERS_PER_FOOT else meters)
+
     private fun imperial(meters: Double): String {
         val totalInches = (abs(meters) / METERS_PER_INCH).roundToLong()
         val feet = totalInches / INCHES_PER_FOOT

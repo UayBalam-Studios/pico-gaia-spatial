@@ -17,7 +17,7 @@ import org.junit.Test
 
 /**
  * §6.8's garden scenarios: scripted head poses, ground hits and anchor results drive `AlignmentFlow`, `EditorReducer` and
- * `PlanReducer` together, as `GardenSession` does. The 70 × 70 m scenario needs Phase 4's corners.
+ * `PlanReducer` together, as `GardenSession` does.
  */
 class GardenScenarioTest {
     private val ctx = TestFixtures.context()
@@ -159,6 +159,44 @@ class GardenScenarioTest {
         assertEquals(AlignStep.Aligned, align.step)
         assertEquals(0.0, align.residualM, 1e-6)
         assertEquals(SHIFT, bedOnStage().distanceTo(bedInVisitTwo), 1e-6)
+        assertTrue(AlignmentFlow.canEdit(align, plan))
+    }
+
+    @Test
+    fun `a 70 m plot pinches edge 0's corners, then picks two landmarks without a rebase`() {
+        apply(PlanAction.SetRect(70.0, 70.0))
+        val vertices = plan.plot.vertices
+        send(AlignEvent.Start(anchorsAvailable = true))
+        assertEquals("corners", log.first { it.name == "align_started" }["from"])
+        send(AlignEvent.GroundOk)
+        assertEquals(AlignStep.PinchA(PinchPurpose.CORNERS), align.step)
+        assertEquals(0, align.cornerI)
+        assertEquals(1, align.cornerJ)
+
+        pinch(Vec2(0.0, 0.0), Vec2(1.0, 0.0))
+        pinch(Vec2(70.0, 0.0), Vec2(69.0, 0.0))
+
+        // Exactly as typed, so no side offer. The plan appears, and the corners are too far apart to be its markers.
+        assertEquals(AlignSource.CORNERS, align.source)
+        assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), align.step)
+        assertEquals(0.0, align.transform!!.psiDeg, EPS)
+        assertEquals(35.0, align.transform!!.tx, EPS)
+        assertEquals(35.0, align.transform!!.tz, EPS)
+        assertTrue(plan.site.markers.isEmpty())
+        assertTrue(!AlignmentFlow.canEdit(align, plan))
+
+        val transform = align.transform
+        pinch(Vec2(10.0, 5.0), Vec2(10.0, 4.0))
+        pinch(Vec2(22.0, 5.0), Vec2(22.0, 4.0))
+        send(AlignEvent.Label(MarkerId.A, "Gate"))
+        send(AlignEvent.Label(MarkerId.B, "Well"))
+
+        assertEquals(transform, align.transform)
+        assertEquals(AlignSource.CORNERS, align.source)
+        assertEquals(vertices, plan.plot.vertices)
+        assertEquals(-25.0, plan.site.marker(MarkerId.A)!!.x, EPS)
+        assertEquals(-30.0, plan.site.marker(MarkerId.A)!!.z, EPS)
+        assertEquals(-13.0, plan.site.marker(MarkerId.B)!!.x, EPS)
         assertTrue(AlignmentFlow.canEdit(align, plan))
     }
 

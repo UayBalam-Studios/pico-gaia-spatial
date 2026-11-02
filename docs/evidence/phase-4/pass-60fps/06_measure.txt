@@ -1,0 +1,20 @@
+# PRD check 06: a tape from (0, 0) to (10, 8)
+18:33:30.809 EVT debug_cmd cmd=hmd_pose arg="5 4 270"
+18:33:30.909 EVT items_faded count=1 reason=walking
+18:33:31.526 EVT items_faded count=2 reason=walking
+18:33:33.159 EVT items_faded count=3 reason=walking
+18:33:34.960 EVT items_faded count=4 reason=walking
+18:33:35.560 EVT items_faded count=3 reason=walking
+18:33:36.159 EVT items_faded count=2 reason=walking
+18:33:36.242 EVT fake_pose_reached x=5.00 z=4.00 heading=270.00
+18:33:36.976 EVT items_faded count=0 reason=walking
+18:33:37.197 EVT debug_cmd cmd=measure arg=on
+18:33:37.197 EVT mode_changed from=IDLE to=MEASURING
+18:33:37.264 EVT dock_moved reason=follow
+18:33:38.620 EVT debug_cmd cmd=measure_point arg="0 0"
+18:33:38.641 EVT overlays_built ms=18 layers=1
+18:33:40.297 EVT debug_cmd cmd=measure_point arg="10 8"
+18:33:40.298 EVT measure_added index=0 length=12.81
+18:33:40.298 EVT cost_total region=MX amount=3600 count=6
+18:33:40.309 EVT overlays_built ms=8 layers=1
+18:33:41.110 EVT plan_saved id=p_5c0ff0d50d39 ms=11 bytes=1251

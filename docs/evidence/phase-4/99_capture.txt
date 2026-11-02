@@ -1,0 +1,57 @@
+# A live capture across a full scripted pass on the final build. Two things hid StrictMode from every earlier scan:
+#  - This emulator sets log.tag=I (ro.build.type=user), so debug-level lines never reach the log, and StrictMode's thread policy reports at debug level.
+#  - With a Stage open the main buffer reaches back only about 4 minutes.
+# Setup: pico-cli shell "setprop log.tag.StrictMode D", cleared afterwards. pico-cli log -f --filter "StrictMode:V AndroidRuntime:E Gaia:I *:S"
+# Control: `log -t StrictMode -p d <text>` was dropped before the setprop, logged while it was set, and dropped after it was cleared.
+# Sections main, stale, walkx, tools, mock, shots and stage, 11-01 18:29:45 to 11-01 18:45:05 device time, at about 60/60, with no timeouts. pass-60fps/ has their lines.
+
+Lines on Gaia's tag: 1090, from 11-01 18:29:51.823 to 11-01 18:44:57.582, in 3 processes
+StrictMode violations from Gaia's processes: 30, by process [10, 10, 10]. Kinds: DiskReadViolation. ~duration up to 209 ms
+Of those, going through GaiaApp.onCreate into the SDK's SpatialAppScopeKt.launch: 30
+Other Gaia frames in those stacks: 0
+Violations from other processes: 0
+Leaked closable lines: 0
+AndroidRuntime lines: 0
+
+# The first violation of the first launch. The SDK loads its native library on Main during launch(::mainApp). StrictMode logs at most 10 per Looper message, which is why each launch shows exactly 10.
+StrictMode: StrictMode policy violation; ~duration=209 ms: android.os.strictmode.DiskReadViolation
+StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:10191)
+StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+StrictMode: 	at java.io.RandomAccessFile.<init>(RandomAccessFile.java:307)
+StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1458)
+StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)

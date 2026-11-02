@@ -40,15 +40,18 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.core.money.MoneyFormat
+import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
+import com.uaybalam.gaia.ui.common.plotChipText
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.windows.planner.dialogs.BrowserFailureDialog
 import com.uaybalam.gaia.ui.windows.planner.dialogs.OutdoorChecklistDialog
 import com.uaybalam.gaia.ui.windows.planner.inspector.ItemPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlansPane
+import com.uaybalam.gaia.ui.windows.planner.inspector.PlotPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.SummaryPane
 
@@ -72,12 +75,16 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.settings,
                 app.linkCoordinator,
                 app.catalogRepository,
+                app.planRules,
                 app.inspectorPane,
+                app.warningsAsked,
                 scope,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library by viewModel.libraryState.collectAsStateWithLifecycle()
+    val plotError by viewModel.plotError.collectAsStateWithLifecycle()
+    val warningsAsked by viewModel.warningsAsked.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
 
@@ -91,12 +98,14 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize().padding(UiConfig.WINDOW_PADDING)) {
         Header(
             planName = state.plan.name,
+            plotChip = plotChipText(state.plan.plot, state.plan.units),
             canUndo = state.canUndo,
             canRedo = state.canRedo,
             pane = library.pane,
             onUndo = viewModel::onUndo,
             onRedo = viewModel::onRedo,
             onOpenPlans = viewModel::onOpenPlans,
+            onOpenPlot = viewModel::onOpenPlot,
             onTogglePlans = viewModel::onTogglePlans,
             onToggleSettings = viewModel::onToggleSettings,
             onGoToGarden = viewModel::onGoToGarden,
@@ -110,10 +119,15 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 GardenCard(state.plan.site, state.plan.units, viewModel::onGoToGarden, mainArea)
             }
             Spacer(Modifier.width(UiConfig.BODY_GAP))
-            Inspector(state, library, viewModel, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+            Inspector(state, library, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
         }
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
-        Footer(MoneyFormat.format(state.totals.total, state.plan.region), state.totals.count)
+        Footer(
+            total = MoneyFormat.format(state.totals.total, state.plan.region),
+            count = state.totals.count,
+            warnings = state.rules.result.warnings,
+            onWarnings = viewModel::onShowWarnings,
+        )
     }
 
     if (state.checklistVisible) {
@@ -129,14 +143,15 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
             onClose = viewModel::onFailureClosed,
         )
     }
-    WindowMessages(state, library.saveFailed, viewModel, linksCopied)
+    WindowMessages(state, library.saveFailed, plotError, viewModel, linksCopied)
 }
 
 /** The Inspector column (UI-01): Plans or Settings when opened, the Item pane while an item is selected, otherwise Summary. */
 @Composable
-private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel: PlannerViewModel, modifier: Modifier = Modifier) {
+private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel: PlannerViewModel, warningsAsked: Boolean, modifier: Modifier = Modifier) {
     val item = state.editor.selectedUid?.let(state.plan::item)
     val type = item?.let { state.catalog?.get(it.typeId) }
+    val catalog = state.catalog
     Box(
         modifier =
             modifier
@@ -145,24 +160,37 @@ private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel:
                 .padding(UiConfig.INSPECTOR_PADDING),
     ) {
         when {
+            library.pane == InspectorPane.PLOT -> PlotPane(state.plan, viewModel.plotActions)
             library.pane == InspectorPane.PLANS -> PlansPane(state.plan, library.index, state.catalog, viewModel.plansActions)
             library.pane == InspectorPane.SETTINGS -> SettingsPane(library.settings, viewModel.settingsActions)
-            item != null && type != null ->
-                ItemPane(item, type, state.plan.region, state.plan.units, viewModel::onCloseItem, viewModel::onBuy)
-            else -> SummaryPane(state.plan, state.totals, state.catalogLoading, viewModel::onSelect, viewModel::onClearItems)
+            item != null && type != null && catalog != null ->
+                ItemPane(item, type, state.plan, catalog, state.rules, viewModel::onCloseItem, viewModel::onBuy)
+            else ->
+                SummaryPane(
+                    plan = state.plan,
+                    totals = state.totals,
+                    catalog = catalog,
+                    rules = state.rules.result,
+                    loading = state.catalogLoading,
+                    scrollToWarnings = warningsAsked,
+                    onWarningsShown = viewModel::onWarningsShown,
+                    onSelect = viewModel::onSelect,
+                    onClearItems = viewModel::onClearItems,
+                )
         }
     }
 }
 
 /** The window's one-line messages (SP-13): the exit reminder after every Stage close, a failed open and a failed save. */
 @Composable
-private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, viewModel: PlannerViewModel, linksCopied: Int) {
+private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, plotError: Rejection?, viewModel: PlannerViewModel, linksCopied: Int) {
     val snack = LocalSnackbarHostState.current
     val exitReminder = stringResource(R.string.exit_reminder)
     val stageFailed = stringResource(R.string.stage_failed)
     val tryAgain = stringResource(R.string.try_again)
     val linkCopied = stringResource(R.string.snack_link_copied)
     val saveFailedText = stringResource(R.string.save_failed)
+    val plotErrorText = plotError?.let { boundaryErrorText(it) }?.let { stringResource(it) }
     val sun = painterResource(R.drawable.ic_gaia_sun)
     // Each flag is cleared after its snack ends: clearing it changes the effect's key, which would cancel the snack.
     LaunchedEffect(state.exitReminderPending) {
@@ -201,6 +229,14 @@ private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, viewModel
     LaunchedEffect(linksCopied) {
         if (linksCopied > 0) snack.show(message = linkCopied)
     }
+    LaunchedEffect(plotErrorText) {
+        if (plotErrorText == null) return@LaunchedEffect
+        try {
+            snack.show(message = plotErrorText)
+        } finally {
+            viewModel.onPlotErrorShown()
+        }
+    }
     LaunchedEffect(saveFailed) {
         if (!saveFailed) return@LaunchedEffect
         try {
@@ -210,6 +246,17 @@ private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, viewModel
         }
     }
 }
+
+/** A refused boundary edit's words (F13). */
+private fun boundaryErrorText(rejection: Rejection): Int? =
+    when (rejection) {
+        Rejection.BOUNDARY_SELF_INTERSECTS -> R.string.err_cross
+        Rejection.BOUNDARY_TOO_SMALL -> R.string.err_small
+        Rejection.BOUNDARY_TOO_LARGE -> R.string.err_large
+        Rejection.BOUNDARY_TOO_FEW -> R.string.err_few
+        Rejection.BOUNDARY_TOO_MANY -> R.string.err_many
+        else -> null
+    }
 
 /** Reports the cold start once per process (PERF-01). */
 private object LaunchReport {

@@ -1,0 +1,109 @@
+# Added: corner tools, a crossing move refused, a tape snapping to a corner
+21:50:38.029 EVT debug_cmd cmd=plan_new arg=-
+21:50:38.039 EVT window_restored ok=true when=before_close
+21:50:38.050 EVT lifecycle container=planner state=foreground
+21:50:39.119 EVT lifecycle container=garden state=background
+21:50:39.149 EVT garden_disposed
+21:50:39.173 EVT stage_closed reason=plan
+21:50:39.174 EVT cost_total region=MX amount=0 count=0
+21:50:39.195 EVT plan_created id=p_526cc5e29c36
+21:50:44.080 EVT debug_cmd cmd=plot_rect arg="10 10"
+21:50:44.081 EVT plot_changed shape=RECT vertices=4 area=100.00 perimeter=40.00 source=TYPED
+21:50:44.081 EVT cost_total region=MX amount=0 count=0
+21:50:44.083 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:50:44.894 EVT plan_saved id=p_526cc5e29c36 ms=11 bytes=572
+21:50:45.432 EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+21:50:45.750 EVT debug_cmd cmd=garden_open arg=-
+21:50:45.750 EVT garden_host host=stage
+21:50:45.751 EVT garden_open_requested source=debug
+21:50:46.116 EVT stage_opened style=mixed ms=365
+21:50:46.117 EVT hmd_pose_source source=fake ok=true
+21:50:46.117 EVT ground_set y=0.00 source=system
+21:50:46.119 EVT window_minimized ok=true
+21:50:46.119 EVT align_started from=corners
+21:50:46.119 EVT align_step step=GROUND_CHECK purpose=-
+21:50:46.120 EVT lifecycle container=garden state=foreground
+21:50:46.156 EVT dock_moved reason=start
+21:50:46.926 EVT lifecycle container=planner state=background
+21:50:48.121 EVT garden_ready ms=2370 tris=68 items=0
+21:50:48.128 EVT overlays_built ms=1949 layers=4
+21:50:50.710 EVT debug_cmd cmd=align_skip arg=-
+21:50:50.711 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:50:50.711 EVT align_step step=ALIGNED purpose=-
+21:50:50.711 EVT markers_set dist=5.00
+21:50:50.717 EVT plan_visible ms=3
+21:50:51.522 EVT plan_saved id=p_526cc5e29c36 ms=8 bytes=715
+21:50:52.125 EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+21:50:52.128 EVT debug_cmd cmd=corner_select arg=3
+21:50:52.129 EVT corner_selected i=2
+21:50:53.144 EVT dock_moved reason=follow
+21:50:53.147 EVT overlays_built ms=1016 layers=1
+21:50:53.405 EVT debug_cmd cmd=corner_insert arg=1
+21:50:53.406 EVT plot_changed shape=POLYGON vertices=5 area=100.00 perimeter=40.00 source=EDITED
+21:50:53.407 EVT cost_total region=MX amount=0 count=0
+21:50:53.408 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:50:54.149 EVT overlays_built ms=736 layers=4
+21:50:54.217 EVT plan_saved id=p_526cc5e29c36 ms=9 bytes=730
+21:50:54.702 EVT debug_cmd cmd=corner_delete arg=2
+21:50:54.703 EVT corner_selected i=1
+21:50:54.703 EVT plot_changed shape=POLYGON vertices=4 area=100.00 perimeter=40.00 source=EDITED
+21:50:54.703 EVT cost_total region=MX amount=0 count=0
+21:50:54.704 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:50:55.123 EVT overlays_built ms=414 layers=4
+21:50:55.513 EVT plan_saved id=p_526cc5e29c36 ms=8 bytes=719
+21:50:56.022 EVT debug_cmd cmd=corner_move arg="3 5 5"
+21:50:56.023 EVT corner_selected i=2
+21:50:56.024 EVT mode_changed from=IDLE to=MOVING_CORNER
+21:50:56.024 EVT notice key=walk_closer
+21:50:56.094 EVT overlays_built ms=67 layers=1
+21:50:58.180 EVT debug_cmd cmd=hmd_pose arg="4.5 4.5 270"
+21:51:03.081 EVT fake_pose_reached x=4.50 z=4.50 heading=270.00
+21:51:04.101 EVT debug_cmd cmd=corner_move arg="3 5.5 5.5"
+21:51:04.102 EVT corner_selected i=2
+21:51:04.102 EVT mode_changed from=MOVING_CORNER to=MOVING_CORNER
+21:51:04.102 EVT mode_changed from=MOVING_CORNER to=IDLE
+21:51:04.103 EVT plot_changed shape=POLYGON vertices=4 area=105.00 perimeter=41.02 source=EDITED
+21:51:04.103 EVT site_frame psi0=-2.73
+21:51:04.103 EVT cost_total region=MX amount=0 count=0
+21:51:04.104 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:51:04.124 EVT overlays_built ms=13 layers=4
+21:51:04.915 EVT plan_saved id=p_526cc5e29c36 ms=10 bytes=719
+21:51:05.098 EVT dock_moved reason=follow
+21:51:05.347 EVT debug_cmd cmd=undo arg=-
+21:51:05.347 EVT undo action=move_vertex
+21:51:05.347 EVT plot_changed shape=POLYGON vertices=4 area=100.00 perimeter=40.00 source=EDITED
+21:51:05.347 EVT site_frame psi0=0.00
+21:51:05.348 EVT cost_total region=MX amount=0 count=0
+21:51:05.348 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:51:06.128 EVT overlays_built ms=778 layers=4
+21:51:06.155 EVT plan_saved id=p_526cc5e29c36 ms=6 bytes=719
+21:51:07.461 EVT debug_cmd cmd=hmd_pose arg="-4.5 0 270"
+21:51:15.091 EVT fake_pose_reached x=-4.50 z=0.00 heading=270.00
+21:51:16.091 EVT dock_moved reason=follow
+21:51:16.092 EVT debug_cmd cmd=corner_move arg="3 -5.5 0"
+21:51:16.093 EVT corner_selected i=2
+21:51:16.093 EVT mode_changed from=IDLE to=MOVING_CORNER
+21:51:16.093 EVT mode_changed from=MOVING_CORNER to=IDLE
+21:51:16.093 EVT plot_edit_rejected op=move_vertex reason=BOUNDARY_SELF_INTERSECTS
+21:51:16.094 EVT notice key=boundary_cross
+21:51:18.284 EVT debug_cmd cmd=measure arg=on
+21:51:18.285 EVT mode_changed from=IDLE to=MEASURING
+21:51:18.605 EVT debug_cmd cmd=measure_point arg="-4.95 -4.95"
+21:51:19.119 EVT overlays_built ms=831 layers=1
+21:51:20.105 EVT overlays_built ms=986 layers=1
+21:51:20.253 EVT debug_cmd cmd=measure_point arg="5 5"
+21:51:20.254 EVT measure_added index=0 length=14.14
+21:51:20.254 EVT cost_total region=MX amount=0 count=0
+21:51:21.064 EVT plan_saved id=p_526cc5e29c36 ms=9 bytes=750
+21:51:21.142 EVT overlays_built ms=887 layers=1
+21:51:21.506 EVT debug_cmd cmd=measure_clear arg=-
+21:51:21.506 EVT measures_cleared count=1
+21:51:21.507 EVT cost_total region=MX amount=0 count=0
+21:51:21.512 EVT overlays_built ms=2 layers=1
+21:51:22.313 EVT plan_saved id=p_526cc5e29c36 ms=5 bytes=719
+21:51:22.821 EVT debug_cmd cmd=realign arg=corners
+21:51:22.821 EVT mode_changed from=MEASURING to=IDLE
+21:51:22.822 EVT align_step step=PINCH_A purpose=CORNERS
+21:51:24.115 EVT debug_cmd cmd=align_cancel arg=-
+21:51:24.116 EVT align_step step=ALIGNED purpose=-
+21:51:24.116 EVT mode_changed from=IDLE to=MEASURING

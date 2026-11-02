@@ -36,6 +36,7 @@ import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.safety.SafetySchedule
 import com.uaybalam.gaia.data.catalog.CatalogSource
@@ -77,10 +78,17 @@ enum class NoticeKey(val key: String) {
     CONTROLLER("controller"),
     DOCK_UNPINNED("dock_unpinned"),
     BREAK("break"),
+    PINS_MAX("pins_max"),
+    MEASURES_MAX("measures_max"),
+    BOUNDARY_CROSS("boundary_cross"),
+    BOUNDARY_SMALL("boundary_small"),
+    BOUNDARY_LARGE("boundary_large"),
+    BOUNDARY_FEW("boundary_few"),
+    BOUNDARY_MANY("boundary_many"),
 }
 
 /** The dock's tools (UI-15). Probes is a debug build's. */
-enum class DockTool { ADD, SELECT, SITE, PROBES }
+enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
 data class GardenState(
@@ -120,6 +128,8 @@ class GardenSession(
     private val settings: SettingsSession,
     private val anchors: SiteAnchors,
     private val retryOrphans: () -> Unit,
+    private val rules: PlanRules,
+    private val cornerLabel: (String) -> String,
     private val links: LinkCoordinator,
     private val catalogs: CatalogSource,
     private val hostFor: () -> GardenHost,
@@ -291,6 +301,7 @@ class GardenSession(
                 revealedMarker = null,
                 anchorsUnsaved = !anchors.available,
                 breakMinutes = null,
+                dockTool = DockTool.ADD,
             )
         }
         _mapUser.value = null
@@ -314,6 +325,7 @@ class GardenSession(
         val reason = closeReason ?: CloseReason.SYSTEM
         closeReason = null
         cancelGestures()
+        edit(EditorIntent.DiscardWalk)
         if (plans.state.value.editor.mode != EditorMode.Idle) edit(EditorIntent.Cancel)
         hmdSource?.stop()
         hmdSource = null
@@ -393,9 +405,32 @@ class GardenSession(
         runAlign(AlignEvent.ChangeMarkers)
     }
 
-    private fun endEditing() {
-        if (plans.state.value.editor.mode != EditorMode.Idle) edit(EditorIntent.Cancel)
+    /** The Site panel's Re-align by two corners. */
+    fun realignCorners() {
+        endEditing()
+        runAlign(AlignEvent.RealignCorners)
     }
+
+    /** The Boundary panel's Fit boundary to two corners. */
+    fun fitBoundary() {
+        endEditing()
+        runAlign(AlignEvent.FitBoundary)
+    }
+
+    /** A walk stays through these steps: its corners are in plan meters, and re-aligning is how a paused one resumes (FR-17). */
+    private fun endEditing() {
+        val mode = plans.state.value.editor.mode
+        if (mode != EditorMode.Idle && mode !is EditorMode.Walking) edit(EditorIntent.Cancel)
+    }
+
+    /** The corner list, or DBG `corners`. */
+    fun pickCorners(i: Int, j: Int) = runAlign(AlignEvent.PickCorners(i, j))
+
+    /** The side offer's Update side. */
+    fun sideUpdate() = runAlign(AlignEvent.SideUpdate)
+
+    /** The side offer's Keep. */
+    fun sideKeep() = runAlign(AlignEvent.SideKeep)
 
     fun chooseLabel(marker: MarkerId, label: String) = runAlign(AlignEvent.Label(marker, label))
 
@@ -413,12 +448,13 @@ class GardenSession(
     fun debugBreakNow() = remindBreak(settings.state.value.breakMinutes.takeIf { it > 0 } ?: SafetyConfig.BREAK_DEFAULT_MIN)
 
     private fun runAlign(event: AlignEvent) {
-        val result = AlignmentFlow.reduce(_state.value.align, event, plans.state.value.plan, clock.epochMs())
+        val result = AlignmentFlow.reduce(_state.value.align, event, plans.state.value.plan, clock.epochMs(), cornerLabel)
         result.events.forEach(GaiaLog::emit)
         result.actions.forEach { coordinator.apply(it) }
         _state.update { it.copy(align = result.state, groundOffsetM = result.state.groundY) }
         result.notices.forEach { showNotice(noticeFor(it)) }
         result.anchors?.let(::runAnchors)
+        startToolMode()
     }
 
     /** What the flow asked of the anchors (FR-07). They run off this call, and a load answers back into the flow. */
@@ -453,6 +489,9 @@ class GardenSession(
             AlignNotice.MARKERS_CLOSE -> NoticeKey.MARKERS_CLOSE
             AlignNotice.MARKERS_FAR -> NoticeKey.MARKERS_FAR
             AlignNotice.MARKERS_SHORT -> NoticeKey.MARKERS_SHORT
+            AlignNotice.BOUNDARY_CROSS -> NoticeKey.BOUNDARY_CROSS
+            AlignNotice.BOUNDARY_SMALL -> NoticeKey.BOUNDARY_SMALL
+            AlignNotice.BOUNDARY_LARGE -> NoticeKey.BOUNDARY_LARGE
         }
 
     fun arm(typeId: String) = edit(EditorIntent.Arm(typeId))
@@ -480,12 +519,60 @@ class GardenSession(
 
     fun redo() = coordinator.redo()
 
+    fun squareToEdge() = edit(EditorIntent.SquareEdge)
+
+    /** The Boundary tool: "Walk your property line", or "Walk it again" after its second tap. */
+    fun beginWalk() = edit(EditorIntent.BeginWalk)
+
+    fun cornerAtFeet() = edit(EditorIntent.CornerAtFeet)
+
+    fun undoCorner() = edit(EditorIntent.UndoCorner)
+
+    fun finishWalk() = edit(EditorIntent.FinishWalk)
+
+    /** DBG `walk_cancel`: no second tap. */
+    fun discardWalk() = edit(EditorIntent.DiscardWalk)
+
+    fun selectEdge(edge: Int) = edit(EditorIntent.SelectEdge(edge))
+
+    fun typeEdgeLength(edge: Int, length: Double) = edit(EditorIntent.SetEdgeLength(edge, length))
+
+    fun fenceEdge(edge: Int) = edit(EditorIntent.FenceEdge(edge))
+
+    fun beginMoveCorner() = edit(EditorIntent.BeginMoveCorner)
+
+    fun deleteCorner() = edit(EditorIntent.DeleteCorner)
+
+    fun measureFromFeet() = edit(EditorIntent.MeasureFromFeet)
+
+    fun clearMeasures() = edit(EditorIntent.ClearMeasures)
+
+    fun choosePin(kind: PinKind) = edit(EditorIntent.ChoosePin(kind))
+
+    fun selectPin(uid: String) = edit(EditorIntent.SelectPin(uid))
+
+    fun renamePin(uid: String, label: String) = edit(EditorIntent.RenamePin(uid, label))
+
+    fun deletePin(uid: String) = edit(EditorIntent.DeletePin(uid))
+
     private fun edit(intent: EditorIntent) {
-        val outcome = coordinator.edit(intent, canEdit(), userPose())
-        if (outcome.notice == EditorNotice.TOO_FAR) showNotice(NoticeKey.TOO_FAR)
+        val outcome = coordinator.edit(intent, canEdit(), userPose(), !_state.value.align.stale)
+        when (outcome.notice) {
+            EditorNotice.TOO_FAR -> showNotice(NoticeKey.TOO_FAR)
+            EditorNotice.WALK_CLOSER -> showNotice(NoticeKey.WALK_CLOSER)
+            EditorNotice.TOO_MANY_CORNERS -> showNotice(NoticeKey.BOUNDARY_MANY)
+            null -> Unit
+        }
         when (outcome.rejection) {
             Rejection.MAX_ITEMS -> showNotice(NoticeKey.MAX_ITEMS)
             Rejection.DY_RANGE, Rejection.OUT_OF_RANGE -> showNotice(NoticeKey.LIMIT)
+            Rejection.MAX_PINS -> showNotice(NoticeKey.PINS_MAX)
+            Rejection.MAX_MEASUREMENTS -> showNotice(NoticeKey.MEASURES_MAX)
+            Rejection.BOUNDARY_SELF_INTERSECTS -> showNotice(NoticeKey.BOUNDARY_CROSS)
+            Rejection.BOUNDARY_TOO_SMALL -> showNotice(NoticeKey.BOUNDARY_SMALL)
+            Rejection.BOUNDARY_TOO_LARGE -> showNotice(NoticeKey.BOUNDARY_LARGE)
+            Rejection.BOUNDARY_TOO_FEW -> showNotice(NoticeKey.BOUNDARY_FEW)
+            Rejection.BOUNDARY_TOO_MANY -> showNotice(NoticeKey.BOUNDARY_MANY)
             else -> Unit
         }
     }
@@ -513,7 +600,15 @@ class GardenSession(
             TapTarget.Ground -> onGroundHit(sample.stage)
             is TapTarget.Item -> onItemHit(target.uid, sample.stage)
             is TapTarget.Marker -> onMarkerHit(target.id)
+            is TapTarget.Corner -> onAligned { edit(EditorIntent.CornerTap(target.index)) }
+            is TapTarget.Post -> onAligned { edit(EditorIntent.PostTap(target.edge)) }
+            is TapTarget.Pin -> onAligned { edit(EditorIntent.PinTap(target.uid)) }
         }
+    }
+
+    /** Their colliders are off during alignment steps (FR-06), so this guards only a tap already on its way. */
+    private fun onAligned(action: () -> Unit) {
+        if (_state.value.align.step == AlignStep.Aligned) action() else GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
     }
 
     private fun onGroundHit(stage: Vec3?) {
@@ -541,9 +636,15 @@ class GardenSession(
         edit(EditorIntent.ItemTap(uid, stage?.let { AlignMath.toPlan(transform, Vec2(it.x, it.z)) }))
     }
 
-    /** SP-06: in IDLE, a marker pinch shows its label, which matters with Labels off. */
+    /** SP-06: in IDLE, a marker pinch shows its label, which matters with Labels off. In MEASURING, it's where the tape goes. */
     private fun onMarkerHit(id: MarkerId) {
-        if (plans.state.value.editor.mode != EditorMode.Idle || _state.value.align.step != AlignStep.Aligned) return
+        if (_state.value.align.step != AlignStep.Aligned) return
+        val mode = plans.state.value.editor.mode
+        if (mode is EditorMode.Measuring) {
+            plans.state.value.plan.site.marker(id)?.let { edit(EditorIntent.MarkerTap(Vec2(it.x, it.z))) }
+            return
+        }
+        if (mode != EditorMode.Idle) return
         revealedAtMs = NOT_SET
         _state.update { it.copy(revealedMarker = id) }
     }
@@ -597,8 +698,39 @@ class GardenSession(
     /** The dock's "Labels", which is Settings' "Labels in the garden". */
     fun setShowLabels(on: Boolean) = settings.setShowLabels(on)
 
-    /** The dock's tool rail. */
+    /** Which panel the dock shows, when something other than the rail decides (FR-04). */
     fun setDockTool(tool: DockTool) = _state.update { it.copy(dockTool = tool) }
+
+    /**
+     * The dock's tool rail. Leaving a tool ends what it started, so a later pinch can't do something by surprise. While walking only
+     * Boundary and Site are open: Site for a Re-align, and nothing else a pinch could mean (FR-17).
+     */
+    fun chooseTool(next: DockTool) {
+        val mode = plans.state.value.editor.mode
+        if (mode is EditorMode.Walking && next != DockTool.BOUNDARY && next != DockTool.SITE) {
+            GaiaLog.evt("intent_ignored", "reason" to "walking")
+            return
+        }
+        val ends =
+            when (mode) {
+                is EditorMode.Armed -> next != DockTool.ADD
+                is EditorMode.Measuring -> next != DockTool.MEASURE
+                is EditorMode.Pinning -> next != DockTool.PINS
+                is EditorMode.MovingCorner -> next != DockTool.BOUNDARY
+                else -> false
+            }
+        if (ends) edit(EditorIntent.EndTool)
+        setDockTool(next)
+        startToolMode()
+    }
+
+    /** The Measure tool's panel means the Measure mode, once editing is open; it may have been picked before that. */
+    private fun startToolMode() {
+        val stageOpen = _state.value.stageOpen
+        if (stageOpen && _state.value.dockTool == DockTool.MEASURE && canEdit() && plans.state.value.editor.mode == EditorMode.Idle) {
+            edit(EditorIntent.BeginMeasure)
+        }
+    }
 
     /** The dock's buy row, after its second tap (FR-13). */
     fun buyFromDock(index: Int) {
@@ -776,12 +908,14 @@ class GardenSession(
         val transform = garden.align.transform ?: return
         val plan = plans.state.value.plan
         val fadeWalking = settings.state.value.fadeWalking
+        val ruled = rules.state.value.result
         // In a step started from ALIGNED the plan shows per FADE_MODE, so the real ground stays in view (FR-06).
         val manual = garden.fadeManual || garden.align.fromAligned
         val items =
             plan.items.mapNotNull { item ->
                 val type = catalog[item.typeId] ?: return@mapNotNull null
-                FadeItem(item.uid, item.footprint(type), item.dy, item.dy + type.heightM)
+                val base = ruled.baseM(item)
+                FadeItem(item.uid, item.footprint(type), base, base + type.heightM)
             }
         val user = userPose()
         val result =

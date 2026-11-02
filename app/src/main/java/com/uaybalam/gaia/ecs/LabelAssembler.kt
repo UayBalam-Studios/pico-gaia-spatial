@@ -35,13 +35,15 @@ class LabelAssembler(
     guideParent: Entity,
     private val session: GardenSession,
     private val scope: CoroutineScope,
+    amber: Set<String>,
 ) : FrameDriver.Ticker {
-    private val atlas = LabelAtlas()
+    private val atlas = LabelAtlas(amber)
     private val planEntity = Entity().also { it.enabled = false; planParent.addChild(it) }
     private val guideEntity = Entity().also { it.enabled = false; guideParent.addChild(it) }
     private val material by lazy { UnlitMaterial.create(BlendingMode.TRANSPARENT) }
 
     private var planLabels = emptyList<LabelSpec>()
+    private var liveLabels = emptyList<LabelSpec>()
     private var guideLabels = emptyList<LabelSpec>()
     private var planMesh: MeshResource? = null
     private var guideMesh: MeshResource? = null
@@ -68,13 +70,19 @@ class LabelAssembler(
         requestBuild()
     }
 
+    /** The walk's live length, which changes on its own schedule (SP-05). */
+    fun setLiveLabels(labels: List<LabelSpec>) {
+        liveLabels = labels
+        requestBuild()
+    }
+
     fun setGuideLabels(labels: List<LabelSpec>) {
         guideLabels = labels
         requestBuild()
     }
 
     override fun tick(nowMs: Long) {
-        if (planLabels.isEmpty() && guideLabels.isEmpty()) return
+        if (planLabels.isEmpty() && liveLabels.isEmpty() && guideLabels.isEmpty()) return
         val head = session.hmd
         if (!head.valid) return
         val moved = builtX.isNaN() || hypot(head.x - builtX, head.z - builtZ) > LabelConfig.REFRESH_MOVE_M
@@ -111,7 +119,13 @@ class LabelAssembler(
         val stageViewer = if (head.valid) Vec2(head.x, head.z) else Vec2.ZERO
         val transform = session.state.value.align.transform
         val planViewer = transform?.let { AlignMath.toPlan(it, stageViewer) } ?: stageViewer
-        val plan = planLabels.filter { it.at(planViewer).let { p -> Vec2(p.x, p.z).distanceTo(planViewer) } <= LabelConfig.LABEL_MAX_DIST_M }
+        // Nearest first: when the atlas is full, the labels farthest from the user are the ones left out (SP-05).
+        val plan =
+            (planLabels + liveLabels)
+                .map { it to it.at(planViewer).let { p -> Vec2(p.x, p.z).distanceTo(planViewer) } }
+                .filter { (_, distance) -> distance <= LabelConfig.LABEL_MAX_DIST_M }
+                .sortedBy { (_, distance) -> distance }
+                .map { (label, _) -> label }
         val guide = guideLabels
         val previousCells = cells
         val built =

@@ -1,0 +1,14 @@
+# Timing, recorded only (the gate is on the headset). Run on 2026-11-01 with the Mac unlocked. The window was covered when the section began, so each block waited for it and states its own frame rate. A sample counts only when every frame rate reading within 2 s of it is 45/60 or more; the rest are left out and counted.
+seed_plan "50 64 50 20" (frame rate 57 to 60, median 60, 7 readings), the first build of every layer: [176, 9] ms
+edge_len x24, 24 builds of 4 layers (frame rate 48 to 60, median 60, 73 readings): overlays_built n=24 median=35 p95=46 max=50, 0 left out
+edge_len x24, 50 items: rules_evaluated n=24 median=1 p95=2 max=9, 0 left out
+corner_select x24, 24 builds of 1 layers (frame rate 57 to 61, median 60, 72 readings): overlays_built n=24 median=17 p95=24 max=85, 0 left out
+edge_len x24, 200 items (frame rate 60 to 71, median 65, 72 readings): rules_evaluated n=24 median=3 p95=3 max=3, 0 left out
+A walk on a small plan, 0 items and up to 3 corners, 10_walk_recenter.txt's run (57 readings over 58 s): frame rate 60 to 61, FrmLate total 15
+
+# The same blocks in the run of 2026-10-31, with the Mac locked: the frame loop ran at about 1 Hz, so these mostly measure it.
+seed_plan "50 64 50 20", the first build of every layer: [2911, 57] ms
+edge_len x24, 4 layers each (2/60): overlays_built n=24 median=609 p95=978 max=1001
+edge_len x24, 50 items: rules_evaluated n=24 median=5 p95=8 max=9
+corner_select x24, flags only (3/60): overlays_built n=24 median=623 p95=987 max=999
+edge_len x24, 200 items (2/60): rules_evaluated n=24 median=10 p95=11 max=12

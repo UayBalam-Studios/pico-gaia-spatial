@@ -1,6 +1,11 @@
 package com.uaybalam.gaia.core.mesh
 
+import com.uaybalam.gaia.core.config.MeasureConfig
+import com.uaybalam.gaia.core.config.OverlayConfig
 import com.uaybalam.gaia.core.geom.Obb
+import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.mesh.BoxMeshBuilder.box
+import com.uaybalam.gaia.core.plan.Measurement
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -127,15 +132,142 @@ object OverlayMeshBuilder {
         val period = dash + gap
         val maxDashes = ceil(length / period).toInt().coerceAtLeast(1)
         val writer = MeshWriter(maxDashes * QUAD_VERTICES, maxDashes * QUAD_TRIANGLES)
-        if (length > 0.0) {
-            val ux = (bx - ax) / length
-            val uz = (bz - az) / length
-            var start = 0.0
-            while (start < length - END_EPSILON) {
-                val end = minOf(start + dash, length)
-                writer.quadAlong(ax + ux * start, az + uz * start, ax + ux * end, az + uz * end, width, y)
-                start += period
+        writer.dashesAlong(ax, az, bx, bz, width, dash, gap, y)
+        return writer.build()
+    }
+
+    private fun MeshWriter.dashesAlong(ax: Double, az: Double, bx: Double, bz: Double, width: Double, dash: Double, gap: Double, y: Double) {
+        val length = hypot(bx - ax, bz - az)
+        if (length == 0.0) return
+        val ux = (bx - ax) / length
+        val uz = (bz - az) / length
+        var start = 0.0
+        while (start < length - END_EPSILON) {
+            val end = minOf(start + dash, length)
+            quadAlong(ax + ux * start, az + uz * start, ax + ux * end, az + uz * end, width, y)
+            start += dash + gap
+        }
+    }
+
+    private fun MeshWriter.discAt(at: Vec2, radius: Double, segments: Int, y: Double) {
+        val center = vertex(at.x, y, at.z, 0.0, 1.0, 0.0, HALF, HALF)
+        val first = center + 1
+        for (i in 0 until segments) {
+            val angle = 2 * PI * i / segments
+            vertex(at.x + radius * cos(angle), y, at.z + radius * sin(angle), 0.0, 1.0, 0.0, HALF, HALF)
+        }
+        for (i in 0 until segments) triangle(center, first + (i + 1) % segments, first + i)
+    }
+
+    /** A low-poly sphere; each quad runs counterclockwise seen from outside. */
+    private fun MeshWriter.sphereAt(x: Double, y: Double, z: Double, radius: Double) {
+        var first = 0
+        for (ring in 0..PIN_SPHERE_RINGS) {
+            val theta = PI * ring / PIN_SPHERE_RINGS
+            for (segment in 0..PIN_SPHERE_SEGMENTS) {
+                val phi = 2 * PI * segment / PIN_SPHERE_SEGMENTS
+                val nx = sin(theta) * cos(phi)
+                val ny = cos(theta)
+                val nz = sin(theta) * sin(phi)
+                val index = vertex(x + radius * nx, y + radius * ny, z + radius * nz, nx, ny, nz, HALF, HALF)
+                if (ring == 0 && segment == 0) first = index
             }
+        }
+        val rowSize = PIN_SPHERE_SEGMENTS + 1
+        for (ring in 0 until PIN_SPHERE_RINGS) {
+            for (segment in 0 until PIN_SPHERE_SEGMENTS) {
+                val a = first + ring * rowSize + segment
+                val b = a + rowSize
+                val c = b + 1
+                val d = a + 1
+                triangle(a, d, c)
+                triangle(a, c, b)
+            }
+        }
+    }
+
+    /** A line through [points], [width] wide and closed back to the first when [closed], with its corners covered. */
+    fun polyline(points: List<Vec2>, closed: Boolean, width: Double, y: Double): MeshData {
+        val count = if (closed) points.size else (points.size - 1).coerceAtLeast(0)
+        val writer = MeshWriter(count * QUAD_VERTICES, count * QUAD_TRIANGLES)
+        for (i in 0 until count) {
+            val a = points[i]
+            val b = points[(i + 1) % points.size]
+            val length = a.distanceTo(b)
+            if (length == 0.0) continue
+            val along = (b - a) * (width / 2 / length)
+            writer.quadAlong(a.x - along.x, a.z - along.z, b.x + along.x, b.z + along.z, width, y)
+        }
+        return writer.build()
+    }
+
+    /** Footprint outlines in one mesh (SP-04's warning outlines). */
+    fun outlines(footprints: List<Obb>, width: Double, y: Double): MeshData {
+        val writer = MeshWriter(footprints.size * OUTLINE_SIDES * QUAD_VERTICES, footprints.size * OUTLINE_SIDES * QUAD_TRIANGLES)
+        for (footprint in footprints) {
+            val corners = footprint.corners()
+            for (i in corners.indices) {
+                val a = corners[i]
+                val b = corners[(i + 1) % corners.size]
+                val along = (b - a) * (width / 2 / (b - a).length())
+                writer.quadAlong(a.x - along.x, a.z - along.z, b.x + along.x, b.z + along.z, width, y)
+            }
+        }
+        return writer.build()
+    }
+
+    /** Dashed lines in one mesh (SP-05's clearance lines). A line of no length draws nothing. */
+    fun dashes(lines: List<Pair<Vec2, Vec2>>, width: Double, dash: Double, gap: Double, y: Double): MeshData {
+        val period = dash + gap
+        val quads = lines.sumOf { (a, b) -> ceil(a.distanceTo(b) / period).toInt() + 1 }
+        val writer = MeshWriter(quads * QUAD_VERTICES, quads * QUAD_TRIANGLES)
+        for ((a, b) in lines) writer.dashesAlong(a.x, a.z, b.x, b.z, width, dash, gap, y)
+        return writer.build()
+    }
+
+    /** Measuring tapes (SP-05): the strip, ticks across it every `TICK_M`, a disc at each end, and one for a tape still waiting for its B. */
+    fun tapes(tapes: List<Measurement>, pending: Vec2?): MeshData {
+        val discs = tapes.size * 2 + if (pending != null) 1 else 0
+        val ticks = tapes.sumOf { floor(it.length / MeasureConfig.TICK_M).toInt() }
+        val writer =
+            MeshWriter(
+                (tapes.size + ticks) * QUAD_VERTICES + discs * (TAPE_DISC_SEGMENTS + 1),
+                (tapes.size + ticks) * QUAD_TRIANGLES + discs * TAPE_DISC_SEGMENTS,
+            )
+        val y = OverlayConfig.TAPE_LIFT_M
+        for (tape in tapes) {
+            val length = tape.length
+            if (length > 0.0) {
+                writer.quadAlong(tape.a.x, tape.a.z, tape.b.x, tape.b.z, OverlayConfig.TAPE_WIDTH_M, y)
+                val along = (tape.b - tape.a) * (1 / length)
+                var mark = MeasureConfig.TICK_M
+                while (mark < length) {
+                    val at = tape.a + along * mark
+                    val half = along * (OverlayConfig.TAPE_TICK_D_M / 2)
+                    writer.quadAlong(at.x - half.x, at.z - half.z, at.x + half.x, at.z + half.z, OverlayConfig.TAPE_TICK_W_M, y)
+                    mark += MeasureConfig.TICK_M
+                }
+            }
+            writer.discAt(tape.a, OverlayConfig.TAPE_END_DISC_M, TAPE_DISC_SEGMENTS, y)
+            writer.discAt(tape.b, OverlayConfig.TAPE_END_DISC_M, TAPE_DISC_SEGMENTS, y)
+        }
+        pending?.let { writer.discAt(it, OverlayConfig.TAPE_END_DISC_M, TAPE_DISC_SEGMENTS, y) }
+        return writer.build()
+    }
+
+    /** Pins at [points] (SP-05): a pole with a sphere on top, in one mesh per kind. */
+    fun pins(points: List<Vec2>): MeshData {
+        val sphereVertices = (PIN_SPHERE_SEGMENTS + 1) * (PIN_SPHERE_RINGS + 1)
+        val sphereTriangles = 2 * PIN_SPHERE_SEGMENTS * PIN_SPHERE_RINGS
+        val writer =
+            MeshWriter(
+                points.size * (BoxMeshBuilder.VERTICES + sphereVertices),
+                points.size * (BoxMeshBuilder.TRIANGLES + sphereTriangles),
+            )
+        for (p in points) {
+            val h = OverlayConfig.PIN_POLE_H_M
+            writer.box(OrientedBox(OverlayConfig.PIN_POLE_W_M, h, OverlayConfig.PIN_POLE_W_M, p.x, h / 2, p.z))
+            writer.sphereAt(p.x, h, p.z, OverlayConfig.PIN_SPHERE_M)
         }
         return writer.build()
     }
@@ -155,6 +287,9 @@ object OverlayMeshBuilder {
         triangle(a, c, d)
     }
 
+    private const val TAPE_DISC_SEGMENTS = 12
+    private const val PIN_SPHERE_SEGMENTS = 8
+    private const val PIN_SPHERE_RINGS = 6
     private const val QUAD_VERTICES = 4
     private const val OUTLINE_SIDES = 4
     private const val QUAD_TRIANGLES = 2

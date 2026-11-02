@@ -1,6 +1,10 @@
 package com.uaybalam.gaia.debug
 
+import android.content.Context
 import android.os.Process
+import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.PlotConfig
+import com.uaybalam.gaia.core.editor.DeselectReason
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.NudgeDir
 import com.uaybalam.gaia.core.editor.Snap
@@ -9,23 +13,43 @@ import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.money.Region
+import com.uaybalam.gaia.core.plan.Measurement
+import com.uaybalam.gaia.core.plan.Pin
+import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.PlaceSource
+import com.uaybalam.gaia.core.plan.PlacedItem
 import com.uaybalam.gaia.core.plan.PlanAction
+import com.uaybalam.gaia.core.plan.PlanCodec
+import com.uaybalam.gaia.core.plan.PlanRead
+import com.uaybalam.gaia.core.plan.Plot
+import com.uaybalam.gaia.core.plan.PlotShape
+import com.uaybalam.gaia.core.plan.PlotSource
+import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.AppContainer
 import com.uaybalam.gaia.ui.windows.planner.InspectorPane
+import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * The Phase 2 and 3 rows of §5.7's debug commands, plus `link_dialog` for the failure dialog's buttons, `dock_tool` for the rail,
- * `fade_walking` for its Settings switch, `break_now` to see the reminder and `pane` to show a pane. Each goes through what its button or pinch would
- * call, and gestures through `GardenGestures`, so a check exercises the real paths on either host. Uids can be written as the
- * nth item in placement order; link numbers are 1-based. Main thread.
+ * The Phase 2, 3 and 4 rows of §5.7's debug commands, plus `link_dialog` for the failure dialog's buttons, `dock_tool` for the rail,
+ * `fade_walking` for its Settings switch, `break_now` to see the reminder, `pane` to show a pane, `fixture_plan` a phase early, and
+ * `edge_select`, `corner_feet`, `measure_feet` and `pin_select` for buttons §5.7 has no row for. Each goes through what its button or
+ * pinch would call, and gestures through `GardenGestures`, so a check exercises the real paths on either host. Uids can be written as
+ * the nth item in placement order; corner, edge, link and pin numbers are 1-based. Main thread.
  */
-class DebugPlanCommands(private val app: AppContainer, private val settings: DebugSettings) {
+class DebugPlanCommands(private val context: () -> Context, private val app: AppContainer, private val settings: DebugSettings) {
     private val garden get() = app.gardenSession
     private val plans get() = app.planSession
     private val gestures get() = app.gardenGestures
@@ -62,8 +86,8 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
             "region" -> Region.entries.firstOrNull { it.name == arg }?.let(app.settings::setRegion)
             "units" -> app.settings.setUnits(if (arg == "imperial") UnitSystem.IMPERIAL else UnitSystem.METRIC)
             "fade" -> garden.setFadeManual(arg == "on")
-            "dock_tool" -> DockTool.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let(garden::setDockTool)
-            "realign" -> if (arg == "markers") garden.realignMarkers()
+            "dock_tool" -> DockTool.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let(garden::chooseTool)
+            "realign" -> if (arg == "corners") garden.realignCorners() else garden.realignMarkers()
             "change_markers" -> garden.changeMarkers()
             "align_identity" -> garden.debugAlignIdentity()
             "align_cancel" -> garden.alignCancel()
@@ -85,6 +109,37 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
             "break_now" -> garden.debugBreakNow()
             "kill_now" -> Process.killProcess(Process.myPid())
             "pane" -> InspectorPane.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let { app.inspectorPane.value = it }
+            "warnings_chip" -> showWarnings()
+            "walk_start" -> garden.beginWalk()
+            "walk_finish" -> garden.finishWalk()
+            "walk_undo" -> garden.undoCorner()
+            "walk_cancel" -> garden.discardWalk()
+            "walk_cancel_tap" -> garden.cancel()
+            "corner_feet" -> garden.cornerAtFeet()
+            "corners" -> indices(arg, 2)?.let { (i, j) -> garden.pickCorners(i, j) }
+            "side_offer" -> if (arg == "update") garden.sideUpdate() else garden.sideKeep()
+            "plot_rect" -> numbers(arg, 2)?.let { (w, d) -> app.sessionCoordinator.applyPlot(PlanAction.SetRect(w, d)) }
+            "plot_clear" -> app.sessionCoordinator.applyPlot(PlanAction.ClearBoundary)
+            "edge_select" -> indices(arg, 1)?.let { (edge) -> garden.selectEdge(edge) }
+            "edge_len" -> edgeLength(arg)
+            "corner_select" -> indices(arg, 1)?.let { (corner) -> gestures.onSyntheticTarget(TapTarget.Corner(corner)) }
+            "corner_move" -> cornerMove(arg)
+            "corner_insert" -> indices(arg, 1)?.let { (edge) -> gestures.onSyntheticTarget(TapTarget.Post(edge)) }
+            "corner_delete" -> cornerDelete(arg)
+            "fence_edge" -> indices(arg, 1)?.let { (edge) -> garden.fenceEdge(edge) }
+            "square_edge" -> garden.squareToEdge()
+            "fit_boundary" -> garden.fitBoundary()
+            "measure" -> garden.chooseTool(if (arg == "on") DockTool.MEASURE else DockTool.ADD)
+            "measure_point" -> numbers(arg, 2)?.let { (x, z) -> tapPlan(x, z) }
+            "measure_feet" -> garden.measureFromFeet()
+            "measure_clear" -> garden.clearMeasures()
+            "pin_kind" -> pinKind(arg)
+            "pin_add" -> numbers(arg, 2)?.let { (x, z) -> tapPlan(x, z) }
+            "pin_select" -> pinUid(arg)?.let { gestures.onSyntheticTarget(TapTarget.Pin(it)) }
+            "pin_rename" -> pinRename(arg)
+            "pin_delete" -> pinUid(arg)?.let(garden::deletePin)
+            "seed_plan" -> seedPlan(arg)
+            "fixture_plan" -> if (arg == "mockup") fixturePlan()
             else -> GaiaLog.evt("debug_unknown", "cmd" to cmd)
         }
     }
@@ -110,7 +165,8 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
         val x = parts[1].toDoubleOrNull() ?: return
         val z = parts[2].toDoubleOrNull() ?: return
         val yaw = parts[3].toDoubleOrNull() ?: return
-        val p = Snap.point(Vec2(x, z), plans.state.value.snap)
+        val state = plans.state.value
+        val p = Snap.point(Vec2(x, z), state.snap, SiteFrame.psi0(state.plan.plot))
         app.sessionCoordinator.apply(PlanAction.PlaceItem(parts[0], p.x, p.z, yaw, PlaceSource.DEBUG))
     }
 
@@ -165,6 +221,114 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
         garden.nudge(dir)
     }
 
+    private fun edgeLength(arg: String?) {
+        val (edge, length) = numbers(arg, 2) ?: return
+        garden.typeEdgeLength(edge.toInt() - 1, length)
+    }
+
+    /** Select, Move corner, then a ground tap at that plan point. */
+    private fun cornerMove(arg: String?) {
+        val (corner, x, z) = numbers(arg, MOVE_PARTS) ?: return
+        gestures.onSyntheticTarget(TapTarget.Corner(corner.toInt() - 1))
+        garden.beginMoveCorner()
+        tapPlan(x, z)
+    }
+
+    private fun cornerDelete(arg: String?) {
+        val (corner) = indices(arg, 1) ?: return
+        gestures.onSyntheticTarget(TapTarget.Corner(corner))
+        garden.deleteCorner()
+    }
+
+    private fun pinKind(arg: String?) {
+        val kind =
+            when (arg) {
+                "water" -> PinKind.WATER
+                "power" -> PinKind.POWER
+                "tree" -> PinKind.TREE
+                "utility" -> PinKind.UTILITY
+                "gate" -> PinKind.GATE
+                "other" -> PinKind.OTHER
+                else -> return
+            }
+        garden.chooseTool(DockTool.PINS)
+        garden.choosePin(kind)
+    }
+
+    private fun pinRename(arg: String?) {
+        val parts = arg?.trim()?.split(' ', limit = 2) ?: return
+        if (parts.size != 2) return
+        pinUid(parts[0])?.let { garden.renamePin(it, parts[1]) }
+    }
+
+    /** A pin's uid, or the nth pin. */
+    private fun pinUid(arg: String?): String? {
+        val text = arg?.trim() ?: return null
+        val pins = plans.state.value.plan.pins
+        val n = text.toIntOrNull()
+        return if (n != null) pins.getOrNull(n - 1)?.uid else pins.firstOrNull { it.uid == text }?.uid
+    }
+
+    /**
+     * §5.7's `seed_plan "items corners pins measurements"`: with 3 or more corners, a regular polygon of radius 30 m around the plan
+     * origin replaces the boundary. Then items rotating through the catalog on a 2 m grid inside it, pins on a 25 m circle and tapes from
+     * the origin to a 20 m circle. One undo step.
+     */
+    /** What the footer's warnings chip does (UI-14). */
+    private fun showWarnings() {
+        app.inspectorPane.value = InspectorPane.SUMMARY
+        app.sessionCoordinator.edit(EditorIntent.Deselect(DeselectReason.CANCEL), canEdit = true, user = null)
+        app.warningsAsked.value = true
+    }
+
+    private fun seedPlan(arg: String?) {
+        val (items, corners, pins, tapes) = numbers(arg, SEED_PARTS)?.map { it.toInt() } ?: return
+        val state = plans.state.value
+        val plan = state.plan
+        val types = (app.catalogRepository.state.value as? CatalogState.Ready)?.catalog?.items ?: return
+        val plot =
+            if (corners >= PlotConfig.MIN_VERTICES) {
+                Plot(vertices = onCircle(corners, SEED_RADIUS_M), shape = PlotShape.POLYGON, source = PlotSource.EDITED)
+            } else {
+                plan.plot
+            }
+        val side = ceil(sqrt(items.toDouble())).toInt().coerceAtLeast(1)
+        val seeded =
+            List(items) { i ->
+                val x = (i % side - side / 2) * SEED_GRID_M
+                val z = (i / side - side / 2) * SEED_GRID_M
+                PlacedItem(app.idGen.itemUid(), types[i % types.size].id, x, z, 0.0)
+            }
+        val kinds = PinKind.entries
+        val seededPins =
+            onCircle(pins, SEED_PIN_RADIUS_M).mapIndexed { i, p ->
+                val kind = kinds[i % kinds.size]
+                Pin(app.idGen.pinUid(), kind, kind.defaultLabel, p.x, p.z)
+            }
+        val content =
+            plan.content.copy(
+                plot = plot,
+                items = plan.items + seeded,
+                pins = plan.pins + seededPins,
+                measurements = plan.measurements + onCircle(tapes, SEED_TAPE_RADIUS_M).map { Measurement(Vec2.ZERO, it) },
+            )
+        app.sessionCoordinator.apply(PlanAction.RestoreContent(content))
+    }
+
+    private fun onCircle(count: Int, radius: Double): List<Vec2> =
+        List(count.coerceAtLeast(0)) { i ->
+            val angle = 2 * PI * i / count
+            Vec2(radius * cos(angle), radius * sin(angle))
+        }
+
+    /** §6.8's mockup plan as a new plan, so screens can be compared with the mockups (D-50). */
+    private fun fixturePlan() {
+        app.appScope.launch {
+            val text = withContext(Dispatchers.IO) { context().assets.open(FIXTURE).use { it.readBytes().decodeToString() } }
+            (PlanCodec.decode(text) as? PlanRead.Ok)?.let { app.planLibrary.addPlan(it.plan) }
+        }
+    }
+
     /** A uid, or the nth item in placement order. */
     private fun uid(arg: String?): String? {
         val text = arg?.trim() ?: return null
@@ -180,9 +344,18 @@ class DebugPlanCommands(private val app: AppContainer, private val settings: Deb
         return values.takeIf { it.size == count }
     }
 
+    /** 1-based numbers from a command, as 0-based indices (CLAUDE.md). */
+    private fun indices(arg: String?, count: Int): List<Int>? = numbers(arg, count)?.map { it.toInt() - 1 }
+
     private companion object {
         val WHITESPACE = Regex("\\s+")
         const val PLACE_PARTS = 4
         const val MOVE_PARTS = 3
+        const val SEED_PARTS = 4
+        const val SEED_RADIUS_M = 30.0
+        const val SEED_GRID_M = 2.0
+        const val SEED_PIN_RADIUS_M = 25.0
+        const val SEED_TAPE_RADIUS_M = 20.0
+        const val FIXTURE = "fixtures/mockup_homestead.json"
     }
 }

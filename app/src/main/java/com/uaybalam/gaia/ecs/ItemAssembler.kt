@@ -22,6 +22,7 @@ import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.mesh.BoxMeshBuilder
 import com.uaybalam.gaia.core.mesh.OverlayMeshBuilder
 import com.uaybalam.gaia.core.plan.PlacedItem
+import com.uaybalam.gaia.core.rules.RulesResult
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.log.GaiaLog
 import kotlin.math.max
@@ -61,6 +62,7 @@ class ItemAssembler(
     private var dragUid: String? = null
     private var dragAt: Vec2? = null
     private var faded = emptySet<String>()
+    private var rules = RulesResult.EMPTY
     private var collidersOn = true
 
     /** Runs once each time every item has its entity. */
@@ -72,12 +74,13 @@ class ItemAssembler(
     fun uidOf(entity: Entity): String? = uids[entity]
 
     /** Makes the entities match the plan. While a drag runs, that item shows at [dragAt] without touching the plan. */
-    fun sync(items: List<PlacedItem>, catalog: Catalog?, dragUid: String?, dragAt: Vec2?, faded: Set<String>) {
+    fun sync(items: List<PlacedItem>, catalog: Catalog?, dragUid: String?, dragAt: Vec2?, faded: Set<String>, rules: RulesResult) {
         this.items = items
         this.catalog = catalog
         this.dragUid = dragUid
         this.dragAt = dragAt
         this.faded = faded
+        this.rules = rules
         rebuild()
     }
 
@@ -116,9 +119,10 @@ class ItemAssembler(
 
     private fun place(entity: ItemEntity, item: PlacedItem) {
         val at = if (item.uid == dragUid) dragAt ?: item.position else item.position
-        entity.root.setPosition(at.x, item.dy, at.z)
+        val base = rules.baseM(item)
+        entity.root.setPosition(at.x, base, at.z)
         entity.root.setYaw(item.yawDeg)
-        entity.outline?.setPosition(0.0, -item.dy, 0.0)
+        entity.outline?.setPosition(0.0, -base, 0.0)
     }
 
     private fun create(item: PlacedItem, type: CatalogItem): ItemEntity? {

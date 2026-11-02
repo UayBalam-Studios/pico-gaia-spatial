@@ -1,12 +1,16 @@
 package com.uaybalam.gaia.core.editor
 
 import com.uaybalam.gaia.core.catalog.Catalog
+import com.uaybalam.gaia.core.config.BoundaryWalkConfig
+import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.GardenConfig
+import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.log.Evt
 import com.uaybalam.gaia.core.plan.MoveHow
+import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.PlaceSource
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
@@ -20,8 +24,12 @@ class EditContext(
     val canEdit: Boolean,
     /** Where the user stands, in plan meters; null without a fresh head pose (FR-30). */
     val user: UserPose?,
-    /** The site frame's turn, 0 until Phase 4's boundaries. */
+    /** The site frame's turn (FR-42), 0 without a boundary. */
     val psi0Deg: Double = 0.0,
+    /** False while the alignment is stale: a walk keeps its corners and takes no more (FR-17). */
+    val fresh: Boolean = true,
+    /** For Cancel's two taps while walking (FR-04). */
+    val nowMs: Long = 0L,
 )
 
 /** Why the deselection happened (`item_deselected reason`). */
@@ -32,7 +40,7 @@ enum class DeselectReason(val evt: String) {
     MODE("mode"),
 }
 
-/** User intents the editor understands (FR-04, FR-09–FR-11, SP-06). Positions are plan meters. */
+/** User intents the editor understands (FR-04, FR-09–FR-11, FR-16–FR-23, SP-06). Positions are plan meters. */
 sealed interface EditorIntent {
     data class Arm(val typeId: String) : EditorIntent
 
@@ -45,7 +53,19 @@ sealed interface EditorIntent {
     /** A pinch on an item. [hit] is the point under the pinch, when the SDK reported one. */
     data class ItemTap(val uid: String, val hit: Vec2?) : EditorIntent
 
+    data class CornerTap(val index: Int) : EditorIntent
+
+    data class PostTap(val edge: Int) : EditorIntent
+
+    data class PinTap(val uid: String) : EditorIntent
+
+    data class MarkerTap(val at: Vec2) : EditorIntent
+
     data class Select(val uid: String) : EditorIntent
+
+    data class SelectPin(val uid: String) : EditorIntent
+
+    data class SelectEdge(val edge: Int) : EditorIntent
 
     data class Deselect(val reason: DeselectReason) : EditorIntent
 
@@ -63,6 +83,8 @@ sealed interface EditorIntent {
 
     data class Raise(val up: Boolean) : EditorIntent
 
+    data object SquareEdge : EditorIntent
+
     data object Duplicate : EditorIntent
 
     data object Delete : EditorIntent
@@ -72,10 +94,50 @@ sealed interface EditorIntent {
     data class DragBy(val dx: Double, val dz: Double) : EditorIntent
 
     data object DragEnd : EditorIntent
+
+    data object BeginWalk : EditorIntent
+
+    data object CornerAtFeet : EditorIntent
+
+    data object UndoCorner : EditorIntent
+
+    data object FinishWalk : EditorIntent
+
+    /** The walked boundary was accepted. */
+    data object WalkFinished : EditorIntent
+
+    /** Ends a walk without Cancel's second tap: leaving the garden, or DBG `walk_cancel`. */
+    data object DiscardWalk : EditorIntent
+
+    data object BeginMoveCorner : EditorIntent
+
+    data object DeleteCorner : EditorIntent
+
+    /** Corners were added or removed, so numbered selections no longer mean what they did. */
+    data object CornersRenumbered : EditorIntent
+
+    data class SetEdgeLength(val edge: Int, val length: Double) : EditorIntent
+
+    data class FenceEdge(val edge: Int) : EditorIntent
+
+    data object BeginMeasure : EditorIntent
+
+    data object MeasureFromFeet : EditorIntent
+
+    data object ClearMeasures : EditorIntent
+
+    data class ChoosePin(val kind: PinKind) : EditorIntent
+
+    data class RenamePin(val uid: String, val label: String) : EditorIntent
+
+    data class DeletePin(val uid: String) : EditorIntent
+
+    /** Leaving the Measure, Pins or Boundary tool ends what it started, except a walk. */
+    data object EndTool : EditorIntent
 }
 
 /** A notice the editor asks for (UI-22). */
-enum class EditorNotice { TOO_FAR }
+enum class EditorNotice { TOO_FAR, WALK_CLOSER, TOO_MANY_CORNERS }
 
 /** The editor's answer: its new state, at most one plan action to apply, and what to log and show. */
 class EditorResult(
@@ -94,10 +156,16 @@ object EditorReducer {
         return when (intent) {
             is EditorIntent.Arm -> arm(state, intent)
             is EditorIntent.SetKeepPlacing -> EditorResult(state.copy(keepPlacing = intent.on))
-            EditorIntent.Cancel -> cancel(state)
+            EditorIntent.Cancel -> cancel(state, ctx)
             is EditorIntent.GroundTap -> groundTap(state, intent.p, ctx)
             is EditorIntent.ItemTap -> itemTap(state, intent, ctx)
+            is EditorIntent.CornerTap -> cornerTap(state, intent.index, ctx)
+            is EditorIntent.PostTap -> postTap(state, intent.edge)
+            is EditorIntent.PinTap -> pinTap(state, intent.uid, ctx)
+            is EditorIntent.MarkerTap -> markerTap(state, intent.at, ctx)
             is EditorIntent.Select -> select(state, intent.uid, ctx)
+            is EditorIntent.SelectPin -> selectPin(state, intent.uid, ctx)
+            is EditorIntent.SelectEdge -> selectEdge(state, intent.edge, ctx)
             is EditorIntent.Deselect -> deselect(state, intent.reason)
             EditorIntent.PlaceHere -> placeHere(state, ctx)
             is EditorIntent.Placed -> placed(state, intent.uid, ctx)
@@ -109,29 +177,57 @@ object EditorReducer {
                 onSelected(state) {
                     PlanAction.RaiseItem(it, if (intent.up) GardenConfig.DY_STEP_M else -GardenConfig.DY_STEP_M)
                 }
+            EditorIntent.SquareEdge -> squareEdge(state, ctx)
             EditorIntent.Duplicate -> onSelected(state) { PlanAction.DuplicateItem(it, ctx.snap) }
             EditorIntent.Delete -> onSelected(state) { PlanAction.DeleteItem(it) }
             is EditorIntent.DragStart -> dragStart(state, intent.uid, ctx)
             is EditorIntent.DragBy -> dragBy(state, intent)
             EditorIntent.DragEnd -> dragEnd(state, ctx)
+            EditorIntent.BeginWalk -> beginWalk(state)
+            EditorIntent.CornerAtFeet -> cornerAtFeet(state, ctx)
+            EditorIntent.UndoCorner -> undoCorner(state)
+            EditorIntent.FinishWalk -> finishWalk(state)
+            EditorIntent.WalkFinished -> if (state.mode is EditorMode.Walking) toIdle(state, emptyList()) else EditorResult(state)
+            EditorIntent.DiscardWalk -> discardWalk(state)
+            EditorIntent.BeginMoveCorner -> beginMoveCorner(state)
+            EditorIntent.DeleteCorner -> state.selectedCorner?.let { EditorResult(state, PlanAction.DeleteVertex(it)) } ?: EditorResult(state)
+            EditorIntent.CornersRenumbered -> cornersRenumbered(state)
+            is EditorIntent.SetEdgeLength -> EditorResult(state, PlanAction.SetEdgeLength(intent.edge, intent.length))
+            is EditorIntent.FenceEdge -> EditorResult(state, PlanAction.PlaceFenceEdge(intent.edge))
+            EditorIntent.BeginMeasure -> beginMeasure(state)
+            EditorIntent.MeasureFromFeet -> measureFromFeet(state, ctx)
+            EditorIntent.ClearMeasures -> EditorResult(state, PlanAction.ClearMeasurements)
+            is EditorIntent.ChoosePin -> choosePin(state, intent.kind)
+            is EditorIntent.RenamePin -> EditorResult(state, PlanAction.RenamePin(intent.uid, intent.label))
+            is EditorIntent.DeletePin -> deletePin(state, intent.uid)
+            EditorIntent.EndTool -> endTool(state)
         }
     }
 
-    /** Everything that edits waits for the alignment; a selection from the window's list and Cancel don't. */
+    /** Everything that edits waits for the alignment; a selection from a list, Cancel and a walk's own ending don't. */
     private fun needsAlignment(intent: EditorIntent): Boolean =
         when (intent) {
             EditorIntent.Cancel,
             is EditorIntent.SetKeepPlacing,
             is EditorIntent.Select,
+            is EditorIntent.SelectPin,
+            is EditorIntent.SelectEdge,
             is EditorIntent.Deselect,
             is EditorIntent.Placed,
             is EditorIntent.DragBy,
             EditorIntent.DragEnd,
+            EditorIntent.UndoCorner,
+            EditorIntent.WalkFinished,
+            EditorIntent.DiscardWalk,
+            EditorIntent.CornersRenumbered,
+            EditorIntent.EndTool,
             -> false
             else -> true
         }
 
+    /** A walk isn't ended by arming (FR-04), and the rail doesn't offer it while walking. */
     private fun arm(state: EditorState, intent: EditorIntent.Arm): EditorResult {
+        if (state.mode is EditorMode.Walking) return ignored(state, REASON_WALKING)
         if (state.mode == EditorMode.Armed(intent.typeId)) {
             return toIdle(state, listOf(Evt("item_disarmed", "reason" to "toggle")))
         }
@@ -141,15 +237,31 @@ object EditorReducer {
         val next = EditorMode.Armed(intent.typeId)
         events += Evt("item_armed", "type" to intent.typeId, "keep" to state.keepPlacing)
         events += modeChanged(state.mode, next)
-        return EditorResult(state.copy(mode = next, selectedUid = null), events = events)
+        return EditorResult(state.withoutSelection().copy(mode = next), events = events)
     }
 
-    private fun cancel(state: EditorState): EditorResult =
-        when (state.mode) {
+    private fun cancel(state: EditorState, ctx: EditContext): EditorResult =
+        when (val mode = state.mode) {
             EditorMode.Idle -> deselect(state, DeselectReason.CANCEL)
             is EditorMode.Armed -> toIdle(state, listOf(Evt("item_disarmed", "reason" to "cancel")))
-            is EditorMode.Moving, is EditorMode.Dragging -> toIdle(state, emptyList())
+            is EditorMode.Walking -> cancelWalk(state, mode, ctx)
+            is EditorMode.Moving,
+            is EditorMode.Dragging,
+            is EditorMode.Measuring,
+            is EditorMode.Pinning,
+            is EditorMode.MovingCorner,
+            -> toIdle(state, emptyList())
         }
+
+    /** With two or more corners it takes a second tap within `CONFIRM_ARM_MS`, because the corners are real walking (FR-17). */
+    private fun cancelWalk(state: EditorState, mode: EditorMode.Walking, ctx: EditContext): EditorResult {
+        val armedAt = mode.cancelArmedAtMs
+        val confirmed = armedAt != null && ctx.nowMs - armedAt <= EditorConfig.CONFIRM_ARM_MS
+        if (mode.points.size >= MIN_POINTS_TO_CONFIRM && !confirmed) {
+            return EditorResult(state.copy(mode = mode.copy(cancelArmedAtMs = ctx.nowMs)))
+        }
+        return discardWalk(state)
+    }
 
     private fun groundTap(state: EditorState, p: Vec2, ctx: EditContext): EditorResult =
         when (val mode = state.mode) {
@@ -157,16 +269,52 @@ object EditorReducer {
             is EditorMode.Armed -> placeAt(state, mode.typeId, p, ctx)
             is EditorMode.Moving -> moveTo(state, mode.uid, p, ctx)
             is EditorMode.Dragging -> EditorResult(state)
+            is EditorMode.Walking -> walkCorner(state, mode, p, HOW_PINCH, ctx)
+            is EditorMode.Measuring -> measurePoint(state, mode, p, ctx)
+            is EditorMode.Pinning -> addPin(state, mode.kind, p)
+            is EditorMode.MovingCorner -> moveCorner(state, mode.index, p, ctx)
         }
 
     private fun itemTap(state: EditorState, intent: EditorIntent.ItemTap, ctx: EditContext): EditorResult {
         val hit = intent.hit ?: ctx.plan.item(intent.uid)?.position
-        return when (val mode = state.mode) {
+        return when (state.mode) {
             EditorMode.Idle -> select(state, intent.uid, ctx)
-            is EditorMode.Armed -> if (hit == null) EditorResult(state) else placeAt(state, mode.typeId, hit, ctx)
-            is EditorMode.Moving -> if (hit == null) EditorResult(state) else moveTo(state, mode.uid, hit, ctx)
             is EditorMode.Dragging -> EditorResult(state)
+            // SP-06: in every other mode, a pinch on an item means the ground under it (plants into beds).
+            else -> if (hit == null) EditorResult(state) else groundTap(state, hit, ctx)
         }
+    }
+
+    /** SP-06: a flag selects its corner, gives a tape its end, or takes over a corner move. */
+    private fun cornerTap(state: EditorState, index: Int, ctx: EditContext): EditorResult {
+        val corner = ctx.plan.plot.vertices.getOrNull(index) ?: return EditorResult(state)
+        return when (val mode = state.mode) {
+            EditorMode.Idle -> EditorResult(state.withoutSelection().copy(selectedCorner = index), events = listOf(cornerSelected(index)))
+            is EditorMode.Measuring -> measurePoint(state, mode, corner, ctx)
+            is EditorMode.MovingCorner ->
+                EditorResult(
+                    state.withoutSelection().copy(mode = EditorMode.MovingCorner(index), selectedCorner = index),
+                    events = listOf(cornerSelected(index)),
+                )
+            else -> EditorResult(state)
+        }
+    }
+
+    private fun postTap(state: EditorState, edge: Int): EditorResult =
+        if (state.mode == EditorMode.Idle) EditorResult(state, PlanAction.InsertVertex(edge)) else EditorResult(state)
+
+    private fun pinTap(state: EditorState, uid: String, ctx: EditContext): EditorResult {
+        val pin = ctx.plan.pins.firstOrNull { it.uid == uid } ?: return EditorResult(state)
+        return when (val mode = state.mode) {
+            EditorMode.Idle -> selectPin(state, uid, ctx)
+            is EditorMode.Measuring -> measurePoint(state, mode, pin.position, ctx)
+            else -> EditorResult(state)
+        }
+    }
+
+    private fun markerTap(state: EditorState, at: Vec2, ctx: EditContext): EditorResult {
+        val mode = state.mode as? EditorMode.Measuring ?: return EditorResult(state)
+        return measurePoint(state, mode, at, ctx)
     }
 
     private fun placeAt(state: EditorState, typeId: String, at: Vec2, ctx: EditContext): EditorResult {
@@ -201,7 +349,7 @@ object EditorReducer {
                 modeChanged(state.mode, EditorMode.Idle),
                 Evt("item_selected", "uid" to uid, "type" to type),
             )
-        return EditorResult(state.copy(mode = EditorMode.Idle, selectedUid = uid), events = events)
+        return EditorResult(state.withoutSelection().copy(mode = EditorMode.Idle, selectedUid = uid), events = events)
     }
 
     private fun moveTo(state: EditorState, uid: String, at: Vec2, ctx: EditContext): EditorResult {
@@ -220,13 +368,29 @@ object EditorReducer {
         val events = ArrayList<Evt>()
         if (state.mode != EditorMode.Idle) events += modeChanged(state.mode, EditorMode.Idle)
         events += Evt("item_selected", "uid" to uid, "type" to item.typeId)
-        return EditorResult(state.copy(mode = EditorMode.Idle, selectedUid = uid), events = events)
+        return EditorResult(state.withoutSelection().copy(mode = EditorMode.Idle, selectedUid = uid), events = events)
+    }
+
+    /** The Pins tool stays open after adding or picking a pin. */
+    private fun selectPin(state: EditorState, uid: String, ctx: EditContext): EditorResult {
+        if (ctx.plan.pins.none { it.uid == uid }) return EditorResult(state)
+        val selected = Evt("pin_selected", "uid" to uid)
+        if (state.mode is EditorMode.Pinning || state.mode == EditorMode.Idle) {
+            return EditorResult(state.withoutSelection().copy(selectedPinUid = uid), events = listOf(selected))
+        }
+        val next = state.withoutSelection().copy(mode = EditorMode.Idle, selectedPinUid = uid)
+        return EditorResult(next, events = listOf(modeChanged(state.mode, EditorMode.Idle), selected))
+    }
+
+    private fun selectEdge(state: EditorState, edge: Int, ctx: EditContext): EditorResult {
+        if (edge !in ctx.plan.plot.vertices.indices) return EditorResult(state)
+        return EditorResult(state.withoutSelection().copy(selectedEdge = edge))
     }
 
     private fun deselect(state: EditorState, reason: DeselectReason): EditorResult {
-        if (state.selectedUid == null) return EditorResult(state)
-        val events = listOf(Evt("item_deselected", "reason" to reason.evt))
-        return EditorResult(state.copy(selectedUid = null), events = events)
+        if (!state.hasSelection) return EditorResult(state)
+        val events = if (state.selectedUid != null) listOf(Evt("item_deselected", "reason" to reason.evt)) else emptyList()
+        return EditorResult(state.withoutSelection(), events = events)
     }
 
     private fun beginMove(state: EditorState): EditorResult {
@@ -248,13 +412,20 @@ object EditorReducer {
         val uid = state.selectedUid ?: return EditorResult(state)
         val item = ctx.plan.item(uid) ?: return EditorResult(state)
         val heading = ctx.user?.headingDeg ?: NO_POSE_HEADING
-        val p = Nudge.target(item.position, dir, heading, ctx.snap)
+        val p = Nudge.target(item.position, dir, heading, ctx.snap, ctx.psi0Deg)
         return EditorResult(state, PlanAction.MoveItem(uid, p.x, p.z, MoveHow.NUDGE))
     }
 
     private fun onSelected(state: EditorState, action: (String) -> PlanAction): EditorResult {
         val uid = state.selectedUid ?: return EditorResult(state)
         return EditorResult(state, action(uid))
+    }
+
+    /** FR-11: without a boundary there's nothing to square to. */
+    private fun squareEdge(state: EditorState, ctx: EditContext): EditorResult {
+        val item = state.selectedUid?.let(ctx.plan::item) ?: return EditorResult(state)
+        val yaw = SquareToEdge.yaw(item.position, item.yawDeg, ctx.plan.plot.vertices) ?: return EditorResult(state)
+        return EditorResult(state, PlanAction.SetItemYaw(item.uid, yaw))
     }
 
     /** SP-06: an item drag works in IDLE and MOVING, and nothing else starts one. */
@@ -265,7 +436,7 @@ object EditorReducer {
         val events = ArrayList<Evt>()
         events += modeChanged(state.mode, next)
         if (state.selectedUid != uid) events += Evt("item_selected", "uid" to uid, "type" to item.typeId)
-        return EditorResult(state.copy(mode = next, selectedUid = uid), events = events)
+        return EditorResult(state.withoutSelection().copy(mode = next, selectedUid = uid), events = events)
     }
 
     private fun dragBy(state: EditorState, intent: EditorIntent.DragBy): EditorResult {
@@ -278,9 +449,158 @@ object EditorReducer {
         val mode = state.mode as? EditorMode.Dragging ?: return EditorResult(state)
         val idle = toIdle(state, emptyList())
         if (Vec2(mode.dx, mode.dz).length() < GardenConfig.DRAG_MIN_M) return idle
-        val p = mode.candidate(ctx.snap)
+        val p = mode.candidate(ctx.snap, ctx.psi0Deg)
         return EditorResult(idle.state, PlanAction.MoveItem(mode.uid, p.x, p.z, MoveHow.DRAG), idle.events)
     }
+
+    private fun beginWalk(state: EditorState): EditorResult {
+        if (state.mode is EditorMode.Walking) return EditorResult(state)
+        val next = EditorMode.Walking()
+        val events = ArrayList<Evt>()
+        state.selectedUid?.let { events += Evt("item_deselected", "reason" to DeselectReason.MODE.evt) }
+        if (state.mode is EditorMode.Armed) events += Evt("item_disarmed", "reason" to "mode")
+        events += Evt("boundary_walk_started")
+        events += modeChanged(state.mode, next)
+        return EditorResult(state.withoutSelection().copy(mode = next), events = events)
+    }
+
+    private fun cornerAtFeet(state: EditorState, ctx: EditContext): EditorResult {
+        val mode = state.mode as? EditorMode.Walking ?: return EditorResult(state)
+        val user = ctx.user ?: return EditorResult(state)
+        return walkCorner(state, mode, user.position, HOW_FEET, ctx)
+    }
+
+    private fun walkCorner(state: EditorState, mode: EditorMode.Walking, at: Vec2, how: String, ctx: EditContext): EditorResult {
+        if (!ctx.fresh) return cornerIgnored(state, REASON_STALE)
+        if (how == HOW_PINCH) {
+            val distance = ctx.user?.position?.distanceTo(at)
+            if (distance != null && distance > BoundaryWalkConfig.PINCH_MAX_M) {
+                return EditorResult(state, events = listOf(cornerIgnoredEvt(REASON_TOO_FAR)), notice = EditorNotice.WALK_CLOSER)
+            }
+        }
+        return when (val step = BoundaryWalk.add(mode.points, at)) {
+            is WalkStep.Added -> {
+                val points = mode.points + step.corner
+                val event =
+                    Evt(
+                        "boundary_corner_added",
+                        "n" to points.size,
+                        "x" to step.corner.x,
+                        "z" to step.corner.z,
+                        "how" to how,
+                        "edge" to if (points.size >= 2) points.size - 2 else null,
+                    )
+                EditorResult(state.copy(mode = EditorMode.Walking(points)), events = listOf(event))
+            }
+            is WalkStep.Ignored ->
+                EditorResult(
+                    state,
+                    events = listOf(cornerIgnoredEvt(step.reason)),
+                    notice = if (step.reason == BoundaryWalk.TOO_MANY) EditorNotice.TOO_MANY_CORNERS else null,
+                )
+            WalkStep.Closes -> finishWalk(state)
+        }
+    }
+
+    private fun cornerIgnored(state: EditorState, reason: String) = EditorResult(state, events = listOf(cornerIgnoredEvt(reason)))
+
+    private fun cornerIgnoredEvt(reason: String) = Evt("boundary_corner_ignored", "reason" to reason)
+
+    private fun undoCorner(state: EditorState): EditorResult {
+        val mode = state.mode as? EditorMode.Walking ?: return EditorResult(state)
+        if (mode.points.isEmpty()) return EditorResult(state)
+        val event = Evt("boundary_corner_undone", "n" to mode.points.size)
+        return EditorResult(state.copy(mode = EditorMode.Walking(mode.points.dropLast(1))), events = listOf(event))
+    }
+
+    /** The reducer checks it (FR-15); the walk ends only when that's accepted, so a refused one keeps its corners. */
+    private fun finishWalk(state: EditorState): EditorResult {
+        val mode = state.mode as? EditorMode.Walking ?: return EditorResult(state)
+        return EditorResult(state, PlanAction.SetBoundary(mode.points))
+    }
+
+    private fun discardWalk(state: EditorState): EditorResult {
+        if (state.mode !is EditorMode.Walking) return EditorResult(state)
+        return toIdle(state, listOf(Evt("boundary_walk_cancelled")))
+    }
+
+    private fun beginMoveCorner(state: EditorState): EditorResult {
+        val corner = state.selectedCorner ?: return EditorResult(state)
+        val next = EditorMode.MovingCorner(corner)
+        return EditorResult(state.copy(mode = next), events = listOf(modeChanged(state.mode, next)))
+    }
+
+    /** Site-defining pinches stay within reach (D-11). One undo step, in the garden's 0.01 m (FR-16). */
+    private fun moveCorner(state: EditorState, index: Int, at: Vec2, ctx: EditContext): EditorResult {
+        val distance = ctx.user?.position?.distanceTo(at)
+        if (distance != null && distance > BoundaryWalkConfig.PINCH_MAX_M) {
+            return EditorResult(state, notice = EditorNotice.WALK_CLOSER)
+        }
+        val idle = toIdle(state, emptyList())
+        return EditorResult(idle.state, PlanAction.MoveVertex(index, at.x, at.z, PlotConfig.GARDEN_SNAP_M), idle.events)
+    }
+
+    private fun cornersRenumbered(state: EditorState): EditorResult {
+        val next = state.copy(selectedCorner = null, selectedEdge = null)
+        if (state.mode !is EditorMode.MovingCorner) return EditorResult(next)
+        return EditorResult(next.copy(mode = EditorMode.Idle), events = listOf(modeChanged(state.mode, EditorMode.Idle)))
+    }
+
+    private fun beginMeasure(state: EditorState): EditorResult {
+        if (state.mode is EditorMode.Measuring || state.mode is EditorMode.Walking) return EditorResult(state)
+        val next = EditorMode.Measuring()
+        val events = ArrayList<Evt>()
+        state.selectedUid?.let { events += Evt("item_deselected", "reason" to DeselectReason.MODE.evt) }
+        if (state.mode is EditorMode.Armed) events += Evt("item_disarmed", "reason" to "mode")
+        events += modeChanged(state.mode, next)
+        return EditorResult(state.withoutSelection().copy(mode = next), events = events)
+    }
+
+    private fun measureFromFeet(state: EditorState, ctx: EditContext): EditorResult {
+        val mode = state.mode as? EditorMode.Measuring ?: return EditorResult(state)
+        val user = ctx.user ?: return EditorResult(state)
+        return measurePoint(state, mode, user.position, ctx)
+    }
+
+    /** The first point sets A, and the second adds the tape (one undo step, FR-21). The same spot twice isn't a tape. */
+    private fun measurePoint(state: EditorState, mode: EditorMode.Measuring, at: Vec2, ctx: EditContext): EditorResult {
+        val p = Measure.point(at, ctx.plan)
+        val a = mode.pendingA ?: return EditorResult(state.copy(mode = mode.copy(pendingA = p)))
+        if (a == p) return ignored(state, REASON_SAME_POINT)
+        return EditorResult(state.copy(mode = mode.copy(pendingA = null)), PlanAction.AddMeasurement(a, p))
+    }
+
+    /** A kind is what arms the Pins tool (FR-23), and it stays armed for the next pin. */
+    private fun choosePin(state: EditorState, kind: PinKind): EditorResult {
+        if (state.mode is EditorMode.Walking) return ignored(state, REASON_WALKING)
+        val next = EditorMode.Pinning(kind)
+        if (state.mode == next) return EditorResult(state)
+        val events = ArrayList<Evt>()
+        state.selectedUid?.let { events += Evt("item_deselected", "reason" to DeselectReason.MODE.evt) }
+        if (state.mode is EditorMode.Armed) events += Evt("item_disarmed", "reason" to "mode")
+        events += modeChanged(state.mode, next)
+        return EditorResult(state.withoutSelection().copy(mode = next), events = events)
+    }
+
+    private fun addPin(state: EditorState, kind: PinKind, at: Vec2): EditorResult =
+        EditorResult(state, PlanAction.AddPin(kind, kind.defaultLabel, at.x, at.z))
+
+    private fun deletePin(state: EditorState, uid: String): EditorResult {
+        val next = if (state.selectedPinUid == uid) state.copy(selectedPinUid = null) else state
+        return EditorResult(next, PlanAction.DeletePin(uid))
+    }
+
+    private fun endTool(state: EditorState): EditorResult =
+        when (state.mode) {
+            is EditorMode.Measuring, is EditorMode.Pinning, is EditorMode.MovingCorner -> toIdle(state, emptyList())
+            is EditorMode.Armed -> toIdle(state, listOf(Evt("item_disarmed", "reason" to "mode")))
+            else -> EditorResult(state)
+        }
+
+    private fun ignored(state: EditorState, reason: String) =
+        EditorResult(state, events = listOf(Evt("intent_ignored", "reason" to reason)))
+
+    private fun cornerSelected(index: Int) = Evt("corner_selected", "i" to index)
 
     private fun toIdle(state: EditorState, events: List<Evt>): EditorResult =
         EditorResult(state.copy(mode = EditorMode.Idle), events = events + modeChanged(state.mode, EditorMode.Idle))
@@ -289,4 +609,11 @@ object EditorReducer {
 
     /** Without a head pose, "forward" is the Stage's forward at open (FR-30). */
     private const val NO_POSE_HEADING = 270.0
+    private const val MIN_POINTS_TO_CONFIRM = 2
+    private const val HOW_PINCH = "pinch"
+    private const val HOW_FEET = "feet"
+    private const val REASON_STALE = "stale"
+    private const val REASON_TOO_FAR = "too_far"
+    private const val REASON_WALKING = "walking"
+    private const val REASON_SAME_POINT = "same_point"
 }

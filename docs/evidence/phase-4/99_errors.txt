@@ -1,0 +1,84 @@
+# Final build, after the last section of the scripted runs, at 11-01 18:47:02.000 device time. The buffers rotate: the system buffer starts at 10-31 20:41:03.537, the main buffer at 11-01 18:43:41.264 and the events buffer at 10-31 14:42:01.927. The crash buffer is empty.
+
+# pico-cli log --pid 23584 -l E -n 0 (Gaia's last process, error level and above, as far back as the main buffer reaches)
+--------- beginning of system
+11-01 18:40:12.861 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:40:12.868 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:40:12.878 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:40:45.218 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:40:45.219 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:40:45.230 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:42:56.338 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:43:04.673 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:43:04.674 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:43:04.685 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+--------- beginning of main
+11-01 18:44:43.192 23584 23584 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+11-01 18:44:43.192 23584 23584 E SYS_DEFAULT_LOG: class android.app.ISysMonitorFwFactory$12|IRecoverActions|setCurActivity|SYS_DEFAULT_FUN_CONTENT
+11-01 18:44:43.317 23584 23634 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 103724082968660326, linkConfigFlags: 1
+11-01 18:44:43.668 23584 23584 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+11-01 18:44:43.742 23584 23584 E WindowManager: android.view.WindowLeaked: Activity com.pico.spatial.ui.platform.stub.SpatialStubActivity has leaked window com.android.internal.policy.DecorView{b5faa53 V.E...... R....... 0,0-1000,200}[SpatialStubActivity] that was originally added here
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1319)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1306)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:526)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:164)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.tickOnVsync(ViewAttachmentScheduler.java:82)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.lambda$scheduleVSync$0(ViewAttachmentScheduler.java:52)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.$r8$lambda$cV6BG7WNRnYUrT-QHKF5VryIY0A(Unknown Source:0)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler$$ExternalSyntheticLambda0.doFrame(D8$$SyntheticClass:0)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1922)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1933)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:1471)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:1355)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1900)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Looper.loop(Looper.java:384)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-01 18:44:43.742 23584 23584 E WindowManager: android.view.WindowLeaked: Activity com.pico.spatial.ui.platform.stub.SpatialStubActivity has leaked window com.android.internal.policy.DecorView{1aef7ec V.E...... R.....ID 0,0-1600,1000 aid=1073741827}[SpatialStubActivity] that was originally added here
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1319)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:1306)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:526)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:164)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.tickOnVsync(ViewAttachmentScheduler.java:82)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.lambda$scheduleVSync$0(ViewAttachmentScheduler.java:52)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler.$r8$lambda$cV6BG7WNRnYUrT-QHKF5VryIY0A(Unknown Source:0)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ViewAttachmentScheduler$$ExternalSyntheticLambda0.doFrame(D8$$SyntheticClass:0)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1922)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1933)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:1471)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:1355)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1900)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Handler.handleCallback(Handler.java:995)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:103)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.os.Looper.loop(Looper.java:384)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-01 18:44:43.742 23584 23584 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-01 18:44:43.761 23584 23584 E SpatialPack: [main] There is no change of SpatialContainerInfo!
+11-01 18:44:43.839 23584 23634 E m.uaybalam.gaia: SurfaceComposerClient linkEntity entityId: 103724082968660328, linkConfigFlags: 1
+
+# Lines with Gaia frames (at com.uaybalam.gaia) in the section above
+(none)
+
+# pico-cli log -b crash -n 0, lines naming com.uaybalam.gaia
+(none)
+
+# pico-cli log -n 0, FATAL EXCEPTION or ANR lines naming Gaia (system from 10-31 20:41:03.537, main from 11-01 18:43:41.264)
+(none)
+
+# pico-cli log -n 0, StrictMode lines (main from 11-01 18:43:41.264). This log drops debug-level lines, which is how StrictMode reports disk access, so 99_capture.txt is the real check
+(none)
+
+# pico-cli log -b events -n 0, am_crash and am_anr lines naming Gaia (from 10-31 14:42:01.927)
+(none)
+
+# dumpsys dropbox, crash and ANR entries naming the date and tag only. Dropbox outlives a reboot
+2026-10-31 11:14:30 data_app_crash (compressed text, 297685 bytes)
+2026-10-31 11:32:46 data_app_anr (compressed text, 380991 bytes)

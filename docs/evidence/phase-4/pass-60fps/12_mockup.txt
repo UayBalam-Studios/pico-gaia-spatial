@@ -1,0 +1,74 @@
+# Added: the mockup plan: its rules and clearances, and it survives a kill and relaunch
+18:39:35.870 EVT debug_cmd cmd=fixture_plan arg=mockup
+18:39:35.905 EVT window_restored ok=true when=before_close
+18:39:35.922 EVT lifecycle container=planner state=foreground
+18:39:36.530 EVT lifecycle container=garden state=background
+18:39:36.549 EVT garden_disposed
+18:39:36.589 EVT mode_changed from=MEASURING to=IDLE
+18:39:36.590 EVT stage_closed reason=plan
+18:39:36.592 EVT cost_total region=MX amount=29825 count=33
+18:39:36.983 EVT plan_created id=p_06a9c05036ea
+18:39:36.988 EVT rules_evaluated items=33 warnings=0 outside=0 ms=6
+18:39:41.091 EVT debug_cmd cmd=hmd_pose arg="12.16 11.26 270"
+18:39:43.799 EVT debug_cmd cmd=garden_open arg=-
+18:39:43.800 EVT garden_host host=stage
+18:39:43.800 EVT garden_open_requested source=debug
+18:39:43.904 EVT stage_opened style=mixed ms=104
+18:39:43.904 EVT hmd_pose_source source=fake ok=true
+18:39:43.904 EVT ground_set y=0.00 source=system
+18:39:43.906 EVT window_minimized ok=true
+18:39:43.906 EVT align_started from=markers
+18:39:43.906 EVT align_step step=GROUND_CHECK purpose=-
+18:39:43.907 EVT lifecycle container=garden state=foreground
+18:39:43.928 EVT dock_moved reason=start
+18:39:44.188 EVT garden_ready ms=388 tris=464 items=33
+18:39:44.316 EVT overlays_built ms=364 layers=7
+18:39:44.319 EVT lifecycle container=planner state=background
+18:39:47.212 EVT debug_cmd cmd=align_identity arg=-
+18:39:47.212 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+18:39:47.212 EVT align_step step=ALIGNED purpose=-
+18:39:47.241 EVT plan_visible ms=24
+18:39:47.420 EVT items_faded count=5 reason=walking
+18:39:48.037 EVT plan_saved id=p_06a9c05036ea ms=24 bytes=3631
+18:39:49.076 EVT items_faded count=7 reason=walking
+18:39:49.677 EVT items_faded count=6 reason=walking
+18:39:50.294 EVT items_faded count=5 reason=walking
+18:39:50.926 EVT items_faded count=4 reason=walking
+18:39:51.115 EVT debug_cmd cmd=select arg=1
+18:39:51.116 EVT item_selected uid=i_m01 type=bed
+18:39:51.130 EVT clearance_shown uid=i_m01 n=3 min=0.70
+18:39:51.271 EVT items_faded count=5 reason=walking
+18:39:51.317 EVT overlays_built ms=31 layers=1
+18:39:51.700 EVT items_faded count=7 reason=walking
+18:39:51.901 EVT items_faded count=6 reason=walking
+18:39:52.739 EVT items_faded count=5 reason=walking
+18:39:52.943 EVT items_faded count=7 reason=walking
+18:39:53.149 EVT items_faded count=8 reason=walking
+18:39:53.561 EVT items_faded count=7 reason=walking
+18:39:53.761 EVT items_faded count=6 reason=walking
+18:39:53.965 EVT items_faded count=7 reason=walking
+18:39:54.396 EVT items_faded count=9 reason=walking
+18:39:54.535 EVT debug_cmd cmd=dump_state arg=-
+18:39:54.537 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_m01 armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:15.16:0.00 faded=9 plan=p_06a9c05036ea plans=8 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 head_x=7.80 head_y=1.60 head_z=8.31 heading=270.00 head_valid=true
+18:39:54.809 EVT items_faded count=11 reason=walking
+18:39:55.012 EVT items_faded count=10 reason=walking
+18:39:55.422 EVT items_faded count=11 reason=walking
+18:39:56.291 EVT items_faded count=12 reason=walking
+18:39:56.986 EVT debug_cmd cmd=garden_close arg=-
+18:39:57.011 EVT window_restored ok=true when=before_close
+18:39:57.042 EVT lifecycle container=planner state=foreground
+18:39:57.565 EVT items_faded count=10 reason=walking
+18:39:57.656 EVT lifecycle container=garden state=background
+18:39:57.685 EVT garden_disposed
+18:39:57.772 EVT stage_closed reason=debug
+18:40:02.801 EVT debug_cmd cmd=kill_now arg=-
+18:40:05.704 EVT app_started
+18:40:05.729 EVT catalog_loaded count=20 ms=12
+18:40:05.865 EVT cost_total region=MX amount=29825 count=33
+18:40:05.865 EVT plan_loaded id=p_06a9c05036ea items=33 ms=48
+18:40:05.868 EVT rules_evaluated items=33 warnings=0 outside=0 ms=3
+18:40:06.030 EVT lifecycle container=planner state=foreground
+18:40:06.137 EVT launch_window_shown elapsed_ms=513
+18:40:07.932 EVT debug_cmd cmd=hmd arg=fake
+18:40:08.287 EVT debug_cmd cmd=dump_state arg=-
+18:40:08.287 EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=MX units=METRIC psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_06a9c05036ea plans=8 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false

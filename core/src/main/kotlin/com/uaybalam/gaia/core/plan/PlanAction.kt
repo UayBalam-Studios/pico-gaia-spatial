@@ -13,8 +13,8 @@ enum class PlaceSource(val evt: String) { PINCH("pinch"), HERE("here"), MAP("map
 enum class MoveHow(val evt: String) { TAP("tap"), DRAG("drag"), NUDGE("nudge"), HERE("here"), MAP("map") }
 
 /**
- * A change to a plan (FR-03). This phase has the item and site actions; the boundary, pin and measurement ones arrive with
- * their phases. [undoName] is the snake_case name undo and redo report (FR-12), or null when undo doesn't record it.
+ * A change to a plan (FR-03). [undoName] is the snake_case name undo, redo and `plot_edit_rejected` report (FR-12, FR-16), or null
+ * when undo doesn't record it. Importing, north and location arrive with their phases.
  */
 sealed interface PlanAction {
     val undoName: String? get() = null
@@ -56,6 +56,62 @@ sealed interface PlanAction {
 
     data object ClearItems : PlanAction {
         override val undoName get() = "clear_items"
+    }
+
+    data class PlaceFenceEdge(val edge: Int) : PlanAction {
+        override val undoName get() = "place_fence_edge"
+    }
+
+    data class SetRect(val w: Double, val d: Double, val source: PlotSource = PlotSource.TYPED) : PlanAction {
+        override val undoName get() = "set_rect"
+    }
+
+    data class SetBoundary(val vertices: List<Vec2>) : PlanAction {
+        override val undoName get() = "set_boundary"
+    }
+
+    data class MoveVertex(val i: Int, val x: Double, val z: Double, val snapM: Double) : PlanAction {
+        override val undoName get() = "move_vertex"
+    }
+
+    data class InsertVertex(val edge: Int) : PlanAction {
+        override val undoName get() = "insert_vertex"
+    }
+
+    data class DeleteVertex(val i: Int) : PlanAction {
+        override val undoName get() = "delete_vertex"
+    }
+
+    data class SetEdgeLength(val edge: Int, val length: Double) : PlanAction {
+        override val undoName get() = "set_edge_length"
+    }
+
+    data class TransformBoundary(val psiDeg: Double, val tx: Double, val tz: Double) : PlanAction {
+        override val undoName get() = "transform_boundary"
+    }
+
+    data object ClearBoundary : PlanAction {
+        override val undoName get() = "clear_boundary"
+    }
+
+    data class AddMeasurement(val a: Vec2, val b: Vec2) : PlanAction {
+        override val undoName get() = "add_measurement"
+    }
+
+    data object ClearMeasurements : PlanAction {
+        override val undoName get() = "clear_measurements"
+    }
+
+    data class AddPin(val kind: PinKind, val label: String, val x: Double, val z: Double) : PlanAction {
+        override val undoName get() = "add_pin"
+    }
+
+    data class RenamePin(val uid: String, val label: String) : PlanAction {
+        override val undoName get() = "rename_pin"
+    }
+
+    data class DeletePin(val uid: String) : PlanAction {
+        override val undoName get() = "delete_pin"
     }
 
     data class RestoreContent(val content: PlanContent) : PlanAction {
