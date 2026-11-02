@@ -71,6 +71,9 @@
     <string name="tool_select">Select</string>
     <string name="tool_site">Site</string>
     <string name="tool_probes">Probes</string>
+    <string name="tool_measure">Measure</string>
+    <string name="tool_boundary">Boundary</string>
+    <string name="tool_pins">Pins</string>
 
     <string name="group_plants">PLANTS</string>
     <string name="group_structures">STRUCTURES &amp; INFRASTRUCTURE</string>
@@ -128,7 +131,16 @@
     <string name="residual_near">Your markers are %1$s closer together than last time. Check you pinched the right spots.</string>
     <string name="use_anyway">Use anyway</string>
     <string name="site_markers_fact">%1$s · %2$s — %3$s · %4$s, %5$s apart</string>
+    <string name="residual_corners_far">These corners are %1$s farther apart than the plan says. Check you pinched the right spots.</string>
+    <string name="residual_corners_near">These corners are %1$s closer together than the plan says. Check you pinched the right spots.</string>
     <string name="residual_fact">±%1$s</string>
+    <string name="place_your_plot">Place your plot</string>
+    <string name="pinch_corner">Pinch the real spot of corner %1$s.</string>
+    <string name="corner_label">Corner %1$s</string>
+    <string name="side_offer">You measured %1$s; the plan says %2$s. Update the plan?</string>
+    <string name="update_side">Update side</string>
+    <string name="keep">Keep</string>
+    <string name="realign_corners">Re-align by two corners</string>
     <string name="anchors_not_saved">Anchors not saved</string>
     <string name="ground_check_title">Does the grid sit on the ground?</string>
     <string name="raise">Raise</string>
@@ -170,6 +182,90 @@
         <item quantity="one">Updated %1$s · %2$d item</item>
         <item quantity="other">Updated %1$s · %2$d items</item>
     </plurals>
+    <string name="status_in_container">In %1$s</string>
+    <string name="status_too_close">Too close to %1$s</string>
+    <string name="status_overlap">Overlaps %1$s</string>
+    <string name="status_outside">Outside the boundary</string>
+    <string name="clear_to_boundary">%1$s to the boundary (%2$s)</string>
+    <string name="clear_to_item">%1$s to %2$s</string>
+    <string name="clear_overlaps">Overlaps</string>
+    <string name="clear_overlaps_boundary">Overlaps the boundary (%1$s)</string>
+    <string name="warning_too_close">%1$s is too close to %2$s</string>
+    <string name="warning_overlap">%1$s overlaps %2$s</string>
+    <string name="warning_outside">%1$s is outside the boundary</string>
+    <plurals name="warnings_count">
+        <item quantity="one">%1$d warning</item>
+        <item quantity="other">%1$d warnings</item>
+    </plurals>
+    <string name="square_to_edge">Square to edge</string>
+
+    <string name="walk_line">Walk your property line</string>
+    <string name="walk_hint">Stand at a corner and pinch the ground at it, or use Corner at my feet.</string>
+    <string name="walk_paused">Check alignment — re-align from the Site tool, then keep walking.</string>
+    <string name="walk_header">WALK YOUR PROPERTY LINE</string>
+    <string name="corner_at_feet">Corner at my feet</string>
+    <string name="undo_corner">Undo corner</string>
+    <string name="finish">Finish</string>
+    <string name="walk_status">Corner %1$d · last side %2$s</string>
+    <string name="tap_again_discard">Tap again to discard %1$d corners</string>
+    <string name="walk_again">Walk it again</string>
+    <string name="tap_again_walk">Tap again to walk it again</string>
+    <string name="edge_pair">%1$s → %2$s</string>
+    <string name="edge_with_length">%1$s · %2$s</string>
+    <plurals name="fence_edge">
+        <item quantity="one">Fence this edge (%1$d panel · Est. %2$s)</item>
+        <item quantity="other">Fence this edge (%1$d panels · Est. %2$s)</item>
+    </plurals>
+    <string name="move_corner">Move corner</string>
+    <string name="delete_corner">Delete corner</string>
+    <string name="fit_boundary">Fit boundary to two corners</string>
+    <string name="boundary_header">BOUNDARY · %1$s</string>
+    <string name="area_perimeter">%1$s · %2$s around</string>
+    <string name="edge_type_hint">Pinch a side to type its measured length.</string>
+    <string name="range_hint">%1$s to %2$s</string>
+    <string name="err_cross">That would make the boundary cross itself.</string>
+    <string name="err_small">The plot can\'t be smaller than 1 m².</string>
+    <string name="err_large">The plot can\'t be more than 1 km across.</string>
+    <string name="err_few">A boundary needs at least 3 corners.</string>
+    <string name="err_many">A boundary can have up to 64 corners.</string>
+
+    <string name="measure_hint">Pinch two points on the ground.</string>
+    <string name="measure_empty">Pinch two points on the ground to measure between them.</string>
+    <string name="measure_max">Up to 20 measurements. Clear some first.</string>
+    <string name="from_my_feet">From my feet</string>
+    <string name="measure_row">%1$d · %2$s</string>
+    <string name="clear_all">Clear all</string>
+
+    <string name="pin_water">Water spigot</string>
+    <string name="pin_power">Power outlet</string>
+    <string name="pin_tree">Tree</string>
+    <string name="pin_utility">Utility line</string>
+    <string name="pin_gate">Gate</string>
+    <string name="pin_other">Pin</string>
+    <string name="pin_hint">Pinch the ground where it goes.</string>
+    <string name="pin_empty">Pick a kind of pin, then pinch the ground where it goes.</string>
+    <string name="pin_max">Up to 50 pins.</string>
+    <string name="rename">Rename</string>
+
+    <string name="plot_title">Plot</string>
+    <string name="plot_chip_cd">Plot size and shape</string>
+    <string name="plot_chip">%1$s × %2$s · %3$s · %4$s</string>
+    <string name="shape_none">None</string>
+    <string name="shape_rect">Rectangle</string>
+    <string name="shape_custom">Custom</string>
+    <string name="tap_again_none">Tap again</string>
+    <string name="width">Width</string>
+    <string name="depth">Depth</string>
+    <string name="source_typed">Typed</string>
+    <string name="source_edited">Edited</string>
+    <string name="source_imported">Imported</string>
+    <string name="source_walked">Walked</string>
+    <string name="fact_area">Area %1$s</string>
+    <string name="fact_perimeter">Perimeter %1$s</string>
+    <string name="fact_bbox">Bounding box %1$s × %2$s</string>
+    <string name="fact_source">Source: %1$s</string>
+    <string name="boundary_fact">%1$s · %2$s</string>
+
     <string name="save_failed">Couldn\'t save. Your changes are kept until you close Gaia.</string>
 
     <string name="settings_title">Settings</string>

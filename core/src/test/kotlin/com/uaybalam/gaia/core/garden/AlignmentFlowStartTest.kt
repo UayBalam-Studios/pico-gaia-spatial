@@ -167,7 +167,7 @@ class AlignmentFlowStartTest {
         send(AlignEvent.GroundOk)
         pinch(0.0, -1.0, 0.0, 0.0)
         pinch(6.3, -1.0, 6.0, -1.0)
-        assertEquals(AlignStep.ResidualCheck, state.step)
+        assertEquals(AlignStep.ResidualCheck(PinchPurpose.MARKERS), state.step)
         assertEquals(0.30, state.residualM, EPS)
         assertEquals("align_residual_high", last.events[0].name)
         assertFalse(AlignmentFlow.canEdit(state, plan))

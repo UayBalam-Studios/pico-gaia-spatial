@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.ui.stage.garden.dock
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +25,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
@@ -59,12 +64,13 @@ class ItemActions(
     val onRaise: (Boolean) -> Unit,
     val onDelete: () -> Unit,
     val onNudge: (NudgeDir) -> Unit,
+    val onSquare: () -> Unit,
     val onBuy: () -> Unit,
 )
 
 /**
- * The dock's Item panel with an item selected (UI-17): its facts, the action grid, the nudge pad and the two-tap buy row.
- * The status and clearance lines arrive in Phase 4. Move shows on while MOVING, and pressing it again cancels.
+ * The dock's Item panel with an item selected (UI-17): its facts, its status and clearance lines, the action grid, the nudge
+ * pad with Square to edge, and the two-tap buy row. Move shows on while MOVING, and pressing it again cancels.
  */
 @Composable
 fun ItemPanel(
@@ -73,6 +79,10 @@ fun ItemPanel(
     units: UnitSystem,
     moving: Boolean,
     canBringHere: Boolean,
+    status: String?,
+    statusColor: Color,
+    clearances: List<String>,
+    canSquare: Boolean,
     actions: ItemActions,
     modifier: Modifier = Modifier,
 ) {
@@ -81,10 +91,14 @@ fun ItemPanel(
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
     ) {
         ItemHeader(type, region, units)
+        Lines(status, statusColor, clearances)
         Row(Modifier.height(UiConfig.DOCK_ACTIONS)) {
             ActionGrid(moving, canBringHere, actions)
             Spacer(Modifier.width(UiConfig.DOCK_NUDGE_GAP))
-            NudgePad(actions.onNudge)
+            Column(verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_ACTION_GAP)) {
+                NudgePad(actions.onNudge)
+                if (canSquare) SquareButton(actions.onSquare)
+            }
         }
         if (LinkConfig.LINKS_ENABLED) BuyRow(region, actions.onBuy)
     }
@@ -118,6 +132,58 @@ private fun ItemHeader(type: CatalogItem, region: Region, units: UnitSystem) {
                     maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/** The status line, when there is one, and up to three clearance lines, nearest first (UI-17). */
+@Composable
+private fun Lines(status: String?, statusColor: Color, clearances: List<String>) {
+    if (status == null && clearances.isEmpty()) return
+    Column {
+        status?.let { Text(text = it, color = statusColor, style = GaiaType.body, fontWeight = FontWeight.Bold, maxLines = 1) }
+        clearances.forEach { line ->
+            Row(
+                modifier = Modifier.height(UiConfig.DOCK_CLEARANCE_LINE),
+                horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DashGlyph()
+                Text(text = line, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.body, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The short dashed line that leads a clearance line (UI-17). */
+@Composable
+private fun DashGlyph() {
+    val color = PicoTheme.colorScheme.labelSecondary
+    Canvas(Modifier.size(UiConfig.DOCK_DASH_GLYPH_W, UiConfig.DOCK_DASH_GLYPH_H)) {
+        val on = UiConfig.DOCK_DASH_ON.toPx()
+        drawRect(color, size = Size(on, size.height))
+        drawRect(color, topLeft = Offset(size.width - on, 0f), size = Size(on, size.height))
+    }
+}
+
+@Composable
+private fun SquareButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        size = ButtonDefaults.buttonSize(width = UiConfig.DOCK_SQUARE_W, height = UiConfig.DOCK_SQUARE_H),
+        shape = CircleShape,
+        colors = GaiaButtons.row(),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.BUTTON_ICON_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_square_edge),
+                contentDescription = null,
+                modifier = Modifier.size(UiConfig.DOCK_SQUARE_ICON),
+            )
+            Text(text = stringResource(R.string.square_to_edge), maxLines = 1)
         }
     }
 }

@@ -25,7 +25,7 @@ data class SnapSettings(val on: Boolean = GridConfig.SNAP_ON, val stepM: Double 
     }
 }
 
-/** Grid snapping from the plan origin (FR-24), along the site frame's axes: [psi0Deg] is 0 until Phase 4's boundaries. */
+/** Grid snapping from the plan origin (FR-24), along the site frame's axes: [psi0Deg] is 0 without a boundary (FR-42). */
 object Snap {
     /** round(value / step) · step, half away from zero. */
     fun snap(value: Double, step: Double): Double = sign(value) * floor(abs(value) / step + HALF) * step + 0.0

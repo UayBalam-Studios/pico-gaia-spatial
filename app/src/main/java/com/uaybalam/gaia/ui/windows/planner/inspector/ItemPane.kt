@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.ui.windows.planner.inspector
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,35 +30,46 @@ import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.Kind
 import com.uaybalam.gaia.core.config.LinkConfig
 import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.PlacedItem
-import com.uaybalam.gaia.core.units.UnitSystem
+import com.uaybalam.gaia.core.plan.Plan
+import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.clearanceText
+import com.uaybalam.gaia.ui.common.statusColor
+import com.uaybalam.gaia.ui.common.statusText
 import com.uaybalam.gaia.ui.stage.garden.dock.PriceChip
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.roundToInt
 
 /**
- * The Item pane (UI-05, mockup 17): the item's picture, price and description, its facts, and its buy links. Status and
- * clearance lines arrive in Phase 4, and the EDIT section with Phase 6's preview. Positions show in the site frame (FR-42),
- * which is the plan frame until a boundary exists.
+ * The Item pane (UI-05, mockup 17): the item's picture, price and description, its facts, its status and clearance lines, and its
+ * buy links. The EDIT section arrives with Phase 6's preview. Positions show in the site frame (FR-42), which is the plan frame until
+ * a boundary exists.
  */
 @Composable
 fun ItemPane(
     item: PlacedItem,
     type: CatalogItem,
-    region: Region,
-    units: UnitSystem,
+    plan: Plan,
+    catalog: Catalog,
+    rules: RulesState,
     onBack: () -> Unit,
     onBuy: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val region = plan.region
+    val units = plan.units
+    val psi0 = SiteFrame.psi0(plan.plot)
+    val site = SiteFrame.toSite(item.position, psi0)
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
@@ -99,14 +111,15 @@ fun ItemPane(
                 text =
                     stringResource(
                         R.string.position_fact,
-                        Units.length(item.x, units),
-                        Units.length(item.z, units),
-                        item.yawDeg.roundToInt(),
+                        Units.length(site.x, units),
+                        Units.length(site.z, units),
+                        SiteFrame.siteYaw(item.yawDeg, psi0).roundToInt() % FULL_TURN,
                     ),
                 color = PicoTheme.colorScheme.labelSecondary,
                 style = GaiaType.caption,
             )
         }
+        LinesCard(item, plan, catalog, rules)
         if (LinkConfig.LINKS_ENABLED) {
             Text(text = stringResource(R.string.buy_this_item_caps), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
             Column(verticalArrangement = Arrangement.spacedBy(UiConfig.BUY_ROW_GAP)) {
@@ -115,6 +128,28 @@ fun ItemPane(
                 }
             }
             Text(text = stringResource(R.string.buy_disclaimer), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
+        }
+    }
+}
+
+/** The status line, when there is one, and the clearance lines, nearest first, in one card (UI-05). */
+@Composable
+private fun LinesCard(item: PlacedItem, plan: Plan, catalog: Catalog, rules: RulesState) {
+    val status = rules.result.status(item.uid)
+    val statusLine = statusText(status, plan, catalog)
+    val lines = if (rules.clearanceUid == item.uid) rules.clearances else emptyList()
+    if (statusLine == null && lines.isEmpty()) return
+    Column(
+        modifier =
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(UiConfig.ITEM_CARD_CORNER))
+                .background(VisualConfig.paneRowFill)
+                .padding(UiConfig.ITEM_CARD_PADDING),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP),
+    ) {
+        statusLine?.let { Text(text = it, color = statusColor(status), style = GaiaType.body, fontWeight = FontWeight.Bold) }
+        for (line in lines) {
+            Text(text = clearanceText(line, plan, catalog), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body)
         }
     }
 }
@@ -145,3 +180,5 @@ private fun BuyRow(label: String, region: Region, onClick: () -> Unit) {
         },
     )
 }
+
+private const val FULL_TURN = 360

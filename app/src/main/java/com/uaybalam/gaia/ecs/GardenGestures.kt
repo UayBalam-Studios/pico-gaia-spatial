@@ -16,6 +16,14 @@ sealed interface TapTarget {
     data class Item(val uid: String) : TapTarget
 
     data class Marker(val id: MarkerId) : TapTarget
+
+    /** A boundary corner's flag. */
+    data class Corner(val index: Int) : TapTarget
+
+    /** The "+" post at the middle of an edge. */
+    data class Post(val edge: Int) : TapTarget
+
+    data class Pin(val uid: String) : TapTarget
 }
 
 /**
@@ -87,6 +95,11 @@ class GardenGestures(private val sink: () -> GestureSink) {
     /** A pinch on an item through the same path as a real tap, for debug commands. */
     fun onSyntheticItemTap(uid: String) {
         sink().onTap(TapSample(0f, 0f, 0f, null, null, TapTarget.Item(uid)))
+    }
+
+    /** A pinch on a flag, post, pin or marker through the same path as a real tap, for debug commands. */
+    fun onSyntheticTarget(target: TapTarget) {
+        sink().onTap(TapSample(0f, 0f, 0f, null, null, target))
     }
 
     /** One complete drag by a Stage translation through the same path as a real drag, for debug commands. */

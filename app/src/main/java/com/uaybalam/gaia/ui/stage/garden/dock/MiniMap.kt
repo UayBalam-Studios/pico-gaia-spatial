@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -37,6 +38,7 @@ import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.map.MapLayout
 import com.uaybalam.gaia.core.map.MapTransform
+import com.uaybalam.gaia.core.plan.Corners
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.NoticeKey
@@ -45,9 +47,10 @@ import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.min
 
 /**
- * The mini-map (UI-15, FR-32 MINI): heading-up, 15 m to the rim, with markers, footprints and the user. [user] is refreshed
- * at `MINIMAP_HZ` and read only in the draw phase, so the map redraws without recomposing. Below it, the latest notice or
- * the distance to the nearer marker. Without a head pose it centers on marker A, plan-up (FR-30).
+ * The mini-map (UI-15, FR-32 MINI): heading-up, 15 m to the rim, with the boundary, markers, pins, footprints and the user. [user]
+ * is refreshed at `MINIMAP_HZ` and read only in the draw phase, so the map redraws without recomposing. Below it, the latest notice
+ * or the distance to the nearer marker. [walk] is a walk's corners, which replace the boundary with an open line and a dashed live
+ * side, and [highlight] the corners to pinch (F7). Without a head pose it centers on marker A or the first of those, plan-up (FR-30).
  */
 @Composable
 fun MiniMap(
@@ -57,6 +60,8 @@ fun MiniMap(
     notice: NoticeKey?,
     breakMinutes: Int?,
     user: State<UserPose?>,
+    walk: List<Vec2>?,
+    highlight: List<Int>,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -74,18 +79,24 @@ fun MiniMap(
             drawCircle(color = VisualConfig.mapDisc, radius = radius)
             val widthDp = size.width.toDouble() / density
             val heightDp = size.height.toDouble() / density
-            val markerA = plan.site.marker(MarkerId.A)?.let { Vec2(it.x, it.z) } ?: Vec2.ZERO
+            val center =
+                plan.site.marker(MarkerId.A)?.let { Vec2(it.x, it.z) }
+                    ?: highlight.firstOrNull()?.let(plan.plot.vertices::getOrNull)
+                    ?: Vec2.ZERO
             val map =
                 if (pose != null) {
                     MapLayout.mini(pose.position, pose.headingDeg, widthDp, heightDp)
                 } else {
-                    MapLayout.miniPlanUp(markerA, widthDp, heightDp)
+                    MapLayout.miniPlanUp(center, widthDp, heightDp)
                 }
             val disc = Path().apply { addOval(androidx.compose.ui.geometry.Rect(Offset.Zero, size)) }
             clipPath(disc) {
                 drawRings(radius)
+                if (walk != null) drawWalk(walk, pose?.position, map) else drawBoundary(plan.plot.vertices, map)
                 drawFootprints(plan, catalog, selectedUid, map)
+                drawPins(plan, map)
                 drawMarkers(plan, map, letters)
+                drawHighlights(plan.plot.vertices, highlight, map, letters)
             }
             drawCircle(color = VisualConfig.mapRim, radius = radius, style = Stroke(UiConfig.DOCK_MAP_RIM.toPx()))
             if (pose != null) drawUserArrow()
@@ -107,6 +118,57 @@ private fun DrawScope.drawRings(radius: Float) {
 private fun DrawScope.toPx(map: MapTransform, p: Vec2): Offset {
     val canvas = map.toCanvas(p)
     return Offset(canvas.x.toFloat() * density, canvas.z.toFloat() * density)
+}
+
+private fun DrawScope.pathThrough(points: List<Vec2>, map: MapTransform): Path =
+    Path().apply {
+        points.forEachIndexed { i, point ->
+            val at = toPx(map, point)
+            if (i == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y)
+        }
+    }
+
+private fun DrawScope.drawBoundary(vertices: List<Vec2>, map: MapTransform) {
+    if (vertices.isEmpty()) return
+    val ring = pathThrough(vertices, map).apply { close() }
+    drawPath(ring, color = VisualConfig.mapBoundaryFill)
+    drawPath(ring, color = VisualConfig.selection, style = Stroke(UiConfig.DOCK_MAP_BOUNDARY.toPx()))
+}
+
+/** A walk so far: the open line, and the side still being walked, dashed, to the user (UI-15). */
+private fun DrawScope.drawWalk(corners: List<Vec2>, user: Vec2?, map: MapTransform) {
+    if (corners.isEmpty()) return
+    drawPath(pathThrough(corners, map), color = VisualConfig.selection, style = Stroke(UiConfig.DOCK_MAP_BOUNDARY.toPx()))
+    if (user == null) return
+    val dash = UiConfig.DOCK_MAP_LIVE_DASH.toPx()
+    drawLine(
+        color = VisualConfig.selection,
+        start = toPx(map, corners.last()),
+        end = toPx(map, user),
+        strokeWidth = UiConfig.DOCK_MAP_BOUNDARY.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+    )
+}
+
+private fun DrawScope.drawPins(plan: Plan, map: MapTransform) {
+    val radius = UiConfig.DOCK_MAP_PIN.toPx() / 2
+    for (pin in plan.pins) {
+        val at = toPx(map, pin.position)
+        drawCircle(color = VisualConfig.pinColor(pin.kind), radius = radius, center = at)
+        drawCircle(color = VisualConfig.white, radius = radius, center = at, style = Stroke(UiConfig.DOCK_MAP_PIN_EDGE.toPx()))
+    }
+}
+
+/** The corners to pinch (F7), as discs with their letters. */
+private fun DrawScope.drawHighlights(vertices: List<Vec2>, highlight: List<Int>, map: MapTransform, letters: Paint) {
+    val radius = MARKER_DP / 2 * density
+    letters.textSize = LETTER_DP * density
+    for (corner in highlight) {
+        val at = toPx(map, vertices.getOrNull(corner) ?: continue)
+        drawCircle(color = VisualConfig.selection, radius = radius, center = at)
+        val baseline = at.y - (letters.descent() + letters.ascent()) / 2
+        drawIntoCanvas { it.nativeCanvas.drawText(Corners.letter(corner), at.x, baseline, letters) }
+    }
 }
 
 private fun DrawScope.drawFootprints(plan: Plan, catalog: Catalog?, selectedUid: String?, map: MapTransform) {

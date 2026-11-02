@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,24 +41,36 @@ import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.config.EditorConfig
+import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.core.plan.TypeTotal
+import com.uaybalam.gaia.core.rules.RulesResult
+import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.ui.common.sourceLabel
+import com.uaybalam.gaia.ui.common.statusColor
+import com.uaybalam.gaia.ui.common.warningText
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlinx.coroutines.delay
 
 /**
- * The Inspector's Summary pane (UI-04, mockups 14–16): the plan's title and count, its site facts, and one row per type in
- * catalog order, each opening to its items. Warnings arrive in Phase 4, and the compact Garden card with Phase 6's preview.
+ * The Inspector's Summary pane (UI-04, mockups 14–16): the plan's title and count, its site facts, one row per type in catalog
+ * order, each opening to its items, and the warnings. The compact Garden card arrives with Phase 6's preview. [scrollToWarnings]
+ * brings the warnings into view (UI-14), then [onWarningsShown] clears it so coming back to this pane doesn't scroll again.
  */
 @Composable
 fun SummaryPane(
     plan: Plan,
     totals: PlanTotals,
+    catalog: Catalog?,
+    rules: RulesResult,
     loading: Boolean,
+    scrollToWarnings: Boolean,
+    onWarningsShown: () -> Unit,
     onSelect: (String) -> Unit,
     onClearItems: () -> Unit,
     modifier: Modifier = Modifier,
@@ -84,8 +98,49 @@ fun SummaryPane(
                 Column(verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP)) {
                     totals.rows.forEach { row -> TypeRow(row, plan, onSelect) }
                 }
+                if (catalog != null) Warnings(plan, catalog, rules, scrollToWarnings, onWarningsShown, onSelect)
                 ClearItemsButton(onClearItems)
             }
+        }
+    }
+}
+
+/** FR-20's list: pinching a row selects the item. Status always comes with text (UI-23). */
+@Composable
+private fun Warnings(
+    plan: Plan,
+    catalog: Catalog,
+    rules: RulesResult,
+    scrollToWarnings: Boolean,
+    onWarningsShown: () -> Unit,
+    onSelect: (String) -> Unit,
+) {
+    val warned = plan.items.filter { rules.status(it.uid).isWarning }
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(scrollToWarnings) {
+        if (scrollToWarnings) {
+            requester.bringIntoView()
+            onWarningsShown()
+        }
+    }
+    Column(
+        modifier = Modifier.bringIntoViewRequester(requester),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP),
+    ) {
+        for (item in warned) {
+            val status = rules.status(item.uid)
+            val text = warningText(item.uid, status, plan, catalog) ?: continue
+            ListItem(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .height(UiConfig.ROW_DP)
+                        .clip(RoundedCornerShape(UiConfig.PANE_ROW_CORNER))
+                        .spatialHoverEffect()
+                        .clickable { onSelect(item.uid) },
+                colors = ListItemDefaults.listItemColors(backgroundColor = VisualConfig.paneRowFill),
+                leadingContent = { Box(Modifier.size(UiConfig.WARNING_DOT).clip(CircleShape).background(statusColor(status))) },
+                headlineContent = { Text(text = text, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.body, maxLines = 2) },
+            )
         }
     }
 }
@@ -108,7 +163,7 @@ private fun CountChip(text: String) {
 private fun FactTiles(plan: Plan) {
     val markers = plan.site.markers
     Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
-        FactTile(R.string.fact_boundary, stringResource(R.string.no_boundary), Modifier.weight(1f))
+        FactTile(R.string.fact_boundary, boundaryFact(plan), Modifier.weight(1f))
         FactTile(
             R.string.fact_markers,
             if (markers.isEmpty()) stringResource(R.string.markers_not_set) else markers.joinToString(" · ") { it.label },
@@ -117,6 +172,14 @@ private fun FactTiles(plan: Plan) {
         FactTile(R.string.fact_pins, plan.pins.size.toString(), Modifier.weight(1f))
     }
 }
+
+@Composable
+private fun boundaryFact(plan: Plan): String =
+    if (plan.plot.hasBoundary) {
+        stringResource(R.string.boundary_fact, sourceLabel(plan.plot.source), Units.area(Polygon(plan.plot.vertices).area(), plan.units))
+    } else {
+        stringResource(R.string.no_boundary)
+    }
 
 @Composable
 private fun FactTile(label: Int, value: String, modifier: Modifier) {

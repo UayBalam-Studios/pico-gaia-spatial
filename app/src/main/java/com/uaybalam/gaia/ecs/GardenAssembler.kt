@@ -28,20 +28,29 @@ import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
+import com.uaybalam.gaia.core.garden.Clearance
 import com.uaybalam.gaia.core.garden.LabelPlacement
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.geom.Obb
 import com.uaybalam.gaia.core.geom.Quat
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
+import com.uaybalam.gaia.core.geom.edgeEnd
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.mesh.OverlayMeshBuilder
+import com.uaybalam.gaia.core.plan.Measurement
+import com.uaybalam.gaia.core.plan.Pin
 import com.uaybalam.gaia.core.plan.PlacedItem
+import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.plan.SiteMarker
+import com.uaybalam.gaia.core.rules.ItemStatus
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.domain.GardenSession
+import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanSession
+import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.log.GaiaLog
 import kotlin.math.hypot
 import kotlinx.coroutines.CoroutineScope
@@ -62,6 +71,7 @@ class GardenAssembler(
     private val session: GardenSession,
     private val plans: PlanSession,
     private val catalogs: CatalogSource,
+    private val rules: PlanRules,
     private val clock: Clock,
     private val context: Context,
     private val scope: CoroutineScope,
@@ -88,7 +98,8 @@ class GardenAssembler(
     private val items = ItemAssembler(itemsRoot, materials, plans, clock, scope)
     private val shadows = ShadowAssembler(shadowRoot, materials, scope)
     private val overlays = OverlayAssembler(overlayRoot, materials, session, scope)
-    private val labels = LabelAssembler(overlayRoot, guideRoot, session, scope)
+    private val labels = LabelAssembler(overlayRoot, guideRoot, session, scope, setOf(context.getString(R.string.clear_overlaps)))
+    private val mapping = MappingOverlays(overlayRoot, materials, session, clock, scope, labels::setLiveLabels)
     private val guides = GuideAssembler(guideRoot, materials, session, context, scope, labels::setGuideLabels)
 
     private var gridMesh: MeshResource? = null
@@ -97,6 +108,8 @@ class GardenAssembler(
     private var gridStepM = GridConfig.CHECK_GRID_STEP_M
     private var gridCenterX = Double.NaN
     private var gridCenterZ = Double.NaN
+    private var gridPsi0Deg = 0.0
+    private var lastLabelInput: LabelInput? = null
     private var groundY = 0.0
     private var transform: AlignTransform? = null
     private var alignedAtMs = 0L
@@ -152,11 +165,14 @@ class GardenAssembler(
     fun resolve(entity: Entity): TapTarget {
         items.uidOf(entity)?.let { return TapTarget.Item(it) }
         overlays.markerOf(entity)?.let { return TapTarget.Marker(it) }
+        mapping.cornerOf(entity)?.let { return TapTarget.Corner(it) }
+        mapping.postOf(entity)?.let { return TapTarget.Post(it) }
+        mapping.pinOf(entity)?.let { return TapTarget.Pin(it) }
         return TapTarget.Ground
     }
 
     /** The tickers this scene adds to [FrameDriver]. */
-    val tickers: List<FrameDriver.Ticker> get() = listOf(this, overlays, guides, labels)
+    val tickers: List<FrameDriver.Ticker> get() = listOf(this, overlays, mapping, guides, labels)
 
     /** Everything the entities show, from the plan, the editor and the alignment. */
     private data class SceneInput(
@@ -175,14 +191,43 @@ class GardenAssembler(
         val align: AlignState,
         val grid: GridMode,
         val gridStepM: Double,
+        val psi0Deg: Double,
+        val mode: EditorMode,
+        val corners: List<Vec2>,
+        val selectedCorner: Int?,
+        val selectedPinUid: String?,
+        val measurements: List<Measurement>,
+        val pins: List<Pin>,
+        val rules: RulesState,
+    )
+
+    /** Everything the plan's labels depend on, so they rebuild only when one of these changes. */
+    private data class LabelInput(
+        val markers: List<SiteMarker>,
+        val units: UnitSystem,
+        val showLabels: Boolean,
+        val inStep: Boolean,
+        val walking: List<Vec2>?,
+        val revealedMarker: MarkerId?,
+        val selectedUid: String?,
+        val selectedPinUid: String?,
+        val dragAt: Vec2?,
+        val selectedItem: PlacedItem?,
+        val selectedBase: Double,
+        val catalog: Catalog?,
+        val corners: List<Vec2>,
+        val measurements: List<Measurement>,
+        val pins: List<Pin>,
+        val clearances: List<Clearance>,
     )
 
     /** Keeps the entities in step until the Stage's scope ends. */
     fun observe() {
         scope.launch {
-            combine(session.state, plans.state, catalogs.state) { garden, plan, catalog ->
+            combine(session.state, plans.state, catalogs.state, rules.state) { garden, plan, catalog, ruled ->
                 val mode = plan.editor.mode
                 val dragging = mode as? EditorMode.Dragging
+                val psi0 = SiteFrame.psi0(plan.plan.plot)
                 val placing =
                     AlignmentFlow.canEdit(garden.align, plan.plan) &&
                         (mode is EditorMode.Armed || mode is EditorMode.Moving || mode is EditorMode.Dragging)
@@ -194,7 +239,7 @@ class GardenAssembler(
                     selectedUid = plan.editor.selectedUid,
                     moving = mode is EditorMode.Moving,
                     dragUid = dragging?.uid,
-                    dragAt = dragging?.candidate(plan.snap),
+                    dragAt = dragging?.candidate(plan.snap, psi0),
                     faded = garden.faded,
                     showLabels = garden.showLabels,
                     labelScale = garden.labelScale,
@@ -207,6 +252,14 @@ class GardenAssembler(
                             else -> GridMode.OFF
                         },
                     gridStepM = Snap.lineStep(plan.snap.stepM),
+                    psi0Deg = psi0,
+                    mode = mode,
+                    corners = plan.plan.plot.vertices,
+                    selectedCorner = plan.editor.selectedCorner,
+                    selectedPinUid = plan.editor.selectedPinUid,
+                    measurements = plan.plan.measurements,
+                    pins = plan.plan.pins,
+                    rules = ruled,
                 )
             }.distinctUntilChanged().collect(::apply)
         }
@@ -217,16 +270,90 @@ class GardenAssembler(
         input = next
         if (previous?.align?.groundY != next.align.groundY) setGroundY(next.align.groundY)
         if (previous?.align?.transform != next.align.transform) setAlignment(next.align.transform)
-        items.setCollidersOn(next.align.step == AlignStep.Aligned)
-        overlays.setCollidersOn(next.align.step == AlignStep.Aligned)
-        items.sync(next.items, next.catalog, next.dragUid, next.dragAt, next.faded)
+        applyPickable(next)
+        items.sync(next.items, next.catalog, next.dragUid, next.dragAt, next.faded, next.rules.result)
         updateShadows(next, previous)
         overlays.setMarkers(next.markers)
         updateSelection(next)
+        mapping.update(mappingInput(next))
         if (previous?.align != next.align || previous.units != next.units) guides.update(next.align, next.units)
+        if (next.psi0Deg != gridPsi0Deg) setGridTurn(next.psi0Deg)
         setGrid(next.grid, next.gridStepM)
         labels.scale = next.labelScale
-        labels.setPlanLabels(planLabels(next))
+        val labelInput = labelInput(next)
+        if (labelInput != lastLabelInput) {
+            lastLabelInput = labelInput
+            labels.setPlanLabels(planLabels(next))
+        }
+    }
+
+    /**
+     * During alignment steps a pinch means the real ground, so nothing else takes it (FR-06). Otherwise each kind of thing answers
+     * only in the modes where SP-06 gives it a job, and elsewhere the pinch goes through to the ground beneath it.
+     */
+    private fun applyPickable(next: SceneInput) {
+        val aligned = next.align.step == AlignStep.Aligned
+        val mode = next.mode
+        val idle = mode == EditorMode.Idle
+        val measuring = mode is EditorMode.Measuring
+        items.setCollidersOn(aligned)
+        overlays.setCollidersOn(aligned && (idle || measuring))
+        mapping.setPickable(
+            corners = aligned && (idle || measuring || mode is EditorMode.MovingCorner),
+            posts = aligned && idle,
+            pins = aligned && (idle || measuring),
+        )
+    }
+
+    private fun mappingInput(next: SceneInput): MappingInput {
+        val catalog = next.catalog
+        val walk = (next.mode as? EditorMode.Walking)?.points
+        val outside = ArrayList<Obb>()
+        val warnings = ArrayList<Obb>()
+        if (catalog != null) {
+            for (item in next.items) {
+                // A selected item shows its white outline, and a dragged one's status isn't known until it lands (SP-04).
+                if (item.uid == next.selectedUid || item.uid == next.dragUid) continue
+                val status = next.rules.result.status(item.uid)
+                if (!status.isWarning) continue
+                val type = catalog[item.typeId] ?: continue
+                if (status == ItemStatus.Outside) outside += item.footprint(type) else warnings += item.footprint(type)
+            }
+        }
+        return MappingInput(
+            corners = if (walk == null) next.corners else emptyList(),
+            selectedCorner = next.selectedCorner,
+            walk = walk,
+            measurements = next.measurements,
+            pendingA = (next.mode as? EditorMode.Measuring)?.pendingA,
+            pins = next.pins,
+            clearances = if (next.dragUid == null && next.rules.clearanceUid == next.selectedUid) next.rules.clearances else emptyList(),
+            outside = outside,
+            warnings = warnings,
+            units = next.units,
+        )
+    }
+
+    private fun labelInput(next: SceneInput): LabelInput {
+        val selected = next.selectedUid?.let { uid -> next.items.firstOrNull { it.uid == uid } }
+        return LabelInput(
+            markers = next.markers,
+            units = next.units,
+            showLabels = next.showLabels,
+            inStep = next.align.step != AlignStep.Aligned,
+            walking = (next.mode as? EditorMode.Walking)?.points,
+            revealedMarker = next.revealedMarker,
+            selectedUid = next.selectedUid,
+            selectedPinUid = next.selectedPinUid,
+            dragAt = next.dragAt,
+            selectedItem = selected,
+            selectedBase = selected?.let(next.rules.result::baseM) ?: 0.0,
+            catalog = next.catalog,
+            corners = next.corners,
+            measurements = next.measurements,
+            pins = next.pins,
+            clearances = next.rules.clearances.takeIf { next.dragUid == null && next.rules.clearanceUid == next.selectedUid }.orEmpty(),
+        )
     }
 
     private fun updateShadows(next: SceneInput, previous: SceneInput?) {
@@ -248,10 +375,37 @@ class GardenAssembler(
         overlays.setSelection(type, at, item?.yawDeg ?: 0.0, next.moving)
     }
 
-    /** The selected item's label and the markers' (SP-04, SP-05). */
+    /** The map's labels and the selected item's (SP-04, SP-05). "Labels" off hides them, except during alignment and boundary steps. */
     private fun planLabels(next: SceneInput): List<LabelSpec> {
         val specs = ArrayList<LabelSpec>()
-        val inStep = next.align.step != AlignStep.Aligned
+        val walk = (next.mode as? EditorMode.Walking)?.points
+        val inStep = next.align.step != AlignStep.Aligned || walk != null
+        if (walk != null) {
+            for (i in 0 until walk.size - 1) specs += edgeLabel(walk[i], walk[i + 1], next.units)
+        } else if (next.showLabels || inStep) {
+            for (i in next.corners.indices) specs += edgeLabel(next.corners[i], next.corners.edgeEnd(i), next.units)
+        }
+        for (pin in next.pins) {
+            if (next.showLabels || pin.uid == next.selectedPinUid) {
+                val at = Vec3(pin.x, OverlayConfig.PIN_LABEL_UP_M, pin.z)
+                specs += LabelSpec(pin.label, LabelConfig.PIN_TEXT_M) { at }
+            }
+        }
+        if (next.showLabels) {
+            for (tape in next.measurements) {
+                val middle = (tape.a + tape.b) * HALF
+                val at = Vec3(middle.x, OverlayConfig.TAPE_LABEL_UP_M, middle.z)
+                specs += LabelSpec(Units.length(tape.length, next.units), LabelConfig.TEXT_M) { at }
+            }
+            if (next.dragUid == null && next.rules.clearanceUid == next.selectedUid) {
+                for (line in next.rules.clearances) {
+                    val middle = (line.from + line.to) * HALF
+                    val at = Vec3(middle.x, OverlayConfig.CLEARANCE_LABEL_UP_M, middle.z)
+                    val text = if (line.overlaps) context.getString(R.string.clear_overlaps) else Units.length(line.distance, next.units)
+                    specs += LabelSpec(text, LabelConfig.TEXT_M) { at }
+                }
+            }
+        }
         for (marker in next.markers) {
             if (next.showLabels || inStep || marker.id == next.revealedMarker) {
                 val text = context.getString(R.string.label_marker, marker.id.name, marker.label)
@@ -271,10 +425,19 @@ class GardenAssembler(
                     Units.length(type.footprintD, next.units),
                 )
             val center = if (item.uid == next.dragUid) next.dragAt ?: item.position else item.position
-            val top = item.dy + type.heightM
+            val top = next.rules.result.baseM(item) + type.heightM
             specs += LabelSpec(text, LabelConfig.TEXT_M) { viewer -> LabelPlacement.item(center, top, type.footprintW, type.footprintD, viewer) }
         }
         return specs
+    }
+
+    /** A side's length, 0.55 m up and 0.30 m outside its middle (SP-05). */
+    private fun edgeLabel(a: Vec2, b: Vec2, units: UnitSystem): LabelSpec {
+        val length = a.distanceTo(b)
+        val along = if (length > 0.0) (b - a) * (1 / length) else Vec2.ZERO
+        val middle = (a + b) * HALF + Vec2(along.z, -along.x) * OverlayConfig.EDGE_LABEL_OUT_M
+        val at = Vec3(middle.x, OverlayConfig.EDGE_LABEL_UP_M, middle.z)
+        return LabelSpec(Units.length(length, units), LabelConfig.EDGE_TEXT_M) { at }
     }
 
     /** Moves the ground collider's top and the grid to [y] (FR-08). */
@@ -319,12 +482,19 @@ class GardenAssembler(
         rebuildGridIfMoved()
     }
 
-    /** In the ground check the grid is in the Stage frame; while placing, in the plan frame, so it lines up with the snap points. */
+    /** A boundary change turned the site frame: the grid's lines follow it (FR-24). */
+    private fun setGridTurn(psi0Deg: Double) {
+        gridPsi0Deg = psi0Deg
+        placeGrid()
+        if (gridMode == GridMode.PLACE) gridCenterX = Double.NaN
+    }
+
+    /** In the ground check the grid is in the Stage frame; while placing, in the site frame, so it lines up with the snap points. */
     private fun placeGrid() {
         val plan = transform
         if (gridMode == GridMode.PLACE && plan != null) {
             groundGrid.setPosition(plan.tx, groundY + GridConfig.LINE_LIFT_M, plan.tz)
-            groundGrid.setYaw(plan.psiDeg)
+            groundGrid.setYaw(plan.psiDeg + gridPsi0Deg)
         } else {
             groundGrid.setPosition(0.0, groundY + GridConfig.LINE_LIFT_M, 0.0)
             groundGrid.setYaw(0.0)
@@ -348,7 +518,7 @@ class GardenAssembler(
         when (gridMode) {
             GridMode.OFF -> null
             GridMode.CHECK -> session.userGround() ?: Vec2.ZERO
-            GridMode.PLACE -> session.userPose()?.position ?: Vec2.ZERO
+            GridMode.PLACE -> SiteFrame.toSite(session.userPose()?.position ?: Vec2.ZERO, gridPsi0Deg)
         }
 
     private fun buildGrid(center: Vec2) {
@@ -373,7 +543,8 @@ class GardenAssembler(
                         }
                     }
                 val mesh = MeshFactory.offMain { MeshFactory.resource(MeshFactory.model(data), "ground_grid") }
-                groundGrid.components.set(ModelComponent(mesh, materials.grid))
+                val current = groundGrid.components[ModelComponent::class.java]
+                if (current == null) groundGrid.components.set(ModelComponent(mesh, materials.grid)) else current.mesh = mesh
                 groundGrid.enabled = gridMode != GridMode.OFF
                 gridMesh?.close()
                 gridMesh = mesh
@@ -397,6 +568,7 @@ class GardenAssembler(
         items.dispose()
         shadows.dispose()
         overlays.dispose()
+        mapping.dispose()
         guides.dispose()
         labels.dispose()
         root.destroy()
@@ -408,5 +580,6 @@ class GardenAssembler(
     private companion object {
         val GROUND_COLLIDER_SIZE = Vector3(400f, 0.02f, 400f)
         const val GROUND_COLLIDER_HALF_THICKNESS = 0.01
+        const val HALF = 0.5
     }
 }

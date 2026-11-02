@@ -26,6 +26,7 @@ import com.uaybalam.gaia.ui.theme.GaiaType
 /** What the Site panel's buttons do. */
 class SiteActions(
     val onRealign: () -> Unit,
+    val onRealignCorners: () -> Unit,
     val onChangeMarkers: () -> Unit,
     val onGroundCheck: () -> Unit,
 )
@@ -34,8 +35,8 @@ class SiteActions(
 enum class AnchorsState { SAVED, NOT_SAVED, COULD_NOT_SAVE }
 
 /**
- * The Site panel (UI-18, mockup 11): the status card, Re-align with markers, Change markers and Ground check. Re-align by two
- * corners arrives with Phase 4's boundaries, and Detect ground with Phase 5.
+ * The Site panel (UI-18, mockup 11): the status card, Re-align with markers, Re-align by two corners (with a boundary), Change
+ * markers and Ground check. Detect ground arrives with Phase 5.
  */
 @Composable
 fun SitePanel(
@@ -43,6 +44,7 @@ fun SitePanel(
     residual: String,
     markers: String,
     anchors: AnchorsState,
+    hasBoundary: Boolean,
     actions: SiteActions,
     modifier: Modifier = Modifier,
 ) {
@@ -68,6 +70,7 @@ fun SitePanel(
             AnchorsLine(anchors)
         }
         SiteButton(R.string.realign_markers, actions.onRealign, Modifier.fillMaxWidth())
+        if (hasBoundary) SiteButton(R.string.realign_corners, actions.onRealignCorners, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP)) {
             SiteButton(R.string.change_markers, actions.onChangeMarkers, Modifier.weight(1f))
             SiteButton(R.string.ground_check, actions.onGroundCheck, Modifier.weight(1f))

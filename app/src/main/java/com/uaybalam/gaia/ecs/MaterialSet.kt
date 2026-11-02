@@ -12,6 +12,7 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.config.OverlayConfig
 import com.uaybalam.gaia.core.config.ShadowConfig
+import com.uaybalam.gaia.core.plan.PinKind
 
 /**
  * The garden's shared materials (TECH-07). The SDK releases a resource when its last user is destroyed, so these are made
@@ -41,6 +42,35 @@ class MaterialSet {
     val contactShadow: Material by lazy {
         own(unlit(color(VisualConfig.BLACK_3D, ShadowConfig.CONTACT_ALPHA), transparent = true))
     }
+
+    /** The boundary's ribbon on the ground: yellow at 85% (SP-05). */
+    val boundary: Material by lazy { own(unlit(color(VisualConfig.SELECTION_3D, VisualConfig.BOUNDARY_ALPHA), transparent = true)) }
+
+    /** The walk's line and its live side (SP-05). */
+    val walkLine: Material by lazy { own(unlit(color(VisualConfig.SELECTION_3D))) }
+
+    /** Corner flag and "+" post poles (SP-05). */
+    val pole: Material by lazy { own(unlit(color(VisualConfig.WHITE_3D))) }
+
+    /** The "+" on a post. */
+    val plusPlate: Material by lazy { own(unlit(color(VisualConfig.SELECTION_3D))) }
+
+    /** Measuring tapes (SP-05). */
+    val measure: Material by lazy { own(unlit(color(VisualConfig.MEASURE_3D))) }
+
+    /** Clearance lines (SP-05). */
+    val clearance: Material by lazy { own(unlit(color(VisualConfig.WHITE_3D))) }
+
+    /** An OUTSIDE item's footprint (FR-20). */
+    val outsideOutline: Material by lazy { own(unlit(color(VisualConfig.INVALID_3D))) }
+
+    /** An OVERLAP or TOO_CLOSE item's footprint (FR-20). */
+    val warningOutline: Material by lazy { own(unlit(color(VisualConfig.WARNING_3D))) }
+
+    private val pins = HashMap<PinKind, Material>()
+
+    /** A pin in its kind's color (SP-05). */
+    fun pin(kind: PinKind): Material = pins.getOrPut(kind) { own(unlit(color(VisualConfig.pin3d(kind)))) }
 
     private val items = HashMap<String, Material>()
 

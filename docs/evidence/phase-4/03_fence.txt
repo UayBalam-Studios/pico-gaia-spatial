@@ -1,0 +1,7 @@
+# PRD check 03: fence edge A -> B: 6 panels, $3,600 MXN
+21:44:42.782 EVT debug_cmd cmd=fence_edge arg=1
+21:44:42.783 EVT fence_edge edge=0 panels=6 length=10.00
+21:44:42.784 EVT cost_total region=MX amount=3600 count=6
+21:44:42.786 EVT rules_evaluated items=6 warnings=0 outside=0 ms=1
+21:44:43.136 EVT items_faded count=2 reason=near
+21:44:44.126 EVT plan_saved id=p_20e56c32c2af ms=19 bytes=1225

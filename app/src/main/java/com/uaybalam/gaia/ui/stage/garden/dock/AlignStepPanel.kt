@@ -2,6 +2,7 @@ package com.uaybalam.gaia.ui.stage.garden.dock
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +51,8 @@ import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PinchPurpose
+import com.uaybalam.gaia.core.geom.edgeLength
+import com.uaybalam.gaia.core.plan.Corners
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.ui.theme.GaiaButtons
@@ -66,6 +71,9 @@ class AlignActions(
     val onResidualUse: () -> Unit,
     val onCancel: () -> Unit,
     val onPinchInstead: () -> Unit,
+    val onPickCorners: (Int, Int) -> Unit,
+    val onSideUpdate: () -> Unit,
+    val onSideKeep: () -> Unit,
 )
 
 /** The current alignment step in the dock's content area (UI-18), which replaces the tool panels until it's done. */
@@ -81,27 +89,30 @@ fun AlignStepPanel(
         AlignStep.LoadingAnchors -> FindingStep(actions, modifier)
         AlignStep.GroundCheck -> GroundCheckStep(actions, modifier)
         is AlignStep.PinchA ->
-            if (step.purpose == PinchPurpose.NEW_MARKERS) {
-                NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, canUseFeet, align.fromAligned, actions, modifier)
-            } else {
-                MarkerPinch(MarkerId.A, plan, canUseFeet, align.fromAligned, actions, modifier)
+            when (step.purpose) {
+                PinchPurpose.NEW_MARKERS ->
+                    NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, canUseFeet, align.fromAligned, actions, modifier)
+                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.A, plan, canUseFeet, align.fromAligned, actions, modifier)
+                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, true, align, plan, canUseFeet, actions, modifier)
             }
         is AlignStep.PinchB ->
-            if (step.purpose == PinchPurpose.NEW_MARKERS) {
-                NewMarkerPinch(
-                    2,
-                    stringResource(R.string.new_markers_second),
-                    stringResource(R.string.notice_markers_short),
-                    canUseFeet,
-                    false,
-                    actions,
-                    modifier,
-                )
-            } else {
-                MarkerPinch(MarkerId.B, plan, canUseFeet, false, actions, modifier)
+            when (step.purpose) {
+                PinchPurpose.NEW_MARKERS ->
+                    NewMarkerPinch(
+                        2,
+                        stringResource(R.string.new_markers_second),
+                        stringResource(R.string.notice_markers_short),
+                        canUseFeet,
+                        false,
+                        actions,
+                        modifier,
+                    )
+                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.B, plan, canUseFeet, false, actions, modifier)
+                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, false, align, plan, canUseFeet, actions, modifier)
             }
         is AlignStep.Labels -> LabelStep(step.marker, align, plan, actions, modifier)
-        AlignStep.ResidualCheck -> ResidualStep(align.residualM, plan, actions, modifier)
+        is AlignStep.ResidualCheck -> ResidualStep(align.residualM, step.purpose, plan, actions, modifier)
+        AlignStep.SideOffer -> SideOfferStep(align, plan, actions, modifier)
         AlignStep.NotStarted, AlignStep.Aligned -> Unit
     }
 }
@@ -216,6 +227,125 @@ private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, cancels: 
         )
         Spacer(Modifier.weight(1f))
         PinchControls(canUseFeet, cancels, actions)
+    }
+}
+
+/**
+ * Pinching two of the boundary's corners (UI-18): to place the plot, re-align by them, or fit the boundary onto them. The corner list
+ * chooses the corner this pinch is for, among those at least 3 m from the other one.
+ */
+@Composable
+private fun CornerPinch(
+    purpose: PinchPurpose,
+    first: Boolean,
+    align: AlignState,
+    plan: Plan,
+    canUseFeet: Boolean,
+    actions: AlignActions,
+    modifier: Modifier,
+) {
+    val vertices = plan.plot.vertices
+    val current = if (first) align.cornerI else align.cornerJ
+    val title =
+        when {
+            purpose == PinchPurpose.FIT -> R.string.fit_boundary
+            plan.site.hasMarkers -> R.string.realign_corners
+            else -> R.string.place_your_plot
+        }
+    Column(
+        modifier = modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
+    ) {
+        Text(text = stringResource(title).uppercase(), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
+        Text(
+            text = stringResource(R.string.pinch_corner, Corners.letter(current)),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.title,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
+        ) {
+            for (corner in vertices.indices) {
+                val enabled = first || Corners.canPair(vertices, align.cornerI, corner)
+                CornerChip(corner, corner == current, corner == align.cornerI || corner == align.cornerJ, enabled) {
+                    if (first) {
+                        val pair = Corners.pairWith(vertices, corner, align.cornerJ)
+                        actions.onPickCorners(pair.i, pair.j)
+                    } else {
+                        actions.onPickCorners(align.cornerI, corner)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        PinchControls(canUseFeet, first && align.fromAligned, actions)
+    }
+}
+
+@Composable
+private fun CornerChip(corner: Int, current: Boolean, paired: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier =
+            Modifier.size(UiConfig.DOCK_CORNER_CHIP)
+                .alpha(if (enabled) 1f else UiConfig.DOCK_RAIL_DIM_ALPHA)
+                .clip(CircleShape)
+                .spatialHoverEffect()
+                .clickable(enabled = enabled, onClick = onClick)
+                .background(
+                    when {
+                        current -> VisualConfig.primaryFill
+                        paired -> VisualConfig.selectedButton
+                        else -> VisualConfig.secondaryButton
+                    },
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = Corners.letter(corner),
+            color = if (current) VisualConfig.onPrimaryFill else PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.title,
+            maxLines = 1,
+        )
+    }
+}
+
+/** FR-18: two adjacent corners measured differently from the plan. */
+@Composable
+private fun SideOfferStep(align: AlignState, plan: Plan, actions: AlignActions, modifier: Modifier) {
+    val a = align.a
+    val b = align.b
+    val edge = align.sideEdge
+    val measured = if (a != null && b != null) Units.length(a.distanceTo(b), plan.units) else ""
+    val planned = if (edge != null) Units.length(plan.plot.vertices.edgeLength(edge), plan.units) else ""
+    Column(
+        modifier = modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
+    ) {
+        Text(
+            text = stringResource(R.string.side_offer, measured, planned),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.title,
+        )
+        Spacer(Modifier.weight(1f))
+        Button(
+            onClick = actions.onSideUpdate,
+            modifier = Modifier.fillMaxWidth(),
+            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
+            shape = GaiaButtons.pill,
+            colors = GaiaButtons.primary(),
+        ) {
+            Text(text = stringResource(R.string.update_side))
+        }
+        Button(
+            onClick = actions.onSideKeep,
+            modifier = Modifier.fillMaxWidth(),
+            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
+            shape = GaiaButtons.pill,
+            colors = GaiaButtons.secondary(),
+        ) {
+            Text(text = stringResource(R.string.keep))
+        }
     }
 }
 
@@ -381,16 +511,22 @@ private fun OtherLabelField(fallback: String, onDone: (String) -> Unit) {
     }
 }
 
-/** F6: the two pinches came out farther apart or closer together than the stored markers. */
+/** F6: the two pinches came out farther apart or closer together than the stored markers, or than the plan's corners. */
 @Composable
-private fun ResidualStep(residual: Double, plan: Plan, actions: AlignActions, modifier: Modifier) {
+private fun ResidualStep(residual: Double, purpose: PinchPurpose, plan: Plan, actions: AlignActions, modifier: Modifier) {
     val amount = Units.length(abs(residual), plan.units)
+    val text =
+        if (purpose == PinchPurpose.CORNERS) {
+            if (residual > 0) R.string.residual_corners_far else R.string.residual_corners_near
+        } else {
+            if (residual > 0) R.string.residual_far else R.string.residual_near
+        }
     Column(
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
     ) {
         Text(
-            text = stringResource(if (residual > 0) R.string.residual_far else R.string.residual_near, amount),
+            text = stringResource(text, amount),
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.title,
         )

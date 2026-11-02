@@ -163,7 +163,7 @@ private fun SettingTitle(title: Int) {
 
 /** A SegmentControl with the mockups' selected fill (SP-12: 44 dp segments in a 52 dp control). */
 @Composable
-private fun <T> Segments(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier) {
+internal fun <T> Segments(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier) {
     SegmentControl(modifier = modifier.height(UiConfig.SEGMENT_HEIGHT), cornerRadius = UiConfig.SEGMENT_CORNER) {
         options.forEach { (value, label) ->
             SegmentItem(

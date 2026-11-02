@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,8 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonChip
 import com.pico.spatial.ui.design.ButtonDefaults
+import com.pico.spatial.ui.design.ChipsDefaults
 import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.IconButton
 import com.pico.spatial.ui.design.IconButtonDefaults
@@ -35,18 +42,20 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
- * The header (UI-02) in Phase 3: the app mark, the name and plan, which opens Plans, Undo, Redo, Plans, Settings and "Go to
- * garden". A control whose phase hasn't arrived isn't shown, so the plot chip, Add items and Shopping list come later.
+ * The header (UI-02): the app mark, the name and plan, which opens Plans, the plot chip, which opens Plot, Undo, Redo, Plans, Settings
+ * and "Go to garden". A control whose phase hasn't arrived isn't shown, so Add items and Shopping list come later.
  */
 @Composable
 fun Header(
     planName: String,
+    plotChip: String,
     canUndo: Boolean,
     canRedo: Boolean,
     pane: InspectorPane,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onOpenPlans: () -> Unit,
+    onOpenPlot: () -> Unit,
     onTogglePlans: () -> Unit,
     onToggleSettings: () -> Unit,
     onGoToGarden: (OpenSource) -> Unit,
@@ -59,6 +68,8 @@ fun Header(
         AppMark()
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
         NameButton(planName, onOpenPlans)
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        PlotChip(plotChip, onOpenPlot)
         Spacer(Modifier.weight(1f))
         HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
@@ -101,6 +112,7 @@ private fun NameButton(planName: String, onClick: () -> Unit) {
     Column(
         modifier =
             Modifier.height(UiConfig.BUTTON_DP)
+                .widthIn(max = UiConfig.HEADER_NAME_MAX)
                 .clip(RoundedCornerShape(UiConfig.HEADER_NAME_CORNER))
                 .spatialHoverEffect()
                 .clickable(onClickLabel = description, onClick = onClick)
@@ -116,7 +128,14 @@ private fun NameButton(planName: String, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_CHEVRON_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = planName, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body, maxLines = 1)
+            Text(
+                text = planName,
+                color = PicoTheme.colorScheme.labelSecondary,
+                style = GaiaType.body,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
             Icon(
                 painter = painterResource(R.drawable.ic_gaia_chevron_down),
                 contentDescription = null,
@@ -125,6 +144,26 @@ private fun NameButton(planName: String, onClick: () -> Unit) {
             )
         }
     }
+}
+
+/** The plot's size, area and source, which opens the Plot pane (UI-02). */
+@Composable
+private fun PlotChip(text: String, onClick: () -> Unit) {
+    val description = stringResource(R.string.plot_chip_cd)
+    ButtonChip(
+        label = { Text(text = text, style = GaiaType.body, fontWeight = FontWeight.Bold, maxLines = 1) },
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_plot),
+                contentDescription = null,
+                modifier = Modifier.size(UiConfig.PLOT_CHIP_ICON),
+            )
+        },
+        colors = ChipsDefaults.chipColors(PicoTheme.colorScheme.labelPrimary, VisualConfig.plotChipFill),
+        chipSize = ChipsDefaults.chipSize(UiConfig.BUTTON_DP),
+    )
 }
 
 @Composable

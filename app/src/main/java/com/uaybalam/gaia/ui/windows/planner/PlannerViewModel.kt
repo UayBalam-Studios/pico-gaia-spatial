@@ -6,8 +6,10 @@ import com.uaybalam.gaia.core.editor.DeselectReason
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.EditorState
 import com.uaybalam.gaia.core.plan.Plan
+import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanTotals
+import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.domain.AutoSaver
@@ -16,22 +18,26 @@ import com.uaybalam.gaia.domain.GardenState
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.domain.PlanLibrary
+import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanSession
+import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.domain.SettingsSession
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlansActions
+import com.uaybalam.gaia.ui.windows.planner.inspector.PlotActions
 import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** Which pane the Inspector shows beside Summary and the Item pane (UI-01). */
-enum class InspectorPane { SUMMARY, PLANS, SETTINGS }
+enum class InspectorPane { SUMMARY, PLOT, PLANS, SETTINGS }
 
 /** The Plans and Settings panes' data, and a failed save to tell the user about (F13). */
 data class LibraryUiState(
@@ -54,6 +60,7 @@ data class PlannerUiState(
     val catalog: Catalog?,
     val catalogLoading: Boolean,
     val failedUrl: String?,
+    val rules: RulesState,
 )
 
 /** PlannerWindow's state and intents (§5.3). Main thread. */
@@ -66,9 +73,20 @@ class PlannerViewModel(
     private val settings: SettingsSession,
     private val links: LinkCoordinator,
     catalogs: CatalogSource,
+    rules: PlanRules,
     private val pane: MutableStateFlow<InspectorPane>,
+    private val warningsRequest: MutableStateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
+    private val _plotError = MutableStateFlow<Rejection?>(null)
+
+    /** The Summary pane should bring the warnings into view, once (UI-14). */
+    val warningsAsked: StateFlow<Boolean> = warningsRequest.asStateFlow()
+
+
+    /** A boundary edit the Plot pane's fields couldn't make, to say why (F13). */
+    val plotError: StateFlow<Rejection?> = _plotError.asStateFlow()
+
     val libraryState: StateFlow<LibraryUiState> =
         combine(pane, settings.state, library.index, saver.saveFailed, ::LibraryUiState)
             .stateIn(
@@ -85,6 +103,14 @@ class PlannerViewModel(
             onDuplicate = library::duplicate,
             onDelete = library::delete,
             onOpen = library::open,
+        )
+
+    val plotActions =
+        PlotActions(
+            onBack = ::onBackToSummary,
+            onRect = { w, d -> applyPlot(PlanAction.SetRect(w, d)) },
+            onClear = { applyPlot(PlanAction.ClearBoundary) },
+            onEdgeLength = { edge, length -> applyPlot(PlanAction.SetEdgeLength(edge, length)) },
         )
 
     val settingsActions =
@@ -104,11 +130,11 @@ class PlannerViewModel(
         )
 
     val state: StateFlow<PlannerUiState> =
-        combine(session.state, plans.state, catalogs.state, links.failedUrl, ::uiState)
+        combine(session.state, plans.state, catalogs.state, links.failedUrl, rules.state, ::uiState)
             .stateIn(
                 scope,
                 SharingStarted.Eagerly,
-                uiState(session.state.value, plans.state.value, catalogs.state.value, links.failedUrl.value),
+                uiState(session.state.value, plans.state.value, catalogs.state.value, links.failedUrl.value, rules.state.value),
             )
 
     fun onGoToGarden(source: OpenSource) = session.goToGarden(source)
@@ -119,6 +145,27 @@ class PlannerViewModel(
 
     /** The name button always opens Plans. */
     fun onOpenPlans() = showPane(InspectorPane.PLANS)
+
+    /** The plot chip opens the Plot pane (UI-02). */
+    fun onOpenPlot() = showPane(InspectorPane.PLOT)
+
+    /** The footer's warnings chip: the Summary pane, which scrolls to them (UI-14). */
+    fun onShowWarnings() {
+        showPane(InspectorPane.SUMMARY)
+        warningsRequest.value = true
+    }
+
+    fun onWarningsShown() {
+        warningsRequest.value = false
+    }
+
+    fun onPlotErrorShown() {
+        _plotError.value = null
+    }
+
+    private fun applyPlot(action: PlanAction) {
+        _plotError.value = coordinator.applyPlot(action).rejection
+    }
 
     /** A header button opens its pane, or closes it if it's open (UI-02). */
     fun onTogglePlans() = togglePane(InspectorPane.PLANS)
@@ -177,7 +224,7 @@ class PlannerViewModel(
 
     fun onFailureClosed() = links.dismissFailure()
 
-    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, failedUrl: String?) =
+    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, failedUrl: String?, rules: RulesState) =
         PlannerUiState(
             checklistVisible = garden.checklistVisible,
             openFailed = garden.openFailed,
@@ -190,5 +237,6 @@ class PlannerViewModel(
             catalog = (catalog as? CatalogState.Ready)?.catalog,
             catalogLoading = catalog is CatalogState.Loading || !plan.ready,
             failedUrl = failedUrl,
+            rules = rules,
         )
 }

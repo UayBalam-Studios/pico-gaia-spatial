@@ -72,4 +72,11 @@ private fun noticeText(key: NoticeKey): Int =
         NoticeKey.HEAD_TRACKING -> R.string.notice_head_tracking
         NoticeKey.CONTROLLER -> R.string.notice_controller
         NoticeKey.DOCK_UNPINNED -> R.string.notice_dock_unpinned
+        NoticeKey.PINS_MAX -> R.string.pin_max
+        NoticeKey.MEASURES_MAX -> R.string.measure_max
+        NoticeKey.BOUNDARY_CROSS -> R.string.err_cross
+        NoticeKey.BOUNDARY_SMALL -> R.string.err_small
+        NoticeKey.BOUNDARY_LARGE -> R.string.err_large
+        NoticeKey.BOUNDARY_FEW -> R.string.err_few
+        NoticeKey.BOUNDARY_MANY -> R.string.err_many
     }

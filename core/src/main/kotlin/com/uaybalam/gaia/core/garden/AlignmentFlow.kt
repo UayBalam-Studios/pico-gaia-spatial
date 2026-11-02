@@ -1,11 +1,21 @@
 package com.uaybalam.gaia.core.garden
 
 import com.uaybalam.gaia.core.config.AlignConfig
+import com.uaybalam.gaia.core.config.PlotConfig
+import com.uaybalam.gaia.core.editor.BoundaryEdit
+import com.uaybalam.gaia.core.editor.BoundaryEditor
+import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.edgeLength
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.Corners
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
+import com.uaybalam.gaia.core.plan.Plot
+import com.uaybalam.gaia.core.plan.PlotShape
+import com.uaybalam.gaia.core.plan.PlotSource
+import com.uaybalam.gaia.core.plan.Rejection
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.max
@@ -26,6 +36,21 @@ sealed interface AlignEvent {
 
     /** The Site panel's Change markers. */
     data object ChangeMarkers : AlignEvent
+
+    /** The Site panel's Re-align by two corners. */
+    data object RealignCorners : AlignEvent
+
+    /** The Boundary panel's Fit boundary to two corners. */
+    data object FitBoundary : AlignEvent
+
+    /** The corner list, or DBG `corners`: the corners to pinch first and second, by index (UI-18). */
+    data class PickCorners(val i: Int, val j: Int) : AlignEvent
+
+    /** The side offer's Update side (FR-18). */
+    data object SideUpdate : AlignEvent
+
+    /** The side offer's Keep (FR-18). */
+    data object SideKeep : AlignEvent
 
     /** Cancel in a step started from ALIGNED. */
     data object Cancel : AlignEvent
@@ -67,7 +92,7 @@ sealed interface AlignEvent {
 }
 
 /** A notice the flow asks for (UI-22). */
-enum class AlignNotice { WALK_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT }
+enum class AlignNotice { WALK_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
 
 /** What the flow asks the anchor store for (FR-07). The flow is pure, so `GardenSession` runs these. */
 sealed interface AnchorRequest {
@@ -91,20 +116,32 @@ class AlignResult(
 )
 
 /**
- * The alignment state machine (FR-06), pure: START, LOADING_ANCHORS with ANCHOR_ONE, GROUND_CHECK, NEW_MARKERS with LABELS and
- * the rebase, MARKERS and RESIDUAL_CHECK, Re-align, Change markers and Rebase. Corners arrive in Phase 4.
+ * The alignment state machine (FR-06, FR-18), pure: START, LOADING_ANCHORS with ANCHOR_ONE, GROUND_CHECK, NEW_MARKERS with LABELS
+ * and the rebase, MARKERS and RESIDUAL_CHECK, CORNERS with the side offer, FIT, Re-align, Change markers and Rebase.
  */
 object AlignmentFlow {
     /** Editing waits until the plan is ALIGNED and has both markers (FR-04, FR-06). */
     fun canEdit(state: AlignState, plan: Plan): Boolean = state.step == AlignStep.Aligned && plan.site.hasMarkers
 
-    fun reduce(state: AlignState, event: AlignEvent, plan: Plan, nowMs: Long): AlignResult =
+    /** [cornerLabel] turns a corner's letter into the label a marker set from it gets, from `strings.xml` in the app (UI-24). */
+    fun reduce(
+        state: AlignState,
+        event: AlignEvent,
+        plan: Plan,
+        nowMs: Long,
+        cornerLabel: (String) -> String = { "Corner $it" },
+    ): AlignResult =
         when (event) {
             is AlignEvent.Start -> start(state, event, plan, nowMs)
             is AlignEvent.AnchorsLoaded -> anchorsLoaded(state, event, plan, nowMs)
             AlignEvent.PinchInstead -> pinchInstead(state)
             AlignEvent.RealignMarkers -> realign(state, plan, PinchPurpose.MARKERS)
             AlignEvent.ChangeMarkers -> realign(state, plan, PinchPurpose.NEW_MARKERS)
+            AlignEvent.RealignCorners -> realignByCorners(state, plan, PinchPurpose.CORNERS)
+            AlignEvent.FitBoundary -> realignByCorners(state, plan, PinchPurpose.FIT)
+            is AlignEvent.PickCorners -> pickCorners(state, event, plan)
+            AlignEvent.SideUpdate -> sideUpdate(state, plan, nowMs, cornerLabel)
+            AlignEvent.SideKeep -> sideKeep(state, plan, nowMs, cornerLabel)
             AlignEvent.Cancel -> cancel(state)
             is AlignEvent.Rebase -> rebase(state, event, plan, nowMs)
             is AlignEvent.Refresh -> refresh(state, event, plan)
@@ -113,12 +150,12 @@ object AlignmentFlow {
             AlignEvent.GroundDown -> ground(state, GroundModel.lowered(state.groundY))
             AlignEvent.GroundOk -> groundOk(state, plan, nowMs)
             AlignEvent.GroundCheckAgain -> groundCheckAgain(state)
-            is AlignEvent.Pinch -> pinch(state, event.at, event.user, plan, nowMs)
-            is AlignEvent.Here -> pinch(state, event.user, null, plan, nowMs)
+            is AlignEvent.Pinch -> pinch(state, event.at, event.user, plan, nowMs, cornerLabel)
+            is AlignEvent.Here -> pinch(state, event.user, null, plan, nowMs, cornerLabel)
             AlignEvent.Back -> back(state)
             is AlignEvent.Label -> label(state, event, plan)
             AlignEvent.ResidualTry -> residualTry(state)
-            AlignEvent.ResidualUse -> residualUse(state, plan, nowMs)
+            AlignEvent.ResidualUse -> residualUse(state, plan, nowMs, cornerLabel)
             AlignEvent.DebugSkip -> debugSkip(state, nowMs)
         }
 
@@ -129,7 +166,12 @@ object AlignmentFlow {
             val loading = load(fresh, ids, nowMs)
             return AlignResult(loading.state, listOf(Evt("align_started", "from" to "anchors")) + loading.events, anchors = loading.anchors)
         }
-        val from = if (plan.site.hasMarkers) "markers" else "start"
+        val from =
+            when {
+                plan.site.hasMarkers -> "markers"
+                plan.plot.hasBoundary -> "corners"
+                else -> "start"
+            }
         val next = fresh.copy(step = AlignStep.GroundCheck)
         return AlignResult(next, listOf(Evt("align_started", "from" to from), stepEvt(AlignStep.GroundCheck)))
     }
@@ -210,6 +252,24 @@ object AlignmentFlow {
         return toStep(cleared(state).copy(fromAligned = true), AlignStep.PinchA(purpose))
     }
 
+    /** Re-align by two corners, or Fit boundary to two corners: from ALIGNED, starting from FR-06's default pair. */
+    private fun realignByCorners(state: AlignState, plan: Plan, purpose: PinchPurpose): AlignResult {
+        if (!plan.plot.hasBoundary) return AlignResult(state)
+        val pair = Corners.defaultPair(plan.plot.vertices)
+        return realign(state.copy(cornerI = pair.i, cornerJ = pair.j), plan, purpose)
+    }
+
+    /** Changing the first corner after its pinch means pinching it again; changing the second doesn't. */
+    private fun pickCorners(state: AlignState, event: AlignEvent.PickCorners, plan: Plan): AlignResult {
+        val step = state.step
+        val purpose = (step as? AlignStep.PinchA)?.purpose ?: (step as? AlignStep.PinchB)?.purpose ?: return AlignResult(state)
+        if (purpose != PinchPurpose.CORNERS && purpose != PinchPurpose.FIT) return AlignResult(state)
+        if (!Corners.canPair(plan.plot.vertices, event.i, event.j)) return AlignResult(state)
+        val picked = state.copy(cornerI = event.i, cornerJ = event.j)
+        if (step is AlignStep.PinchB && event.i != state.cornerI) return toStep(picked.copy(a = null), AlignStep.PinchA(purpose))
+        return AlignResult(picked)
+    }
+
     private fun cancel(state: AlignState): AlignResult {
         if (!state.fromAligned) return AlignResult(state)
         return toStep(cleared(state).copy(fromAligned = false), AlignStep.Aligned)
@@ -223,7 +283,8 @@ object AlignmentFlow {
             is AlignStep.PinchA -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
             is AlignStep.PinchB -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
             is AlignStep.Labels -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.NEW_MARKERS))
-            AlignStep.ResidualCheck -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.MARKERS))
+            is AlignStep.ResidualCheck -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
+            AlignStep.SideOffer -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.CORNERS))
             AlignStep.GroundCheck, AlignStep.NotStarted -> AlignResult(state)
         }
 
@@ -268,7 +329,7 @@ object AlignmentFlow {
         aligned(state, AlignSource.MARKERS, TwoPointFit(AlignTransform(0.0, 0.0, 0.0, state.groundY), 0.0), nowMs)
 
     private fun cleared(state: AlignState): AlignState =
-        state.copy(a = null, b = null, labelA = null, labelB = null, pendingFit = null)
+        state.copy(a = null, b = null, labelA = null, labelB = null, pendingFit = null, sideEdge = null)
 
     private fun ground(state: AlignState, y: Double): AlignResult {
         if (state.step != AlignStep.GroundCheck || y == state.groundY) return AlignResult(state)
@@ -282,6 +343,11 @@ object AlignmentFlow {
             return AlignResult(state.copy(step = AlignStep.Aligned, groundCheckFromAligned = false), listOf(stepEvt(AlignStep.Aligned)))
         }
         if (plan.site.hasMarkers) return toStep(state, AlignStep.PinchA(PinchPurpose.MARKERS))
+        if (plan.plot.hasBoundary) {
+            // A plot typed indoors: "Place your plot" (F7).
+            val pair = Corners.defaultPair(plan.plot.vertices)
+            return toStep(state.copy(cornerI = pair.i, cornerJ = pair.j), AlignStep.PinchA(PinchPurpose.CORNERS))
+        }
         // A new plan: its frame is the Stage where the user stands (D-07), and the markers come next.
         val fit = TwoPointFit(AlignTransform(0.0, 0.0, 0.0, state.groundY), 0.0)
         val aligned = state.copy(transform = fit.transform, source = AlignSource.START, residualM = 0.0)
@@ -299,7 +365,7 @@ object AlignmentFlow {
         return AlignResult(next, listOf(stepEvt(AlignStep.GroundCheck)))
     }
 
-    private fun pinch(state: AlignState, at: Vec2, user: Vec2?, plan: Plan, nowMs: Long): AlignResult {
+    private fun pinch(state: AlignState, at: Vec2, user: Vec2?, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
         val step = state.step
         if (step !is AlignStep.PinchA && step !is AlignStep.PinchB) return AlignResult(state)
         if (user != null && user.distanceTo(at) > AlignConfig.PINCH_MAX_M) {
@@ -310,7 +376,9 @@ object AlignmentFlow {
             is AlignStep.PinchB ->
                 when (step.purpose) {
                     PinchPurpose.MARKERS -> finishMarkers(state.copy(b = at), plan, nowMs)
-                    else -> finishNewMarkerPinch(state, at)
+                    PinchPurpose.NEW_MARKERS -> finishNewMarkerPinch(state, at)
+                    PinchPurpose.CORNERS -> finishCorners(state.copy(b = at), plan, nowMs, cornerLabel)
+                    PinchPurpose.FIT -> finishFit(state.copy(b = at), plan)
                 }
             else -> AlignResult(state)
         }
@@ -327,8 +395,8 @@ object AlignmentFlow {
             AlignMath.solveTwoPoint(Vec2(markerA.x, markerA.z), Vec2(markerB.x, markerB.z), a, b, state.groundY)
         if (abs(fit.residualM) > AlignConfig.RESIDUAL_WARN_M) {
             return AlignResult(
-                state.copy(step = AlignStep.ResidualCheck, pendingFit = fit, residualM = fit.residualM),
-                listOf(Evt("align_residual_high", "residual" to fit.residualM), stepEvt(AlignStep.ResidualCheck)),
+                state.copy(step = AlignStep.ResidualCheck(PinchPurpose.MARKERS), pendingFit = fit, residualM = fit.residualM),
+                listOf(Evt("align_residual_high", "residual" to fit.residualM), stepEvt(AlignStep.ResidualCheck(PinchPurpose.MARKERS))),
             )
         }
         return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
@@ -339,15 +407,166 @@ object AlignmentFlow {
         AlignResult(result.state, result.events, result.actions, result.notices, AnchorRequest.ReplaceBoth(anchorIds(plan)))
 
     private fun residualTry(state: AlignState): AlignResult {
-        if (state.step != AlignStep.ResidualCheck) return AlignResult(state)
-        return toStep(state.copy(a = null, b = null, pendingFit = null), AlignStep.PinchA(PinchPurpose.MARKERS))
+        val step = state.step as? AlignStep.ResidualCheck ?: return AlignResult(state)
+        return toStep(state.copy(a = null, b = null, pendingFit = null), AlignStep.PinchA(step.purpose))
     }
 
-    private fun residualUse(state: AlignState, plan: Plan, nowMs: Long): AlignResult {
-        val fit = state.pendingFit
-        if (state.step != AlignStep.ResidualCheck || fit == null) return AlignResult(state)
+    private fun residualUse(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
+        val step = state.step as? AlignStep.ResidualCheck ?: return AlignResult(state)
+        val fit = state.pendingFit ?: return AlignResult(state)
+        if (step.purpose == PinchPurpose.CORNERS) return cornersAligned(state, fit, plan, plan.plot, nowMs, cornerLabel)
         return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
     }
+
+    /**
+     * CORNERS (FR-06, FR-18): fit the two corners to the two pinches. Adjacent corners that measure differently get the side
+     * offer, and non-adjacent ones the residual check, since nothing else can tell which side is off.
+     */
+    private fun finishCorners(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
+        val a = state.a
+        val b = state.b
+        val vertices = plan.plot.vertices
+        val planA = vertices.getOrNull(state.cornerI)
+        val planB = vertices.getOrNull(state.cornerJ)
+        if (a == null || b == null || planA == null || planB == null) return AlignResult(state)
+        val fit = AlignMath.solveTwoPoint(planA, planB, a, b, state.groundY)
+        val matched = Evt("corners_matched", "i" to state.cornerI, "j" to state.cornerJ, "residual" to fit.residualM)
+        val edge = Corners.edgeBetween(state.cornerI, state.cornerJ, vertices.size)
+        if (edge != null && abs(fit.residualM) >= AlignConfig.SIDE_OFFER_MIN_M) {
+            val next = state.copy(step = AlignStep.SideOffer, pendingFit = fit, residualM = fit.residualM, sideEdge = edge)
+            return AlignResult(next, listOf(matched, stepEvt(AlignStep.SideOffer)))
+        }
+        if (edge == null && abs(fit.residualM) > AlignConfig.RESIDUAL_WARN_M) {
+            val check = AlignStep.ResidualCheck(PinchPurpose.CORNERS)
+            return AlignResult(
+                state.copy(step = check, pendingFit = fit, residualM = fit.residualM),
+                listOf(matched, Evt("align_residual_high", "residual" to fit.residualM), stepEvt(check)),
+            )
+        }
+        val done = cornersAligned(state, fit, plan, plan.plot, nowMs, cornerLabel)
+        return AlignResult(done.state, listOf(matched) + done.events, done.actions, done.notices, done.anchors)
+    }
+
+    /**
+     * ALIGNED(CORNERS), with [plot] the boundary as it now stands. A plan with markers keeps their plan positions and gets new
+     * anchors. One without takes them from these corners, or, when they can't be markers, goes on to pick two landmarks. In that
+     * case nothing rebases, because a boundary is already in the plan's frame.
+     */
+    private fun cornersAligned(
+        state: AlignState,
+        fit: TwoPointFit,
+        plan: Plan,
+        plot: Plot,
+        nowMs: Long,
+        cornerLabel: (String) -> String,
+    ): AlignResult {
+        val done = aligned(cleared(state), AlignSource.CORNERS, fit, nowMs)
+        if (plan.site.hasMarkers) return replacingAnchors(done, plan)
+        val cornerA = plot.vertices[state.cornerI]
+        val cornerB = plot.vertices[state.cornerJ]
+        val separation = cornerA.distanceTo(cornerB)
+        if (separation < AlignConfig.MARKER_MIN_SEP_M || separation > AlignConfig.MARKER_MAX_SEP_M) {
+            val pinch = AlignStep.PinchA(PinchPurpose.NEW_MARKERS)
+            return AlignResult(done.state.copy(step = pinch), done.events.dropLast(1) + stepEvt(pinch), done.actions)
+        }
+        val markers =
+            PlanAction.SetMarkers(
+                cornerA,
+                cornerLabel(Corners.letter(state.cornerI)),
+                cornerB,
+                cornerLabel(Corners.letter(state.cornerJ)),
+            )
+        return AlignResult(done.state, done.events, listOf(markers) + done.actions, anchors = AnchorRequest.ReplaceBoth(emptyMap()))
+    }
+
+    private fun sideKeep(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
+        val fit = state.pendingFit
+        if (state.step != AlignStep.SideOffer || fit == null) return AlignResult(state)
+        return cornersAligned(state, fit, plan, plan.plot, nowMs, cornerLabel)
+    }
+
+    /**
+     * Update side (FR-18): the side becomes what was measured, the same pinches fit again (residual 0), and markers set from these
+     * corners move with them. An update the boundary can't take leaves the offer up, with the reason.
+     */
+    private fun sideUpdate(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
+        val a = state.a
+        val b = state.b
+        val edge = state.sideEdge
+        if (state.step != AlignStep.SideOffer || a == null || b == null || edge == null) return AlignResult(state)
+        val measured = Snap.snap(a.distanceTo(b), PlotConfig.RECT_ROUND_M)
+        val action = sideAction(plan.plot, edge, measured)
+        val edit =
+            when (action) {
+                is PlanAction.SetRect -> BoundaryEditor.setRect(plan.plot, action.w, action.d, action.source)
+                else -> BoundaryEditor.setEdgeLength(plan.plot, edge, measured)
+            }
+        val plot =
+            when (edit) {
+                is BoundaryEdit.Refused -> return AlignResult(state, notices = listOf(noticeFor(edit.rejection)))
+                is BoundaryEdit.Done -> edit.plot
+            }
+        val fit = AlignMath.solveTwoPoint(plot.vertices[state.cornerI], plot.vertices[state.cornerJ], a, b, state.groundY)
+        val updated = Evt("side_updated", "edge" to edge, "from" to plan.plot.vertices.edgeLength(edge), "to" to measured)
+        val done = cornersAligned(state, fit, plan, plot, nowMs, cornerLabel)
+        val moved = if (plan.site.hasMarkers) movedMarkers(state, plan, plot) else null
+        return AlignResult(
+            done.state,
+            listOf(updated) + done.events,
+            listOfNotNull(action, moved) + done.actions,
+            done.notices,
+            done.anchors,
+        )
+    }
+
+    /** A rectangle stays one when it can, but one a Fit has turned would be turned back by `SetRect`, so it goes side by side. */
+    private fun sideAction(plot: Plot, edge: Int, measured: Double): PlanAction {
+        val v = plot.vertices
+        val squareToPlan =
+            plot.shape == PlotShape.RECT && abs(v[0].z - v[1].z) <= AXIS_EPS && abs(v[1].x - v[2].x) <= AXIS_EPS
+        if (!squareToPlan) return PlanAction.SetEdgeLength(edge, measured)
+        return if (edge % 2 == 0) {
+            PlanAction.SetRect(measured, v.edgeLength(1), PlotSource.EDITED)
+        } else {
+            PlanAction.SetRect(v.edgeLength(0), measured, PlotSource.EDITED)
+        }
+    }
+
+    /** The markers that sat on these two corners go where the corners went. */
+    private fun movedMarkers(state: AlignState, plan: Plan, plot: Plot): PlanAction? {
+        val markerA = plan.site.marker(MarkerId.A) ?: return null
+        val markerB = plan.site.marker(MarkerId.B) ?: return null
+        val pairs = listOf(plan.plot.vertices[state.cornerI] to plot.vertices[state.cornerI], plan.plot.vertices[state.cornerJ] to plot.vertices[state.cornerJ])
+        val a = Vec2(markerA.x, markerA.z)
+        val b = Vec2(markerB.x, markerB.z)
+        val nextA = pairs.firstOrNull { it.first.distanceTo(a) <= MARKER_ON_CORNER_M }?.second ?: a
+        val nextB = pairs.firstOrNull { it.first.distanceTo(b) <= MARKER_ON_CORNER_M }?.second ?: b
+        if (nextA == a && nextB == b) return null
+        return PlanAction.SetMarkers(nextA, markerA.label, nextB, markerB.label)
+    }
+
+    /** FIT (FR-18): only the boundary moves onto the two pinches; the alignment, items and markers stay. */
+    private fun finishFit(state: AlignState, plan: Plan): AlignResult {
+        val a = state.a
+        val b = state.b
+        val transform = state.transform
+        val vertices = plan.plot.vertices
+        val cornerA = vertices.getOrNull(state.cornerI)
+        val cornerB = vertices.getOrNull(state.cornerJ)
+        if (a == null || b == null || transform == null || cornerA == null || cornerB == null) return AlignResult(state)
+        val fit = AlignMath.solveTwoPoint(cornerA, cornerB, AlignMath.toPlan(transform, a), AlignMath.toPlan(transform, b))
+        val moved = PlanAction.TransformBoundary(fit.transform.psiDeg, fit.transform.tx, fit.transform.tz)
+        val fitted = Evt("boundary_fitted", "psi" to fit.transform.psiDeg, "residual" to fit.residualM)
+        val next = cleared(state).copy(step = AlignStep.Aligned, fromAligned = false)
+        return AlignResult(next, listOf(fitted, stepEvt(AlignStep.Aligned)), listOf(moved))
+    }
+
+    private fun noticeFor(rejection: Rejection): AlignNotice =
+        when (rejection) {
+            Rejection.BOUNDARY_SELF_INTERSECTS -> AlignNotice.BOUNDARY_CROSS
+            Rejection.BOUNDARY_TOO_LARGE -> AlignNotice.BOUNDARY_LARGE
+            else -> AlignNotice.BOUNDARY_SMALL
+        }
 
     /** NEW_MARKERS: the separation must be in range; a short pair only gets a notice. */
     private fun finishNewMarkerPinch(state: AlignState, at: Vec2): AlignResult {
@@ -433,6 +652,7 @@ object AlignmentFlow {
                 a = null,
                 b = null,
                 pendingFit = null,
+                sideEdge = null,
                 stale = false,
                 fromAligned = false,
                 rebaseReason = null,
@@ -461,7 +681,8 @@ object AlignmentFlow {
             is AlignStep.PinchA -> Evt("align_step", "step" to "PINCH_A", "purpose" to step.purpose)
             is AlignStep.PinchB -> Evt("align_step", "step" to "PINCH_B", "purpose" to step.purpose)
             is AlignStep.Labels -> Evt("align_step", "step" to "LABELS", "purpose" to step.marker)
-            AlignStep.ResidualCheck -> Evt("align_step", "step" to "RESIDUAL_CHECK", "purpose" to null)
+            is AlignStep.ResidualCheck -> Evt("align_step", "step" to "RESIDUAL_CHECK", "purpose" to step.purpose)
+            AlignStep.SideOffer -> Evt("align_step", "step" to "SIDE_OFFER", "purpose" to null)
             AlignStep.Aligned -> Evt("align_step", "step" to "ALIGNED", "purpose" to null)
         }
 
@@ -469,4 +690,6 @@ object AlignmentFlow {
     private const val DEBUG_LABEL_A = "Debug A"
     private const val DEBUG_LABEL_B = "Debug B"
     private const val DEBUG_SEPARATION_M = 5.0
+    private const val AXIS_EPS = 1e-6
+    private const val MARKER_ON_CORNER_M = 0.005
 }

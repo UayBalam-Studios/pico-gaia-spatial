@@ -207,7 +207,7 @@ class AlignmentFlowTest {
         send(AlignEvent.RealignMarkers)
         pinch(0.0, -1.0)
         pinch(6.5, -1.0)
-        assertEquals(AlignStep.ResidualCheck, state.step)
+        assertEquals(AlignStep.ResidualCheck(PinchPurpose.MARKERS), state.step)
         assertEquals(0.50, last.events.first { it.name == "align_residual_high" }["residual"] as Double, EPS)
         assertNull(last.anchors)
 

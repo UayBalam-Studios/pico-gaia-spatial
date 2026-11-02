@@ -25,6 +25,7 @@ import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.PlanLibrary
+import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanNames
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.SessionCoordinator
@@ -88,6 +89,8 @@ class AppContainer(val app: Application) {
     val permissionGate: PermissionGate = SystemPermissionGate(app)
     private val stageHost = StageGardenHost(app, activities, appScope)
 
+    val planRules = PlanRules(planSession, catalogRepository, clock, appScope)
+
     val gardenSession: GardenSession =
         GardenSession(
             clock = clock,
@@ -99,6 +102,8 @@ class AppContainer(val app: Application) {
             settings = settings,
             anchors = siteAnchors,
             retryOrphans = planLibrary::retryOrphans,
+            rules = planRules,
+            cornerLabel = { app.getString(R.string.corner_label, it) },
             links = linkCoordinator,
             catalogs = catalogRepository,
             hostFor = ::selectedHost,
@@ -107,6 +112,9 @@ class AppContainer(val app: Application) {
 
     /** App-scoped, so the open pane outlives the window's composition and DBG `pane` can reach it. */
     val inspectorPane = MutableStateFlow(InspectorPane.SUMMARY)
+
+    /** The footer's warnings chip was pressed and the Summary pane hasn't scrolled to them yet (UI-14). */
+    val warningsAsked = MutableStateFlow(false)
     val frameDriver = FrameDriver(gardenSession, debugHooks.frameObserver())
     val gardenGestures = GardenGestures { debugHooks.gestureSink() ?: gardenSession }
 

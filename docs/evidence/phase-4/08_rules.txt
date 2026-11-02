@@ -1,0 +1,115 @@
+# PRD check 08: statuses, clearances and Square to edge
+21:46:34.109 EVT debug_cmd cmd=plan_new arg=-
+21:46:34.119 EVT window_restored ok=true when=before_close
+21:46:34.133 EVT lifecycle container=planner state=foreground
+21:46:36.137 EVT lifecycle container=garden state=background
+21:46:36.161 EVT garden_disposed
+21:46:36.191 EVT mode_changed from=PINNING to=IDLE
+21:46:36.192 EVT stage_closed reason=plan
+21:46:36.193 EVT cost_total region=MX amount=0 count=0
+21:46:36.212 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:46:36.212 EVT plan_created id=p_10a5e988da23
+21:46:41.080 EVT debug_cmd cmd=plot_rect arg="10 10"
+21:46:41.082 EVT plot_changed shape=RECT vertices=4 area=100.00 perimeter=40.00 source=TYPED
+21:46:41.082 EVT cost_total region=MX amount=0 count=0
+21:46:41.084 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:46:41.890 EVT plan_saved id=p_10a5e988da23 ms=6 bytes=572
+21:46:42.385 EVT debug_cmd cmd=garden_open arg=-
+21:46:42.385 EVT garden_host host=stage
+21:46:42.386 EVT garden_open_requested source=debug
+21:46:43.126 EVT stage_opened style=mixed ms=738
+21:46:43.126 EVT hmd_pose_source source=fake ok=true
+21:46:43.127 EVT ground_set y=0.00 source=system
+21:46:43.130 EVT window_minimized ok=true
+21:46:43.131 EVT align_started from=corners
+21:46:43.131 EVT align_step step=GROUND_CHECK purpose=-
+21:46:43.133 EVT lifecycle container=garden state=foreground
+21:46:43.181 EVT dock_moved reason=start
+21:46:43.938 EVT lifecycle container=planner state=background
+21:46:44.164 EVT garden_ready ms=1777 tris=68 items=0
+21:46:44.190 EVT overlays_built ms=989 layers=4
+21:46:47.375 EVT debug_cmd cmd=align_skip arg=-
+21:46:47.375 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:46:47.376 EVT align_step step=ALIGNED purpose=-
+21:46:47.376 EVT markers_set dist=5.00
+21:46:47.383 EVT plan_visible ms=4
+21:46:48.327 EVT plan_saved id=p_10a5e988da23 ms=8 bytes=715
+21:46:49.235 EVT debug_cmd cmd=place arg="bed 0 0 0"
+21:46:49.237 EVT item_placed uid=i_8e042399 type=bed x=0.00 z=0.00 yaw=0.00 source=debug dist=-
+21:46:49.237 EVT cost_total region=MX amount=1100 count=1
+21:46:49.238 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+21:46:49.252 EVT item_entity_ready uid=i_8e042399 ms=15
+21:46:50.055 EVT plan_saved id=p_10a5e988da23 ms=17 bytes=786
+21:46:50.633 EVT debug_cmd cmd=place arg="tomato 0.5 0 0"
+21:46:50.634 EVT item_placed uid=i_5b7e8cdf type=tomato x=0.50 z=0.00 yaw=0.00 source=debug dist=-
+21:46:50.635 EVT cost_total region=MX amount=1145 count=2
+21:46:50.636 EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+21:46:51.116 EVT item_entity_ready uid=i_5b7e8cdf ms=482
+21:46:51.444 EVT plan_saved id=p_10a5e988da23 ms=8 bytes=861
+21:46:51.885 EVT debug_cmd cmd=place arg="tomato 2 2 0"
+21:46:51.886 EVT item_placed uid=i_b61a2a8c type=tomato x=2.00 z=2.00 yaw=0.00 source=debug dist=-
+21:46:51.886 EVT cost_total region=MX amount=1190 count=3
+21:46:51.887 EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+21:46:51.891 EVT item_entity_ready uid=i_b61a2a8c ms=5
+21:46:52.694 EVT plan_saved id=p_10a5e988da23 ms=7 bytes=936
+21:46:53.162 EVT debug_cmd cmd=place arg="tomato 2.5 2 0"
+21:46:53.163 EVT item_placed uid=i_940a1d7c type=tomato x=2.50 z=2.00 yaw=0.00 source=debug dist=-
+21:46:53.163 EVT cost_total region=MX amount=1235 count=4
+21:46:53.164 EVT rules_evaluated items=4 warnings=2 outside=0 ms=0
+21:46:53.168 EVT item_entity_ready uid=i_940a1d7c ms=6
+21:46:53.973 EVT plan_saved id=p_10a5e988da23 ms=9 bytes=1011
+21:46:54.110 EVT overlays_built ms=937 layers=1
+21:46:55.806 EVT debug_cmd cmd=dump_state arg=-
+21:46:55.807 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=4 items_xz=i_8e042399:0.00:0.00,i_5b7e8cdf:0.50:0.00,i_b61a2a8c:2.00:2.00,i_940a1d7c:2.50:2.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_10a5e988da23 plans=4 anchors=A:none,B:none stale=false vertices=-5.00:-5.00,5.00:-5.00,5.00:5.00,-5.00:5.00 statuses=i_8e042399:OK,i_5b7e8cdf:IN_CONTAINER,i_b61a2a8c:TOO_CLOSE,i_940a1d7c:TOO_CLOSE measurements=0 pins=0 head_x=5.00 head_y=1.60 head_z=4.00 heading=270.00 head_valid=true
+21:46:57.019 EVT debug_cmd cmd=clear_items arg=-
+21:46:57.019 EVT items_cleared count=4
+21:46:57.019 EVT cost_total region=MX amount=0 count=0
+21:46:57.020 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:46:57.029 EVT overlays_built ms=2 layers=1
+21:46:57.830 EVT plan_saved id=p_10a5e988da23 ms=9 bytes=715
+21:46:59.295 EVT debug_cmd cmd=place arg="bed 0 0 0"
+21:46:59.296 EVT item_placed uid=i_57de89be type=bed x=0.00 z=0.00 yaw=0.00 source=debug dist=-
+21:46:59.296 EVT cost_total region=MX amount=1100 count=1
+21:46:59.297 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+21:46:59.301 EVT item_entity_ready uid=i_57de89be ms=4
+21:47:00.117 EVT plan_saved id=p_10a5e988da23 ms=16 bytes=786
+21:47:00.535 EVT debug_cmd cmd=place arg="coop 3 0 0"
+21:47:00.536 EVT item_placed uid=i_fb426f91 type=coop x=3.00 z=0.00 yaw=0.00 source=debug dist=-
+21:47:00.536 EVT cost_total region=MX amount=3900 count=2
+21:47:00.537 EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+21:47:01.155 EVT item_entity_ready uid=i_fb426f91 ms=619
+21:47:01.347 EVT plan_saved id=p_10a5e988da23 ms=10 bytes=859
+21:47:01.882 EVT debug_cmd cmd=select arg=1
+21:47:01.883 EVT item_selected uid=i_57de89be type=bed
+21:47:01.888 EVT clearance_shown uid=i_57de89be n=2 min=1.40
+21:47:02.260 EVT overlays_built ms=367 layers=1
+21:47:03.134 EVT debug_cmd cmd=place arg="bed 4.5 0 0"
+21:47:03.135 EVT item_placed uid=i_fec85088 type=bed x=4.50 z=0.00 yaw=0.00 source=debug dist=-
+21:47:03.135 EVT cost_total region=MX amount=5000 count=3
+21:47:03.137 EVT rules_evaluated items=3 warnings=2 outside=1 ms=1
+21:47:03.140 EVT clearance_shown uid=i_57de89be n=3 min=1.40
+21:47:03.140 EVT item_entity_ready uid=i_fec85088 ms=5
+21:47:03.947 EVT plan_saved id=p_10a5e988da23 ms=9 bytes=931
+21:47:04.118 EVT overlays_built ms=973 layers=3
+21:47:04.432 EVT debug_cmd cmd=place arg="shed 0 -3 12"
+21:47:04.433 EVT item_placed uid=i_e020ab35 type=shed x=0.00 z=-3.00 yaw=12.00 source=debug dist=-
+21:47:04.433 EVT cost_total region=MX amount=17000 count=4
+21:47:04.435 EVT rules_evaluated items=4 warnings=2 outside=1 ms=1
+21:47:04.438 EVT clearance_shown uid=i_57de89be n=3 min=1.40
+21:47:05.118 EVT item_entity_ready uid=i_e020ab35 ms=685
+21:47:05.119 EVT overlays_built ms=678 layers=1
+21:47:05.241 EVT plan_saved id=p_10a5e988da23 ms=7 bytes=1006
+21:47:05.844 EVT debug_cmd cmd=select arg=4
+21:47:05.845 EVT item_selected uid=i_e020ab35 type=shed
+21:47:05.849 EVT clearance_shown uid=i_e020ab35 n=3 min=1.03
+21:47:05.851 EVT overlays_built ms=2 layers=1
+21:47:06.090 EVT overlays_built ms=236 layers=1
+21:47:07.124 EVT debug_cmd cmd=square_edge arg=-
+21:47:07.125 EVT item_rotated uid=i_e020ab35 yaw=0.00
+21:47:07.125 EVT cost_total region=MX amount=17000 count=4
+21:47:07.127 EVT rules_evaluated items=4 warnings=2 outside=1 ms=0
+21:47:07.130 EVT clearance_shown uid=i_e020ab35 n=3 min=1.20
+21:47:07.934 EVT plan_saved id=p_10a5e988da23 ms=7 bytes=1005
+21:47:08.103 EVT overlays_built ms=968 layers=1
+21:47:09.692 EVT debug_cmd cmd=dump_state arg=-
+21:47:09.693 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_e020ab35 armed=- keep=false items=4 items_xz=i_57de89be:0.00:0.00,i_fb426f91:3.00:0.00,i_fec85088:4.50:0.00,i_e020ab35:0.00:-3.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_10a5e988da23 plans=4 anchors=A:none,B:none stale=false vertices=-5.00:-5.00,5.00:-5.00,5.00:5.00,-5.00:5.00 statuses=i_57de89be:OK,i_fb426f91:OVERLAP,i_fec85088:OUTSIDE,i_e020ab35:OK measurements=0 pins=0 head_x=5.00 head_y=1.60 head_z=4.00 heading=270.00 head_valid=true

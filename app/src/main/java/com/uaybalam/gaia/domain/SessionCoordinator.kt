@@ -19,8 +19,10 @@ import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanReducer
 import com.uaybalam.gaia.core.plan.PlanResult
 import com.uaybalam.gaia.core.plan.PlanTotals
+import com.uaybalam.gaia.core.plan.PlotEvents
 import com.uaybalam.gaia.core.plan.ReducerContext
 import com.uaybalam.gaia.core.plan.Rejection
+import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.log.GaiaLog
@@ -56,26 +58,31 @@ class SessionCoordinator(
         scope.launch { settings.state.collect(::applySettings) }
     }
 
-    /** Runs an editor intent, and the plan action it asks for. */
-    fun edit(intent: EditorIntent, canEdit: Boolean, user: UserPose?): EditOutcome {
+    /** Runs an editor intent, and the plan action it asks for. [fresh] is false while the alignment is stale (FR-17). */
+    fun edit(intent: EditorIntent, canEdit: Boolean, user: UserPose?, fresh: Boolean = true): EditOutcome {
         val before = session.state.value
-        val ctx = EditContext(before.plan, catalog, before.snap, canEdit, user)
+        val ctx = EditContext(before.plan, catalog, before.snap, canEdit, user, SiteFrame.psi0(before.plan.plot), fresh, clock.elapsedMs())
         val result = EditorReducer.reduce(before.editor, intent, ctx)
         log(result.events)
         session.update { it.copy(editor = result.state) }
         val action = result.action ?: return EditOutcome(result.notice)
         val applied = apply(action)
-        if (applied.rejection == null) followUp(action, applied, canEdit, user)
+        if (applied.rejection == null) followUp(action, applied, canEdit, user, fresh)
         return EditOutcome(result.notice, applied.rejection)
     }
 
-    private fun followUp(action: PlanAction, applied: PlanResult, canEdit: Boolean, user: UserPose?) {
-        when (action) {
-            is PlanAction.PlaceItem -> applied.newUid?.let { edit(EditorIntent.Placed(it), canEdit, user) }
-            is PlanAction.DuplicateItem -> applied.newUid?.let { edit(EditorIntent.Select(it), canEdit, user) }
-            is PlanAction.DeleteItem -> edit(EditorIntent.Deselect(DeselectReason.DELETED), canEdit, user)
-            else -> Unit
-        }
+    private fun followUp(action: PlanAction, applied: PlanResult, canEdit: Boolean, user: UserPose?, fresh: Boolean) {
+        val next =
+            when (action) {
+                is PlanAction.PlaceItem -> applied.newUid?.let(EditorIntent::Placed)
+                is PlanAction.DuplicateItem -> applied.newUid?.let(EditorIntent::Select)
+                is PlanAction.DeleteItem -> EditorIntent.Deselect(DeselectReason.DELETED)
+                is PlanAction.AddPin -> applied.newPinUid?.let(EditorIntent::SelectPin)
+                is PlanAction.SetBoundary -> EditorIntent.WalkFinished
+                is PlanAction.InsertVertex, is PlanAction.DeleteVertex -> EditorIntent.CornersRenumbered
+                else -> null
+            }
+        next?.let { edit(it, canEdit, user, fresh) }
     }
 
     /** Applies a plan action through the reducer, recording it for undo when it's a content action. */
@@ -108,6 +115,7 @@ class SessionCoordinator(
     private fun restore(event: String, step: Pair<UndoStack, UndoEntry>?) {
         val (stack, entry) = step ?: return
         GaiaLog.evt(event, "action" to entry.action)
+        log(PlotEvents.changed(session.state.value.plan.plot, entry.content.plot))
         session.update {
             val plan = it.plan.withContent(entry.content).copy(updatedAtMs = clock.epochMs())
             it.copy(plan = plan, undo = stack, totals = PlanTotals.of(plan, catalog))
@@ -116,13 +124,29 @@ class SessionCoordinator(
         dropMissingSelection()
     }
 
-    /** Undo can remove the item being moved or selected. */
+    /** Undo can remove the item being moved or selected, or change which corners exist. */
     private fun dropMissingSelection() {
         val state = session.state.value
         val mode = state.editor.mode
         if (mode is EditorMode.Moving && state.plan.item(mode.uid) == null) edit(EditorIntent.Cancel, true, null)
+        val corners = state.plan.plot.vertices.size
+        val corner = state.editor.selectedCorner
+        val edge = state.editor.selectedEdge
+        val moving = (mode as? EditorMode.MovingCorner)?.index
+        if (listOfNotNull(corner, edge, moving).any { it >= corners }) edit(EditorIntent.CornersRenumbered, true, null)
+        val pin = session.state.value.editor.selectedPinUid
+        if (pin != null && session.state.value.plan.pins.none { it.uid == pin }) {
+            session.update { it.copy(editor = it.editor.copy(selectedPinUid = null)) }
+        }
         val selected = session.state.value.editor.selectedUid ?: return
         if (session.state.value.plan.item(selected) == null) edit(EditorIntent.Deselect(DeselectReason.DELETED), true, null)
+    }
+
+    /** A boundary edit from the Plot pane, which the garden may be open behind, so its selected corner can stop existing (UI-06). */
+    fun applyPlot(action: PlanAction): PlanResult {
+        val result = apply(action)
+        if (result.rejection == null) dropMissingSelection()
+        return result
     }
 
     /** Clear all items: one undo step (FR-11). */

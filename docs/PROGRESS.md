@@ -8,7 +8,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | 1 — Spatial shell & mixed-reality probes | Done on the emulator (2026-10-31). The human device steps, the perf gate and the stop rule are still open |
 | 2 — Core vertical slice: life-size items in your garden | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 3 — Saved plans & site alignment | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
-| 4 — Map the property in place | Not started |
+| 4 — Map the property in place | Done on the emulator (2026-11-01). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 5 — Life-size models, sun & shadows | Not started |
 | 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Not started |
 | 7 — Polish, performance, comfort, outdoor safety & accessibility | Not started |
@@ -469,3 +469,122 @@ Added to the PRD's steps:
 
 ### Next
 Say "Continue with the next phase in docs/PRD.md" to run Phase 4 (map the property in place). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.
+
+## Phase 4 — Map the property in place
+Done on the emulator, 2026-10-31, with the checks that need 60/60 on 2026-11-01. The human stayed on the emulator, so R-12's fallback applies again: the human device steps, the perf gate, Phase 1's stop rule (R-01, R-02) and the pass with real gestures stay open. **This phase leans on real pinches more than any before it, and none has run anywhere.** Walked corners, moved corners, tape ends and pins all come from a ground pinch. If pinches turn out inaccurate, "at my feet" and typed lengths are the fallback; the geometry, rules and Plot pane would survive either way.
+
+### Done
+- **Geometry and site frame (task 1).** `PolygonOps`, `Dist`, `SiteFrame` and the four configs. ψ0 reaches snap, placing, drag, nudge, duplicate, the ground grid and every size or position the user reads. `Obb` caches its axes, so rules don't recompute trig on every read. `mockup_homestead.json` is a test resource, and all of §6.8's numbers hold in `MockupPlanTest`.
+- **Boundary and plan actions (tasks 1, 2).** `BoundaryEditor`, `BoundaryWalk`, `FenceEdge`, `SquareToEdge`, `Measure`, and the reducer's boundary, fence, measurement and pin actions, with their refusals.
+- **Editor modes (task 2).** WALKING with its pause while the alignment is stale, MEASURING, PINNING, MOVING_CORNER, the corner, edge and pin selections, and the rest of SP-06's table.
+- **Alignment (task 3).** CORNERS (a first visit with a boundary, and Re-align by two corners) and FIT, with the corner list and the side offer. §6.8's 70 × 70 m scenario, which Phase 3 had to leave out, is in `GardenScenarioTest`.
+- **Overlays (task 4).** `MappingOverlays` and `FlagAtlas`: the ribbon, lettered flags, "+" posts, the walk line and its live side, tapes with ticks, clearance lines, pins and warning outlines, each layer one merged mesh built off Main. Edge labels, clearance numbers and "Overlaps" go through `LabelAssembler`. Colliders are pooled plain entities that follow the mode (SP-06, SP-12).
+- **Dock (task 5).** `BoundaryPanel`, `MeasurePanel`, `PinPanel`, the rail's three new tools, the corner list and side offer in `AlignStepPanel`, Re-align by two corners in `SitePanel`, status, clearances and Square to edge in `ItemPanel`, and the mini-map's boundary, pins, walk line and highlighted corners.
+- **PlannerWindow (task 6).** The plot chip, `PlotPane`, Summary's boundary fact and warnings, the Item pane's status, clearances and site-frame position, and the footer's warnings chip.
+- **Rules (task 7).** `PlacementRules`, `ItemStatus`, `Clearances` and `domain/PlanRules` on `Dispatchers.Default`. A plant in a bed sits on the soil even when a warning outranks IN_CONTAINER.
+- **Debug (task 8).** §5.7's Phase 4 rows, including `seed_plan`, `realign corners` and `state`'s new keys.
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-4/, all on the final build. The main run was at 2–4/60 because the Mac stayed locked, so it checks the logic only. On 2026-11-01 the recenter mid-walk and the timings ran at about 60/60, and so did a second full pass. Every check drives the session through DBG, so none of them proves a real pinch, drag or button press.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `:app:assembleDebug`, `:app:assembleRelease` | Pass; 35.9 MB debug, 28.5 MB unsigned release | — |
+| `testDebugUnitTest :core:test` | 450 of 450 pass, from clean: 436 in `:core`, 14 in `:app`. That includes `PlacementRulesTest`'s 200 items in under 50 ms on the JVM | — |
+| `:app:lintDebug` | Pass: 0 errors, 36 warnings. All are on template files and version reminders, except `ExportedReceiver` on the debug-only receiver and `PluralsCandidate` on `break_reminder` and `tap_again_discard`, which are always above one | — |
+| Design-style verifier | PASS: 0 errors, 0 warnings, with 7 new color tokens | — |
+| Walk the line | Four `ground_tap`s and a fifth near the first corner → `boundary_walk_finished vertices=4 area=80.00 perimeter=36.00`, `plot_changed shape=POLYGON vertices=4 area=80.00 perimeter=36.00 source=WALKED` | 01_walk.txt |
+| A typed side | `edge_len "2 9"` → `area=85.00 perimeter=37.05 source=EDITED`; `undo` → `area=80.00` | 02_edges.txt |
+| Fence an edge | `fence_edge edge=0 panels=6 length=10.00`, `cost_total region=MX amount=3600 count=6` | 03_fence.txt |
+| Place by two corners | `plot_rect "15 10"` → `align_started from=corners`; the pinches → `corners_matched i=0 j=1 residual=-0.38`; `side_offer update` → `side_updated edge=0 from=15.00 to=14.62`, `area=146.20 perimeter=49.24 source=EDITED`, `align_done source=CORNERS psi=0.00 tx=7.31 tz=5.00 residual=0.00`, `markers_set dist=14.62` | 04_corners.txt |
+| Fit | `boundary_fitted psi=0.00 residual=0.00`; the two `state` lines show the vertices moved by +1.00 in x (`-1:0,11:0,…` → `0:0,12:0,…`) and the same `items_xz` | 05_fit.txt |
+| Measure | `measure_added index=0 length=12.81` | 06_measure.txt |
+| Pins | `pin_added … kind=WATER`, `pin_renamed` | 07_pins.txt |
+| Rules | `rules_evaluated items=4 warnings=2 outside=0`, `state` with IN_CONTAINER; `clearance_shown … n=2 min=1.40`; `outside=1`; `item_rotated … yaw=0.00` | 08_rules.txt |
+| PlannerWindow | The Plot pane's sides, and the Summary pane brought to its warnings by the chip's path (DBG `warnings_chip`) | 09_plot.png, 09_planner.png |
+| Walk behavior (added) | Undo corner; Cancel needs a second tap at 2+ corners; a crossing walk → `plot_edit_rejected op=set_boundary reason=BOUNDARY_SELF_INTERSECTS`, `notice key=boundary_cross`, still WALKING with its corners | 10_walk_behavior.txt |
+| Alignment lost mid-walk (added) | DBG `pause_resume` → `align_stale reason=resume`; the next pinch → `boundary_corner_ignored reason=stale`, corners kept; Re-align with markers → `align_done`, and corner 3 is added | 10_walk_pause.txt |
+| Recenter mid-walk (added) | At 60/60, DBG `recenter` → `recenter_detected dpos=1.00 dyaw=30.00`, `align_stale reason=recenter`; the next pinch → `boundary_corner_ignored reason=stale`, still WALKING; Re-align with markers → `align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00`; the next pinch → `boundary_corner_added n=3`, so the two corners were kept | 10_walk_recenter.txt |
+| Full pass at 60/60 (added) | `main` through `stage` again with no timeouts. Apart from ids and timings, every line that records a state change matches the main run, except that one `state` line in `12_mockup` reads `faded=9` where the main run's reads `faded=12`. That count depends on the moment: the frame loop evaluates fades more often at 60/60, so `items_faded … reason=walking` logs 27 times in these files against the main run's 11 | pass-60fps/ |
+| StrictMode (added) | With debug lines turned on for the tag and a live capture across that pass: 30 `DiskReadViolation`s, 10 per launch, all from the SDK loading its native library in `launch(::mainApp)`, up to 209 ms. None from Gaia's own code or other processes, no leaked closables, and no `AndroidRuntime` lines among 1,090 lines on Gaia's tag. Known issues has why earlier scans missed this | 99_capture.txt |
+| Corner tools (added) | `corner_select`, `corner_insert` (+ post), `corner_delete`; a far move → `notice key=walk_closer`; a crossing move → `plot_edit_rejected op=move_vertex reason=BOUNDARY_SELF_INTERSECTS`; a tape snapping to corners → `measure_added index=0 length=14.14`; `realign corners` and Cancel | 11_tools.txt |
+| Mockup plan (added) | `fixture_plan mockup` → `rules_evaluated items=33 warnings=0 outside=0`; the first bed → `clearance_shown uid=i_m01 n=3 min=0.70`; a kill and relaunch keeps the boundary, 2 tapes and 2 pins | 12_mockup.txt |
+| Screens | Match mockups 05, 06, 09, 12, 13, 14 and 17 in layout and text, without what later phases add. The Plot pane, corner list and side offer have no mockup, so they follow UI-06 and UI-18 | dock_walk.png, dock_edges.png, dock_item.png, dock_measure.png, dock_pins.png, dock_corner.png, dock_corner_step.png, dock_side_offer.png, dock_site.png, 14_summary.png, 17_item_pane.png |
+| Garden overlays | From the fixed camera: the ribbon, flags, "+" post, edge and clearance labels, tape, pins and warning outlines, and a walk with its live side | stage_overlays.png, stage_walk.png |
+| No FATAL or ANR | Nothing naming Gaia in the crash buffer (empty), the events buffer (from 14:42 on 2026-10-31) or the system buffer's ANR lines (from 20:41 that day), all of which go back past the final build's first run at 21:42. No Gaia frames in the last process's error log. Dropbox's two entries are from Phase 2's session on 2026-10-31 | 99_errors.txt |
+
+**Emulator timing, recorded only** (the gate is on the headset; 13_perf.txt): at about 60/60 on 2026-11-01. A sample counted only when every frame rate reading within 2 s of it was 45/60 or more, and none had to be left out.
+- `overlays_built` with `seed_plan "50 64 50 20"`: a typed side (4 layers) has median 35 ms, p95 46, max 50; a selected corner (1 layer) has median 17 ms, p95 24, max 85. Both are under the 100 ms p95 the headset has to meet, though this doesn't stand in for it. The first build of every layer took 176 ms, once.
+- `rules_evaluated`: median 1 ms, p95 2 at 50 items; median 3 ms, p95 3 at 200 items with 64 corners, against the headset's 20 ms.
+- A walk on a small plan (0 items, up to 3 corners) held 60–61 FPS, with `FrmLate` summing to 15 over 58 s. That isn't the gate's plan, so its "no dropped frames" is still unmeasured.
+- **At 2/60, with the Mac locked (2026-10-31):** a typed side had median 609 ms, p95 978; a selected corner had median 623 ms, p95 987; the first build took 2,911 ms. Creating a mesh seems to wait for a frame, and the frame loop ran at about 1 Hz. Four layers took as long as one once they were made in parallel; made in turn, they took 1–3 s. Rules had median 5 ms at 50 items and 10 ms at 200; before the box tests, median 58 ms, p95 74.
+- With the mockup plan's 33 items, at 2–4/60: `plan_saved` 13 ms, `plan_loaded` 39 ms, `launch_window_shown` 797 ms, `garden_ready` 3,351 ms (frame-bound).
+
+### Permissions in the merged manifest (§5.2)
+Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx.core), in debug and release.
+
+### Deviations
+- **Dead pinches.** SP-06 says flags, posts, pins and marker poles ignore a pinch in most modes. A pinch at a marker standing on a real corner while walking, or closing the loop on the first corner's flag, would do nothing. So where the table says Ignored, those colliders are off and the pinch reaches the ground: markers and pins answer only in IDLE and MEASURING, flags in IDLE, MEASURING and MOVING_CORNER, posts only in IDLE. Walked corners' flags have no collider, and the old boundary hides during "Walk it again".
+- **Hiding anything pinchable also removes its collider,** because `enabled = false` is documented only as not rendering.
+- **`MappingOverlays`, not a bigger `OverlayAssembler`,** which keeps the markers and the selection. `FlagAtlas` is one letter atlas with yellow and orange rows, and each layer is one merged mesh: a texture or mesh per flag would have been 64 of each. A build's layers are created in parallel, because each creation waits for a frame. The knowledge base doesn't say whether that's allowed.
+- **The rail while walking** only switches between Boundary and Site, and the others dim, so FR-17's Re-align stays in reach without ending the walk. Leaving the garden discards a walk without the second tap.
+- **Labels from pure code.** `AlignmentFlow.reduce` takes a `cornerLabel` function, like Phase 3's `PlanNames`, so strings stay in res. `PinKind.defaultLabel` is in `:core`, because `PinsTest` needs it, with the same text as the chips.
+- **A fitted RECT stays rotated.** Update side uses `SetEdgeLength` on a rotated RECT, because `SetRect` would un-rotate it.
+- **Corners under 3 m apart** go on to PINCH_A(NEW_MARKERS), like over 60 m: on a tiny plot `SetMarkers` would refuse edge 0's corners and leave no way to edit.
+- **Corner residuals have their own words.** F6 says "Your markers … than last time", which is false for corners on a first visit, so there are two extra strings, and `clear_overlaps_boundary` for F13's overlap with a boundary.
+- **Status line.** UI-17 shows it only with a warning, but D-39 and the human step read "In Raised garden bed", so it also shows for in-container items, without warning styling.
+- **The site frame's reach.** `Nudge`, `Dragging.candidate`, `Duplicator`, the grid and DBG `place` take ψ0 as well as `Snap` and `PlaceMath`, so copies land on the site grid. There's no `GridPlanner` class: the grid is an entity in `GardenAssembler` with yaw ψ + ψ0. FR-11's references have ψ0 = 0 and don't change.
+- **Undo logs the plot.** Undo restores content without the reducer, so the coordinator logs `plot_changed` and `site_frame` on undo and redo when the plot changed. Check 02 expects it.
+- **The live length** refreshes its line at `LIVE_HZ` 10 and its label at 2 Hz, because each new string redraws the label atlas.
+- **PRD wording.** FR-04 says `corner_selected n`, §5.7 says `i`: it's a 0-based `i`, per CLAUDE.md's rule. `boundary_corner_added edge` is the index of the side just finished, which the PRD doesn't define. `overlays_built` also has `layers`.
+- **Names in lines.** FR-22 writes "Raised garden bed 2" and "Chicken coop"; FR-20 writes plain names. Clearance lines number a type only when the plan has more than one, and warnings keep plain names.
+- **Event order.** `side_updated`, `align_done`, `plot_changed`, `markers_set`, where the PRD's check lists `plot_changed` before `align_done`. All four are there.
+- **Early and late.** `fixture_plan mockup` is Phase 6's row, but comparing screens needs it now, so it's a debug asset and command a phase early. `Hull` is on FR-15's list, but Phase 5's task list creates it, so it waits.
+- **UI differences from the mockups and UI text:**
+  - The measure rows' highlight is local to `MeasurePanel`, because nothing else depends on it, so no DBG path reaches it and no capture shows it.
+  - Notices `boundary_few` and `boundary_many` and the string `walk_paused` are extra: their rejections have no F13 text, and FR-17's pause needs words.
+  - The dock tool goes back to Add on each visit.
+  - The header's name button is capped at 240 dp with an ellipsis, so a 40-character name can't push "Go to garden" off the window now that the chip sits beside it.
+  - §6.8 says mockup 04's status line reads "11.6 m". Its position is 11.65 m from marker B, which shows as 11.7 m.
+- **Files beyond the PRD's list.**
+  - `:core`: `plan/{Corners,PlotEvents}`, `editor/Measure`, `mesh/BoundaryMeshBuilder`.
+  - `:app`: `ecs/{MappingOverlays,FlagAtlas}`, `domain/PlanRules`, `dock/DockParts`, `ui/common/PlanText` (the plan's `ItemText`), the `ic_gaia_{measure,boundary,plot,feet,fence,square_edge}` icons.
+- **On the PRD's list but unchanged.** `MapLayout.kt`, `PlanSession.kt`, `FrameDriver.kt` and `DebugCommandReceiver.kt`, `Rejection.kt` (it already had these values) and `OverlayAssembler.kt` (see above).
+- **Log lines and DBG beyond §5.7.** Extra DBG: `fixture_plan`, `pane plot`, `warnings_chip`, `edge_select`, `corner_feet`, `measure_feet`, `pin_select`, `walk_cancel_tap`.
+- **`BOUNDARY_SNAP_M` only reaches a test.** FR-16 names it for typed moves, but no screen types a corner's position in this phase: typed lengths use `SetEdgeLength`.
+- **Small changes to earlier work.** The ground grid swaps its mesh in place, which ends the `ModelComponent already exists` line that has logged since Phase 2. `Polygon.contains` and `rectInside` skip edges nowhere near the point or footprint, which took `rules_evaluated` at 200 items and 64 corners from 58 to 11 ms here, with the same results.
+
+### Known issues
+- **Real pinches are the biggest unknown.** See the top of this section. Pinch-at-a-distance error on real ground, and how far a corner lands from its stake, are what the first device steps measure.
+- **Mesh creation in parallel isn't documented.** No crash in this phase's runs, and Gaia's assemblers already overlap on `Dispatchers.Default`, but the headset is the real test. If it misbehaves, one line goes back to creating them in turn.
+- **`overlays_built` swaps on Main** after the off-Main work. The swap itself is small, but PERF's 4 ms per frame hasn't been measured.
+- **Low contrast on light glass,** as in Phase 3: the amber corner card and the warnings chip are hard to read on the emulator's bright glass, and the mockups' glass is dark. The headset's readability step decides.
+- **Checks that need 60/60 need the emulator's window showing the whole time.** `recenter` can't fire at 2–3/60, because it needs frames under 50 ms apart, and timings mostly measure the frame loop down there. The rate follows whether the window is covered, not which app is in front, so these two checks had to wait for it. CLAUDE.md has the details.
+- **StrictMode's disk checks were blind until this pass, in every phase.** This emulator sets `log.tag=I` (`ro.build.type=user`), so debug-level lines never reach the log, and StrictMode's thread policy reports disk access at debug level. So "no StrictMode lines" in Phases 1–3's rows says nothing about disk access on Main. 99_capture.txt is the first real check, and it covers only what that pass goes through, which isn't everything from Phases 1–3 and doesn't include `recenter` or `perf`. The headset's build may set the same level, so a check there needs the same `setprop`.
+- **The main log buffer reaches back only about 4 minutes with a Stage open.** The system's MR services log about 30,000 lines a minute (`MRService`, `PxrSenseClient`, `PxrCompositor`), against about 47 on Gaia's tag. A section that waits longer loses its first EVT lines, and a scan after a run sees only its end.
+- **The Plot pane is reachable while the garden is open behind it,** so its edits drop a selected corner or side that stops existing. Nothing tests that with real gestures.
+- **Emulator state.** Left running, with Gaia stopped and installed at the final build, and `log.tag.StrictMode` cleared again. No other project's app was on screen, and the browser wasn't open, so no capture needed cropping.
+- **Still from earlier phases.** `WindowLeaked` at every Stage close, `AttachmentPanelComponent already exists` at each open, `perf.doctor` warns, and Pillow waits for Phase 5.
+
+### Still open on the emulator
+- **The pass with real mouse gestures,** from Phase 2, now also covers the rail's three tools, the Boundary, Measure and Pins panels, and the Plot pane's fields. Computer use can't target the emulator's bare `qemu-system-aarch64` process, so it's a human step. Nothing in this phase has pressed a real button.
+
+### Still open on the headset
+- **Perf gate.** `overlays_built ms` ≤ 100 p95 with a 64-corner boundary, 20 measurements, 50 pins and 50 items, built with DBG `seed_plan "50 64 50 20"` (200 items in Phase 7); `rules_evaluated ms` ≤ 20 at 200 items (Phase 7 confirms with `seed_plan`); no dropped frames while the walk's live segment updates.
+- **Phase 1's, 2's and 3's checklists and perf gates, and the stop rule (R-01, R-02).** All still open.
+
+### Human device checklist (PICO Space Pro; open, can wait for hardware per R-12)
+Steps marked [outdoor] need the yard, in shade.
+- [ ] [outdoor] Walk your real property line (or a 20 × 20 m area marked with four stakes), corner by corner: the ribbon follows the real line; each corner flag is within 0.20 m of its stake (record per corner).
+- [ ] Type a side length you measured with a tape: the corner moves along that side.
+- [ ] Fence one edge: the panels line it just inside the boundary, stopping short of the corners; the count and cost make sense.
+- [ ] Square to edge: a bed placed at an angle near a fence side turns parallel to it.
+- [ ] Indoors, type your plot's size in the Plot pane; in the garden, "Place your plot" by pinching two real corners: it lands on them, and the side offer shows the length you measured.
+- [ ] Measure a distance you taped first: the tape reads within 0.10 m up to 10 m.
+- [ ] Select a bed near the fence line: the clearance lines and numbers match reality within 0.10 m.
+- [ ] Drop pins at the water spigot and a tree; they show on the mini-map.
+- [ ] A tomato pinched into a raised bed sits on its soil and reads "In Raised garden bed"; crowded tomatoes say "Too close"; a bed across the boundary says "Outside the boundary".
+- [ ] Controller only: walking the boundary, moving corners, measuring and pins all work.
+
+### Next
+Say "Continue with the next phase in docs/PRD.md" to run Phase 5 (life-size models, sun and shadows). It needs Pillow first: `brew install pillow` or a git-ignored venv, your choice. Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.

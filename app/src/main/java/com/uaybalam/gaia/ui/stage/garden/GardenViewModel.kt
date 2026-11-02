@@ -17,10 +17,15 @@ import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GardenState
 import com.uaybalam.gaia.domain.NoticeKey
+import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanSession
+import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.ui.stage.garden.dock.AlignActions
+import com.uaybalam.gaia.ui.stage.garden.dock.BoundaryActions
 import com.uaybalam.gaia.ui.stage.garden.dock.ItemActions
+import com.uaybalam.gaia.ui.stage.garden.dock.MeasureActions
+import com.uaybalam.gaia.ui.stage.garden.dock.PinActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,6 +54,7 @@ data class GardenUiState(
     val showLabels: Boolean,
     val anchorsUnsaved: Boolean,
     val breakMinutes: Int?,
+    val rules: RulesState,
 ) {
     /** Until the plan is aligned with both markers, the current step replaces the tool panels (UI-15). */
     val showsAlignStep: Boolean
@@ -60,14 +66,15 @@ class GardenViewModel(
     private val session: GardenSession,
     private val plans: PlanSession,
     catalogs: CatalogSource,
+    rules: PlanRules,
     scope: CoroutineScope,
 ) {
     val state: StateFlow<GardenUiState> =
-        combine(session.state, plans.state, catalogs.state, ::uiState)
+        combine(session.state, plans.state, catalogs.state, rules.state, ::uiState)
             .stateIn(
                 scope,
                 SharingStarted.Eagerly,
-                uiState(session.state.value, plans.state.value, catalogs.state.value),
+                uiState(session.state.value, plans.state.value, catalogs.state.value, rules.state.value),
             )
 
     /** The user on the plan, at `MINIMAP_HZ`. */
@@ -85,11 +92,15 @@ class GardenViewModel(
             onResidualUse = session::residualUse,
             onCancel = session::alignCancel,
             onPinchInstead = session::pinchInstead,
+            onPickCorners = session::pickCorners,
+            onSideUpdate = session::sideUpdate,
+            onSideKeep = session::sideKeep,
         )
 
     val siteActions =
         SiteActions(
             onRealign = session::realignMarkers,
+            onRealignCorners = session::realignCorners,
             onChangeMarkers = session::changeMarkers,
             onGroundCheck = session::groundCheckAgain,
         )
@@ -103,17 +114,42 @@ class GardenViewModel(
             onRaise = session::raise,
             onDelete = session::delete,
             onNudge = session::nudge,
+            onSquare = session::squareToEdge,
             onBuy = { session.buyFromDock(FIRST_LINK) },
         )
 
+    val boundaryActions =
+        BoundaryActions(
+            onWalk = session::beginWalk,
+            onCornerAtFeet = session::cornerAtFeet,
+            onUndoCorner = session::undoCorner,
+            onFinish = session::finishWalk,
+            onCancelWalk = session::cancel,
+            onSelectEdge = session::selectEdge,
+            onEdgeLength = session::typeEdgeLength,
+            onFence = session::fenceEdge,
+            onMoveCorner = ::onMoveCorner,
+            onDeleteCorner = session::deleteCorner,
+            onFit = session::fitBoundary,
+        )
+
+    val measureActions = MeasureActions(onFromFeet = session::measureFromFeet, onClearAll = session::clearMeasures)
+
+    val pinActions =
+        PinActions(
+            onKind = session::choosePin,
+            onSelect = session::selectPin,
+            onRename = session::renamePin,
+            onDelete = session::deletePin,
+        )
+
     init {
-        // Selecting an item opens its card, and arming one opens the Add tool (FR-04).
+        // Selecting something opens its panel, and arming an item opens the Add tool (FR-04).
         scope.launch {
-            plans.state.map { (it.editor.selectedUid != null) to (it.editor.mode is EditorMode.Armed) }
+            plans.state.map { toolFor(it.editor) }
                 .distinctUntilChanged()
-                .collect { (selected, armed) ->
-                    if (session.state.value.dockTool == DockTool.PROBES) return@collect
-                    if (armed) session.setDockTool(DockTool.ADD) else if (selected) session.setDockTool(DockTool.SELECT)
+                .collect { tool ->
+                    if (tool != null && session.state.value.dockTool != DockTool.PROBES) session.setDockTool(tool)
                 }
         }
     }
@@ -126,11 +162,16 @@ class GardenViewModel(
 
     fun onRedo() = session.redo()
 
-    /** Leaving the Add tool ends an arming, so a later pinch can't place something by surprise. */
-    fun onTool(next: DockTool) {
-        if (next != DockTool.ADD && plans.state.value.editor.mode is EditorMode.Armed) session.cancel()
-        session.setDockTool(next)
-    }
+    private fun toolFor(editor: EditorState): DockTool? =
+        when {
+            editor.mode is EditorMode.Armed -> DockTool.ADD
+            editor.selectedUid != null -> DockTool.SELECT
+            editor.selectedCorner != null -> DockTool.BOUNDARY
+            editor.selectedPinUid != null -> DockTool.PINS
+            else -> null
+        }
+
+    fun onTool(next: DockTool) = session.chooseTool(next)
 
     fun onArm(typeId: String) = session.arm(typeId)
 
@@ -149,6 +190,11 @@ class GardenViewModel(
         if (plans.state.value.editor.mode is EditorMode.Moving) session.cancel() else session.beginMove()
     }
 
+    /** The same for Move corner. */
+    private fun onMoveCorner() {
+        if (plans.state.value.editor.mode is EditorMode.MovingCorner) session.cancel() else session.beginMoveCorner()
+    }
+
     fun onDockPinched(pinching: Boolean) {
         session.dockBusy = pinching
     }
@@ -157,7 +203,7 @@ class GardenViewModel(
         session.dockPanelWidthDp = widthDp
     }
 
-    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState) =
+    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, rules: RulesState) =
         GardenUiState(
             plan = plan.plan,
             editor = plan.editor,
@@ -175,6 +221,7 @@ class GardenViewModel(
             showLabels = garden.showLabels,
             anchorsUnsaved = garden.anchorsUnsaved,
             breakMinutes = garden.breakMinutes,
+            rules = rules,
         )
 
     private companion object {

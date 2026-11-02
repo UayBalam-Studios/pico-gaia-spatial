@@ -2,11 +2,20 @@ package com.uaybalam.gaia.core.plan
 
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.config.AlignConfig
+import com.uaybalam.gaia.core.config.FenceConfig
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.PlacementConfig
+import com.uaybalam.gaia.core.config.PlotConfig
+import com.uaybalam.gaia.core.editor.BoundaryEdit
+import com.uaybalam.gaia.core.editor.BoundaryEditor
 import com.uaybalam.gaia.core.editor.Duplicator
+import com.uaybalam.gaia.core.editor.FenceEdge
+import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Angles
+import com.uaybalam.gaia.core.geom.Polygon
+import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.edgeLength
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.log.Evt
@@ -31,7 +40,21 @@ object PlanReducer {
             is PlanAction.DeleteItem -> delete(plan, action, ctx)
             is PlanAction.DuplicateItem -> duplicate(plan, action, ctx)
             PlanAction.ClearItems -> clear(plan, ctx)
-            is PlanAction.RestoreContent -> PlanResult(plan.withContent(action.content).touched(ctx))
+            is PlanAction.PlaceFenceEdge -> placeFenceEdge(plan, action, ctx)
+            is PlanAction.SetRect -> boundary(plan, action, ctx) { BoundaryEditor.setRect(it, action.w, action.d, action.source) }
+            is PlanAction.SetBoundary -> boundary(plan, action, ctx) { BoundaryEditor.setBoundary(it, action.vertices) }
+            is PlanAction.MoveVertex -> boundary(plan, action, ctx) { BoundaryEditor.moveVertex(it, action.i, action.x, action.z, action.snapM) }
+            is PlanAction.InsertVertex -> boundary(plan, action, ctx) { BoundaryEditor.insertVertex(it, action.edge) }
+            is PlanAction.DeleteVertex -> boundary(plan, action, ctx) { BoundaryEditor.deleteVertex(it, action.i) }
+            is PlanAction.SetEdgeLength -> boundary(plan, action, ctx) { BoundaryEditor.setEdgeLength(it, action.edge, action.length) }
+            is PlanAction.TransformBoundary -> boundary(plan, action, ctx) { BoundaryEditor.transform(it, action.psiDeg, action.tx, action.tz) }
+            PlanAction.ClearBoundary -> clearBoundary(plan, ctx)
+            is PlanAction.AddMeasurement -> addMeasurement(plan, action, ctx)
+            PlanAction.ClearMeasurements -> clearMeasurements(plan, ctx)
+            is PlanAction.AddPin -> addPin(plan, action, ctx)
+            is PlanAction.RenamePin -> renamePin(plan, action, ctx)
+            is PlanAction.DeletePin -> deletePin(plan, action, ctx)
+            is PlanAction.RestoreContent -> PlanResult(plan.withContent(action.content).touched(ctx), PlotEvents.changed(plan.plot, action.content.plot))
             is PlanAction.SetMarkers -> setMarkers(plan, action, ctx)
             is PlanAction.SetMarkerLabel -> setMarkerLabel(plan, action, ctx)
             is PlanAction.SetMarkerAnchors -> setMarkerAnchors(plan, action)
@@ -100,7 +123,7 @@ object PlanReducer {
             PlanResult(plan, listOf(Evt("duplicate_blocked", "uid" to source.uid, "reason" to reason)), rejection)
 
         if (plan.items.size >= PlacementConfig.MAX_ITEMS) return blocked(Rejection.MAX_ITEMS, "max_items")
-        val p = Duplicator.position(source, plan.items, ctx.catalog, action.snap)
+        val p = Duplicator.position(source, plan.items, ctx.catalog, action.snap, SiteFrame.psi0(plan.plot))
         if (outOfRange(p.x, p.z)) return blocked(Rejection.OUT_OF_RANGE, "range")
         val copy = source.copy(uid = ctx.ids.itemUid(), x = p.x, z = p.z)
         val event = Evt("item_duplicated", "src" to source.uid, "uid" to copy.uid, "x" to copy.x, "z" to copy.z)
@@ -111,6 +134,89 @@ object PlanReducer {
         if (plan.items.isEmpty()) return PlanResult(plan)
         val event = Evt("items_cleared", "count" to plan.items.size)
         return PlanResult(plan.copy(items = emptyList()).touched(ctx), listOf(event))
+    }
+
+    /** A boundary edit: refused with its reason (FR-16), or the new plot with what that logs. */
+    private fun boundary(plan: Plan, action: PlanAction, ctx: ReducerContext, edit: (Plot) -> BoundaryEdit): PlanResult =
+        when (val result = edit(plan.plot)) {
+            is BoundaryEdit.Refused -> refused(plan, action, result.rejection)
+            is BoundaryEdit.Done -> {
+                val walked =
+                    if (action is PlanAction.SetBoundary) {
+                        val polygon = Polygon(result.plot.vertices)
+                        val finished =
+                            Evt(
+                                "boundary_walk_finished",
+                                "vertices" to result.plot.vertices.size,
+                                "area" to polygon.area(),
+                                "perimeter" to polygon.perimeter(),
+                            )
+                        listOf(finished)
+                    } else {
+                        emptyList()
+                    }
+                PlanResult(
+                    plan.copy(plot = result.plot).touched(ctx),
+                    walked + PlotEvents.changed(plan.plot, result.plot) + result.events,
+                )
+            }
+        }
+
+    private fun refused(plan: Plan, action: PlanAction, rejection: Rejection): PlanResult =
+        PlanResult(plan, listOf(Evt("plot_edit_rejected", "op" to action.undoName, "reason" to rejection)), rejection)
+
+    private fun clearBoundary(plan: Plan, ctx: ReducerContext): PlanResult {
+        if (!plan.plot.hasBoundary) return PlanResult(plan)
+        val cleared = BoundaryEditor.clear(plan.plot)
+        return PlanResult(plan.copy(plot = cleared).touched(ctx), PlotEvents.changed(plan.plot, cleared))
+    }
+
+    /** One undo step (FR-19). If the plan can't hold every panel, nothing is placed. */
+    private fun placeFenceEdge(plan: Plan, action: PlanAction.PlaceFenceEdge, ctx: ReducerContext): PlanResult {
+        val vertices = plan.plot.vertices
+        if (!plan.plot.hasBoundary) return refused(plan, action, Rejection.NO_BOUNDARY)
+        if (action.edge !in vertices.indices) return refused(plan, action, Rejection.NOT_FOUND)
+        val type = ctx.catalog[FenceConfig.TYPE_ID] ?: return refused(plan, action, Rejection.UNKNOWN_TYPE)
+        val panels = FenceEdge.layout(vertices, action.edge, type.footprintW)
+        if (plan.items.size + panels.size > PlacementConfig.MAX_ITEMS) return refused(plan, action, Rejection.MAX_ITEMS)
+        val placed = panels.map { PlacedItem(ctx.ids.itemUid(), type.id, it.x, it.z, it.yawDeg) }
+        val event = Evt("fence_edge", "edge" to action.edge, "panels" to panels.size, "length" to vertices.edgeLength(action.edge))
+        return PlanResult(plan.copy(items = plan.items + placed).touched(ctx), listOf(event))
+    }
+
+    private fun addMeasurement(plan: Plan, action: PlanAction.AddMeasurement, ctx: ReducerContext): PlanResult {
+        if (plan.measurements.size >= PlotConfig.MAX_MEASUREMENTS) return PlanResult(plan, rejection = Rejection.MAX_MEASUREMENTS)
+        val measurement = Measurement(action.a, action.b)
+        val event = Evt("measure_added", "index" to plan.measurements.size, "length" to measurement.length)
+        return PlanResult(plan.copy(measurements = plan.measurements + measurement).touched(ctx), listOf(event))
+    }
+
+    private fun clearMeasurements(plan: Plan, ctx: ReducerContext): PlanResult {
+        if (plan.measurements.isEmpty()) return PlanResult(plan)
+        val event = Evt("measures_cleared", "count" to plan.measurements.size)
+        return PlanResult(plan.copy(measurements = emptyList()).touched(ctx), listOf(event))
+    }
+
+    /** Positions round to 0.01 m and aren't snapped to the grid (FR-23). */
+    private fun addPin(plan: Plan, action: PlanAction.AddPin, ctx: ReducerContext): PlanResult {
+        if (plan.pins.size >= PlotConfig.MAX_PINS) return PlanResult(plan, rejection = Rejection.MAX_PINS)
+        val label = validLabel(action.label) ?: return PlanResult(plan, rejection = Rejection.LABEL_INVALID)
+        val at = Snap.rounded(Vec2(action.x, action.z))
+        val pin = Pin(ctx.ids.pinUid(), action.kind, label, at.x, at.z)
+        val event = Evt("pin_added", "uid" to pin.uid, "kind" to pin.kind)
+        return PlanResult(plan.copy(pins = plan.pins + pin).touched(ctx), listOf(event), newPinUid = pin.uid)
+    }
+
+    private fun renamePin(plan: Plan, action: PlanAction.RenamePin, ctx: ReducerContext): PlanResult {
+        val pin = plan.pins.firstOrNull { it.uid == action.uid } ?: return PlanResult(plan, rejection = Rejection.NOT_FOUND)
+        val label = validLabel(action.label) ?: return PlanResult(plan, rejection = Rejection.LABEL_INVALID)
+        val pins = plan.pins.map { if (it.uid == pin.uid) it.copy(label = label) else it }
+        return PlanResult(plan.copy(pins = pins).touched(ctx), listOf(Evt("pin_renamed", "uid" to pin.uid)))
+    }
+
+    private fun deletePin(plan: Plan, action: PlanAction.DeletePin, ctx: ReducerContext): PlanResult {
+        val pin = plan.pins.firstOrNull { it.uid == action.uid } ?: return PlanResult(plan, rejection = Rejection.NOT_FOUND)
+        return PlanResult(plan.copy(pins = plan.pins - pin).touched(ctx), listOf(Evt("pin_deleted", "uid" to pin.uid)))
     }
 
     private fun setMarkers(plan: Plan, action: PlanAction.SetMarkers, ctx: ReducerContext): PlanResult {

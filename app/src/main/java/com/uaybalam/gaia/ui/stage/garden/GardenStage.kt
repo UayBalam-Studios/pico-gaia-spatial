@@ -38,10 +38,10 @@ fun GardenStage() {
     val app = LocalAppContainer.current
     val session = app.gardenSession
     val scope = rememberCoroutineScope()
-    val viewModel = remember { GardenViewModel(session, app.planSession, app.catalogRepository, scope) }
+    val viewModel = remember { GardenViewModel(session, app.planSession, app.catalogRepository, app.planRules, scope) }
     val context = LocalContext.current
     val assembler =
-        remember { GardenAssembler(session, app.planSession, app.catalogRepository, app.clock, context, scope) }
+        remember { GardenAssembler(session, app.planSession, app.catalogRepository, app.planRules, app.clock, context, scope) }
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
 

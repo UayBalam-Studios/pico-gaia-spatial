@@ -51,11 +51,16 @@ import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.PlacementConfig
 import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.garden.AlignSource
+import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PinchPurpose
 import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.ui.common.clearanceText
+import com.uaybalam.gaia.ui.common.statusColor
+import com.uaybalam.gaia.ui.common.statusText
 import com.uaybalam.gaia.ui.stage.garden.GardenUiState
 import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -123,6 +128,7 @@ fun GardenDock(
                         active = if (state.showsAlignStep) DockTool.SITE else state.tool,
                         hasProbes = hasProbes,
                         compact = banner != null,
+                        walking = state.editor.mode is EditorMode.Walking,
                         onTool = viewModel::onTool,
                         modifier = Modifier.width(UiConfig.DOCK_RAIL_WIDTH).fillMaxHeight(),
                     )
@@ -134,12 +140,20 @@ fun GardenDock(
                         notice = state.notice,
                         breakMinutes = state.breakMinutes,
                         user = user,
+                        walk = (state.editor.mode as? EditorMode.Walking)?.points,
+                        highlight = highlightedCorners(state.align),
                         modifier = Modifier.width(UiConfig.DOCK_MAP_COLUMN).fillMaxHeight(),
                     )
                 }
             }
         }
     }
+}
+
+/** The corners a CORNERS or FIT step is asking for (F7). */
+private fun highlightedCorners(align: AlignState): List<Int> {
+    val purpose = (align.step as? AlignStep.PinchA)?.purpose ?: (align.step as? AlignStep.PinchB)?.purpose
+    return if (purpose == PinchPurpose.CORNERS || purpose == PinchPurpose.FIT) listOf(align.cornerI, align.cornerJ) else emptyList()
 }
 
 /** What the banner row says, or null: the break reminder, else a residual the user chose to keep (UI-15). */
@@ -149,9 +163,14 @@ private fun bannerText(state: GardenUiState): String? {
     val align = state.align
     return when {
         minutes != null -> stringResource(R.string.break_reminder, minutes)
-        align.step == AlignStep.Aligned && align.source == AlignSource.MARKERS && abs(align.residualM) > AlignConfig.RESIDUAL_WARN_M ->
+        align.step == AlignStep.Aligned && abs(align.residualM) > AlignConfig.RESIDUAL_WARN_M && align.source == AlignSource.MARKERS ->
             stringResource(
                 if (align.residualM > 0) R.string.residual_far else R.string.residual_near,
+                Units.length(abs(align.residualM), state.plan.units),
+            )
+        align.step == AlignStep.Aligned && abs(align.residualM) > AlignConfig.RESIDUAL_WARN_M && align.source == AlignSource.CORNERS ->
+            stringResource(
+                if (align.residualM > 0) R.string.residual_corners_far else R.string.residual_corners_near,
                 Units.length(abs(align.residualM), state.plan.units),
             )
         else -> null
@@ -237,6 +256,19 @@ private fun DockContent(
                 modifier = modifier,
             )
         state.tool == DockTool.SELECT -> SelectContent(state, viewModel, modifier)
+        state.tool == DockTool.MEASURE ->
+            MeasurePanel(state.plan.measurements, state.plan.units, state.hasHeadPose, viewModel.measureActions, modifier)
+        state.tool == DockTool.BOUNDARY ->
+            BoundaryPanel(
+                plan = state.plan,
+                editor = state.editor,
+                catalog = state.catalog,
+                canUseFeet = state.hasHeadPose,
+                paused = state.align.stale,
+                actions = viewModel.boundaryActions,
+                modifier = modifier,
+            )
+        state.tool == DockTool.PINS -> PinPanel(state.plan.pins, state.editor, viewModel.pinActions, modifier)
         else -> SiteContent(state, viewModel, modifier)
     }
 }
@@ -245,13 +277,24 @@ private fun DockContent(
 private fun SelectContent(state: GardenUiState, viewModel: GardenViewModel, modifier: Modifier) {
     val selected = state.editor.selectedUid?.let(state.plan::item)
     val type = selected?.let { state.catalog?.get(it.typeId) }
-    if (type != null) {
+    val catalog = state.catalog
+    if (selected != null && type != null && catalog != null) {
+        val status = state.rules.result.status(selected.uid)
         ItemPanel(
             type = type,
             region = state.plan.region,
             units = state.plan.units,
             moving = state.editor.mode is EditorMode.Moving,
             canBringHere = state.hasHeadPose,
+            status = statusText(status, state.plan, catalog),
+            statusColor = statusColor(status),
+            clearances =
+                if (state.rules.clearanceUid == selected.uid) {
+                    state.rules.clearances.map { clearanceText(it, state.plan, catalog) }
+                } else {
+                    emptyList()
+                },
+            canSquare = state.plan.plot.hasBoundary,
             actions = viewModel.itemActions,
             modifier = modifier,
         )
@@ -289,6 +332,7 @@ private fun SiteContent(state: GardenUiState, viewModel: GardenViewModel, modifi
                 state.anchorsUnsaved -> AnchorsState.COULD_NOT_SAVE
                 else -> AnchorsState.NOT_SAVED
             },
+        hasBoundary = state.plan.plot.hasBoundary,
         actions = viewModel.siteActions,
         modifier = modifier,
     )
