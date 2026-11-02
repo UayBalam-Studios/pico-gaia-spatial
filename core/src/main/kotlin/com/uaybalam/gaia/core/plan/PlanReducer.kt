@@ -12,6 +12,7 @@ import com.uaybalam.gaia.core.editor.Duplicator
 import com.uaybalam.gaia.core.editor.FenceEdge
 import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.geom.Vec2
@@ -20,6 +21,7 @@ import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.log.Evt
 import kotlin.math.abs
+import kotlin.math.round
 import kotlin.math.roundToLong
 
 /** What a reducer needs besides the plan (FR-03). */
@@ -49,6 +51,8 @@ object PlanReducer {
             is PlanAction.SetEdgeLength -> boundary(plan, action, ctx) { BoundaryEditor.setEdgeLength(it, action.edge, action.length) }
             is PlanAction.TransformBoundary -> boundary(plan, action, ctx) { BoundaryEditor.transform(it, action.psiDeg, action.tx, action.tz) }
             PlanAction.ClearBoundary -> clearBoundary(plan, ctx)
+            is PlanAction.SetLocation -> setLocation(plan, action, ctx)
+            is PlanAction.SetNorth -> setNorth(plan, action, ctx)
             is PlanAction.AddMeasurement -> addMeasurement(plan, action, ctx)
             PlanAction.ClearMeasurements -> clearMeasurements(plan, ctx)
             is PlanAction.AddPin -> addPin(plan, action, ctx)
@@ -171,6 +175,25 @@ object PlanReducer {
         return PlanResult(plan.copy(plot = cleared).touched(ctx), PlotEvents.changed(plan.plot, cleared))
     }
 
+    /** FR-26: rounded to 6 decimals, or cleared. */
+    private fun setLocation(plan: Plan, action: PlanAction.SetLocation, ctx: ReducerContext): PlanResult {
+        val location = action.location
+        if (location != null && !location.inRange) return refused(plan, action, Rejection.OUT_OF_RANGE)
+        val rounded = location?.let { GeoPoint(round(it.lat * LOCATION_SCALE) / LOCATION_SCALE, round(it.lon * LOCATION_SCALE) / LOCATION_SCALE) }
+        if (rounded == plan.plot.location) return PlanResult(plan)
+        val plot = plan.plot.copy(location = rounded)
+        return PlanResult(plan.copy(plot = plot).touched(ctx), PlotEvents.changed(plan.plot, plot))
+    }
+
+    /** FR-26: normalized to [0, 360) with one decimal, or null with no source. */
+    private fun setNorth(plan: Plan, action: PlanAction.SetNorth, ctx: ReducerContext): PlanResult {
+        val deg = action.deg?.let(North::normalized)
+        val source = if (deg == null) NorthSource.NONE else action.source
+        if (deg == plan.plot.northBearingDeg && source == plan.plot.northSource) return PlanResult(plan)
+        val plot = plan.plot.copy(northBearingDeg = deg, northSource = source)
+        return PlanResult(plan.copy(plot = plot).touched(ctx), PlotEvents.changed(plan.plot, plot))
+    }
+
     /** One undo step (FR-19). If the plan can't hold every panel, nothing is placed. */
     private fun placeFenceEdge(plan: Plan, action: PlanAction.PlaceFenceEdge, ctx: ReducerContext): PlanResult {
         val vertices = plan.plot.vertices
@@ -267,4 +290,5 @@ object PlanReducer {
     private fun Plan.touched(ctx: ReducerContext): Plan = copy(updatedAtMs = ctx.clock.epochMs())
 
     private const val TOLERANCE = 1e-9
+    private const val LOCATION_SCALE = 1e6
 }

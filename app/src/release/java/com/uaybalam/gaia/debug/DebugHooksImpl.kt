@@ -3,6 +3,7 @@ package com.uaybalam.gaia.debug
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.anchors.AnchorStore
+import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
@@ -11,6 +12,7 @@ import com.uaybalam.gaia.ecs.GardenAssembler
 import com.uaybalam.gaia.ecs.GestureSink
 import com.uaybalam.gaia.platform.AppContainer
 import com.uaybalam.gaia.platform.DebugHooks
+import java.time.ZoneId
 
 /** Release builds contain no probes, fakes or debug commands (TECH-03). */
 class DebugHooksImpl : DebugHooks {
@@ -23,6 +25,10 @@ class DebugHooksImpl : DebugHooks {
     override fun anchorStore(): AnchorStore? = null
 
     override fun linkOpener(): LinkOpener? = null
+
+    override fun sunZone(): ZoneId? = null
+
+    override fun groundSource(): GroundSource? = null
 
     override fun gestureSink(): GestureSink? = null
 

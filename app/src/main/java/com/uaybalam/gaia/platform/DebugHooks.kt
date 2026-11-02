@@ -3,12 +3,14 @@ package com.uaybalam.gaia.platform
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.anchors.AnchorStore
+import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenAssembler
 import com.uaybalam.gaia.ecs.GestureSink
+import java.time.ZoneId
 
 /** A debug broadcast command (`DBG <cmd> [arg]`), handled exactly like a UI intent or gesture (TECH-03). */
 data class DebugCommand(val cmd: String, val arg: String?)
@@ -31,6 +33,12 @@ interface DebugHooks {
 
     /** The fake or failing opener while DBG `link_opener` picked one; null = the browser. */
     fun linkOpener(): LinkOpener?
+
+    /** The time zone DBG `sun_tz` set; null = the device's. */
+    fun sunZone(): ZoneId?
+
+    /** The source DBG `ground_mode` picked; null = what `GROUND_MODE` says. */
+    fun groundSource(): GroundSource?
 
     /** The probes while their content is on: they take the garden's gestures. Null otherwise. */
     fun gestureSink(): GestureSink?

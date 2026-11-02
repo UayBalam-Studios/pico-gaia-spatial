@@ -4,19 +4,15 @@ import android.content.Context
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Component
-import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.ModelComponent
-import com.pico.spatial.core.ecs.light.ShadowProjectionType
 import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
 import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.math.Vector3
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.LightMode
-import com.uaybalam.gaia.config.PlatformConfig
-import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.GridConfig
@@ -30,9 +26,11 @@ import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.Clearance
 import com.uaybalam.gaia.core.garden.LabelPlacement
+import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.ShadowCaster
+import com.uaybalam.gaia.core.garden.ShadowMath
 import com.uaybalam.gaia.core.geom.Obb
-import com.uaybalam.gaia.core.geom.Quat
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.geom.edgeEnd
@@ -47,10 +45,15 @@ import com.uaybalam.gaia.core.rules.ItemStatus
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.models.ModelLibrary
+import com.uaybalam.gaia.data.models.ModelSource
 import com.uaybalam.gaia.domain.GardenSession
+import com.uaybalam.gaia.domain.GroundSession
 import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.RulesState
+import com.uaybalam.gaia.domain.SunSession
+import com.uaybalam.gaia.domain.SunState
 import com.uaybalam.gaia.log.GaiaLog
 import kotlin.math.hypot
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +75,9 @@ class GardenAssembler(
     private val plans: PlanSession,
     private val catalogs: CatalogSource,
     private val rules: PlanRules,
+    private val models: ModelSource,
+    private val sun: SunSession,
+    private val ground: GroundSession,
     private val clock: Clock,
     private val context: Context,
     private val scope: CoroutineScope,
@@ -93,10 +99,11 @@ class GardenAssembler(
     val materials = MaterialSet()
 
     /** Whether the garden itself wants the SunLight on (D-26). */
-    val lightOn: Boolean = PlatformConfig.LIGHT_MODE != LightMode.UNLIT_BAKED
+    val lightOn: Boolean get() = session.state.value.lightMode != LightMode.UNLIT_BAKED
 
     private val items = ItemAssembler(itemsRoot, materials, plans, clock, scope)
-    private val shadows = ShadowAssembler(shadowRoot, materials, scope)
+    private val shadows = ShadowAssembler(shadowRoot, materials, clock, scope)
+    private val light = SunLightAssembler(sunLight)
     private val overlays = OverlayAssembler(overlayRoot, materials, session, scope)
     private val labels = LabelAssembler(overlayRoot, guideRoot, session, scope, setOf(context.getString(R.string.clear_overlaps)))
     private val mapping = MappingOverlays(overlayRoot, materials, session, clock, scope, labels::setLiveLabels)
@@ -137,20 +144,7 @@ class GardenAssembler(
         root.addChild(planRoot)
         root.addChild(guideRoot)
 
-        // The light shines along its entity's local −Z (knowledge base 6.1), in FR-28's fixed direction until Phase 5's sun.
-        val forward = Vec3(VisualConfig.SUN_FIXED_DIR[0], VisualConfig.SUN_FIXED_DIR[1], VisualConfig.SUN_FIXED_DIR[2]) * -1.0
-        sunLight.transform.setQuaternion(Quat.lookRotation(forward).toSdk())
-        sunLight.components.set(
-            DirectionalLightComponent(
-                MaterialSet.color(VisualConfig.SUN_COLOR),
-                VisualConfig.SUN_LUX,
-                PlatformConfig.LIGHT_MODE == LightMode.LIT_SHADOWS,
-            ).apply {
-                shadowProjectionType = ShadowProjectionType.Auto()
-            }
-        )
-        sunLight.enabled = lightOn
-        root.addChild(sunLight)
+        light.attach(root, session.state.value.lightMode)
 
         dockEntity.components.set(dock)
         root.addChild(dockEntity)
@@ -199,7 +193,17 @@ class GardenAssembler(
         val measurements: List<Measurement>,
         val pins: List<Pin>,
         val rules: RulesState,
+        val lod: Map<String, LodState>,
+        val autoDy: Map<String, Double>,
+        val library: ModelLibrary?,
+        val forcePh: Boolean,
+        val modelsMissing: Set<String>,
+        val lightMode: LightMode,
+        val sun: SunState,
     )
+
+    /** What comes from outside the plan and the session, grouped because `combine` takes five flows at most. */
+    private data class Surroundings(val library: ModelLibrary?, val sun: SunState, val autoDy: Map<String, Double>)
 
     /** Everything the plan's labels depend on, so they rebuild only when one of these changes. */
     private data class LabelInput(
@@ -224,7 +228,8 @@ class GardenAssembler(
     /** Keeps the entities in step until the Stage's scope ends. */
     fun observe() {
         scope.launch {
-            combine(session.state, plans.state, catalogs.state, rules.state) { garden, plan, catalog, ruled ->
+            val surroundings = combine(models.state, sun.state, ground.state) { library, sun, floors -> Surroundings(library, sun, floors.autoDy) }
+            combine(session.state, plans.state, catalogs.state, rules.state, surroundings) { garden, plan, catalog, ruled, around ->
                 val mode = plan.editor.mode
                 val dragging = mode as? EditorMode.Dragging
                 val psi0 = SiteFrame.psi0(plan.plan.plot)
@@ -260,6 +265,13 @@ class GardenAssembler(
                     measurements = plan.plan.measurements,
                     pins = plan.plan.pins,
                     rules = ruled,
+                    lod = garden.lod,
+                    autoDy = around.autoDy,
+                    library = around.library,
+                    forcePh = garden.forcePh,
+                    modelsMissing = garden.modelsMissing,
+                    lightMode = garden.lightMode,
+                    sun = around.sun,
                 )
             }.distinctUntilChanged().collect(::apply)
         }
@@ -271,7 +283,23 @@ class GardenAssembler(
         if (previous?.align?.groundY != next.align.groundY) setGroundY(next.align.groundY)
         if (previous?.align?.transform != next.align.transform) setAlignment(next.align.transform)
         applyPickable(next)
-        items.sync(next.items, next.catalog, next.dragUid, next.dragAt, next.faded, next.rules.result)
+        items.sync(
+            ItemsInput(
+                next.items,
+                next.catalog,
+                next.dragUid,
+                next.dragAt,
+                next.faded,
+                next.rules.result,
+                next.autoDy,
+                next.lod,
+                next.library,
+                next.forcePh,
+                next.modelsMissing,
+                next.lightMode,
+            ),
+        )
+        light.update(next.sun, next.align.transform, next.lightMode)
         updateShadows(next, previous)
         overlays.setMarkers(next.markers)
         updateSelection(next)
@@ -347,7 +375,7 @@ class GardenAssembler(
             selectedPinUid = next.selectedPinUid,
             dragAt = next.dragAt,
             selectedItem = selected,
-            selectedBase = selected?.let(next.rules.result::baseM) ?: 0.0,
+            selectedBase = selected?.let { baseOf(it, next) } ?: 0.0,
             catalog = next.catalog,
             corners = next.corners,
             measurements = next.measurements,
@@ -356,17 +384,44 @@ class GardenAssembler(
         )
     }
 
+    /** An item's base above the ground (FR-08). */
+    private fun baseOf(item: PlacedItem, next: SceneInput): Double = next.rules.result.baseM(item) + (next.autoDy[item.uid] ?: 0.0)
+
     private fun updateShadows(next: SceneInput, previous: SceneInput?) {
-        if (previous != null && previous.items == next.items && previous.dragAt == next.dragAt && previous.catalog == next.catalog) return
         val catalog = next.catalog ?: return
-        shadows.update(
-            next.items.mapNotNull { item ->
-                val type = catalog[item.typeId] ?: return@mapNotNull null
-                val at = if (item.uid == next.dragUid) next.dragAt ?: item.position else item.position
-                item.footprint(type).copy(center = at)
-            },
-        )
+        val footprintsChanged =
+            previous == null || previous.items != next.items || previous.dragAt != next.dragAt || previous.catalog != next.catalog
+        if (footprintsChanged) shadows.updateContact(next.items.mapNotNull { footprintOf(it, next, catalog) })
+        val castersChanged =
+            footprintsChanged || previous?.rules?.result != next.rules.result || previous?.autoDy != next.autoDy ||
+                hiddenIn(previous?.lod) != hiddenIn(next.lod) || previous?.library !== next.library ||
+                previous?.forcePh != next.forcePh || previous?.modelsMissing != next.modelsMissing
+        val sunChanged = previous?.sun?.planDir != next.sun.planDir || previous?.sun?.shadows != next.sun.shadows
+        if (!castersChanged && !sunChanged) return
+        val dir = next.sun.planDir.takeIf { next.sun.shadows }
+        shadows.updateSun(if (dir != null) castersOf(next, catalog) else emptyList(), dir, debounce = !castersChanged)
     }
+
+    /** A model and its box cast the same shadow, so only an item hiding or coming back changes them. */
+    private fun hiddenIn(lod: Map<String, LodState>?): Set<String> = lod.orEmpty().filterValues { it == LodState.HIDDEN }.keys
+
+    private fun footprintOf(item: PlacedItem, next: SceneInput, catalog: Catalog): Obb? {
+        val type = catalog[item.typeId] ?: return null
+        val at = if (item.uid == next.dragUid) next.dragAt ?: item.position else item.position
+        return item.footprint(type).copy(center = at)
+    }
+
+    /** Every item not hidden by distance, with its model's hull, or its `PH_` box's corners when it has no model (FR-28). */
+    private fun castersOf(next: SceneInput, catalog: Catalog): List<ShadowCaster> =
+        next.items.mapNotNull { item ->
+            if (next.lod[item.uid] == LodState.HIDDEN) return@mapNotNull null
+            val type = catalog[item.typeId] ?: return@mapNotNull null
+            val footprint = footprintOf(item, next, catalog) ?: return@mapNotNull null
+            val hull =
+                items.modelOf(type)?.meta?.hull.takeUnless { next.forcePh }
+                    ?: ShadowMath.boxHull(type.footprintW, type.heightM, type.footprintD)
+            ShadowCaster(hull, baseOf(item, next), footprint)
+        }
 
     private fun updateSelection(next: SceneInput) {
         val item = next.selectedUid?.let { uid -> next.items.firstOrNull { it.uid == uid } }
@@ -425,7 +480,7 @@ class GardenAssembler(
                     Units.length(type.footprintD, next.units),
                 )
             val center = if (item.uid == next.dragUid) next.dragAt ?: item.position else item.position
-            val top = next.rules.result.baseM(item) + type.heightM
+            val top = baseOf(item, next) + type.heightM
             specs += LabelSpec(text, LabelConfig.TEXT_M) { viewer -> LabelPlacement.item(center, top, type.footprintW, type.footprintD, viewer) }
         }
         return specs

@@ -9,6 +9,7 @@ import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanReducer
 import com.uaybalam.gaia.core.plan.Plot
+import com.uaybalam.gaia.core.plan.PlotEvents
 import com.uaybalam.gaia.core.plan.PlotShape
 import com.uaybalam.gaia.core.plan.PlotSource
 import com.uaybalam.gaia.core.plan.Rejection
@@ -64,7 +65,7 @@ class BoundaryEditorTest {
         val imported = square.copy(northBearingDeg = 0.0, northSource = NorthSource.IMPORTED)
         val edit = BoundaryEditor.transform(imported, 90.0, 1.0, 2.0) as BoundaryEdit.Done
         assertEquals(270.0, edit.plot.northBearingDeg!!, EPS)
-        assertEquals("north_set", edit.events.single().name)
+        assertEquals("north_set", PlotEvents.changed(imported, edit.plot).last().name)
         val faced = square.copy(northBearingDeg = 40.0, northSource = NorthSource.FACED)
         assertEquals(40.0, done(BoundaryEditor.transform(faced, 90.0, 1.0, 2.0)).northBearingDeg!!, EPS)
     }

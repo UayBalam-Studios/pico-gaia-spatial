@@ -38,8 +38,9 @@ google-services.json
 *.hprof
 
 # Tools: Python caches and generated output
-tools/__pycache__/
+__pycache__/
 tools/out/
+tools/.venv/
 
 # Written by `pico-cli setup --scope local`: machine-specific paths, or re-synced by setup
 .pico/

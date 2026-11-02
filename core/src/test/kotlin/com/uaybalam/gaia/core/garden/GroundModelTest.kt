@@ -1,9 +1,18 @@
 package com.uaybalam.gaia.core.garden
 
+import com.uaybalam.gaia.core.geom.Vec2
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class GroundModelTest {
+    private fun rect(x: Double, z: Double, w: Double, d: Double, y: Double, floor: Boolean = true) =
+        GroundPlane(
+            listOf(Vec2(x - w / 2, z - d / 2), Vec2(x + w / 2, z - d / 2), Vec2(x + w / 2, z + d / 2), Vec2(x - w / 2, z + d / 2)),
+            y,
+            semanticFloor = floor,
+            facesUp = true,
+        )
+
     @Test
     fun threeStepsUpIsSixCentimeters() {
         var offset = 0.0
@@ -31,5 +40,58 @@ class GroundModelTest {
     @Test
     fun upAndDownReturnToZero() {
         assertEquals(0.0, GroundModel.lowered(GroundModel.raised(0.0)), 0.0)
+    }
+
+    @Test
+    fun aPointInsideAFloorTakesItsHeight() {
+        assertEquals(0.12, GroundModel.autoDy(Vec2(0.0, 0.0), listOf(rect(0.0, 0.0, 2.0, 2.0, 0.12)), 0.0), EPS)
+    }
+
+    @Test
+    fun aPointNearAFloorTakesItsHeight() {
+        assertEquals(0.12, GroundModel.autoDy(Vec2(3.0, 0.0), listOf(rect(0.0, 0.0, 2.0, 2.0, 0.12)), 0.0), EPS)
+    }
+
+    @Test
+    fun aPointFarFromEveryFloorStaysOnTheGround() {
+        assertEquals(0.0, GroundModel.autoDy(Vec2(5.0, 0.0), listOf(rect(0.0, 0.0, 2.0, 2.0, 0.12)), 0.0), EPS)
+    }
+
+    @Test
+    fun theLargestContainingFloorWins() {
+        val planes = listOf(rect(0.0, 0.0, 1.0, 1.0, 0.05), rect(0.0, 0.0, 4.0, 4.0, 0.10))
+        assertEquals(0.10, GroundModel.autoDy(Vec2.ZERO, planes, 0.0), EPS)
+    }
+
+    @Test
+    fun theNearestFloorWinsOutsideThemAll() {
+        val planes = listOf(rect(0.0, 0.0, 1.0, 1.0, 0.05), rect(5.0, 0.0, 1.0, 1.0, 0.10))
+        assertEquals(0.10, GroundModel.autoDy(Vec2(3.0, 0.0), planes, 0.0), EPS)
+    }
+
+    @Test
+    fun aHighTabletopIsntAFloor() {
+        val table = rect(0.0, 0.0, 2.0, 2.0, 0.40, floor = false)
+        assertEquals(0.0, GroundModel.autoDy(Vec2.ZERO, listOf(table), 0.0), EPS)
+    }
+
+    @Test
+    fun aLowUpwardPlaneIsAFloor() {
+        val low = rect(0.0, 0.0, 2.0, 2.0, 0.20, floor = false)
+        assertEquals(0.20, GroundModel.autoDy(Vec2.ZERO, listOf(low), 0.0), EPS)
+    }
+
+    @Test
+    fun heightsAreRelativeToTheGround() {
+        assertEquals(0.02, GroundModel.autoDy(Vec2.ZERO, listOf(rect(0.0, 0.0, 2.0, 2.0, 0.12)), 0.10), EPS)
+    }
+
+    @Test
+    fun flatModeHasNoPlanes() {
+        assertEquals(0.0, GroundModel.autoDy(Vec2.ZERO, emptyList(), 0.0), 0.0)
+    }
+
+    private companion object {
+        const val EPS = 1e-9
     }
 }

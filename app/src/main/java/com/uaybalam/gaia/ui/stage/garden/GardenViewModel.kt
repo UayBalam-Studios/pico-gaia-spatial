@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.ui.stage.garden
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.editor.EditorMode
@@ -12,21 +13,27 @@ import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
 import com.uaybalam.gaia.domain.CloseReason
 import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GardenState
+import com.uaybalam.gaia.domain.GroundSession
+import com.uaybalam.gaia.domain.GroundState
 import com.uaybalam.gaia.domain.NoticeKey
 import com.uaybalam.gaia.domain.PlanRules
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionState
+import com.uaybalam.gaia.domain.SunSession
+import com.uaybalam.gaia.domain.SunState
 import com.uaybalam.gaia.ui.stage.garden.dock.AlignActions
 import com.uaybalam.gaia.ui.stage.garden.dock.BoundaryActions
 import com.uaybalam.gaia.ui.stage.garden.dock.ItemActions
 import com.uaybalam.gaia.ui.stage.garden.dock.MeasureActions
 import com.uaybalam.gaia.ui.stage.garden.dock.PinActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
+import com.uaybalam.gaia.ui.stage.garden.dock.SunActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +62,8 @@ data class GardenUiState(
     val anchorsUnsaved: Boolean,
     val breakMinutes: Int?,
     val rules: RulesState,
+    val sun: SunState,
+    val ground: GroundState,
 ) {
     /** Until the plan is aligned with both markers, the current step replaces the tool panels (UI-15). */
     val showsAlignStep: Boolean
@@ -67,15 +76,22 @@ class GardenViewModel(
     private val plans: PlanSession,
     catalogs: CatalogSource,
     rules: PlanRules,
+    thumbnails: ThumbnailRepository,
+    sun: SunSession,
+    private val ground: GroundSession,
     scope: CoroutineScope,
 ) {
     val state: StateFlow<GardenUiState> =
-        combine(session.state, plans.state, catalogs.state, rules.state, ::uiState)
-            .stateIn(
-                scope,
-                SharingStarted.Eagerly,
-                uiState(session.state.value, plans.state.value, catalogs.state.value, rules.state.value),
-            )
+        combine(session.state, plans.state, catalogs.state, rules.state, combine(sun.state, ground.state, ::Pair)) { garden, plan, catalog, ruled, around ->
+            uiState(garden, plan, catalog, ruled, around.first, around.second)
+        }.stateIn(
+            scope,
+            SharingStarted.Eagerly,
+            uiState(session.state.value, plans.state.value, catalogs.state.value, rules.state.value, sun.state.value, ground.state.value),
+        )
+
+    /** The catalog's thumbnails by type id. */
+    val thumbs: StateFlow<Map<String, ImageBitmap>> = thumbnails.state
 
     /** The user on the plan, at `MINIMAP_HZ`. */
     val mapUser: StateFlow<UserPose?> = session.mapUser
@@ -103,6 +119,7 @@ class GardenViewModel(
             onRealignCorners = session::realignCorners,
             onChangeMarkers = session::changeMarkers,
             onGroundCheck = session::groundCheckAgain,
+            onDetectGround = ground::setDetect,
         )
 
     val itemActions =
@@ -141,6 +158,17 @@ class GardenViewModel(
             onSelect = session::selectPin,
             onRename = session::renamePin,
             onDelete = session::deletePin,
+        )
+
+    val sunActions =
+        SunActions(
+            onMode = session::setSunMode,
+            onDay = { session.setSunDate(it) },
+            onToday = { session.setSunDate(null) },
+            onMinute = session::setSunMinute,
+            onShadows = session::setSunShadows,
+            onFacingNorth = session::faceNorth,
+            onLocation = session::setLocation,
         )
 
     init {
@@ -203,7 +231,7 @@ class GardenViewModel(
         session.dockPanelWidthDp = widthDp
     }
 
-    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, rules: RulesState) =
+    private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, rules: RulesState, sun: SunState, ground: GroundState) =
         GardenUiState(
             plan = plan.plan,
             editor = plan.editor,
@@ -222,6 +250,8 @@ class GardenViewModel(
             anchorsUnsaved = garden.anchorsUnsaved,
             breakMinutes = garden.breakMinutes,
             rules = rules,
+            sun = sun,
+            ground = ground,
         )
 
     private companion object {

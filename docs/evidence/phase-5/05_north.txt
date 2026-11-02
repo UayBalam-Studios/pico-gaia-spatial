@@ -1,0 +1,18 @@
+# PRD check 05: face Stage +X, DBG face_north, then north 0 again
+21:15:54.733 EVT debug_cmd cmd=hmd_pose arg="0 -8 0"
+21:15:55.468 EVT fake_pose_reached x=0.00 z=-8.00 heading=0.00
+21:15:55.468 EVT dock_moved reason=follow
+21:15:59.390 EVT debug_cmd cmd=face_north arg=-
+21:15:59.390 EVT north_set deg=270.0 source=FACED
+21:15:59.391 EVT cost_total region=MX amount=35605 count=20
+21:15:59.392 EVT sun_updated mode=NOW az=285.4 el=-73.1 minute=1275
+21:15:59.393 EVT rules_evaluated items=20 warnings=0 outside=0 ms=1
+21:16:00.203 EVT plan_saved id=p_215628a8ed40 ms=10 bytes=2235
+21:16:00.565 EVT debug_cmd cmd=north arg=0
+21:16:00.566 EVT north_set deg=0.0 source=TYPED
+21:16:00.566 EVT cost_total region=MX amount=35605 count=20
+21:16:00.567 EVT sun_updated mode=NOW az=285.4 el=-73.1 minute=1276
+21:16:00.569 EVT rules_evaluated items=20 warnings=0 outside=0 ms=1
+21:16:01.375 EVT plan_saved id=p_215628a8ed40 ms=7 bytes=2233
+21:16:01.711 EVT debug_cmd cmd=hmd_pose arg="0 -8 270"
+21:16:03.485 EVT fake_pose_reached x=0.00 z=-8.00 heading=270.00

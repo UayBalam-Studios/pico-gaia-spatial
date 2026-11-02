@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -80,6 +81,7 @@ fun GardenDock(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val user = viewModel.mapUser.collectAsStateWithLifecycle()
+    val thumbs by viewModel.thumbs.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val outer = LocalDensity.current
         val scale = maxWidth.value / DockConfig.W_DP
@@ -132,7 +134,7 @@ fun GardenDock(
                         onTool = viewModel::onTool,
                         modifier = Modifier.width(UiConfig.DOCK_RAIL_WIDTH).fillMaxHeight(),
                     )
-                    DockContent(state, viewModel, probes, Modifier.width(UiConfig.DOCK_CONTENT_WIDTH).fillMaxHeight())
+                    DockContent(state, thumbs, viewModel, probes, Modifier.width(UiConfig.DOCK_CONTENT_WIDTH).fillMaxHeight())
                     MiniMap(
                         plan = state.plan,
                         catalog = state.catalog,
@@ -231,6 +233,7 @@ private fun DockBanner(text: String, onLeave: (() -> Unit)?) {
 @Composable
 private fun DockContent(
     state: GardenUiState,
+    thumbs: Map<String, ImageBitmap>,
     viewModel: GardenViewModel,
     probes: @Composable (Modifier) -> Unit,
     modifier: Modifier,
@@ -249,13 +252,14 @@ private fun DockContent(
                 keepPlacing = state.editor.keepPlacing,
                 canPlaceHere = state.hasHeadPose,
                 atLimit = state.plan.items.size >= PlacementConfig.MAX_ITEMS,
+                thumbs = thumbs,
                 onArm = viewModel::onArm,
                 onPlaceHere = viewModel::onHere,
                 onKeepPlacing = viewModel::onKeepPlacing,
                 onCancel = viewModel::onCancel,
                 modifier = modifier,
             )
-        state.tool == DockTool.SELECT -> SelectContent(state, viewModel, modifier)
+        state.tool == DockTool.SELECT -> SelectContent(state, thumbs, viewModel, modifier)
         state.tool == DockTool.MEASURE ->
             MeasurePanel(state.plan.measurements, state.plan.units, state.hasHeadPose, viewModel.measureActions, modifier)
         state.tool == DockTool.BOUNDARY ->
@@ -269,12 +273,13 @@ private fun DockContent(
                 modifier = modifier,
             )
         state.tool == DockTool.PINS -> PinPanel(state.plan.pins, state.editor, viewModel.pinActions, modifier)
+        state.tool == DockTool.SUN -> SunPanel(state.plan, state.sun, viewModel.sunActions, modifier)
         else -> SiteContent(state, viewModel, modifier)
     }
 }
 
 @Composable
-private fun SelectContent(state: GardenUiState, viewModel: GardenViewModel, modifier: Modifier) {
+private fun SelectContent(state: GardenUiState, thumbs: Map<String, ImageBitmap>, viewModel: GardenViewModel, modifier: Modifier) {
     val selected = state.editor.selectedUid?.let(state.plan::item)
     val type = selected?.let { state.catalog?.get(it.typeId) }
     val catalog = state.catalog
@@ -282,6 +287,7 @@ private fun SelectContent(state: GardenUiState, viewModel: GardenViewModel, modi
         val status = state.rules.result.status(selected.uid)
         ItemPanel(
             type = type,
+            thumb = thumbs[type.id],
             region = state.plan.region,
             units = state.plan.units,
             moving = state.editor.mode is EditorMode.Moving,
@@ -333,6 +339,8 @@ private fun SiteContent(state: GardenUiState, viewModel: GardenViewModel, modifi
                 else -> AnchorsState.NOT_SAVED
             },
         hasBoundary = state.plan.plot.hasBoundary,
+        canDetect = state.ground.canDetect,
+        detect = state.ground.detect,
         actions = viewModel.siteActions,
         modifier = modifier,
     )

@@ -1,0 +1,73 @@
+# Undo and redo restore location and north, a kill and relaunch keeps them, and no line carries the coordinates (PRIV-02). The checks ran on the saved plan.json and on every Gaia log line
+21:21:08.701 EVT debug_cmd cmd=garden_close arg=-
+21:21:08.718 EVT window_restored ok=true when=before_close
+21:21:08.735 EVT lifecycle container=planner state=foreground
+21:21:10.514 EVT lifecycle container=garden state=background
+21:21:10.557 EVT garden_disposed
+21:21:10.644 EVT stage_closed reason=debug
+21:21:15.470 EVT debug_cmd cmd=plan_new arg=-
+21:21:15.472 EVT cost_total region=MX amount=0 count=0
+21:21:15.473 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:15.481 EVT plan_created id=p_fb6895409b31
+21:21:18.214 EVT debug_cmd cmd=location arg=<redacted>
+21:21:18.214 EVT location_set state=set
+21:21:18.215 EVT cost_total region=MX amount=0 count=0
+21:21:18.215 EVT sun_updated mode=NOW az=286.6 el=-73.6 minute=1281
+21:21:18.216 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:19.026 EVT plan_saved id=p_fb6895409b31 ms=9 bytes=559
+21:21:19.571 EVT debug_cmd cmd=north arg=12.34
+21:21:19.571 EVT north_set deg=12.3 source=TYPED
+21:21:19.571 EVT cost_total region=MX amount=0 count=0
+21:21:19.572 EVT sun_updated mode=NOW az=286.6 el=-73.6 minute=1281
+21:21:19.573 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:20.381 EVT plan_saved id=p_fb6895409b31 ms=8 bytes=560
+21:21:21.021 EVT debug_cmd cmd=north arg=90
+21:21:21.021 EVT north_set deg=90.0 source=TYPED
+21:21:21.021 EVT cost_total region=MX amount=0 count=0
+21:21:21.022 EVT sun_updated mode=NOW az=286.6 el=-73.7 minute=1281
+21:21:21.023 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:21.833 EVT plan_saved id=p_fb6895409b31 ms=10 bytes=560
+21:21:22.360 EVT debug_cmd cmd=undo arg=-
+21:21:22.361 EVT undo action=set_north
+21:21:22.361 EVT north_set deg=12.3 source=TYPED
+21:21:22.361 EVT cost_total region=MX amount=0 count=0
+21:21:22.362 EVT sun_updated mode=NOW az=286.6 el=-73.7 minute=1281
+21:21:22.363 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:23.172 EVT plan_saved id=p_fb6895409b31 ms=8 bytes=560
+21:21:23.745 EVT debug_cmd cmd=undo arg=-
+21:21:23.745 EVT undo action=set_north
+21:21:23.745 EVT north_set deg=- source=NONE
+21:21:23.745 EVT cost_total region=MX amount=0 count=0
+21:21:23.746 EVT sun_updated mode=NOW az=286.6 el=-73.7 minute=1281
+21:21:23.747 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:24.556 EVT plan_saved id=p_fb6895409b31 ms=7 bytes=559
+21:21:25.160 EVT debug_cmd cmd=undo arg=-
+21:21:25.160 EVT undo action=set_location
+21:21:25.160 EVT location_set state=cleared
+21:21:25.161 EVT cost_total region=MX amount=0 count=0
+21:21:25.161 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:25.972 EVT plan_saved id=p_fb6895409b31 ms=11 bytes=528
+21:21:26.579 EVT debug_cmd cmd=redo arg=-
+21:21:26.579 EVT redo action=set_location
+21:21:26.579 EVT location_set state=set
+21:21:26.579 EVT cost_total region=MX amount=0 count=0
+21:21:26.580 EVT sun_updated mode=NOW az=286.6 el=-73.7 minute=1281
+21:21:26.580 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:27.392 EVT plan_saved id=p_fb6895409b31 ms=11 bytes=559
+21:21:28.043 EVT debug_cmd cmd=redo arg=-
+21:21:28.043 EVT redo action=set_north
+21:21:28.044 EVT north_set deg=12.3 source=TYPED
+21:21:28.044 EVT cost_total region=MX amount=0 count=0
+21:21:28.044 EVT sun_updated mode=NOW az=286.6 el=-73.7 minute=1281
+21:21:28.045 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:28.855 EVT plan_saved id=p_fb6895409b31 ms=9 bytes=560
+21:21:34.016 EVT debug_cmd cmd=kill_now arg=-
+21:21:36.840 EVT app_started
+21:21:36.873 EVT catalog_loaded count=20 ms=22
+21:21:36.931 EVT models_loaded count=20 tris=13402 ms=80
+21:21:36.994 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:21:36.994 EVT sun_updated mode=NOW az=286.7 el=-73.7 minute=1281
+21:21:36.994 EVT cost_total region=MX amount=0 count=0
+21:21:36.994 EVT plan_loaded id=p_fb6895409b31 items=0 ms=32
+21:21:37.564 EVT lifecycle container=planner state=foreground
+21:21:37.606 EVT launch_window_shown elapsed_ms=840

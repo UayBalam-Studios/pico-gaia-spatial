@@ -4,10 +4,10 @@ import androidx.core.graphics.toColorInt
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.Material
 import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.uaybalam.gaia.config.LightMode
-import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.config.OverlayConfig
@@ -39,9 +39,15 @@ class MaterialSet {
     val marker: Material by lazy { own(unlit(color(VisualConfig.MARKER_3D))) }
 
     /** Contact shadows on the real ground (FR-28). */
-    val contactShadow: Material by lazy {
+    val contactShadow: UnlitMaterial by lazy {
         own(unlit(color(VisualConfig.BLACK_3D, ShadowConfig.CONTACT_ALPHA), transparent = true))
     }
+
+    /** Contact shadows are lighter while sun shadows show (FR-28). */
+    fun setContactAlpha(alpha: Float) = contactShadow.setBaseColor(color(VisualConfig.BLACK_3D, alpha))
+
+    /** Sun shadows on the real ground (FR-28). */
+    val sunShadow: Material by lazy { own(unlit(color(VisualConfig.BLACK_3D, ShadowConfig.ALPHA), transparent = true)) }
 
     /** The boundary's ribbon on the ground: yellow at 85% (SP-05). */
     val boundary: Material by lazy { own(unlit(color(VisualConfig.SELECTION_3D, VisualConfig.BOUNDARY_ALPHA), transparent = true)) }
@@ -72,19 +78,60 @@ class MaterialSet {
     /** A pin in its kind's color (SP-05). */
     fun pin(kind: PinKind): Material = pins.getOrPut(kind) { own(unlit(color(VisualConfig.pin3d(kind)))) }
 
-    private val items = HashMap<String, Material>()
+    private val items = HashMap<Pair<String, Boolean>, Material>()
 
-    /** A `PH_` box's swatch color, lit or not per `LIGHT_MODE` (D-26). */
-    fun item(type: CatalogItem): Material =
-        items.getOrPut(type.id) {
+    /** A `PH_` box's swatch color, lit or not per the light mode (D-26). */
+    fun item(type: CatalogItem, mode: LightMode): Material =
+        items.getOrPut(type.id to (mode == LightMode.UNLIT_BAKED)) {
             val swatch = color(type.swatch.toColorInt())
             own(
-                if (PlatformConfig.LIGHT_MODE == LightMode.UNLIT_BAKED) {
+                if (mode == LightMode.UNLIT_BAKED) {
                     unlit(swatch)
                 } else {
                     PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
                         setBaseColor(swatch)
                         setRoughness(VisualConfig.ITEM_ROUGHNESS)
+                        setMetallic(0f)
+                    }
+                },
+            )
+        }
+
+    private val palettes = HashMap<Boolean, Material>()
+    private val glasses = HashMap<Boolean, Material>()
+    private val textures = ArrayList<TextureResource>()
+
+    /** The material every model's opaque parts share (FR-29), once [setPalette] has its texture. */
+    fun palette(mode: LightMode): Material? = palettes[mode == LightMode.UNLIT_BAKED]
+
+    /** [texture] is `palette_baked.png` for `UNLIT_BAKED`, where the shading is in the texture, and `palette.png` otherwise (D-26). */
+    fun setPalette(mode: LightMode, texture: TextureResource) {
+        texture.toGlobal()
+        textures += texture
+        palettes[mode == LightMode.UNLIT_BAKED] =
+            own(
+                if (mode == LightMode.UNLIT_BAKED) {
+                    UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColorTexture(texture) }
+                } else {
+                    PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+                        setBaseColorTexture(texture)
+                        setRoughness(VisualConfig.MODEL_ROUGHNESS)
+                        setMetallic(0f)
+                    }
+                },
+            )
+    }
+
+    /** The greenhouse's and shed's glass (FR-29). */
+    fun glass(mode: LightMode): Material =
+        glasses.getOrPut(mode == LightMode.UNLIT_BAKED) {
+            own(
+                if (mode == LightMode.UNLIT_BAKED) {
+                    unlit(color(VisualConfig.GLASS_3D, VisualConfig.GLASS_ALPHA), transparent = true)
+                } else {
+                    PhysicallyBasedMaterial.create(BlendingMode.TRANSPARENT).apply {
+                        setBaseColor(color(VisualConfig.GLASS_3D))
+                        setOpacity(VisualConfig.GLASS_ALPHA)
                         setMetallic(0f)
                     }
                 },
@@ -100,6 +147,8 @@ class MaterialSet {
     fun dispose() {
         owned.forEach { it.close() }
         owned.clear()
+        textures.forEach { it.close() }
+        textures.clear()
     }
 
     companion object {

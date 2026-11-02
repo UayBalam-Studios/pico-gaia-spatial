@@ -1,0 +1,144 @@
+# The screens compared with mockups 01, 07, 09, 17
+21:22:50.040 EVT debug_cmd cmd=select arg=1
+21:22:50.042 EVT item_selected uid=i_m01 type=bed
+21:22:50.064 EVT clearance_shown uid=i_m01 n=3 min=0.70
+21:23:11.898 EVT debug_cmd cmd=hmd arg=fake
+21:23:12.221 EVT debug_cmd cmd=hmd_eye arg=1.95
+21:23:12.544 EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+21:23:14.177 EVT debug_cmd cmd=garden_open arg=-
+21:23:14.177 EVT garden_host host=stage
+21:23:14.178 EVT garden_open_requested source=debug
+21:23:14.549 EVT stage_opened style=mixed ms=370
+21:23:14.549 EVT hmd_pose_source source=fake ok=true
+21:23:14.549 EVT ground_set y=0.00 source=system
+21:23:14.551 EVT window_minimized ok=true
+21:23:14.552 EVT ground_mode mode=flat
+21:23:14.556 EVT align_started from=markers
+21:23:14.556 EVT align_step step=GROUND_CHECK purpose=-
+21:23:14.557 EVT lifecycle container=garden state=foreground
+21:23:14.594 EVT dock_moved reason=start
+21:23:14.664 EVT light_dir source=fixed
+21:23:15.361 EVT lifecycle container=planner state=background
+21:23:15.774 EVT shadows_built items=33 ms=1077
+21:23:16.557 EVT garden_ready ms=2379 tris=12374 items=33
+21:23:17.534 EVT overlays_built ms=2836 layers=8
+21:23:18.178 EVT debug_cmd cmd=align_identity arg=-
+21:23:18.179 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:23:18.179 EVT align_step step=ALIGNED purpose=-
+21:23:18.209 EVT plan_visible ms=23
+21:23:18.210 EVT light_dir source=sun
+21:23:18.763 EVT lod_state near=33 ph=0 hidden=0
+21:23:18.998 EVT plan_saved id=p_ec11852c9254 ms=17 bytes=3631
+21:23:41.922 EVT debug_cmd cmd=deselect arg=-
+21:23:41.923 EVT item_deselected reason=ground
+21:23:41.937 EVT overlays_built ms=6 layers=1
+21:23:43.583 EVT debug_cmd cmd=dock_tool arg=add
+21:24:05.209 EVT debug_cmd cmd=realign arg=-
+21:24:05.210 EVT align_step step=PINCH_A purpose=MARKERS
+21:24:05.512 EVT items_faded count=33 reason=manual
+21:24:12.518 EVT debug_cmd cmd=hmd_pose arg="-9 -17.4 270"
+21:24:16.493 EVT lod_state near=32 ph=1 hidden=0
+21:24:18.486 EVT lod_state near=30 ph=3 hidden=0
+21:24:19.481 EVT lod_state near=27 ph=6 hidden=0
+21:24:20.496 EVT lod_state near=25 ph=8 hidden=0
+21:24:21.481 EVT lod_state near=21 ph=12 hidden=0
+21:24:22.488 EVT lod_state near=15 ph=18 hidden=0
+21:24:23.487 EVT lod_state near=12 ph=21 hidden=0
+21:24:24.490 EVT lod_state near=10 ph=23 hidden=0
+21:24:25.488 EVT lod_state near=8 ph=25 hidden=0
+21:24:26.482 EVT fake_pose_reached x=-9.00 z=-17.40 heading=270.00
+21:24:26.482 EVT lod_state near=7 ph=26 hidden=0
+21:24:28.468 EVT dock_moved reason=follow
+21:24:28.691 EVT debug_cmd cmd=ground_tap arg="-10 -18.4"
+21:24:28.692 EVT align_step step=PINCH_B purpose=MARKERS
+21:24:31.504 EVT debug_cmd cmd=hmd_pose arg="4.1558 -17.4 270"
+21:24:33.486 EVT lod_state near=8 ph=25 hidden=0
+21:24:36.479 EVT lod_state near=9 ph=24 hidden=0
+21:24:38.474 EVT lod_state near=10 ph=23 hidden=0
+21:24:40.480 EVT fake_pose_reached x=4.16 z=-17.40 heading=270.00
+21:24:41.483 EVT debug_cmd cmd=ground_tap arg="5.1558 -18.4"
+21:24:41.484 EVT align_done source=MARKERS psi=0.00 tx=-10.00 tz=-18.40 residual=0.00
+21:24:41.484 EVT align_step step=ALIGNED purpose=-
+21:24:42.294 EVT plan_saved id=p_ec11852c9254 ms=9 bytes=3631
+21:24:42.656 EVT dock_moved reason=follow
+21:24:42.657 EVT items_faded count=1 reason=near
+21:24:42.657 EVT lod_state near=33 ph=0 hidden=0
+21:24:42.669 EVT debug_cmd cmd=dock_tool arg=sun
+21:24:43.616 EVT debug_cmd cmd=hmd_pose arg="0 -0.3 315"
+21:24:44.491 EVT items_faded count=3 reason=walking
+21:24:46.481 EVT items_faded count=7 reason=walking
+21:24:47.490 EVT items_faded count=5 reason=walking
+21:24:48.480 EVT items_faded count=9 reason=walking
+21:24:49.488 EVT items_faded count=11 reason=walking
+21:24:50.481 EVT items_faded count=10 reason=walking
+21:24:51.489 EVT items_faded count=9 reason=walking
+21:24:52.481 EVT items_faded count=3 reason=walking
+21:24:54.487 EVT items_faded count=2 reason=walking
+21:24:56.495 EVT fake_pose_reached x=0.00 z=-0.30 heading=315.00
+21:24:57.493 EVT items_faded count=0 reason=walking
+21:24:58.467 EVT dock_moved reason=follow
+21:25:35.921 EVT debug_cmd cmd=hmd_eye arg=1.65
+21:25:36.238 EVT debug_cmd cmd=hmd_pose arg="0 -0.26 90"
+21:25:36.467 EVT dock_moved reason=follow
+21:25:37.486 EVT fake_pose_reached x=0.00 z=-0.26 heading=90.00
+21:25:38.484 EVT dock_moved reason=follow
+21:26:18.512 EVT debug_cmd cmd=models arg=ph
+21:26:19.518 EVT shadows_built items=33 ms=991
+21:26:40.262 EVT debug_cmd cmd=sun_time arg=07:00
+21:26:40.264 EVT sun_updated mode=CHOSEN az=69.1 el=11.8 minute=420
+21:26:40.270 EVT light_dir source=sun
+21:26:40.503 EVT shadows_built items=33 ms=129
+21:26:41.082 EVT plan_saved id=p_ec11852c9254 ms=16 bytes=3630
+21:27:03.306 EVT debug_cmd cmd=models arg=real
+21:27:03.497 EVT shadows_built items=33 ms=181
+21:27:25.234 EVT debug_cmd cmd=sun_time arg=18:00
+21:27:25.236 EVT sun_updated mode=CHOSEN az=289.3 el=17.0 minute=1080
+21:27:25.242 EVT light_dir source=sun
+21:27:25.493 EVT shadows_built items=33 ms=147
+21:27:26.049 EVT plan_saved id=p_ec11852c9254 ms=13 bytes=3631
+21:27:43.446 EVT debug_cmd cmd=garden_close arg=-
+21:27:43.455 EVT window_restored ok=true when=before_close
+21:27:43.470 EVT lifecycle container=planner state=foreground
+21:27:45.509 EVT lifecycle container=garden state=background
+21:27:45.565 EVT garden_disposed
+21:27:45.689 EVT stage_closed reason=debug
+21:27:50.470 EVT debug_cmd cmd=hmd_eye arg=1.65
+21:27:50.822 EVT debug_cmd cmd=hmd_jump arg="0 -0.26 270"
+21:27:51.142 EVT debug_cmd cmd=hmd arg=fake
+21:27:51.464 EVT debug_cmd cmd=hmd_eye arg=1.95
+21:27:51.786 EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+21:27:53.441 EVT debug_cmd cmd=plan_new arg=-
+21:27:53.443 EVT cost_total region=MX amount=0 count=0
+21:27:53.444 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+21:27:53.450 EVT plan_created id=p_9b9527552ade
+21:27:56.200 EVT debug_cmd cmd=garden_open arg=-
+21:27:56.201 EVT garden_host host=stage
+21:27:56.201 EVT garden_open_requested source=debug
+21:27:56.491 EVT stage_opened style=mixed ms=289
+21:27:56.491 EVT hmd_pose_source source=fake ok=true
+21:27:56.491 EVT ground_set y=0.00 source=system
+21:27:56.492 EVT window_minimized ok=true
+21:27:56.492 EVT ground_mode mode=flat
+21:27:56.493 EVT align_started from=start
+21:27:56.493 EVT align_step step=GROUND_CHECK purpose=-
+21:27:56.494 EVT lifecycle container=garden state=foreground
+21:27:56.503 EVT dock_moved reason=start
+21:27:56.510 EVT light_dir source=fixed
+21:27:57.302 EVT lifecycle container=planner state=background
+21:27:57.532 EVT garden_ready ms=1331 tris=68 items=0
+21:28:01.421 EVT debug_cmd cmd=align_skip arg=-
+21:28:01.422 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:28:01.422 EVT align_step step=ALIGNED purpose=-
+21:28:01.422 EVT markers_set dist=5.00
+21:28:01.429 EVT plan_visible ms=1
+21:28:02.237 EVT plan_saved id=p_9b9527552ade ms=13 bytes=671
+21:28:19.664 EVT debug_cmd cmd=dock_tool arg=sun
+21:28:40.924 EVT debug_cmd cmd=garden_close arg=-
+21:28:40.931 EVT window_restored ok=true when=before_close
+21:28:40.942 EVT lifecycle container=planner state=foreground
+21:28:42.475 EVT lifecycle container=garden state=background
+21:28:42.513 EVT garden_disposed
+21:28:42.528 EVT stage_closed reason=debug
+21:28:44.437 EVT debug_cmd cmd=hmd_eye arg=1.65
+21:28:45.484 EVT debug_cmd cmd=hmd_jump arg="0 -0.26 270"
+21:28:46.471 EVT debug_cmd cmd=sun_tz arg=off

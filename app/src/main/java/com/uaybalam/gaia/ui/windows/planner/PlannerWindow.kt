@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -76,6 +77,8 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.linkCoordinator,
                 app.catalogRepository,
                 app.planRules,
+                app.thumbnails,
+                app.sunSession,
                 app.inspectorPane,
                 app.warningsAsked,
                 scope,
@@ -85,6 +88,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     val library by viewModel.libraryState.collectAsStateWithLifecycle()
     val plotError by viewModel.plotError.collectAsStateWithLifecycle()
     val warningsAsked by viewModel.warningsAsked.collectAsStateWithLifecycle()
+    val thumbs by viewModel.thumbs.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
 
@@ -119,7 +123,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 GardenCard(state.plan.site, state.plan.units, viewModel::onGoToGarden, mainArea)
             }
             Spacer(Modifier.width(UiConfig.BODY_GAP))
-            Inspector(state, library, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+            Inspector(state, library, thumbs, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
         }
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
         Footer(
@@ -148,7 +152,14 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
 
 /** The Inspector column (UI-01): Plans or Settings when opened, the Item pane while an item is selected, otherwise Summary. */
 @Composable
-private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel: PlannerViewModel, warningsAsked: Boolean, modifier: Modifier = Modifier) {
+private fun Inspector(
+    state: PlannerUiState,
+    library: LibraryUiState,
+    thumbs: Map<String, ImageBitmap>,
+    viewModel: PlannerViewModel,
+    warningsAsked: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val item = state.editor.selectedUid?.let(state.plan::item)
     val type = item?.let { state.catalog?.get(it.typeId) }
     val catalog = state.catalog
@@ -160,11 +171,11 @@ private fun Inspector(state: PlannerUiState, library: LibraryUiState, viewModel:
                 .padding(UiConfig.INSPECTOR_PADDING),
     ) {
         when {
-            library.pane == InspectorPane.PLOT -> PlotPane(state.plan, viewModel.plotActions)
+            library.pane == InspectorPane.PLOT -> PlotPane(state.plan, viewModel.zoneOffsetSeconds(), viewModel.plotActions)
             library.pane == InspectorPane.PLANS -> PlansPane(state.plan, library.index, state.catalog, viewModel.plansActions)
             library.pane == InspectorPane.SETTINGS -> SettingsPane(library.settings, viewModel.settingsActions)
             item != null && type != null && catalog != null ->
-                ItemPane(item, type, state.plan, catalog, state.rules, viewModel::onCloseItem, viewModel::onBuy)
+                ItemPane(item, type, thumbs[type.id], state.plan, catalog, state.rules, viewModel::onCloseItem, viewModel::onBuy)
             else ->
                 SummaryPane(
                     plan = state.plan,

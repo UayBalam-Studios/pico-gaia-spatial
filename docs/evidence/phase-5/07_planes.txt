@@ -1,0 +1,33 @@
+# PRD check 07: a fake floor under the fruit tree only, then flat again
+21:18:01.929 EVT debug_cmd cmd=ground_mode arg=fake
+21:18:01.931 EVT ground_mode mode=fake
+21:18:03.420 EVT debug_cmd cmd=fake_floor arg="-4 -6 1 1 0.12"
+21:18:03.424 EVT ground_planes count=1
+21:18:08.220 EVT debug_cmd cmd=dump_state arg=-
+21:18:08.223 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=20 items_xz=i_f7a4b426:-8.00:-2.00,i_cadf3bd5:-4.00:-2.00,i_8ee4755a:0.00:-2.00,i_7efbd548:4.00:-2.00,i_51b128e3:8.00:-2.00,i_8272a3d3:-8.00:-6.00,i_5a77eb7c:-4.00:-6.00,i_03c529ad:0.00:-6.00,i_f7888038:4.00:-6.00,i_e6042a75:8.00:-6.00,i_6b35c309:-8.00:-10.00,i_21ec41db:-4.00:-10.00,i_db51a063:0.00:-10.00,i_91b89c10:4.00:-10.00,i_1489f78c:8.00:-10.00,i_91fe94d6:-8.00:-14.00,i_79cbbced:-4.00:-14.00,i_ffdcb076:0.00:-14.00,i_36a6f015:4.00:-14.00,i_d49b1489:8.00:-14.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_215628a8ed40 plans=2 anchors=A:none,B:none stale=false vertices="" statuses=i_f7a4b426:OK,i_cadf3bd5:OK,i_8ee4755a:OK,i_7efbd548:OK,i_51b128e3:OK,i_8272a3d3:OK,i_5a77eb7c:OK,i_03c529ad:OK,i_f7888038:OK,i_e6042a75:OK,i_6b35c309:OK,i_21ec41db:OK,i_db51a063:OK,i_91b89c10:OK,i_1489f78c:OK,i_91fe94d6:OK,i_79cbbced:OK,i_ffdcb076:OK,i_36a6f015:OK,i_d49b1489:OK measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=285.93 sun_el=-73.49 shadows=false ground_mode=fake lod=20:0:0 items_dy=i_f7a4b426:0.00:0.00,i_cadf3bd5:0.00:0.00,i_8ee4755a:0.00:0.00,i_7efbd548:0.00:0.00,i_51b128e3:0.00:0.00,i_8272a3d3:0.00:0.00,i_5a77eb7c:0.00:0.12,i_03c529ad:0.00:0.00,i_f7888038:0.00:0.00,i_e6042a75:0.00:0.00,i_6b35c309:0.00:0.00,i_21ec41db:0.00:0.00,i_db51a063:0.00:0.00,i_91b89c10:0.00:0.00,i_1489f78c:0.00:0.00,i_91fe94d6:0.00:0.00,i_79cbbced:0.00:0.00,i_ffdcb076:0.00:0.00,i_36a6f015:0.00:0.00,i_d49b1489:0.00:0.00 head_x=0.00 head_y=1.60 head_z=-8.00 heading=270.00 head_valid=true
+21:18:10.734 EVT debug_cmd cmd=detect_ground arg=off
+21:18:10.738 EVT ground_planes count=0
+21:18:14.674 EVT debug_cmd cmd=dump_state arg=-
+21:18:14.677 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=20 items_xz=i_f7a4b426:-8.00:-2.00,i_cadf3bd5:-4.00:-2.00,i_8ee4755a:0.00:-2.00,i_7efbd548:4.00:-2.00,i_51b128e3:8.00:-2.00,i_8272a3d3:-8.00:-6.00,i_5a77eb7c:-4.00:-6.00,i_03c529ad:0.00:-6.00,i_f7888038:4.00:-6.00,i_e6042a75:8.00:-6.00,i_6b35c309:-8.00:-10.00,i_21ec41db:-4.00:-10.00,i_db51a063:0.00:-10.00,i_91b89c10:4.00:-10.00,i_1489f78c:8.00:-10.00,i_91fe94d6:-8.00:-14.00,i_79cbbced:-4.00:-14.00,i_ffdcb076:0.00:-14.00,i_36a6f015:4.00:-14.00,i_d49b1489:8.00:-14.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_215628a8ed40 plans=2 anchors=A:none,B:none stale=false vertices="" statuses=i_f7a4b426:OK,i_cadf3bd5:OK,i_8ee4755a:OK,i_7efbd548:OK,i_51b128e3:OK,i_8272a3d3:OK,i_5a77eb7c:OK,i_03c529ad:OK,i_f7888038:OK,i_e6042a75:OK,i_6b35c309:OK,i_21ec41db:OK,i_db51a063:OK,i_91b89c10:OK,i_1489f78c:OK,i_91fe94d6:OK,i_79cbbced:OK,i_ffdcb076:OK,i_36a6f015:OK,i_d49b1489:OK measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=285.93 sun_el=-73.49 shadows=false ground_mode=fake lod=20:0:0 items_dy=i_f7a4b426:0.00:0.00,i_cadf3bd5:0.00:0.00,i_8ee4755a:0.00:0.00,i_7efbd548:0.00:0.00,i_51b128e3:0.00:0.00,i_8272a3d3:0.00:0.00,i_5a77eb7c:0.00:0.00,i_03c529ad:0.00:0.00,i_f7888038:0.00:0.00,i_e6042a75:0.00:0.00,i_6b35c309:0.00:0.00,i_21ec41db:0.00:0.00,i_db51a063:0.00:0.00,i_91b89c10:0.00:0.00,i_1489f78c:0.00:0.00,i_91fe94d6:0.00:0.00,i_79cbbced:0.00:0.00,i_ffdcb076:0.00:0.00,i_36a6f015:0.00:0.00,i_d49b1489:0.00:0.00 head_x=0.00 head_y=1.60 head_z=-8.00 heading=270.00 head_valid=true
+21:18:17.121 EVT debug_cmd cmd=detect_ground arg=on
+21:18:17.124 EVT ground_planes count=1
+21:18:19.869 EVT debug_cmd cmd=hmd_eye arg=1.95
+21:18:20.195 EVT debug_cmd cmd=hmd_pose arg="0 -0.3 315"
+21:18:20.467 EVT items_faded count=2 reason=walking
+21:18:24.490 EVT items_faded count=1 reason=near
+21:18:25.491 EVT fake_pose_reached x=0.00 z=-0.30 heading=315.00
+21:18:26.490 EVT items_faded count=0 reason=walking
+21:18:26.502 EVT debug_cmd cmd=dock_tool arg=site
+21:18:27.581 EVT dock_moved reason=follow
+21:18:51.469 EVT sun_updated mode=NOW az=286.2 el=-73.7 minute=1278
+21:18:51.630 EVT debug_cmd cmd=hmd_eye arg=1.65
+21:18:51.955 EVT debug_cmd cmd=hmd_pose arg="0 -8 270"
+21:18:52.475 EVT items_faded count=1 reason=near
+21:18:53.486 EVT items_faded count=2 reason=walking
+21:18:57.492 EVT fake_pose_reached x=0.00 z=-8.00 heading=270.00
+21:18:58.492 EVT items_faded count=0 reason=walking
+21:18:58.494 EVT debug_cmd cmd=ground_mode arg=flat
+21:18:58.496 EVT ground_mode mode=flat
+21:18:59.491 EVT dock_moved reason=follow
+21:19:02.455 EVT debug_cmd cmd=dump_state arg=-
+21:19:02.456 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=20 items_xz=i_f7a4b426:-8.00:-2.00,i_cadf3bd5:-4.00:-2.00,i_8ee4755a:0.00:-2.00,i_7efbd548:4.00:-2.00,i_51b128e3:8.00:-2.00,i_8272a3d3:-8.00:-6.00,i_5a77eb7c:-4.00:-6.00,i_03c529ad:0.00:-6.00,i_f7888038:4.00:-6.00,i_e6042a75:8.00:-6.00,i_6b35c309:-8.00:-10.00,i_21ec41db:-4.00:-10.00,i_db51a063:0.00:-10.00,i_91b89c10:4.00:-10.00,i_1489f78c:8.00:-10.00,i_91fe94d6:-8.00:-14.00,i_79cbbced:-4.00:-14.00,i_ffdcb076:0.00:-14.00,i_36a6f015:4.00:-14.00,i_d49b1489:8.00:-14.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_215628a8ed40 plans=2 anchors=A:none,B:none stale=false vertices="" statuses=i_f7a4b426:OK,i_cadf3bd5:OK,i_8ee4755a:OK,i_7efbd548:OK,i_51b128e3:OK,i_8272a3d3:OK,i_5a77eb7c:OK,i_03c529ad:OK,i_f7888038:OK,i_e6042a75:OK,i_6b35c309:OK,i_21ec41db:OK,i_db51a063:OK,i_91b89c10:OK,i_1489f78c:OK,i_91fe94d6:OK,i_79cbbced:OK,i_ffdcb076:OK,i_36a6f015:OK,i_d49b1489:OK measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=286.24 sun_el=-73.72 shadows=false ground_mode=flat lod=20:0:0 items_dy=i_f7a4b426:0.00:0.00,i_cadf3bd5:0.00:0.00,i_8ee4755a:0.00:0.00,i_7efbd548:0.00:0.00,i_51b128e3:0.00:0.00,i_8272a3d3:0.00:0.00,i_5a77eb7c:0.00:0.00,i_03c529ad:0.00:0.00,i_f7888038:0.00:0.00,i_e6042a75:0.00:0.00,i_6b35c309:0.00:0.00,i_21ec41db:0.00:0.00,i_db51a063:0.00:0.00,i_91b89c10:0.00:0.00,i_1489f78c:0.00:0.00,i_91fe94d6:0.00:0.00,i_79cbbced:0.00:0.00,i_ffdcb076:0.00:0.00,i_36a6f015:0.00:0.00,i_d49b1489:0.00:0.00 head_x=0.00 head_y=1.65 head_z=-8.00 heading=270.00 head_valid=true

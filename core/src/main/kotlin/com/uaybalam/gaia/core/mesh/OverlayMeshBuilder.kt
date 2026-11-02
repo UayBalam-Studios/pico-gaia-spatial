@@ -101,6 +101,18 @@ object OverlayMeshBuilder {
         return writer.build()
     }
 
+    /** Filled convex [polygons] in one mesh, each in the D-07 orientation (§6.2's sun shadows). */
+    fun convex(polygons: List<List<Vec2>>, y: Double): MeshData {
+        val writer = MeshWriter(polygons.sumOf { it.size }, polygons.sumOf { (it.size - 2).coerceAtLeast(0) })
+        for (polygon in polygons) {
+            if (polygon.size < MIN_POLYGON) continue
+            val first = writer.vertex(polygon[0].x, y, polygon[0].z, 0.0, 1.0, 0.0, 0.0, 0.0)
+            for (i in polygon.size - 1 downTo 1) writer.vertex(polygon[i].x, y, polygon[i].z, 0.0, 1.0, 0.0, 0.0, 0.0)
+            for (i in 1 until polygon.size - 1) writer.triangle(first, first + i, first + i + 1)
+        }
+        return writer.build()
+    }
+
     /** A straight strip from (ax, az) to (bx, bz): 2 triangles, [width] wide. */
     fun ribbon(ax: Double, az: Double, bx: Double, bz: Double, width: Double, y: Double): MeshData {
         val writer = MeshWriter(QUAD_VERTICES, QUAD_TRIANGLES)
@@ -290,6 +302,7 @@ object OverlayMeshBuilder {
     private const val TAPE_DISC_SEGMENTS = 12
     private const val PIN_SPHERE_SEGMENTS = 8
     private const val PIN_SPHERE_RINGS = 6
+    private const val MIN_POLYGON = 3
     private const val QUAD_VERTICES = 4
     private const val OUTLINE_SIDES = 4
     private const val QUAD_TRIANGLES = 2

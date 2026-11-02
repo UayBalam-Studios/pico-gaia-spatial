@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -34,13 +35,17 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.PlotConfig
+import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.geom.edgeLength
+import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlotShape
 import com.uaybalam.gaia.core.plan.SiteFrame
+import com.uaybalam.gaia.core.sun.SunClock
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.ui.common.LocationFields
 import com.uaybalam.gaia.ui.common.edgeName
 import com.uaybalam.gaia.ui.common.sourceLabel
 import com.uaybalam.gaia.ui.stage.garden.dock.LengthField
@@ -54,14 +59,17 @@ class PlotActions(
     val onRect: (Double, Double) -> Unit,
     val onClear: () -> Unit,
     val onEdgeLength: (Int, Double) -> Unit,
+    val onLocation: (GeoPoint?) -> Unit,
+    val onNorth: (Double?) -> Unit,
 )
 
 /**
- * The Plot pane (UI-06 in Phase 4): the shape, a rectangle's size or a boundary's sides to type, and the facts, sized in the site frame
- * (FR-42). No mockup draws it. Location and north arrive with Phase 5, and importing with Phase 6.
+ * The Plot pane (UI-06): the shape, a rectangle's size or a boundary's sides to type, and the facts, sized in the site frame (FR-42);
+ * then the location and north the sun needs (FR-26), and the D-42 note when the plot is far from this headset's time zone. No mockup
+ * draws it. Importing arrives with Phase 6.
  */
 @Composable
-fun PlotPane(plan: Plan, actions: PlotActions, modifier: Modifier = Modifier) {
+fun PlotPane(plan: Plan, zoneOffsetSeconds: Int, actions: PlotActions, modifier: Modifier = Modifier) {
     val plot = plan.plot
     var shape by remember(plot.shape) { mutableStateOf(plot.shape) }
     Column(
@@ -76,7 +84,49 @@ fun PlotPane(plan: Plan, actions: PlotActions, modifier: Modifier = Modifier) {
             PlotShape.NONE -> Unit
         }
         if (plot.hasBoundary) Facts(plan)
+        LocationRows(plan, zoneOffsetSeconds, actions.onLocation)
+        NorthRows(plan, actions.onNorth)
     }
+}
+
+@Composable
+private fun LocationRows(plan: Plan, zoneOffsetSeconds: Int, onLocation: (GeoPoint?) -> Unit) {
+    val location = plan.plot.location
+    Text(text = stringResource(R.string.location), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.body, fontWeight = FontWeight.Bold)
+    LocationFields(location, UiConfig.BUTTON_DP, onLocation = { onLocation(it) }, onClear = { onLocation(null) })
+    if (location != null && SunClock.zoneDiffers(location.lon, zoneOffsetSeconds)) Fact(stringResource(R.string.tz_note))
+}
+
+/** The bearing of the map's top (FR-26). Any number will do: the reducer normalizes it. */
+@Composable
+private fun NorthRows(plan: Plan, onNorth: (Double?) -> Unit) {
+    val north = plan.plot.northBearingDeg
+    var text by remember(north) { mutableStateOf(North.text(north).orEmpty()) }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        SizeField(R.string.north_field, text, Modifier.weight(1f)) { text = it }
+        Button(
+            onClick = { text.trim().replace(',', '.').toDoubleOrNull()?.let(onNorth) },
+            size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
+            shape = GaiaButtons.pill,
+            colors = GaiaButtons.primary(),
+        ) {
+            Text(text = stringResource(R.string.apply))
+        }
+        if (north != null) {
+            Button(
+                onClick = { onNorth(null) },
+                size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
+                shape = GaiaButtons.pill,
+                colors = GaiaButtons.row(),
+            ) {
+                Text(text = stringResource(R.string.clear))
+            }
+        }
+    }
+    Fact(stringResource(R.string.north_caption))
 }
 
 /** None clears the boundary after a second tap (UI-06), and Custom needs a boundary to show. */

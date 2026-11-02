@@ -2,6 +2,7 @@ package com.uaybalam.gaia.core.plan
 
 import com.uaybalam.gaia.core.editor.SnapSettings
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.units.UnitSystem
@@ -14,7 +15,7 @@ enum class MoveHow(val evt: String) { TAP("tap"), DRAG("drag"), NUDGE("nudge"), 
 
 /**
  * A change to a plan (FR-03). [undoName] is the snake_case name undo, redo and `plot_edit_rejected` report (FR-12, FR-16), or null
- * when undo doesn't record it. Importing, north and location arrive with their phases.
+ * when undo doesn't record it. Importing arrives with its phase.
  */
 sealed interface PlanAction {
     val undoName: String? get() = null
@@ -92,6 +93,14 @@ sealed interface PlanAction {
 
     data object ClearBoundary : PlanAction {
         override val undoName get() = "clear_boundary"
+    }
+
+    data class SetLocation(val location: GeoPoint?) : PlanAction {
+        override val undoName get() = "set_location"
+    }
+
+    data class SetNorth(val deg: Double?, val source: NorthSource) : PlanAction {
+        override val undoName get() = "set_north"
     }
 
     data class AddMeasurement(val a: Vec2, val b: Vec2) : PlanAction {

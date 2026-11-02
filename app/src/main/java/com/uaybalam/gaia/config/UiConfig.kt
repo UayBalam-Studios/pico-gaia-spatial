@@ -202,6 +202,17 @@ object UiConfig {
     val DOCK_MAP_PIN = 10.dp
     val DOCK_MAP_PIN_EDGE = 1.dp
     val DOCK_MAP_LIVE_DASH = 6.dp
+    val DOCK_MAP_NORTH_TICK = 7.dp
+    val DOCK_MAP_NORTH_TICK_WIDTH = 3.dp
+    val DOCK_MAP_NORTH_DISC = 10.dp
+    val DOCK_SEGMENT_HEIGHT = 72.dp
+    val DOCK_SEGMENT_ITEM = 64.dp
+    val DOCK_SUN_GAP = 14.dp
+    val DOCK_DATE_GAP = 10.dp
+    val DOCK_TIME_CARD = 118.dp
+    val DOCK_TIME_PADDING_H = 18.dp
+    val DOCK_TIME_PADDING_V = 12.dp
+    val DOCK_READOUT_PADDING = 6.dp
 
     val PLOT_CHIP_ICON = 22.dp
     val WARNING_DOT = 12.dp

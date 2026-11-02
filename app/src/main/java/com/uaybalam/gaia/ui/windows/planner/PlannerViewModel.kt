@@ -1,10 +1,12 @@
 package com.uaybalam.gaia.ui.windows.planner
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.editor.DeselectReason
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.EditorState
+import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanIndex
@@ -12,6 +14,7 @@ import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
 import com.uaybalam.gaia.domain.AutoSaver
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GardenState
@@ -23,6 +26,7 @@ import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SessionState
+import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.domain.SettingsSession
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlansActions
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlotActions
@@ -74,11 +78,19 @@ class PlannerViewModel(
     private val links: LinkCoordinator,
     catalogs: CatalogSource,
     rules: PlanRules,
+    thumbnails: ThumbnailRepository,
+    private val sun: SunSession,
     private val pane: MutableStateFlow<InspectorPane>,
     private val warningsRequest: MutableStateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
     private val _plotError = MutableStateFlow<Rejection?>(null)
+
+    /** The catalog's thumbnails by type id. */
+    val thumbs: StateFlow<Map<String, ImageBitmap>> = thumbnails.state
+
+    /** The sun's time zone offset, for the Plot pane's D-42 note. */
+    fun zoneOffsetSeconds(): Int = sun.zoneOffsetSeconds()
 
     /** The Summary pane should bring the warnings into view, once (UI-14). */
     val warningsAsked: StateFlow<Boolean> = warningsRequest.asStateFlow()
@@ -111,6 +123,8 @@ class PlannerViewModel(
             onRect = { w, d -> applyPlot(PlanAction.SetRect(w, d)) },
             onClear = { applyPlot(PlanAction.ClearBoundary) },
             onEdgeLength = { edge, length -> applyPlot(PlanAction.SetEdgeLength(edge, length)) },
+            onLocation = { applyPlot(PlanAction.SetLocation(it)) },
+            onNorth = { applyPlot(PlanAction.SetNorth(it, NorthSource.TYPED)) },
         )
 
     val settingsActions =

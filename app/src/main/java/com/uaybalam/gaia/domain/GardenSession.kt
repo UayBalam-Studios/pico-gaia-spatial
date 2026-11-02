@@ -2,6 +2,7 @@ package com.uaybalam.gaia.domain
 
 import com.pico.spatial.core.ecs.Entity
 import com.uaybalam.gaia.config.BuyFromStage
+import com.uaybalam.gaia.config.LightMode
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.CatalogState
@@ -27,18 +28,27 @@ import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
+import com.uaybalam.gaia.core.garden.LodPlanner
+import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.MotionState
 import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.RecenterDetector
 import com.uaybalam.gaia.core.garden.UserPose
+import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.North
+import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.PinKind
+import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.Rejection
+import com.uaybalam.gaia.core.plan.SunMode
+import com.uaybalam.gaia.core.plan.SunSettings
 import com.uaybalam.gaia.core.safety.SafetySchedule
+import com.uaybalam.gaia.core.sun.SunClock
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.permissions.PermissionGate
@@ -47,13 +57,16 @@ import com.uaybalam.gaia.ecs.GestureSink
 import com.uaybalam.gaia.ecs.TapSample
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -88,7 +101,7 @@ enum class NoticeKey(val key: String) {
 }
 
 /** The dock's tools (UI-15). Probes is a debug build's. */
-enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SITE, PROBES }
+enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SUN, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
 data class GardenState(
@@ -111,6 +124,10 @@ data class GardenState(
     val dockTool: DockTool = DockTool.ADD,
     val anchorsUnsaved: Boolean = false,
     val breakMinutes: Int? = null,
+    val lod: Map<String, LodState> = emptyMap(),
+    val lightMode: LightMode = PlatformConfig.LIGHT_MODE,
+    val forcePh: Boolean = false,
+    val modelsMissing: Set<String> = emptySet(),
 )
 
 /**
@@ -129,6 +146,7 @@ class GardenSession(
     private val anchors: SiteAnchors,
     private val retryOrphans: () -> Unit,
     private val rules: PlanRules,
+    private val ground: GroundSession,
     private val cornerLabel: (String) -> String,
     private val links: LinkCoordinator,
     private val catalogs: CatalogSource,
@@ -152,6 +170,7 @@ class GardenSession(
     val motion = MotionState()
     private val recenter = RecenterDetector()
     private val fades = FadePlanner()
+    private val lods = LodPlanner()
 
     private var host: GardenHost? = null
     private var hmdSource: HmdPoseSource? = null
@@ -168,6 +187,7 @@ class GardenSession(
     private var paused = false
     private var lastFrameMs = 0L
     private var lastFadeMs = NOT_SET
+    private var lastLodMs = NOT_SET
     private var lastMapMs = NOT_SET
     private var lastRefreshMs = NOT_SET
     private var breaksShown = 0
@@ -199,6 +219,7 @@ class GardenSession(
                 _state.update { it.copy(showLabels = current.showLabels, labelScale = current.labelScale.factor) }
             }
         }
+        scope.launch { _state.map { it.align.transform }.distinctUntilChanged().collect(ground::setTransform) }
     }
 
     /** "Go to garden": the checklist when it's due, then permissions, then the Stage (F2). */
@@ -280,6 +301,7 @@ class GardenSession(
         closeReason = null
         restored = false
         lastFadeMs = NOT_SET
+        lastLodMs = NOT_SET
         lastMapMs = NOT_SET
         lastRefreshMs = NOT_SET
         breaksShown = 0
@@ -288,6 +310,7 @@ class GardenSession(
         motion.reset()
         recenter.reset()
         fades.reset()
+        lods.reset()
         startHmd(hmdFor())
         dock.reset()
         _state.update {
@@ -302,6 +325,7 @@ class GardenSession(
                 anchorsUnsaved = !anchors.available,
                 breakMinutes = null,
                 dockTool = DockTool.ADD,
+                lod = emptyMap(),
             )
         }
         _mapUser.value = null
@@ -310,6 +334,7 @@ class GardenSession(
         minimized = ok
         GaiaLog.evt("window_minimized", "ok" to ok)
         anchors.start()
+        ground.start()
         retryOrphans()
         runAlign(AlignEvent.Start(anchors.available))
     }
@@ -331,6 +356,7 @@ class GardenSession(
         hmdSource = null
         loadJob?.cancel()
         anchors.stop()
+        ground.stop()
         GaiaLog.evt("stage_closed", "reason" to reason.evt)
         if (minimized && !restored) restoreWindow("after_close")
         _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true, faded = emptySet()) }
@@ -689,6 +715,51 @@ class GardenSession(
         _state.update { it.copy(dockPinned = on) }
     }
 
+    /** "I'm facing north" (FR-26). It needs a head pose and an alignment, which is what makes the heading mean anything. */
+    fun faceNorth() {
+        val user = userPose()
+        if (user == null) {
+            showNotice(NoticeKey.HEAD_TRACKING)
+            return
+        }
+        coordinator.apply(PlanAction.SetNorth(North.faced(user.headingDeg), NorthSource.FACED))
+    }
+
+    /** The dock's latitude and longitude (UI-21). */
+    fun setLocation(location: GeoPoint) {
+        coordinator.apply(PlanAction.SetLocation(location))
+    }
+
+    private fun setSun(edit: (SunSettings) -> SunSettings) {
+        val current = plans.state.value.plan.sun
+        val next = edit(current)
+        if (next != current) coordinator.apply(PlanAction.SetSun(next))
+    }
+
+    /** The Sun panel's Now and Pick a time (UI-21). */
+    fun setSunMode(mode: SunMode) = setSun { it.copy(mode = mode) }
+
+    /** The Sun panel's slider, at its nearest stop. */
+    fun setSunMinute(minute: Int) = setSun { it.copy(minuteOfDay = SunClock.sliderMinute(minute.toDouble())) }
+
+    /** The Sun panel's date stepper; null is today (FR-27). */
+    fun setSunDate(date: LocalDate?) = setSun { it.copy(date = date) }
+
+    /** The Sun panel's "Sun shadows". */
+    fun setSunShadows(on: Boolean) = setSun { it.copy(shadows = on) }
+
+    /** DBG `light_mode` (D-26). */
+    fun setLightMode(mode: LightMode) {
+        _state.update { it.copy(lightMode = mode) }
+        GaiaLog.evt("light_mode", "mode" to mode.name.lowercase())
+    }
+
+    /** DBG `models ph|real`. */
+    fun setForcePh(on: Boolean) = _state.update { it.copy(forcePh = on) }
+
+    /** DBG `models miss <id>`: acts as if that type's model had failed to load (FR-29). Null brings them all back. */
+    fun setModelMissing(id: String?) = _state.update { it.copy(modelsMissing = if (id == null) emptySet() else it.modelsMissing + id) }
+
     /** The dock's "Fade items" (FR-33). */
     fun setFadeManual(on: Boolean) {
         _state.update { it.copy(fadeManual = on) }
@@ -787,6 +858,7 @@ class GardenSession(
     fun setPoseSpace(space: Entity?) {
         hmdSource?.space = space
         anchors.setSpace(space)
+        ground.setSpace(space)
     }
 
     /** Shows a notice for [SafetyConfig.NOTICE_MS]; newest wins (UI-22). */
@@ -815,6 +887,7 @@ class GardenSession(
         expireNotice(nowMs)
         expireRevealedMarker(nowMs)
         updateFades(nowMs)
+        updateLod(nowMs)
         updateMapUser(nowMs)
         updateBreak(nowMs)
         refreshAnchors(nowMs)
@@ -914,7 +987,7 @@ class GardenSession(
         val items =
             plan.items.mapNotNull { item ->
                 val type = catalog[item.typeId] ?: return@mapNotNull null
-                val base = ruled.baseM(item)
+                val base = ruled.baseM(item) + (ground.state.value.autoDy[item.uid] ?: 0.0)
                 FadeItem(item.uid, item.footprint(type), base, base + type.heightM)
             }
         val user = userPose()
@@ -926,6 +999,16 @@ class GardenSession(
             }
         if (result.changed) GaiaLog.emit(Evt("items_faded", "count" to result.faded.size, "reason" to result.reason.evt))
         if (result.faded != garden.faded) _state.update { it.copy(faded = result.faded) }
+    }
+
+    /** FR-29, at [GardenConfig.LOD_EVAL_HZ]; without a head pose items stay as they are. */
+    private fun updateLod(nowMs: Long) {
+        if (lastLodMs != NOT_SET && nowMs - lastLodMs < MS_PER_S / GardenConfig.LOD_EVAL_HZ) return
+        lastLodMs = nowMs
+        val user = userPose() ?: return
+        val result = lods.evaluate(plans.state.value.plan.items, user.position)
+        if (result.countsChanged) GaiaLog.evt("lod_state", "near" to result.near, "ph" to result.ph, "hidden" to result.hidden)
+        if (result.changed) _state.update { it.copy(lod = result.states) }
     }
 
     private fun updateMapUser(nowMs: Long) {

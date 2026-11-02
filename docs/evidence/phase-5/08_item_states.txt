@@ -1,0 +1,10 @@
+# A faded plan, including the greenhouse glass, and models miss greenhouse: its PH box and shadow
+21:19:06.836 EVT debug_cmd cmd=fade arg=on
+21:19:07.477 EVT items_faded count=20 reason=manual
+21:19:30.133 EVT debug_cmd cmd=fade arg=off
+21:19:30.471 EVT items_faded count=0 reason=manual
+21:19:47.225 EVT debug_cmd cmd=models arg="miss greenhouse"
+21:19:47.251 EVT model_missing type=greenhouse
+21:19:51.469 EVT sun_updated mode=NOW az=286.6 el=-73.9 minute=1279
+21:20:10.097 EVT debug_cmd cmd=sun_shadows arg=on
+21:20:27.174 EVT debug_cmd cmd=models arg=real

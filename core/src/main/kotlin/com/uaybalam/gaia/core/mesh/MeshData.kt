@@ -18,7 +18,41 @@ class MeshData(
     val vertexCount: Int get() = positions.size / COMPONENTS
     val triangleCount: Int get() = indices.size / COMPONENTS
 
+    /**
+     * The triangles of material [slot] as a mesh of their own, or null if it has none. The SDK's MeshModel holds one triangle
+     * list, so each material becomes its own mesh.
+     */
+    fun part(slot: Int): MeshData? {
+        if (submeshes.isEmpty()) return if (slot == 0) this else null
+        val runs = submeshes.filter { it.materialSlot == slot }
+        if (runs.isEmpty()) return null
+        val newIndex = IntArray(vertexCount) { UNUSED }
+        var used = 0
+        val kept = IntArray(runs.sumOf { it.indexCount })
+        var at = 0
+        for (run in runs) {
+            for (i in run.firstIndex until run.firstIndex + run.indexCount) {
+                val old = indices[i]
+                if (newIndex[old] == UNUSED) newIndex[old] = used++
+                kept[at++] = newIndex[old]
+            }
+        }
+        val keptPositions = FloatArray(used * COMPONENTS)
+        val keptNormals = FloatArray(used * COMPONENTS)
+        val keptUvs = FloatArray(used * UV_COMPONENTS)
+        for (old in 0 until vertexCount) {
+            val new = newIndex[old]
+            if (new == UNUSED) continue
+            positions.copyInto(keptPositions, new * COMPONENTS, old * COMPONENTS, (old + 1) * COMPONENTS)
+            normals.copyInto(keptNormals, new * COMPONENTS, old * COMPONENTS, (old + 1) * COMPONENTS)
+            uvs.copyInto(keptUvs, new * UV_COMPONENTS, old * UV_COMPONENTS, (old + 1) * UV_COMPONENTS)
+        }
+        return MeshData(keptPositions, keptNormals, keptUvs, kept)
+    }
+
     private companion object {
         const val COMPONENTS = 3
+        const val UV_COMPONENTS = 2
+        const val UNUSED = -1
     }
 }
