@@ -126,7 +126,7 @@ object VisualConfig {
     const val BLACK_3D = 0xFF000000.toInt()
     const val ON_FLAG_3D = 0xFF0C0E0C.toInt()
     const val ITEM_ROUGHNESS = 0.85f
-    const val SUN_COLOR = 0xFFFFF2D0.toInt()
-    const val SUN_LUX = 2000f
-    val SUN_FIXED_DIR = doubleArrayOf(0.4777, 0.7961, 0.3715)
+    const val MODEL_ROUGHNESS = 0.92f
+    const val GLASS_3D = 0xFFBFE6EA.toInt()
+    const val GLASS_ALPHA = 0.26f
 }

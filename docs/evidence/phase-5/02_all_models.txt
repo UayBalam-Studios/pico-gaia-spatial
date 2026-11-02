@@ -1,0 +1,141 @@
+# PRD check 02: all 20 models placed
+21:11:09.411 EVT debug_cmd cmd=plan_new arg=-
+21:11:09.414 EVT cost_total region=MX amount=0 count=0
+21:11:09.421 EVT plan_created id=p_215628a8ed40
+21:11:12.325 EVT debug_cmd cmd=hmd_pose arg="0 -8 270"
+21:11:12.658 EVT debug_cmd cmd=garden_open arg=-
+21:11:12.658 EVT garden_host host=stage
+21:11:12.659 EVT garden_open_requested source=debug
+21:11:13.604 EVT stage_opened style=mixed ms=945
+21:11:13.604 EVT hmd_pose_source source=fake ok=true
+21:11:13.605 EVT ground_set y=0.00 source=system
+21:11:13.606 EVT window_minimized ok=true
+21:11:13.606 EVT ground_mode mode=flat
+21:11:13.612 EVT align_started from=start
+21:11:13.612 EVT align_step step=GROUND_CHECK purpose=-
+21:11:13.614 EVT lifecycle container=garden state=foreground
+21:11:13.658 EVT dock_moved reason=start
+21:11:13.719 EVT light_dir source=fixed
+21:11:14.424 EVT lifecycle container=planner state=background
+21:11:15.512 EVT garden_ready ms=2853 tris=68 items=0
+21:11:18.067 EVT debug_cmd cmd=align_skip arg=-
+21:11:18.069 EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+21:11:18.069 EVT align_step step=ALIGNED purpose=-
+21:11:18.069 EVT markers_set dist=5.00
+21:11:18.074 EVT plan_visible ms=0
+21:11:18.923 EVT plan_saved id=p_215628a8ed40 ms=8 bytes=671
+21:11:19.553 EVT fake_pose_reached x=0.00 z=-8.00 heading=270.00
+21:11:21.467 EVT dock_moved reason=follow
+21:11:21.808 EVT debug_cmd cmd=region arg=MX
+21:11:22.135 EVT debug_cmd cmd=models arg=real
+21:11:22.457 EVT debug_cmd cmd=place arg="tomato -8 -2 0"
+21:11:22.458 EVT item_placed uid=i_f7a4b426 type=tomato x=-8.00 z=-2.00 yaw=0.00 source=debug dist=-
+21:11:22.459 EVT cost_total region=MX amount=45 count=1
+21:11:22.461 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+21:11:22.539 EVT lod_state near=1 ph=0 hidden=0
+21:11:22.786 EVT debug_cmd cmd=place arg="lettuce -4 -2 0"
+21:11:22.787 EVT item_placed uid=i_cadf3bd5 type=lettuce x=-4.00 z=-2.00 yaw=0.00 source=debug dist=-
+21:11:22.787 EVT cost_total region=MX amount=80 count=2
+21:11:22.789 EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+21:11:23.112 EVT debug_cmd cmd=place arg="grape 0 -2 0"
+21:11:23.113 EVT item_placed uid=i_8ee4755a type=grape x=0.00 z=-2.00 yaw=0.00 source=debug dist=-
+21:11:23.113 EVT cost_total region=MX amount=430 count=3
+21:11:23.115 EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+21:11:23.441 EVT debug_cmd cmd=place arg="corn 4 -2 0"
+21:11:23.441 EVT item_placed uid=i_7efbd548 type=corn x=4.00 z=-2.00 yaw=0.00 source=debug dist=-
+21:11:23.442 EVT cost_total region=MX amount=490 count=4
+21:11:23.443 EVT rules_evaluated items=4 warnings=0 outside=0 ms=0
+21:11:23.544 EVT lod_state near=4 ph=0 hidden=0
+21:11:23.764 EVT debug_cmd cmd=place arg="pumpkin 8 -2 0"
+21:11:23.765 EVT item_placed uid=i_51b128e3 type=pumpkin x=8.00 z=-2.00 yaw=0.00 source=debug dist=-
+21:11:23.765 EVT cost_total region=MX amount=545 count=5
+21:11:23.767 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+21:11:24.093 EVT debug_cmd cmd=place arg="herbspiral -8 -6 0"
+21:11:24.094 EVT item_placed uid=i_8272a3d3 type=herbspiral x=-8.00 z=-6.00 yaw=0.00 source=debug dist=-
+21:11:24.094 EVT cost_total region=MX amount=725 count=6
+21:11:24.096 EVT rules_evaluated items=6 warnings=0 outside=0 ms=1
+21:11:24.420 EVT debug_cmd cmd=place arg="fruittree -4 -6 0"
+21:11:24.421 EVT item_placed uid=i_5a77eb7c type=fruittree x=-4.00 z=-6.00 yaw=0.00 source=debug dist=-
+21:11:24.421 EVT cost_total region=MX amount=1175 count=7
+21:11:24.423 EVT rules_evaluated items=7 warnings=0 outside=0 ms=0
+21:11:24.501 EVT item_entity_ready uid=i_f7a4b426 ms=2043
+21:11:24.502 EVT item_entity_ready uid=i_cadf3bd5 ms=1715
+21:11:24.503 EVT item_entity_ready uid=i_8ee4755a ms=1390
+21:11:24.504 EVT item_entity_ready uid=i_7efbd548 ms=1063
+21:11:24.506 EVT item_entity_ready uid=i_51b128e3 ms=741
+21:11:24.509 EVT item_entity_ready uid=i_8272a3d3 ms=415
+21:11:24.550 EVT lod_state near=7 ph=0 hidden=0
+21:11:24.740 EVT debug_cmd cmd=place arg="berry 0 -6 0"
+21:11:24.741 EVT item_placed uid=i_03c529ad type=berry x=0.00 z=-6.00 yaw=0.00 source=debug dist=-
+21:11:24.741 EVT cost_total region=MX amount=1425 count=8
+21:11:24.744 EVT rules_evaluated items=8 warnings=0 outside=0 ms=0
+21:11:25.065 EVT debug_cmd cmd=place arg="compost 4 -6 0"
+21:11:25.066 EVT item_placed uid=i_f7888038 type=compost x=4.00 z=-6.00 yaw=0.00 source=debug dist=-
+21:11:25.067 EVT cost_total region=MX amount=2625 count=9
+21:11:25.068 EVT rules_evaluated items=9 warnings=0 outside=0 ms=0
+21:11:25.391 EVT debug_cmd cmd=place arg="coop 8 -6 0"
+21:11:25.391 EVT item_placed uid=i_e6042a75 type=coop x=8.00 z=-6.00 yaw=0.00 source=debug dist=-
+21:11:25.392 EVT cost_total region=MX amount=5425 count=10
+21:11:25.394 EVT rules_evaluated items=10 warnings=0 outside=0 ms=0
+21:11:25.491 EVT item_entity_ready uid=i_5a77eb7c ms=1070
+21:11:25.493 EVT item_entity_ready uid=i_03c529ad ms=752
+21:11:25.496 EVT item_entity_ready uid=i_f7888038 ms=429
+21:11:25.498 EVT item_entity_ready uid=i_e6042a75 ms=107
+21:11:25.540 EVT lod_state near=10 ph=0 hidden=0
+21:11:25.714 EVT debug_cmd cmd=place arg="bed -8 -10 0"
+21:11:25.715 EVT item_placed uid=i_6b35c309 type=bed x=-8.00 z=-10.00 yaw=0.00 source=debug dist=-
+21:11:25.715 EVT cost_total region=MX amount=6525 count=11
+21:11:25.717 EVT rules_evaluated items=11 warnings=0 outside=0 ms=1
+21:11:26.039 EVT debug_cmd cmd=place arg="greenhouse -4 -10 0"
+21:11:26.040 EVT item_placed uid=i_21ec41db type=greenhouse x=-4.00 z=-10.00 yaw=0.00 source=debug dist=-
+21:11:26.041 EVT cost_total region=MX amount=10025 count=12
+21:11:26.043 EVT rules_evaluated items=12 warnings=0 outside=0 ms=1
+21:11:26.369 EVT debug_cmd cmd=place arg="shed 0 -10 0"
+21:11:26.370 EVT item_placed uid=i_db51a063 type=shed x=0.00 z=-10.00 yaw=0.00 source=debug dist=-
+21:11:26.370 EVT cost_total region=MX amount=22025 count=13
+21:11:26.372 EVT rules_evaluated items=13 warnings=0 outside=0 ms=1
+21:11:26.489 EVT item_entity_ready uid=i_6b35c309 ms=775
+21:11:26.531 EVT lod_state near=13 ph=0 hidden=0
+21:11:26.541 EVT item_entity_ready uid=i_db51a063 ms=171
+21:11:26.545 EVT item_entity_ready uid=i_21ec41db ms=504
+21:11:26.698 EVT debug_cmd cmd=place arg="barrel 4 -10 0"
+21:11:26.699 EVT item_placed uid=i_91b89c10 type=barrel x=4.00 z=-10.00 yaw=0.00 source=debug dist=-
+21:11:26.700 EVT cost_total region=MX amount=23425 count=14
+21:11:26.702 EVT rules_evaluated items=14 warnings=0 outside=0 ms=0
+21:11:27.046 EVT debug_cmd cmd=place arg="beehive 8 -10 0"
+21:11:27.047 EVT item_placed uid=i_1489f78c type=beehive x=8.00 z=-10.00 yaw=0.00 source=debug dist=-
+21:11:27.047 EVT cost_total region=MX amount=25625 count=15
+21:11:27.050 EVT rules_evaluated items=15 warnings=0 outside=0 ms=1
+21:11:27.395 EVT debug_cmd cmd=place arg="fence -8 -14 0"
+21:11:27.396 EVT item_placed uid=i_91fe94d6 type=fence x=-8.00 z=-14.00 yaw=0.00 source=debug dist=-
+21:11:27.396 EVT cost_total region=MX amount=26225 count=16
+21:11:27.399 EVT rules_evaluated items=16 warnings=0 outside=0 ms=0
+21:11:27.505 EVT item_entity_ready uid=i_91b89c10 ms=806
+21:11:27.509 EVT item_entity_ready uid=i_91fe94d6 ms=113
+21:11:27.512 EVT item_entity_ready uid=i_1489f78c ms=465
+21:11:27.550 EVT lod_state near=16 ph=0 hidden=0
+21:11:27.718 EVT debug_cmd cmd=place arg="tank -4 -14 0"
+21:11:27.719 EVT item_placed uid=i_79cbbced type=tank x=-4.00 z=-14.00 yaw=0.00 source=debug dist=-
+21:11:27.719 EVT cost_total region=MX amount=28825 count=17
+21:11:27.721 EVT rules_evaluated items=17 warnings=0 outside=0 ms=0
+21:11:28.042 EVT debug_cmd cmd=place arg="solar 0 -14 0"
+21:11:28.043 EVT item_placed uid=i_ffdcb076 type=solar x=0.00 z=-14.00 yaw=0.00 source=debug dist=-
+21:11:28.044 EVT cost_total region=MX amount=33025 count=18
+21:11:28.046 EVT rules_evaluated items=18 warnings=0 outside=0 ms=1
+21:11:28.365 EVT debug_cmd cmd=place arg="path 4 -14 0"
+21:11:28.365 EVT item_placed uid=i_36a6f015 type=path x=4.00 z=-14.00 yaw=0.00 source=debug dist=-
+21:11:28.366 EVT cost_total region=MX amount=33205 count=19
+21:11:28.368 EVT rules_evaluated items=19 warnings=0 outside=0 ms=1
+21:11:28.499 EVT item_entity_ready uid=i_79cbbced ms=780
+21:11:28.501 EVT item_entity_ready uid=i_ffdcb076 ms=458
+21:11:28.504 EVT item_entity_ready uid=i_36a6f015 ms=139
+21:11:28.523 EVT lod_state near=19 ph=0 hidden=0
+21:11:28.704 EVT debug_cmd cmd=place arg="hutch 8 -14 0"
+21:11:28.705 EVT item_placed uid=i_d49b1489 type=hutch x=8.00 z=-14.00 yaw=0.00 source=debug dist=-
+21:11:28.705 EVT cost_total region=MX amount=35605 count=20
+21:11:28.707 EVT rules_evaluated items=20 warnings=0 outside=0 ms=1
+21:11:29.538 EVT lod_state near=20 ph=0 hidden=0
+21:11:29.545 EVT item_entity_ready uid=i_d49b1489 ms=840
+21:11:29.559 EVT plan_saved id=p_215628a8ed40 ms=10 bytes=2205
+21:11:36.601 EVT debug_cmd cmd=dump_state arg=-
+21:11:36.605 EVT state stage_open=true host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=20 items_xz=i_f7a4b426:-8.00:-2.00,i_cadf3bd5:-4.00:-2.00,i_8ee4755a:0.00:-2.00,i_7efbd548:4.00:-2.00,i_51b128e3:8.00:-2.00,i_8272a3d3:-8.00:-6.00,i_5a77eb7c:-4.00:-6.00,i_03c529ad:0.00:-6.00,i_f7888038:4.00:-6.00,i_e6042a75:8.00:-6.00,i_6b35c309:-8.00:-10.00,i_21ec41db:-4.00:-10.00,i_db51a063:0.00:-10.00,i_91b89c10:4.00:-10.00,i_1489f78c:8.00:-10.00,i_91fe94d6:-8.00:-14.00,i_79cbbced:-4.00:-14.00,i_ffdcb076:0.00:-14.00,i_36a6f015:4.00:-14.00,i_d49b1489:8.00:-14.00 region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:5.00:0.00 faded=0 plan=p_215628a8ed40 plans=2 anchors=A:none,B:none stale=false vertices="" statuses=i_f7a4b426:OK,i_cadf3bd5:OK,i_8ee4755a:OK,i_7efbd548:OK,i_51b128e3:OK,i_8272a3d3:OK,i_5a77eb7c:OK,i_03c529ad:OK,i_f7888038:OK,i_e6042a75:OK,i_6b35c309:OK,i_21ec41db:OK,i_db51a063:OK,i_91b89c10:OK,i_1489f78c:OK,i_91fe94d6:OK,i_79cbbced:OK,i_ffdcb076:OK,i_36a6f015:OK,i_d49b1489:OK measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=- sun_el=- shadows=false ground_mode=flat lod=20:0:0 items_dy=i_f7a4b426:0.00:0.00,i_cadf3bd5:0.00:0.00,i_8ee4755a:0.00:0.00,i_7efbd548:0.00:0.00,i_51b128e3:0.00:0.00,i_8272a3d3:0.00:0.00,i_5a77eb7c:0.00:0.00,i_03c529ad:0.00:0.00,i_f7888038:0.00:0.00,i_e6042a75:0.00:0.00,i_6b35c309:0.00:0.00,i_21ec41db:0.00:0.00,i_db51a063:0.00:0.00,i_91b89c10:0.00:0.00,i_1489f78c:0.00:0.00,i_91fe94d6:0.00:0.00,i_79cbbced:0.00:0.00,i_ffdcb076:0.00:0.00,i_36a6f015:0.00:0.00,i_d49b1489:0.00:0.00 head_x=0.00 head_y=1.60 head_z=-8.00 heading=270.00 head_valid=true

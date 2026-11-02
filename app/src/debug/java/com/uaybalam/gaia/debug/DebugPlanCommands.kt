@@ -30,7 +30,6 @@ import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
 import com.uaybalam.gaia.ecs.TapTarget
-import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.AppContainer
 import com.uaybalam.gaia.ui.windows.planner.InspectorPane
 import kotlin.math.PI
@@ -49,7 +48,12 @@ import kotlinx.coroutines.withContext
  * pinch would call, and gestures through `GardenGestures`, so a check exercises the real paths on either host. Uids can be written as
  * the nth item in placement order; corner, edge, link and pin numbers are 1-based. Main thread.
  */
-class DebugPlanCommands(private val context: () -> Context, private val app: AppContainer, private val settings: DebugSettings) {
+class DebugPlanCommands(
+    private val context: () -> Context,
+    private val app: AppContainer,
+    private val settings: DebugSettings,
+    private val sunCommands: DebugSunCommands,
+) {
     private val garden get() = app.gardenSession
     private val plans get() = app.planSession
     private val gestures get() = app.gardenGestures
@@ -140,7 +144,7 @@ class DebugPlanCommands(private val context: () -> Context, private val app: App
             "pin_delete" -> pinUid(arg)?.let(garden::deletePin)
             "seed_plan" -> seedPlan(arg)
             "fixture_plan" -> if (arg == "mockup") fixturePlan()
-            else -> GaiaLog.evt("debug_unknown", "cmd" to cmd)
+            else -> sunCommands.handle(cmd, arg)
         }
     }
 

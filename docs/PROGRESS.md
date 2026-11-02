@@ -9,7 +9,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | 2 — Core vertical slice: life-size items in your garden | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 3 — Saved plans & site alignment | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 4 — Map the property in place | Done on the emulator (2026-11-01). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
-| 5 — Life-size models, sun & shadows | Not started |
+| 5 — Life-size models, sun & shadows | Done on the emulator (2026-11-02). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Not started |
 | 7 — Polish, performance, comfort, outdoor safety & accessibility | Not started |
 | 8 — Store readiness | Not started |
@@ -588,3 +588,140 @@ Steps marked [outdoor] need the yard, in shade.
 
 ### Next
 Say "Continue with the next phase in docs/PRD.md" to run Phase 5 (life-size models, sun and shadows). It needs Pillow first: `brew install pillow` or a git-ignored venv, your choice. Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.
+
+## Phase 5 — Life-size models, sun & shadows
+Done on the emulator, 2026-11-01, with the timings at 60/60 on 2026-11-02. The human stayed on the emulator, so R-12's fallback applies again: the human device steps, the perf gate, Phase 1's stop rule (R-01, R-02) and the pass with real gestures stay open. **Only the headset can show how the models look in daylight, and whether their lit sides and shadows line up with the real sun.** The emulator has no real sun or camera feed, so here that's checked by numbers, by plain boxes under a known sun, and by an independent calculation of where the shadows fall.
+
+### Done
+- **Models tool (task 1).** `tools/gen_models.py` and `tools/models/*`: every `farm.js` factory ported part for part, the six new models, the seeded generator, flat shading, both palettes, hulls and thumbnails. Pillow is in the git-ignored `tools/.venv`, as the human chose. The output is deterministic, and `--self-test` reads all 20 back with 0 problems.
+- **Assets and loading (tasks 2, 3).** `GmeshCodec` with the per-material split, `AssetModelRepository` behind `ModelSource`, and the palette and glass materials per `LIGHT_MODE` in `MaterialSet`.
+- **Models in the garden (task 4).** `ItemAssembler` shows the model, its glass, its `PH_` box or its outline. Colliders come from `meta.json`'s bounds, and an item past the render radius loses its collider. A missing model falls back to its box. `LodPlanner` runs at 2 Hz.
+- **Thumbnails (task 5).** `ThumbnailRepository` decodes them once on IO, and `ThumbnailTile` shows them in the Add and Item panels and the Item pane. The swatch stays as the fallback, and in the Plans pane until Phase 6.
+- **Sun math (task 6).** `SolarPosition`, `SunDirection`, `SunClock`, `SunReadout`, `Hull`, `ShadowMath`, `SunConfig`, `ShadowConfig`, and `SetLocation` and `SetNorth` in the reducer, with undo.
+- **Sun in the garden (task 7).** `SunSession`, `SunLightAssembler`, sun shadows in `ShadowAssembler`, `SunPanel`, the rail's Sun tool, the mini-map's "N", and the Plot pane's location, north and D-42 rows.
+- **Ground planes (task 8).** `GroundSource`, `FlatGroundSource`, `PlaneGroundSource`, `GroundSession`, `FakeGroundSource` and the Site panel's Detect ground row, all behind `GROUND_MODE`, which stays `FLAT`.
+- **Limits and debug (tasks 9, 10).** `OverlayLimitsTest`, §5.7's Phase 5 rows and `state`'s new keys.
+
+### Models tool report
+```
+id           tris  height catalog  width  depth  fp W  fp D  over  hull subs
+tomato        900   1.066    1.10   0.58   0.57  0.60  0.60  0.94    35    1
+lettuce       188   0.102    0.15   0.29   0.30  0.30  0.30  0.99    42    1
+grape        2028   1.461    1.45   1.24   1.21  1.80  1.00  0.64    42    1
+corn          348   1.841    1.85   1.05   1.04  1.00  1.00  1.01    44    1
+pumpkin      1564   0.408    0.40   1.07   1.10  1.50  1.50  0.73    58    1
+herbspiral    708   0.550    0.55   1.28   1.28  1.50  1.50  0.85    43    1
+fruittree    1096   2.766    2.85   2.28   2.00  3.00  3.00  0.36    43    1
+berry        1628   1.129    1.20   0.96   0.92  1.00  1.00  0.93    40    1
+compost       344   0.620    0.65   0.82   0.82  0.90  0.90  0.91    32    1
+coop          332   1.436    1.45   1.28   1.52  1.30  1.60  0.95    27    1
+bed           258   0.420    0.42   1.88   1.08  1.90  1.10  0.99    24    1
+greenhouse    280   1.685    1.70   1.62   1.92  1.70  2.00  0.96    18    2
+shed          176   1.787    1.80   1.70   2.60  1.80  1.60  0.91    27    2
+barrel       1136   0.960    0.96   0.86   0.92  0.90  1.00  0.95    41    1
+beehive       144   1.170    1.17   0.72   0.85  0.75  0.90  0.96    20    1
+fence         228   0.930    0.95   1.90   0.11  1.90  0.20  1.00    22    1
+tank         1828   1.450    1.45   1.20   1.27  1.20  1.20  1.06    39    1
+solar          72   1.059    1.10   2.04   1.05  2.00  1.20  1.02    20    1
+path           48   0.060    0.05   1.00   0.60  1.00  0.60  1.00    15    1
+hutch          96   1.020    1.00   1.32   0.84  1.20  0.70  1.07    15    1
+total: 20 models, 13402 triangles, 1651950 bytes
+```
+Every height is within 0.084 m of the catalog's, no non-plant overhangs too far below 0.5 m, and the palette has 45 colors against a limit of 64. Assets take 1.4 MB for the models and 300 KB for the thumbnails.
+
+**Port quirks, kept on purpose (R-14).** Say if you want any changed:
+- The shed's gables are 3-sided cones turned 90°, so they reach 0.65 m past the front and back at roof height. That makes its bounds, and so its collider, 1.70 × 2.60 m against a 1.60 m deep footprint, and a pinch just in front of the shed would hit it.
+- The coop's ramp plank tilts the opposite way from its rungs.
+- The coop's hidden cone in `farm.js` is skipped, since it can't be seen.
+- The tomatoes are mostly inside the foliage.
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-5/, all on the final build. The main run was at 2–4/60 because the emulator's window was covered, so it checks the logic. Every check drives the session through DBG, so none of them proves a real pinch, drag or button press.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `:app:assembleDebug`, `:app:assembleRelease` | Pass; 37.7 MB debug, 29.2 MB unsigned release | — |
+| `testDebugUnitTest :core:test` | 512 of 512 pass: 498 in `:core`, 14 in `:app` | — |
+| `:app:lintDebug` | Pass: 0 errors, 36 warnings, the same kinds as Phase 4 | — |
+| Design-style verifier | PASS: 0 errors, 0 warnings, no new color tokens | — |
+| Models tool and reference | `gen_models.py --self-test`: 20 models read, 0 problems. `farm.js`'s SHA-256 is unchanged | — |
+| Load | `models_loaded count=20 tris=13402 ms=103` | 01_models.txt |
+| All 20 models | 20 `item_placed … source=debug`. They're textured, lit and correctly colored, so `FLIP_V` and `WINDING_CCW` hold, and the greenhouse glass is see-through. `models ph` shows the boxes | 02_all_models.txt, 02_all_models.png, 02_ph.png |
+| Light modes | `light_mode mode=lit_shadows`, `lit` and `unlit_baked`, with `state`'s `light_on` true, true and false, then back to `lit_shadows` | 03_light.txt, 03_light_*.png |
+| Sun | `north_set deg=0.0 source=TYPED`; `sun_updated mode=CHOSEN az=68.6 el=79.7 minute=720`, `light_dir source=sun`; `shadows_built items=20`; at 05:00 `sun_updated … az=58.5 el=-13.6 minute=300`, `light_dir source=fixed`, and `state` reads `light_on=true sun_el=-13.56 shadows=false` (see Deviations); `sun_updated mode=NOW`. A low sun at 18:00 is added | 04_sun.txt, 04_sun_noon.png, 04_sun_evening.png, 04_sun_below.png |
+| Which sides are lit (added) | Plain boxes at yaw 0 with north up the plan. At 18:00, with the sun on the −X side, faces toward −X are bright and faces toward +X are dark. At 07:00, with the sun on the +X side, it's the reverse. Faces toward the camera (+Z) are dark in both, since the sun is a little toward −Z | 04_light_evening_ph.png, 04_light_morning_ph.png |
+| North | `north_set deg=270.0 source=FACED`, then `north_set deg=0.0 source=TYPED` | 05_north.txt |
+| Distance | `lod_state near=0 ph=20 hidden=0` at z 30, `near=0 ph=0 hidden=20` at z 60, `near=20 ph=0 hidden=0` back at −8 | 06_lod.txt |
+| Floor planes | `ground_mode fake` and `fake_floor` → `ground_planes count=1`; `items_dy` shows 0.12 on the fruit tree only; Detect ground off → `ground_planes count=0` and no autoDy; on again → 1; `ground_mode flat` → no autoDy. The row shows only under a plane source | 07_planes.txt, 07_detect_ground.png |
+| Item states (added) | `fade on` → `items_faded count=20 reason=manual`: outlines only, and the greenhouse glass goes too. `models miss greenhouse` → `model_missing type=greenhouse` and its box. `models real` brings it back | 08_item_states.txt, 08_faded.png, 08_missing.png, 08_back.png |
+| Real plane tracking (added, recorded only) | `ground_mode planes` on the simulated room → `ground_planes count=1`, the room's FLOOR at y 0.40, so items within 3 m get autoDy 0.40 (see Known issues) | 09_real_planes.txt |
+| Plan data (added) | Undo and redo step through `north_set` and `location_set`. After a kill and relaunch `plan.json` keeps the location and north. Neither coordinate appears on any Gaia log line in the buffer (PRIV-02) | 10_plan_data.txt |
+| Plot pane | Location, north and the D-42 note: it shows under `sun_tz Asia/Tokyo` and not under America/Mexico_City, for a plot at −100° | 11_plot_pane_note.png, 11_plot_pane.png |
+| Thumbnails | The Add panel, Item panel and Item pane match mockups 01, 09 and 17 in layout and pictures | 12_dock_add.png, 12_dock_item.png, 12_item_pane.png |
+| Mockup plan and Sun panel | `fixture_plan mockup` with `sun_tz America/Mexico_City` → `sun_updated mode=CHOSEN az=289.3 el=17.0 minute=1080`, and the readout "Sun 71° west of north, 17° up". The panel matches mockup 07, apart from the light glass (see Known issues). Without a location or north it shows F9's text, the primary button and the fields. `garden_ready` reads `tris=12374 items=33` | 13_screens.txt, 13_sun_panel.png, 13_sun_needs.png |
+| Shadows against the math (added) | The mockup plan moved in front of the fixed camera by re-aligning its markers. The red outlines are a separate calculation in Python, from FR-27's direction, `meta.json`'s hulls and the plan, with the camera fitted to two known ground points. They lie on the dark shapes the app drew at 18:00 and 07:00, including the long ones reaching toward the camera at 07:00 | 13_sun_shadows.png, 13_sun_morning.png, 13_shadow_overlay_evening.png, 13_shadow_overlay_morning.png, 13_light_*_ph.png |
+| StrictMode (added) | With debug lines on for the tag and a live capture across the pass: 30 `DiskReadViolation`s, 10 per launch over 3 launches, all from `GaiaApp.onCreate` → the SDK loading its native library, up to 109 ms. None from loading models or thumbnails, and no `AndroidRuntime` lines among 765 lines on Gaia's tag | 99_capture.txt |
+| No FATAL or ANR | Nothing naming Gaia in the crash buffer (empty), the events buffer (from 14:42 on 2026-10-31) or the system buffer's ANR lines (from 21:23 that day), all of which go back past the final build's first run. Checked again after the timing runs on 2026-11-02, with the same result. No Gaia frames in the last process's error log. Dropbox's two entries are from Phase 2's session on 2026-10-31 | 99_errors.txt |
+
+**Emulator timing, recorded only** (the gate is on the headset; 14_perf.txt). Taken at about 60/60. A sample counts only when every frame rate reading within 2 s of it is 45/60 or more. The first run's launches came while the window was covered, and my script misread its `garden_ready` lines, so those parts were re-run. The file keeps both runs and says which lines replace which.
+- `models_loaded ms` at launch: median 107, max 112 over 6 cold starts (gate ≤ 500). `launch_window_shown elapsed_ms`: median 595, max 638.
+- `item_entity_ready ms` for the 20 models placed one by one, each made on first use: median 24, p95 45, max 49.
+- `plan_visible ms` with the 20 models. Each visit rebuilds its meshes, since closing the garden releases them. Aligned 1 s after `garden_ready`, once they're built: median 5, max 7 over 6 visits. Aligned as soon as `stage_opened` logged, while they were still being built: median 70, max 98 over 5 visits (gate ≤ 500). `garden_ready ms`: median 173 and 205.
+- `shadows_built ms` with 50 items while `sun_time` stepped 15 minutes at a time: median 14, p95 21, max 25 over 42 steps about 3 s apart; median 20, p95 51, max 58 over 34 steps about 1.7 s apart.
+- Late frames (`PxrMetric`'s `FrmLate`, per second): 43 over 126 s of steps in the first run. A baseline with the same scene had 117 over 43 s with nothing changing (30 of them in the 2 s after the 50 shadows were built), then 62 over 59 s of steps, all but one in the first 27 s. So the emulator drops frames with this scene whether or not the slider moves, and only the headset can settle "no dropped frames".
+
+### Permissions in the merged manifest (§5.2)
+Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx.core), in debug and release.
+
+### Deviations
+- **Glass is its own mesh and child entity.** DATA-02 and FR-29 assume submeshes, but `MeshModel` holds one triangle list. `.gmesh` keeps its submeshes as specified and `:core` splits them per material, so the greenhouse and the shed each cost one more draw call.
+- **FR-28 over check 04's "the light off".** Below the horizon `state` reads `light_on=true` and the light uses `FIXED_DIR`, as FR-28 says, because Phase 2 found boxes go dark without a light. There are no sun shadows, as the check says.
+- **Slider 04:00–23:00.** F9 says 05:00–21:00; UI-21, D-42 and `SunConfig` agree on this.
+- **`GROUND_MODE` stays `FLAT`.** Task 8 applies "only if it can be PLANES", and only the plane probe can settle that. A normal build starts no plane tracking and hides the Detect ground row. Its setting lasts the session and isn't saved.
+- **Floors are hulls of their vertices, in plan meters,** because the docs don't say which local axes `boundingBoxSize` uses.
+- **Undo logs more.** `plot_changed` is now only for boundary changes; undo and redo also log `north_set` and `location_set`, so a `transform`'s `north_set` now comes from `PlotEvents`.
+- **`LIGHT_MODE` is a session value** that starts from the constant, so DBG `light_mode` can change it on live entities.
+- **A shadow uses the model's hull even while distance shows its box,** so a switch between the two rebuilds nothing. `PH_` corners are only for `models ph` or a missing model. Only an item hiding or coming back rebuilds the shadows. Contact shadows stay on for items hidden by distance, since FR-28 says always on.
+- **`SunSession` is its own class,** since `GardenSession` is already over 950 lines.
+- **The rail scrolls in debug builds,** where Probes makes 8 buttons in 536 dp. Probes is last, on its own icon, because Sun takes the sun icon. Release builds have 7.
+- **Thumbnails use a depth buffer,** in pure Python with Pillow only writing the file. §6.4 and D-40's painter's algorithm drew the solar panel half gray, hid the path's stones and dashed the barrel's hoops. They also use ambient 0.5 and diffuse 0.7, and they're made from geometry before `modelScale`, so lettuce fills its frame as it does on the web.
+- **`ShadowMathTest`'s yaw-90 reference** is read as "under a sun turned with it", since the shadow of a turned item under the same sun isn't the same shape turned.
+- **Apply in the location rows.** UI-06 lists the fields and Clear. Apply follows the pane's other fields, and the fields use the full keyboard because the numeric pad has no minus sign.
+- **`garden_ready tris` counts what the items draw once built,** because it fires before the first mesh does. It's what they'd draw at that distance, not what's on screen yet.
+- **`sun_updated` also fires when the Sun shadows switch changes,** because it follows the plan's sun settings. The values in the line don't change.
+- **The "N" mark** follows mockup 09: a white tick on the rim with the letter on a small dark disc. UI-15 only says an "N" tick.
+- **The D-42 note** is worked out when the Plot pane draws, so a change of time zone shows the next time the pane opens.
+- **Files beyond the PRD's list.** `:core`: `plan/North`, `sun/{SunClock,SunReadout}`, and `GeoPoint.parse`. `:app`: `domain/{SunSession,GroundSession}`, `data/thumbs/ThumbnailRepository`, `ui/common/{ThumbnailTile,LocationFields}`, the `ic_gaia_{compass,chevron_left,chevron_right,probe}` icons, and `debug/DebugSunCommands`. `tools/requirements.txt`.
+- **On the PRD's list but unchanged.** `Quat.kt` (`lookRotation` already handles the vertical case), `FrameDriver.kt` (its tickers are enough), `DebugCommandReceiver.kt` (it already redacts `location`), `PlanSession.kt`, and `MeshFactory.kt` (the materials went to `MaterialSet` and the split to `:core`).
+- **DBG beyond §5.7.** `models miss <id>`, `detect_ground on|off` and `dock_tool sun`. `models real` also clears any misses.
+
+### Known issues
+- **Daylight is the big unknown.** `LIGHT_MODE`, the glass, and how the 35% shadows read on real grass are all untested. The sun's direction is right against the math, but a wrong north or a drifting alignment would turn the shadows with it.
+- **A semantic FLOOR counts at any height (FR-08).** The simulated room's FLOOR reads y 0.40, so `ground_mode planes` lifts items within 3 m by 0.40 m there. A real yard's floor plane reading off like that would float items too. `GROUND_MODE` stays `FLAT` until the headset's plane probe says otherwise.
+- **The shed's collider** is wider than its footprint (see the quirks).
+- **Low contrast on light glass,** as in Phases 3 and 4: the Est. chips, the "Aligned" chip and "Now" are hard to read on the emulator's bright glass, and the mockups' glass is dark. The headset's readability step decides.
+- **`shadows_built` waits for a frame.** At 2/60 it takes about 1 s when the mesh is new. Creating a mesh seems to wait for a frame, as in Phase 4, so numbers at that rate mostly measure the frame loop. At 60/60 its median is 14–20 ms.
+- **The emulator drops frames with 50 items and shadows,** whether or not the slider moves (see the timing). `pico-cli perf` on the headset has to settle the gate.
+- **Nothing has typed into the new fields.** Latitude, longitude and north go through the same actions DBG uses, but the fields, their Apply and Clear buttons, the slider and the date buttons are only covered by the pass with real gestures.
+- **Emulator state.** Left running, with Gaia installed at the final build, and `log.tag.StrictMode` cleared again. The scripted runs' debug settings are back to normal (DBG `hmd provider`, no `sun_tz`); their test plans stay in Gaia's saved plans until `pm clear com.uaybalam.gaia`. No other project's app was on screen, and the browser wasn't open, so no capture needed cropping.
+- **Still from earlier phases.** `WindowLeaked` at every Stage close, `AttachmentPanelComponent already exists` at each open, and `perf.doctor` warns. Pillow is no longer waiting.
+
+### Still open on the emulator
+- **The pass with real mouse gestures,** from Phase 2, now also covers the Sun panel's controls, the Plot pane's new fields and the Detect ground row. Computer use can't target the emulator's bare `qemu-system-aarch64` process, so it's a human step. Nothing in this phase has pressed a real button.
+
+### Still open on the headset
+- **Perf gate.** On the headset: `models_loaded ms` ≤ 500; `plan_visible ms` ≤ 500 with the 20 models; no dropped frames while moving the sun slider with 50 items and shadows on; PERF-07 with the 20 models.
+- **Phase 1's to 4's checklists and perf gates, and the stop rule (R-01, R-02).** All still open.
+
+### Human device checklist (PICO Space Pro; open, can wait for hardware per R-12)
+Steps marked [outdoor] need the yard, in shade.
+- [ ] Each model matches its card thumbnail and the web planner's look (docs/ui/02–04); record any port quirk you want changed (R-14).
+- [ ] [outdoor] Life size feels right: a raised bed comes up to about your knee, corn stalks to about your height, a shed is taller than you, and the fruit tree's canopy is over your head.
+- [ ] Shading looks natural next to real objects for the recorded `LIGHT_MODE`; the greenhouse glass is see-through.
+- [ ] [outdoor] Set your location and face north (with a phone compass): in Now mode, the lit sides of the models face the real sun, and their shadows point the same way as real shadows nearby (compare with a fence post's).
+- [ ] [outdoor] Move the time slider from morning to evening: the shadows swing from pointing west in the morning to pointing east in the evening; below the horizon they disappear.
+- [ ] Where floor planes are detected, items on raised spots sit on the ground; elsewhere Raise and Lower fix them.
+- [ ] Walk 30 m away: distant items turn into simple boxes, then disappear past 60 m, without flickering between states.
+
+### Next
+Say "Continue with the next phase in docs/PRD.md" to run Phase 6 (indoor companion: 3D preview, shopping, snapshots, export and import). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.

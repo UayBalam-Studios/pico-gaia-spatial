@@ -38,10 +38,26 @@ fun GardenStage() {
     val app = LocalAppContainer.current
     val session = app.gardenSession
     val scope = rememberCoroutineScope()
-    val viewModel = remember { GardenViewModel(session, app.planSession, app.catalogRepository, app.planRules, scope) }
+    val viewModel =
+        remember {
+            GardenViewModel(session, app.planSession, app.catalogRepository, app.planRules, app.thumbnails, app.sunSession, app.groundSession, scope)
+        }
     val context = LocalContext.current
     val assembler =
-        remember { GardenAssembler(session, app.planSession, app.catalogRepository, app.planRules, app.clock, context, scope) }
+        remember {
+            GardenAssembler(
+                session,
+                app.planSession,
+                app.catalogRepository,
+                app.planRules,
+                app.models,
+                app.sunSession,
+                app.groundSession,
+                app.clock,
+                context,
+                scope,
+            )
+        }
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
 
@@ -51,12 +67,14 @@ fun GardenStage() {
             session.onGardenShown()
             app.frameDriver.add(dockPlacer)
             app.frameDriver.add(noticePlacer)
+            app.frameDriver.add(app.sunSession)
             assembler.tickers.forEach(app.frameDriver::add)
             app.frameDriver.startSystem()
         },
         onGone = {
             app.frameDriver.stopSystem()
             assembler.tickers.forEach(app.frameDriver::remove)
+            app.frameDriver.remove(app.sunSession)
             app.frameDriver.remove(noticePlacer)
             app.frameDriver.remove(dockPlacer)
             app.debugHooks.onGardenDisposed()

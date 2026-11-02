@@ -34,6 +34,16 @@ class DebugSettings(context: Context) {
         get() = prefs.getString(ANCHOR_MODE, FakeAnchorStore.MODE_OK) ?: FakeAnchorStore.MODE_OK
         set(value) = prefs.edit { putString(ANCHOR_MODE, value) }
 
+    /** DBG `sun_tz`: a zone id; null = the device's. */
+    var sunTz: String?
+        get() = prefs.getString(SUN_TZ, null)
+        set(value) = prefs.edit { putString(SUN_TZ, value) }
+
+    /** DBG `ground_mode`: flat, planes or fake; null until it's used. */
+    var groundMode: String?
+        get() = prefs.getString(GROUND_MODE, null)
+        set(value) = prefs.edit { putString(GROUND_MODE, value) }
+
     var probeAnchorId: String?
         get() = prefs.getString(PROBE_ANCHOR, null)
         set(value) = prefs.edit { putString(PROBE_ANCHOR, value) }
@@ -54,6 +64,8 @@ class DebugSettings(context: Context) {
         const val ANCHOR_MODE = "anchor_mode"
         const val REAL = "real"
         const val PROBE_ANCHOR = "probe_anchor"
+        const val SUN_TZ = "sun_tz"
+        const val GROUND_MODE = "ground_mode"
         const val RESULT_PREFIX = "probe_result_"
     }
 }

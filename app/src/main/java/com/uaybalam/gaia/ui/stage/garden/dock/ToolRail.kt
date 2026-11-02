@@ -5,7 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,8 +36,9 @@ import com.uaybalam.gaia.ui.theme.GaiaType
 fun ToolRail(active: DockTool, hasProbes: Boolean, compact: Boolean, walking: Boolean, onTool: (DockTool) -> Unit, modifier: Modifier = Modifier) {
     // The buttons shrink while the banner shows (UI-15).
     val height = if (compact) UiConfig.DOCK_RAIL_BUTTON_COMPACT else UiConfig.DOCK_BUTTON_DP
+    // Debug builds' Probes makes one button too many, so the rail scrolls to reach it.
     Column(
-        modifier = modifier,
+        modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_RAIL_GAP),
         horizontalAlignment = Alignment.Start,
     ) {
@@ -44,9 +47,10 @@ fun ToolRail(active: DockTool, hasProbes: Boolean, compact: Boolean, walking: Bo
         RailButton(R.drawable.ic_gaia_measure, R.string.tool_measure, active == DockTool.MEASURE, height, walking) { onTool(DockTool.MEASURE) }
         RailButton(R.drawable.ic_gaia_boundary, R.string.tool_boundary, active == DockTool.BOUNDARY, height) { onTool(DockTool.BOUNDARY) }
         RailButton(R.drawable.ic_gaia_marker_pin, R.string.tool_pins, active == DockTool.PINS, height, walking) { onTool(DockTool.PINS) }
+        RailButton(R.drawable.ic_gaia_sun, R.string.tool_sun, active == DockTool.SUN, height, walking) { onTool(DockTool.SUN) }
         RailButton(R.drawable.ic_gaia_site, R.string.tool_site, active == DockTool.SITE, height) { onTool(DockTool.SITE) }
         if (hasProbes) {
-            RailButton(R.drawable.ic_gaia_sun, R.string.tool_probes, active == DockTool.PROBES, height, walking) { onTool(DockTool.PROBES) }
+            RailButton(R.drawable.ic_gaia_probe, R.string.tool_probes, active == DockTool.PROBES, height, walking) { onTool(DockTool.PROBES) }
         }
     }
 }

@@ -9,6 +9,24 @@ import org.junit.Test
 
 class OverlayMeshBuilderTest {
     @Test
+    fun convexPolygonsFaceUp() {
+        val square = listOf(Vec2(0.0, 0.0), Vec2(1.0, 0.0), Vec2(1.0, 1.0), Vec2(0.0, 1.0))
+        val triangle = listOf(Vec2(5.0, 0.0), Vec2(6.0, 0.0), Vec2(5.0, 1.0))
+        val mesh = OverlayMeshBuilder.convex(listOf(square, triangle, listOf(Vec2.ZERO, Vec2(1.0, 1.0))), 0.004)
+        assertEquals(3, mesh.triangleCount)
+        assertEquals(7, mesh.vertexCount)
+        for (t in 0 until mesh.triangleCount) {
+            val (a, b, c) = List(3) { mesh.indices[t * 3 + it] }
+            val abx = mesh.positions[b * 3] - mesh.positions[a * 3]
+            val abz = mesh.positions[b * 3 + 2] - mesh.positions[a * 3 + 2]
+            val acx = mesh.positions[c * 3] - mesh.positions[a * 3]
+            val acz = mesh.positions[c * 3 + 2] - mesh.positions[a * 3 + 2]
+            // The y of (b − a) × (c − a): positive means counterclockwise seen from above.
+            assertTrue(abz * acx - abx * acz > 0)
+        }
+    }
+
+    @Test
     fun theCheckGridHasSeventeenLinesEachWay() {
         val grid = OverlayMeshBuilder.grid(0.0, 0.0, 4.0, 0.5, 0.01, 0.002)
         assertEquals(68, grid.triangleCount)

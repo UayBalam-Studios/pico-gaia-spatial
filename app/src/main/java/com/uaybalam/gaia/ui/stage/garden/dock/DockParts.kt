@@ -38,13 +38,13 @@ import kotlinx.coroutines.delay
 
 /** A dock button the panel's main action uses: full width, with its icon (UI-19, UI-20). */
 @Composable
-internal fun DockPrimaryButton(icon: Int?, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DockPrimaryButton(icon: Int?, text: String, onClick: () -> Unit, modifier: Modifier = Modifier, primary: Boolean = true) {
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
         shape = GaiaButtons.pill,
-        colors = GaiaButtons.primary(),
+        colors = if (primary) GaiaButtons.primary() else GaiaButtons.row(),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(UiConfig.BUTTON_ICON_GAP),

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +42,7 @@ import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.RulesState
-import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.ThumbnailTile
 import com.uaybalam.gaia.ui.common.clearanceText
 import com.uaybalam.gaia.ui.common.statusColor
 import com.uaybalam.gaia.ui.common.statusText
@@ -59,6 +60,7 @@ import kotlin.math.roundToInt
 fun ItemPane(
     item: PlacedItem,
     type: CatalogItem,
+    thumb: ImageBitmap?,
     plan: Plan,
     catalog: Catalog,
     rules: RulesState,
@@ -85,7 +87,7 @@ fun ItemPane(
             RoundButton(R.drawable.ic_gaia_close, R.string.close_item, onBack)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.PANE_ROW_GAP_WIDE)) {
-            SwatchTile(type, UiConfig.PANE_TILE, UiConfig.PANE_TILE_CORNER, UiConfig.PANE_SWATCH)
+            ThumbnailTile(type, thumb, UiConfig.PANE_TILE, UiConfig.PANE_TILE_CORNER, UiConfig.PANE_SWATCH)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),

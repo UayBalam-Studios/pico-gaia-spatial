@@ -33,12 +33,14 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.garden.AlignMath
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.map.MapLayout
 import com.uaybalam.gaia.core.map.MapTransform
 import com.uaybalam.gaia.core.plan.Corners
+import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.NoticeKey
@@ -73,6 +75,14 @@ fun MiniMap(
                     color = VisualConfig.onMarker.toArgb()
                 }
             }
+        val northLetter =
+            remember {
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    typeface = Typeface.DEFAULT_BOLD
+                    textAlign = Paint.Align.CENTER
+                    color = VisualConfig.white.toArgb()
+                }
+            }
         Canvas(Modifier.size(UiConfig.DOCK_MAP)) {
             val pose = user.value
             val radius = min(size.width, size.height) / 2
@@ -99,6 +109,7 @@ fun MiniMap(
                 drawHighlights(plan.plot.vertices, highlight, map, letters)
             }
             drawCircle(color = VisualConfig.mapRim, radius = radius, style = Stroke(UiConfig.DOCK_MAP_RIM.toPx()))
+            plan.plot.northBearingDeg?.let { drawNorth(it, map, radius, northLetter) }
             if (pose != null) drawUserArrow()
         }
         Spacer(Modifier.height(UiConfig.DOCK_STATUS_GAP))
@@ -206,6 +217,26 @@ private fun DrawScope.drawMarkers(plan: Plan, map: MapTransform, letters: Paint)
     }
 }
 
+/** The "N" tick on the rim when north is known (UI-15). */
+private fun DrawScope.drawNorth(northDeg: Double, map: MapTransform, radius: Float, letter: Paint) {
+    val turned = AlignMath.rotate(map.phiDeg, North.direction(northDeg))
+    val direction = Offset(turned.x.toFloat(), turned.z.toFloat())
+    val middle = Offset(size.width / 2, size.height / 2)
+    val tick = UiConfig.DOCK_MAP_NORTH_TICK.toPx()
+    drawLine(
+        color = VisualConfig.white,
+        start = middle + direction * (radius - tick),
+        end = middle + direction * radius,
+        strokeWidth = UiConfig.DOCK_MAP_NORTH_TICK_WIDTH.toPx(),
+    )
+    val disc = UiConfig.DOCK_MAP_NORTH_DISC.toPx()
+    val at = middle + direction * (radius - tick - disc)
+    drawCircle(color = VisualConfig.mapDisc, radius = disc, center = at)
+    letter.textSize = LETTER_DP * density
+    val baseline = at.y - (letter.descent() + letter.ascent()) / 2
+    drawIntoCanvas { it.nativeCanvas.drawText(NORTH_LETTER, at.x, baseline, letter) }
+}
+
 private fun DrawScope.drawUserArrow() {
     val c = Offset(size.width / 2, size.height / 2)
     val h = ARROW_HALF_DP * density
@@ -258,3 +289,4 @@ private const val SELECTED_EDGE_DP = 3f
 private const val EDGE_DP = 1f
 private const val MARKER_DP = 18f
 private const val LETTER_DP = 12f
+private const val NORTH_LETTER = "N"

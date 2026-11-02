@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,7 +47,7 @@ import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.Group
 import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.money.Region
-import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.ThumbnailTile
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
@@ -64,6 +65,7 @@ fun AddPanel(
     keepPlacing: Boolean,
     canPlaceHere: Boolean,
     atLimit: Boolean,
+    thumbs: Map<String, ImageBitmap>,
     onArm: (String) -> Unit,
     onPlaceHere: () -> Unit,
     onKeepPlacing: (Boolean) -> Unit,
@@ -73,7 +75,7 @@ fun AddPanel(
     Column(modifier = modifier.fillMaxHeight()) {
         when {
             catalog != null ->
-                CatalogGrid(catalog, region, armedType, enabled = !atLimit, onArm, Modifier.weight(1f))
+                CatalogGrid(catalog, region, armedType, enabled = !atLimit, thumbs, onArm, Modifier.weight(1f))
             catalogFailed ->
                 Text(
                     text = stringResource(R.string.catalog_failed),
@@ -100,6 +102,7 @@ private fun CatalogGrid(
     region: Region,
     armedType: String?,
     enabled: Boolean,
+    thumbs: Map<String, ImageBitmap>,
     onArm: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -109,8 +112,8 @@ private fun CatalogGrid(
         horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_CARD_GAP),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_CARD_GAP),
     ) {
-        section(R.string.group_plants, catalog.inGroup(Group.PLANTS), region, armedType, enabled, onArm)
-        section(R.string.group_structures, catalog.inGroup(Group.STRUCTURES), region, armedType, enabled, onArm)
+        section(R.string.group_plants, catalog.inGroup(Group.PLANTS), region, armedType, enabled, thumbs, onArm)
+        section(R.string.group_structures, catalog.inGroup(Group.STRUCTURES), region, armedType, enabled, thumbs, onArm)
     }
 }
 
@@ -120,18 +123,19 @@ private fun androidx.compose.foundation.lazy.grid.LazyGridScope.section(
     region: Region,
     armedType: String?,
     enabled: Boolean,
+    thumbs: Map<String, ImageBitmap>,
     onArm: (String) -> Unit,
 ) {
     item(span = { GridItemSpan(maxLineSpan) }) {
         Text(text = stringResource(title), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
     }
     items(items, key = { it.id }) { item ->
-        CatalogCard(item, region, armed = item.id == armedType, enabled = enabled, onClick = { onArm(item.id) })
+        CatalogCard(item, thumbs[item.id], region, armed = item.id == armedType, enabled = enabled, onClick = { onArm(item.id) })
     }
 }
 
 @Composable
-private fun CatalogCard(item: CatalogItem, region: Region, armed: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun CatalogCard(item: CatalogItem, thumb: ImageBitmap?, region: Region, armed: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val price = stringResource(R.string.est_price_short, MoneyFormat.short(item.price.inRegion(region), region))
     val description = stringResource(R.string.card_cd, item.name, price)
     val shape = RoundedCornerShape(UiConfig.DOCK_CARD_CORNER)
@@ -158,7 +162,7 @@ private fun CatalogCard(item: CatalogItem, region: Region, armed: Boolean, enabl
                 .padding(UiConfig.DOCK_CARD_PADDING),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SwatchTile(item, UiConfig.DOCK_TILE, UiConfig.DOCK_TILE_CORNER, UiConfig.DOCK_SWATCH)
+        ThumbnailTile(item, thumb, UiConfig.DOCK_TILE, UiConfig.DOCK_TILE_CORNER, UiConfig.DOCK_SWATCH)
         Text(
             text = item.name,
             color = PicoTheme.colorScheme.labelPrimary,

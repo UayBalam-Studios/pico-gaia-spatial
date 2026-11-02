@@ -22,14 +22,19 @@ import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
+import com.uaybalam.gaia.config.LightMode
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.editor.EditorMode
+import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
+import com.uaybalam.gaia.data.ground.FlatGroundSource
+import com.uaybalam.gaia.data.ground.GroundSource
+import com.uaybalam.gaia.data.ground.PlaneGroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.debug.probes.AnchorProbe
@@ -57,6 +62,7 @@ import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.DebugCommand
 import com.uaybalam.gaia.platform.DebugHooks
 import com.uaybalam.gaia.ui.theme.GaiaButtons
+import java.time.ZoneId
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -82,6 +88,8 @@ class DebugHooksImpl : DebugHooks {
     private val fakeHmd = FakeHmdPoseSource()
     private lateinit var fakeAnchors: FakeAnchorStore
     private val realAnchors by lazy { WorldAnchorStore(available = true, scope = container.appScope) }
+    private val fakeGround = FakeGroundSource()
+    private val realPlanes by lazy { PlaneGroundSource(container.appScope) }
     private val fakeLinks = FakeLinkOpener(fail = false)
     private val failingLinks = FakeLinkOpener(fail = true)
     private val headless = HeadlessGardenHost { container.frameDriver }
@@ -107,7 +115,7 @@ class DebugHooksImpl : DebugHooks {
         stageProbe = StageProbe(session, context, container::selectedHost, scope)
         platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, scope)
         frameProbe = FrameProbe { lightProbe.cubeEntity }
-        planCommands = DebugPlanCommands(context, container, settings)
+        planCommands = DebugPlanCommands(context, container, settings, DebugSunCommands(container, settings, fakeGround))
         container.frameDriver.add(frameProbe)
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build())
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().penaltyLog().build())
@@ -129,6 +137,17 @@ class DebugHooksImpl : DebugHooks {
         when (settings.linkOpener) {
             OPENER_FAKE -> fakeLinks
             OPENER_FAIL -> failingLinks
+            else -> null
+        }
+
+    /** SunSession asks as soon as it's built, before [install] has run. */
+    override fun sunZone(): ZoneId? = if (::settings.isInitialized) settings.sunTz?.let(ZoneId::of) else null
+
+    override fun groundSource(): GroundSource? =
+        when (settings.groundMode) {
+            GROUND_FAKE -> fakeGround
+            GROUND_PLANES -> realPlanes
+            GROUND_FLAT -> FlatGroundSource
             else -> null
         }
 
@@ -324,6 +343,9 @@ class DebugHooksImpl : DebugHooks {
         val plan = container.planSession.state.value
         val mode = plan.editor.mode
         val transform = state.align.transform
+        val sun = container.sunSession.state.value
+        val ground = container.groundSession.state.value
+        val lods = plan.plan.items.groupingBy { state.lod[it.uid] ?: LodState.NEAR }.eachCount()
         GaiaLog.evt(
             "state",
             "stage_open" to state.stageOpen,
@@ -354,6 +376,14 @@ class DebugHooksImpl : DebugHooks {
             "statuses" to container.planRules.state.value.result.statuses.entries.joinToString(",") { (uid, status) -> "$uid:${status.key}" },
             "measurements" to plan.plan.measurements.size,
             "pins" to plan.plan.pins.size,
+            "light_mode" to state.lightMode.name.lowercase(),
+            "light_on" to (state.lightMode != LightMode.UNLIT_BAKED),
+            "sun_az" to sun.angles?.azimuthDeg,
+            "sun_el" to sun.angles?.elevationDeg,
+            "shadows" to sun.shadows,
+            "ground_mode" to ground.kind,
+            "lod" to LodState.entries.joinToString(":") { "${lods[it] ?: 0}" },
+            "items_dy" to plan.plan.items.joinToString(",") { "${it.uid}:${fmt(it.dy)}:${fmt(ground.autoDy[it.uid] ?: 0.0)}" },
             "head_x" to session.hmd.x,
             "head_y" to session.hmd.y,
             "head_z" to session.hmd.z,
@@ -403,6 +433,9 @@ class DebugHooksImpl : DebugHooks {
         const val RECENTER_TURN_DEG = 30.0
         const val OPENER_FAKE = "fake"
         const val OPENER_FAIL = "fail"
+        const val GROUND_FAKE = "fake"
+        const val GROUND_PLANES = "planes"
+        const val GROUND_FLAT = "flat"
         const val POSE_VALUES = 3
         const val DOCK_BAR_M = 0.10
         const val DOCK_BAR_HEIGHT = 6

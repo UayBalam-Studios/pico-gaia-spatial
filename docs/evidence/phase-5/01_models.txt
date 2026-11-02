@@ -1,0 +1,16 @@
+# PRD check 01: launch -> models_loaded
+21:10:59.409 EVT app_started
+21:10:59.436 EVT catalog_loaded count=20 ms=16
+21:10:59.522 EVT models_loaded count=20 tris=13402 ms=103
+21:10:59.615 EVT cost_total region=US amount=0 count=0
+21:10:59.615 EVT rules_evaluated items=0 warnings=0 outside=0 ms=1
+21:10:59.618 EVT plan_created id=p_040ceb564d57
+21:11:00.576 EVT lifecycle container=planner state=foreground
+21:11:00.619 EVT launch_window_shown elapsed_ms=1281
+21:11:05.189 EVT debug_cmd cmd=hmd arg=fake
+21:11:05.514 EVT debug_cmd cmd=region arg=MX
+21:11:05.515 EVT settings_changed key=region value=MX
+21:11:05.517 EVT cost_total region=MX amount=0 count=0
+21:11:05.847 EVT debug_cmd cmd=units arg=metric
+21:11:05.848 EVT settings_changed key=units value=METRIC
+21:11:06.661 EVT plan_saved id=p_040ceb564d57 ms=10 bytes=534

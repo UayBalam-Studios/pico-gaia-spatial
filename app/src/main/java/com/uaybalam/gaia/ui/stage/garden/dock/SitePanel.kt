@@ -29,6 +29,7 @@ class SiteActions(
     val onRealignCorners: () -> Unit,
     val onChangeMarkers: () -> Unit,
     val onGroundCheck: () -> Unit,
+    val onDetectGround: (Boolean) -> Unit,
 )
 
 /** How the plan's anchors stand (FR-07, UI-18). */
@@ -36,7 +37,7 @@ enum class AnchorsState { SAVED, NOT_SAVED, COULD_NOT_SAVE }
 
 /**
  * The Site panel (UI-18, mockup 11): the status card, Re-align with markers, Re-align by two corners (with a boundary), Change
- * markers and Ground check. Detect ground arrives with Phase 5.
+ * markers, Ground check, and Detect ground where the platform can find floors.
  */
 @Composable
 fun SitePanel(
@@ -45,6 +46,8 @@ fun SitePanel(
     markers: String,
     anchors: AnchorsState,
     hasBoundary: Boolean,
+    canDetect: Boolean,
+    detect: Boolean,
     actions: SiteActions,
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +78,7 @@ fun SitePanel(
             SiteButton(R.string.change_markers, actions.onChangeMarkers, Modifier.weight(1f))
             SiteButton(R.string.ground_check, actions.onGroundCheck, Modifier.weight(1f))
         }
+        if (canDetect) SwitchRow(stringResource(R.string.detect_ground), detect, actions.onDetectGround)
     }
 }
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import com.pico.spatial.ui.design.Option
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.SegmentControl
@@ -163,13 +164,20 @@ private fun SettingTitle(title: Int) {
 
 /** A SegmentControl with the mockups' selected fill (SP-12: 44 dp segments in a 52 dp control). */
 @Composable
-internal fun <T> Segments(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier) {
-    SegmentControl(modifier = modifier.height(UiConfig.SEGMENT_HEIGHT), cornerRadius = UiConfig.SEGMENT_CORNER) {
+internal fun <T> Segments(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier,
+    height: Dp = UiConfig.SEGMENT_HEIGHT,
+    itemHeight: Dp = UiConfig.SEGMENT_ITEM_HEIGHT,
+) {
+    SegmentControl(modifier = modifier.height(height), cornerRadius = height / 2) {
         options.forEach { (value, label) ->
             SegmentItem(
                 selected = value == selected,
                 onClick = { onSelect(value) },
-                modifier = Modifier.weight(1f).height(UiConfig.SEGMENT_ITEM_HEIGHT),
+                modifier = Modifier.weight(1f).height(itemHeight),
                 colors =
                     SegmentControlDefaults.colors(
                         selectedItemBackgroundColor = VisualConfig.primaryFill,

@@ -3,12 +3,12 @@ package com.uaybalam.gaia.core.editor
 import com.uaybalam.gaia.core.config.PlacementConfig
 import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.garden.AlignMath
-import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.geom.PolygonOps
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.edgeEnd
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.Plot
 import com.uaybalam.gaia.core.plan.PlotShape
@@ -104,11 +104,7 @@ object BoundaryEditor {
         val moved = plot.vertices.map { Vec2(tx, tz) + AlignMath.rotate(psiDeg, it) }
         val north = plot.northBearingDeg
         if (plot.northSource != NorthSource.IMPORTED || north == null) return BoundaryEdit.Done(plot.copy(vertices = moved))
-        val turned = Angles.normalize(north - psiDeg)
-        return BoundaryEdit.Done(
-            plot.copy(vertices = moved, northBearingDeg = turned),
-            listOf(Evt("north_set", "deg" to turned, "source" to NorthSource.IMPORTED)),
-        )
+        return BoundaryEdit.Done(plot.copy(vertices = moved, northBearingDeg = North.normalized(north - psiDeg)))
     }
 
     /** No vertices, shape NONE, source NONE, no import info; north and location belong to the plot, not its outline. */

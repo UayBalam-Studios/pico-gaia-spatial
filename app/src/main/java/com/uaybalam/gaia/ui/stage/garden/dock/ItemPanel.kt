@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,7 +51,7 @@ import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
-import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.ThumbnailTile
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlinx.coroutines.delay
@@ -75,6 +76,7 @@ class ItemActions(
 @Composable
 fun ItemPanel(
     type: CatalogItem,
+    thumb: ImageBitmap?,
     region: Region,
     units: UnitSystem,
     moving: Boolean,
@@ -90,7 +92,7 @@ fun ItemPanel(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
     ) {
-        ItemHeader(type, region, units)
+        ItemHeader(type, thumb, region, units)
         Lines(status, statusColor, clearances)
         Row(Modifier.height(UiConfig.DOCK_ACTIONS)) {
             ActionGrid(moving, canBringHere, actions)
@@ -105,13 +107,13 @@ fun ItemPanel(
 }
 
 @Composable
-private fun ItemHeader(type: CatalogItem, region: Region, units: UnitSystem) {
+private fun ItemHeader(type: CatalogItem, thumb: ImageBitmap?, region: Region, units: UnitSystem) {
     Row(
         modifier = Modifier.fillMaxWidth().height(UiConfig.DOCK_ITEM_HEADER),
         horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SwatchTile(type, UiConfig.DOCK_ITEM_TILE, UiConfig.DOCK_TILE_CORNER, UiConfig.DOCK_ITEM_SWATCH)
+        ThumbnailTile(type, thumb, UiConfig.DOCK_ITEM_TILE, UiConfig.DOCK_TILE_CORNER, UiConfig.DOCK_ITEM_SWATCH)
         Column(verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP)) {
             Text(text = type.name, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.headline, maxLines = 1)
             Row(
