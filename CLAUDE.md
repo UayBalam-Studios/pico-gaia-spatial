@@ -352,3 +352,151 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - Emulator checks drive the real gesture and intent paths through DBG; the headless garden host and every fake live in the debug source set only.
 
 Definition of done: the app builds, unit tests pass, it installs and launches on the emulator without a crash or ANR, the evidence is saved, docs/PROGRESS.md is updated, and the human checklist is printed.
+
+## Working together (added 2026-11-03)
+Everything above this section is sergio-nnz's and stays as he wrote it. This section and the ones after it were added through PRs, with his OK, so the team shares one CLAUDE.md. Where they differ from a rule above, they say so.
+- **Who.**
+  - sergio-nnz works on a Mac. He built phases 0–8, owns `main`, and reviews and merges PRs.
+  - TechnomancerDev works on Windows and makes the 3D assets.
+  - "The human" above means whoever is driving the session.
+- **TechnomancerDev's branches.**
+  - Each feature or asset gets its own `feature/technomancer/<topic>` branch, cut from the latest `origin/main` with `--no-track`, and a PR into `main`.
+  - Sessions on the Windows machine never commit to or push `main`, never touch `feature/sergio/*` or `phase-*` branches, never force-push, and never merge their own PRs.
+- **Leave sergio-nnz's setup alone.** Don't change:
+  - the plugin-context block at the top of this file, `PICO-*.AGENTS.md`, `.mcp.json` or `.gitignore`;
+  - the toolchain or SDK versions;
+  - the code and tools he maintains;
+
+  unless a PR both agreed on says so. Add context in sections of its own instead of rewriting existing lines.
+- **Independent setups, one repo.** Each person's setup lives in sections and files of its own here, so either of them can rebuild their workspace from a fresh clone and keep working alone. TechnomancerDev's is "TechnomancerDev's sessions", "TechnomancerDev's Windows machine", `tools/workspace/` and `tools/blender/`. None of it is read by the app, the build or sergio-nnz's setup.
+- **The old setup branch.** These sections replace the local branch `feature/technomancer/windows-setup` (a notes file). That branch is never pushed, merged or cherry-picked.
+- **No Claude attribution:** no `Co-Authored-By` trailer in commits, and no "Generated with Claude Code" line in PRs.
+
+### Pull requests from `feature/technomancer` branches
+Open one only when TechnomancerDev says so.
+1. **Prepare.** Commit everything. Merge the latest `origin/main` in with a merge commit, keeping both sides' docs/PROGRESS.md sections, and rerun the checks.
+2. **Push.** `git push -u origin feature/technomancer/<topic>`
+3. **Create.** `gh pr create --repo UayBalam-Studios/pico-gaia-spatial --base main --head feature/technomancer/<topic> --title "<title>" --body-file <file> --assignee TechnomancerDev --reviewer sergio-nnz`
+   - Not a draft, and no labels. sergio-nnz merges it.
+
+**Title:** `<Feature>: <what the user gets, in plain words>`, in sentence case, with no type prefix and no closing period.
+
+**Body**, in this order:
+1. **Opening, with no heading.** What it is and what you see in the app.
+2. **`## Changes`.** Bullets led by a bold category: **Assets**, **Catalog**, **`:core`**, **`:app`**, **Tools**, **Docs**.
+3. **Optional sections about the feature.**
+4. **`## Checks`.**
+   - The Gradle tasks, with test counts and lint errors.
+   - The tool checks.
+   - What ran on the emulator, and what didn't.
+   - "**Not run on a headset yet.**" when true.
+   - `Evidence: docs/evidence/<topic>/`.
+5. **`## Known issues`** and/or **`## Notes`.**
+6. **Last line:** ``Details are in `docs/PROGRESS.md`, "<section>".``
+
+**Commits.**
+- Headline: `<Feature>: <what changed>`.
+- Body: plain sentences or `- ` bullets.
+- End with a `<Feature>: checks, evidence and docs` commit.
+
+**Docs.** Each feature gets:
+- a docs/PROGRESS.md section under "After Phase 8", covering the request, the decisions with dates and who made them, what was built, the checks and the findings;
+- evidence in `docs/evidence/<topic>/`.
+
+### TechnomancerDev's sessions (Claude desktop app)
+- **Folders.** `D:\Freelance\PICO_XR_SpatialApps\08_Gaia\Repo\` holds:
+  - `pico-gaia-spatial`, the main clone, kept on an up-to-date `main`;
+  - one worktree per feature or asset, `pico-gaia-<slug>`.
+- **Outside git, in `08_Gaia\`.** `tools/workspace/setup_workspace.ps1` writes these (see "Restoring the workspace"):
+  - `CLAUDE.md`, which only imports this file;
+  - `.mcp.json`: the PICO servers, started from the main clone so they read its spatial setup, and `blender` on port 9878;
+  - `.claude\skills`, a junction to the main clone's PICO skills.
+- **Where sessions start.** In `08_Gaia` (the PICOXR-Gaia preset), so they get those servers and skills. They then work in their own worktree.
+- **One session per asset.** When TechnomancerDev asks for a new asset, a Gaia session starts a dedicated session for it instead of building it in place:
+  1. Pick a lowercase-hyphen slug, and check that no branch or folder uses it.
+  2. From the main clone: `git fetch origin --prune`, then `git worktree add --no-track -b feature/technomancer/<slug> ../pico-gaia-<slug> origin/main`.
+  3. Call `start_session` (`user_asked`, `fresh`, cwd `08_Gaia`) with title `<Asset name> asset` and name `asset-<slug>`. The brief gives the request in TechnomancerDev's words, the worktree's path, and "Follow CLAUDE.md".
+  4. File it under the **PICOXR-Gaia** sidebar group and share its link.
+- **The emulator.** Don't start or stop the shared emulator (`PICO_6.1`) unless TechnomancerDev says so.
+
+### Restoring the workspace
+If the Windows workspace is lost, it comes back from GitHub alone. Nothing here changes sergio-nnz's files or setup.
+1. **Clone.** `git clone https://github.com/UayBalam-Studios/pico-gaia-spatial.git D:\Freelance\PICO_XR_SpatialApps\08_Gaia\Repo\pico-gaia-spatial`
+2. **Run the script.** `powershell -ExecutionPolicy Bypass -File D:\Freelance\PICO_XR_SpatialApps\08_Gaia\Repo\pico-gaia-spatial\tools\workspace\setup_workspace.ps1 -PicoSetup -PythonVenv`
+   - It writes the workspace's `CLAUDE.md` and `.mcp.json` and links `.claude\skills`.
+   - `-PicoSetup` runs the project-local PICO setup. It writes only ignored files; it restores the tracked files that come back with only LF line endings, and leaves alone any that changed for real.
+   - `-PythonVenv` makes `tools\.venv` with Pillow.
+   - `-BlenderPort`, `-BlenderPath` and `-Workspace` override the defaults.
+3. **Reopen in the desktop app.**
+   - Start a session in `08_Gaia` and approve its MCP servers.
+   - Recreate the **PICOXR-Gaia** sidebar group and the PICOXR-Gaia preset (folder `08_Gaia`). The app keeps those, not the repo.
+4. **Branches.** Feature branches come back from `origin` (`git worktree add ../pico-gaia-<slug> feature/technomancer/<slug>`). Work that was never pushed is lost.
+
+## Asset pipeline: Tripo → Blender → Gaia (added 2026-11-03)
+- **An exception to the Rules.** The Rules say "Item models come only from `tools/gen_models.py`". sergio-nnz agreed on 2026-11-03 that an item's generated model may be overridden by one made in Tripo and finished in Blender.
+- **What stays the same:**
+  - at most 3,000 triangles (PERF-07);
+  - the `.gmesh` format: positions, normals, UVs into the shared `palette.png`, and opaque and glass submeshes;
+  - `meta.json` (bounds, height, hull), the thumbnails and the catalog's sizes;
+  - `farm.js` stays read-only.
+- **The steps.** Details and the prompt template are in docs/assets/tripo-pipeline.md.
+  1. Write the Tripo prompt from the catalog row, and save it as `design/source/models/<id>/tripo.md`.
+  2. TechnomancerDev generates the model in Tripo and downloads the GLB. The raw download stays outside the repo (the repo has no Git LFS), in `08_Gaia\Assets\<id>\` on the Windows machine.
+  3. In Blender:
+     - scale it to the catalog's size;
+     - put the pivot at the bottom center;
+     - decimate it to at most 3,000 triangles;
+     - snap its colors to the palette.
+  4. Export it into the repo as the override, regenerate and check. Commit only the files of the models that changed.
+- **The override isn't built yet.** The first Tripo asset's branch adds it to `tools/` and documents it here. `gen_models.py` will read an override for an id in place of the factory, and still write the `.gmesh`, the `meta.json` entry and the thumbnail, so the output stays deterministic.
+- **Blender on the Windows machine.**
+  - Blender 5.2 with the Blender Lab MCP extension v1.0.3.
+  - Gaia's bridge runs on port **9878**. Neon Marimba and the Roblox project use the default 9876, and Adventio uses 9877.
+  - Start it from the main clone with `& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --python tools\blender\blender_bridge.py -- --port 9878`. `tools/blender/blender_bridge.py` takes the port and leaves the extension's saved preferences alone.
+  - `08_Gaia\.mcp.json` registers the `blender` MCP with `BLENDER_MCP_PORT=9878`. Its uvx is pinned to `--python 3.14`, because without the pin uvx picks a broken Python in the Claude app's private AppData.
+
+## TechnomancerDev's Windows machine (added 2026-11-03)
+The Stack table and the commands above describe sergio-nnz's Mac. These are the Windows equivalents, checked on 2026-11-03.
+
+| Item | This machine |
+| --- | --- |
+| Shells | PowerShell 5.1 (primary) and Git Bash |
+| PICO CLI | 0.6.1, global npm at `%APPDATA%\npm\pico-cli`. The desktop app's Terminal panel can't see `%APPDATA%\npm`, so run pico-cli from Claude's shell tools |
+| PICO home | `%LOCALAPPDATA%\PICO\sdk` (6.1: `agent-vault\spatial` and `\unity`, `editor`, `emulator`, `templates`) |
+| PICO setup | Project-local in the main clone: `pico-cli setup --agent-tool claude-code --platform spatial --region us --scope local --project "<repo>" --yes`, with plugins pico-spatial-agentic-tools 0.6.1 and pico-general-agentic-tools 0.1.1 (20 skills). It writes only ignored files. The global `%USERPROFILE%\.pico\.pico-env.json` stays **unity** for the Unity projects, so run pico-cli from the repo root |
+| Knowledge tool | graphify 0.5.9 (`uv tool` `graphify-vault`, on uv's Python 3.11.13 in `%APPDATA%\uv\python`). On 2026-11-03, setup's upgrade to 0.6.x failed and left that Python without its `Lib` folder; `uv python install 3.11.13 --reinstall` repaired it. Don't rerun setup or `doctor --fix` without TechnomancerDev's OK: other PICO projects on this machine share the tool |
+| JDK for Gradle | `C:\Program Files\Java\jdk-21` (Temurin 21.0.12.1+1, the same build as the Mac's). `JAVA_HOME` is set to it |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` (platforms 35 and 37.0, build-tools 35.0.0, 36.0.0 and 37.0.0). There's no local.properties; the commands below set `ANDROID_HOME` |
+| Emulator | AVD **`PICO_6.1`**, bundle 6.1.0 (android-36), in `%USERPROFILE%\.pico\avd`, GPU `angle_indirect`. Shared with other projects |
+| Python | `python3.11` = `C:\Users\m_riq\.local\bin\python3.11.exe` (3.11.16); `C:\Python314\python.exe` (3.14.7). `python3` in Git Bash is the Windows Store stub |
+| Pillow | 13.0.0 in `tools\.venv` (Python 3.11.16), git-ignored |
+| Spatial Editor | 6.1.9 at `%LOCALAPPDATA%\PICO\sdk\6.1\editor` |
+
+**Commands** (PowerShell, from the repo root):
+- **Gradle environment:** `$env:JAVA_HOME='C:\Program Files\Java\jdk-21'; $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"`
+- **Build:** `.\gradlew.bat :app:assembleDebug`
+- **Unit tests:** `.\gradlew.bat testDebugUnitTest :core:test --continue`. `--continue` lets `:core:test` still run when an `:app` test fails.
+- **Doctor:** `pico-cli doctor --agent-tool claude-code --platform spatial --format json`. It reports PARTIAL with only `perf.doctor` warning, as on the Mac.
+- **Emulator:** `pico-cli emulator start --avd PICO_6.1 --format json -y`. The other emulator and app commands above work unchanged.
+- **Models:** `tools\.venv\Scripts\python.exe tools\gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets`, and `--self-test`.
+- **`farm.js` hash:** `git show HEAD:docs/ui/web-planner/farm.js | sha256sum` in Git Bash. The file on disk hashes differently only because `core.autocrlf=true` checks it out with CRLF.
+
+**Results on 2026-11-03** (main at 1a4a78e):
+- **`:app:assembleDebug`:** passes, 37.3 MB.
+- **`:core:test`:** 589 of 589 pass.
+- **`:app:testDebugUnitTest`:** 17 of 20 pass. The 3 `FilePlanStoreTest` failures happen only on Windows.
+  - `FilePlanStore.quarantine` returns `file.relativeTo(root()).path`, which has `\` on Windows where the tests expect `/`.
+  - Android uses `/`, so the device is unaffected.
+  - `invariantSeparatorsPath` would make it portable. It's left alone because it's sergio-nnz's code.
+- **`gen_models.py --self-test`:** 20 models, 0 problems.
+- **A regeneration on Windows isn't byte-identical to the Mac's.** It rewrites 9 `.gmesh` files and `meta.json`.
+  - Only the normals differ, by at most 9e-16: Windows' and macOS's `sin` and `cos` round differently.
+  - The fence's shadow hull drops one point that sits exactly on a straight edge.
+  - Positions, UVs, indices and bounds are identical.
+  - So in an asset PR, commit only the files of the models you changed, and `git restore` the rest.
+
+**Mac-only notes above, and their Windows side:**
+- **`sips`** (cropping evidence): crop with Pillow from `tools\.venv` instead.
+- **`caffeinate` and `osascript`:** no equivalent here. The emulator's frame-rate notes (covered window, locked screen) are Mac findings, not checked on Windows.
+- **`tools/release_checks.sh`:** it runs in Git Bash, but it calls `python3` (the Store stub here) and `$TOOLS/apksigner` (`apksigner.bat` on Windows), and checkouts get CRLF line endings. It hasn't run here yet; expect it to need a tweak or a PATH shim.
+- **`tools/.venv/bin/python3`** becomes `tools\.venv\Scripts\python.exe`.
