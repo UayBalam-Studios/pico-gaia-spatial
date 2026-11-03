@@ -1,0 +1,68 @@
+# Gaia release checks, 2026-11-02 23:31 PST
+# APK: app/build/outputs/apk/release/app-release.apk (SHA-256 a9bd5f6b49435353…), build-tools 37.0.0
+
+## Package (PERF-11; PICO: upload-a-build, PXRC-Package-R1002, PXRC-Security-R5002)
+PASS size 26.7 MB, within PERF-11's 60 MB
+PASS size within PICO's 3 GB upload limit
+PASS native code is 64-bit only (arm64-v8a)
+    package: name='com.uaybalam.gaia' versionCode='1' versionName='1.0.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+    minSdkVersion:'35'
+    targetSdkVersion:'35'
+    application-label:'Gaia'
+PASS package com.uaybalam.gaia isn't one of PICO's unsupported prefixes
+PASS targetSdkVersion 35, at least 23
+
+## Manifest (§5.2, PRIV-01, PRIV-03; PICO: experimental APIs, sign-your-app)
+PASS no permission or uses-permission: without INTERNET, nothing in the APK, the SDK included, can reach the network
+PASS no DebugCommandReceiver
+PASS no Compose PreviewActivity (exported debug tooling from ui-tooling)
+PASS no pico.spatial.use_experimental_api (PICO Store review rejects it)
+PASS no android:sharedUserId (PICO checks it before publishing)
+PASS not debuggable
+PASS allowBackup is false
+  Components:
+    activity com.uaybalam.gaia.platform.LaunchActivity
+    provider com.pico.spatial.ui.design.SpatialUIProvider
+    activity com.pico.spatial.ui.platform.stub.SpatialStubActivity
+    provider androidx.startup.InitializationProvider
+    receiver androidx.profileinstaller.ProfileInstallReceiver
+
+## Code and assets (TECH-03; PXRC-Functionalities-R9002)
+  19249 classes, 1821 of them Gaia's
+PASS com.uaybalam.gaia.debug holds only the release no-op DebugHooksImpl
+PASS no fakes, probes, headless garden host or debug receiver
+PASS no Google Play services or Firebase classes
+PASS no debug fixtures in assets
+  Asset folders: catalog dexopt models thumbs 
+
+## Signature (TECH-10; PICO: sign-your-app)
+    Verifies
+    Verified using v1 scheme (JAR signing): false
+    Verified using v2 scheme (APK Signature Scheme v2): true
+    Verified using v3 scheme (APK Signature Scheme v3): false
+    Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+    Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+    Verified using v4 scheme (APK Signature Scheme v4): false
+    V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+PASS the APK verifies
+NOTE signed with the debug key, because TECH-10's env vars weren't set: rebuild with the release key before uploading
+
+## Sources (DATA-08, AUD-01, PRIV-03, D-18)
+PASS no networking code (HttpURLConnection, openConnection, java.net.Socket, okhttp, ktor, retrofit, WebView)
+PASS no app audio (MediaPlayer, SoundPool, AudioTrack, ExoPlayer)
+PASS no camera access (CameraManager, Camera2, CameraX, ImageReader)
+PASS every ASSOCIATE_TAG is blank (OQ-04; LinkConfigTest asserts it too)
+
+## Placeholders (the studio's art replaces each before submission)
+NOTE PlannerWindow's header app mark is the PH_ square with "G" (UI-02, Header.kt)
+NOTE the launcher icon is still PICO's template sample (ic_spatial_launcher, icon_3d_*): apply design/icon/ with App Identity Configurator
+NOTE placeholder art: design/icon/PH_icon_bg.png
+NOTE placeholder art: design/icon/PH_icon_fg2.png
+NOTE placeholder art: design/icon/PH_icon_store.png
+NOTE store art (the console icon, both covers, the detail images, the video) isn't captured yet: docs/store/capture-plan.md
+NOTE PH_ item boxes are a runtime fallback for a model that fails to load, not a shipped asset
+
+## Catalog (§6.3)
+PASS catalog.json matches §6.3 (20 items in §6.3, 20 in the catalog, 0 differences)
+
+## Result: 0 failed

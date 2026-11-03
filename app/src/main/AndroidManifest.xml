@@ -11,8 +11,15 @@
         </intent>
     </queries>
 
+    <!-- PRIV-01: androidx.core declares this for ContextCompat.registerReceiver below API 33. minSdk is 35 and Gaia
+         registers no receivers, so it goes, and the build declares no permissions at all (Phase 8). -->
+    <permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+    <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+
+    <!-- PRIV-03: backup is off here and in data_extraction_rules, so plans leave the headset only through Export. -->
         <application
         android:name=".platform.GaiaApp"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_spatial_launcher"
@@ -97,6 +104,10 @@
 
         <meta-data android:name="icon.3d.list" android:resource="@array/icon_3d_list" />
         <meta-data android:name="icon.sdf.list" android:resource="@array/icon_sdf_list" />
+
+        <!-- com.pico.spatial.ui:design 6.1.9 adds this flag, and the PICO Store's review rejects any app that has it
+             (spatial-sdk_notes-for-using-experimental-apis.md). Gaia calls no experimental API. -->
+        <meta-data android:name="pico.spatial.use_experimental_api" tools:node="remove" />
     </application>
 
 </manifest>
