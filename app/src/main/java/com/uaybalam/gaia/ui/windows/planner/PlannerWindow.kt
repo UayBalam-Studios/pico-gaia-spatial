@@ -3,6 +3,7 @@ package com.uaybalam.gaia.ui.windows.planner
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +25,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,9 +48,15 @@ import com.pico.spatial.ui.design.windows.SnackbarResult
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.config.PlacementConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
+import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.money.MoneyFormat
+import com.uaybalam.gaia.core.importing.ImportError
 import com.uaybalam.gaia.core.plan.Rejection
+import com.uaybalam.gaia.core.plan.Snapshot
+import com.uaybalam.gaia.domain.ExportOutcome
+import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
@@ -50,16 +65,20 @@ import com.uaybalam.gaia.ui.common.plotChipText
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.windows.planner.dialogs.BrowserFailureDialog
 import com.uaybalam.gaia.ui.windows.planner.dialogs.OutdoorChecklistDialog
+import com.uaybalam.gaia.ui.windows.planner.inspector.AddPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.ItemPane
+import com.uaybalam.gaia.ui.windows.planner.inspector.PlanFilesState
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlansPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlotPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsPane
+import com.uaybalam.gaia.ui.windows.planner.inspector.ShoppingPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.SummaryPane
 
 /**
- * PlannerWindow (UI-01): the header, the Garden card in the main area, the Summary or Item pane in the Inspector and the
- * footer, plus the outdoor checklist, the browser failure dialog and the exit reminder. The window's surface is PicoTheme's
- * glass (the manifest's material background), so nothing paints the root.
+ * PlannerWindow (UI-01): the header, the 3D preview or the 2D map in the main area, the Inspector's panes and the footer, plus the
+ * outdoor checklist, the browser failure dialog and the window's messages. With `KEY_EVENTS`, §5.5's shortcuts act on the
+ * selection when no field or button used the key. The window's surface is PicoTheme's glass (the manifest's material
+ * background), so nothing paints the root.
  */
 @Composable
 fun PlannerWindow(modifier: Modifier = Modifier) {
@@ -79,7 +98,15 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.planRules,
                 app.thumbnails,
                 app.sunSession,
-                app.inspectorPane,
+                app.snapshots,
+                app.planExport,
+                app.planImports,
+                app.boundaryImport,
+                app.planThumbnails,
+                app.indoorView,
+                app.indoorDisplay,
+                app.debugHooks::onMapDrawn,
+                app.inspectorPanes,
                 app.warningsAsked,
                 scope,
             )
@@ -89,27 +116,60 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     val plotError by viewModel.plotError.collectAsStateWithLifecycle()
     val warningsAsked by viewModel.warningsAsked.collectAsStateWithLifecycle()
     val thumbs by viewModel.thumbs.collectAsStateWithLifecycle()
+    val refused by viewModel.refused.collectAsStateWithLifecycle()
+    val snapshots by viewModel.snapshotList.collectAsStateWithLifecycle()
+    val planThumbs by viewModel.planThumbImages.collectAsStateWithLifecycle()
+    val includeLocation by viewModel.includeLocation.collectAsStateWithLifecycle()
+    val exporting by viewModel.exporting.collectAsStateWithLifecycle()
+    val exportOutcome by viewModel.exportOutcome.collectAsStateWithLifecycle()
+    val boundaryFailed by viewModel.boundaryImportFailed.collectAsStateWithLifecycle()
+    val planImportFailed by viewModel.planImportFailed.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
+    val focus = remember { FocusRequester() }
 
     ContainerLifecycle(
         container = ContainerIds.PLANNER,
         onForeground = viewModel::onPlannerForeground,
         onBackground = viewModel::onPlannerBackground,
     )
-    LaunchedEffect(Unit) { LaunchReport.once() }
+    LaunchedEffect(Unit) {
+        LaunchReport.once()
+        focus.requestFocus()
+    }
 
-    Column(modifier = modifier.fillMaxSize().padding(UiConfig.WINDOW_PADDING)) {
+    // The window takes focus so a keyboard's keys reach it (§5.5). The probe sees every key first; the shortcuts get only what a
+    // focused text field or button didn't use.
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        app.debugHooks.onWindowKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
+                    }
+                    false
+                }
+                .onKeyEvent { event ->
+                    event.type == KeyEventType.KeyDown &&
+                        viewModel.onKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
+                }
+                .focusRequester(focus)
+                .focusable()
+                .padding(UiConfig.WINDOW_PADDING)
+    ) {
         Header(
             planName = state.plan.name,
             plotChip = plotChipText(state.plan.plot, state.plan.units),
             canUndo = state.canUndo,
             canRedo = state.canRedo,
-            pane = library.pane,
+            pane = viewModel.shownPane(itemShown(state)),
             onUndo = viewModel::onUndo,
             onRedo = viewModel::onRedo,
             onOpenPlans = viewModel::onOpenPlans,
             onOpenPlot = viewModel::onOpenPlot,
+            onToggleAdd = viewModel::onToggleAdd,
+            onToggleShopping = viewModel::onToggleShopping,
             onTogglePlans = viewModel::onTogglePlans,
             onToggleSettings = viewModel::onToggleSettings,
             onGoToGarden = viewModel::onGoToGarden,
@@ -120,10 +180,11 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
             if (app.debugHooks.plannerProbeShowing()) {
                 app.debugHooks.PlannerProbe(mainArea)
             } else {
-                GardenCard(state.plan.site, state.plan.units, viewModel::onGoToGarden, mainArea)
+                MainArea(state, viewModel, mainArea)
             }
             Spacer(Modifier.width(UiConfig.BODY_GAP))
-            Inspector(state, library, thumbs, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+            val files = PlanFilesState(viewModel.canExport(), viewModel.canImport(), includeLocation, exporting)
+            Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
         }
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
         Footer(
@@ -147,15 +208,28 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
             onClose = viewModel::onFailureClosed,
         )
     }
-    WindowMessages(state, library.saveFailed, plotError, viewModel, linksCopied)
+    val importError = boundaryFailed ?: ImportError.UNREADABLE.takeIf { planImportFailed }
+    WindowMessages(state, library.saveFailed, plotError, refused, exportOutcome, importError, viewModel, linksCopied)
 }
 
-/** The Inspector column (UI-01): Plans or Settings when opened, the Item pane while an item is selected, otherwise Summary. */
+/** True while the Inspector shows the Item pane's item. */
+private fun itemShown(state: PlannerUiState): Boolean {
+    val item = state.editor.selectedUid?.let(state.plan::item) ?: return false
+    return state.catalog?.get(item.typeId) != null
+}
+
+/**
+ * The Inspector column (UI-01): Plot, Plans or Settings when opened; else the Item pane while an item is selected; else Add or
+ * Shopping when opened, otherwise Summary.
+ */
 @Composable
 private fun Inspector(
     state: PlannerUiState,
     library: LibraryUiState,
     thumbs: Map<String, ImageBitmap>,
+    planThumbs: Map<String, ImageBitmap>,
+    snapshots: List<Snapshot>,
+    files: PlanFilesState,
     viewModel: PlannerViewModel,
     warningsAsked: Boolean,
     modifier: Modifier = Modifier,
@@ -171,11 +245,26 @@ private fun Inspector(
                 .padding(UiConfig.INSPECTOR_PADDING),
     ) {
         when {
-            library.pane == InspectorPane.PLOT -> PlotPane(state.plan, viewModel.zoneOffsetSeconds(), viewModel.plotActions)
-            library.pane == InspectorPane.PLANS -> PlansPane(state.plan, library.index, state.catalog, viewModel.plansActions)
+            library.pane == InspectorPane.PLOT -> PlotPane(state.plan, viewModel.zoneOffsetSeconds(), files.canImport, viewModel.plotActions)
+            library.pane == InspectorPane.PLANS -> {
+                LaunchedEffect(library.index) { viewModel.loadPlanThumbs(library.index) }
+                PlansPane(state.plan, library.index, state.catalog, planThumbs, snapshots, viewModel::hasDefaultName, files, viewModel.plansActions)
+            }
             library.pane == InspectorPane.SETTINGS -> SettingsPane(library.settings, viewModel.settingsActions)
             item != null && type != null && catalog != null ->
-                ItemPane(item, type, thumbs[type.id], state.plan, catalog, state.rules, viewModel::onCloseItem, viewModel::onBuy)
+                ItemPane(item, type, thumbs[type.id], state.plan, catalog, state.rules, viewModel.itemActions)
+            library.pane == InspectorPane.ADD ->
+                AddPane(
+                    catalog = catalog,
+                    region = state.plan.region,
+                    armedType = (state.editor.mode as? EditorMode.Armed)?.typeId,
+                    keepPlacing = state.editor.keepPlacing,
+                    atLimit = state.plan.items.size >= PlacementConfig.MAX_ITEMS,
+                    thumbs = thumbs,
+                    actions = viewModel.addActions,
+                )
+            library.pane == InspectorPane.SHOPPING ->
+                ShoppingPane(state.plan, catalog, thumbs, viewModel::onBackToSummary, viewModel::onOpenTypeLink)
             else ->
                 SummaryPane(
                     plan = state.plan,
@@ -187,14 +276,27 @@ private fun Inspector(
                     onWarningsShown = viewModel::onWarningsShown,
                     onSelect = viewModel::onSelect,
                     onClearItems = viewModel::onClearItems,
+                    onGoToGarden = viewModel::onGoToGarden,
                 )
         }
     }
 }
 
-/** The window's one-line messages (SP-13): the exit reminder after every Stage close, a failed open and a failed save. */
+/**
+ * The window's one-line messages (SP-13): the exit reminder after every Stage close, a failed open, a failed save, a refused boundary
+ * edit and an item past the 200-item limit.
+ */
 @Composable
-private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, plotError: Rejection?, viewModel: PlannerViewModel, linksCopied: Int) {
+private fun WindowMessages(
+    state: PlannerUiState,
+    saveFailed: Boolean,
+    plotError: Rejection?,
+    refused: Rejection?,
+    exportOutcome: ExportOutcome?,
+    importError: ImportError?,
+    viewModel: PlannerViewModel,
+    linksCopied: Int,
+) {
     val snack = LocalSnackbarHostState.current
     val exitReminder = stringResource(R.string.exit_reminder)
     val stageFailed = stringResource(R.string.stage_failed)
@@ -202,6 +304,14 @@ private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, plotError
     val linkCopied = stringResource(R.string.snack_link_copied)
     val saveFailedText = stringResource(R.string.save_failed)
     val plotErrorText = plotError?.let { boundaryErrorText(it) }?.let { stringResource(it) }
+    val maxItems = stringResource(R.string.notice_max_items)
+    val importText = importError?.let { stringResource(importErrorText(it)) }
+    val exportText =
+        when (exportOutcome) {
+            is ExportOutcome.Saved -> stringResource(R.string.export_done, exportOutcome.folders.joinToString(FOLDER_JOIN))
+            ExportOutcome.Failed -> stringResource(R.string.export_failed)
+            null -> null
+        }
     val sun = painterResource(R.drawable.ic_gaia_sun)
     // Each flag is cleared after its snack ends: clearing it changes the effect's key, which would cancel the snack.
     LaunchedEffect(state.exitReminderPending) {
@@ -256,7 +366,43 @@ private fun WindowMessages(state: PlannerUiState, saveFailed: Boolean, plotError
             viewModel.onSaveFailureShown()
         }
     }
+    LaunchedEffect(importText) {
+        if (importText == null) return@LaunchedEffect
+        try {
+            snack.show(message = importText)
+        } finally {
+            viewModel.onImportFailureShown()
+        }
+    }
+    LaunchedEffect(exportText) {
+        if (exportText == null) return@LaunchedEffect
+        try {
+            snack.show(message = exportText)
+        } finally {
+            viewModel.onExportOutcomeShown()
+        }
+    }
+    LaunchedEffect(refused) {
+        if (refused != Rejection.MAX_ITEMS) return@LaunchedEffect
+        try {
+            snack.show(message = maxItems)
+        } finally {
+            viewModel.onRefusedShown()
+        }
+    }
 }
+
+private const val FOLDER_JOIN = " · "
+
+/** An import's failure in F13's words. */
+private fun importErrorText(error: ImportError): Int =
+    when (error) {
+        ImportError.NO_POLYGON -> R.string.imp_none
+        ImportError.SELF_INTERSECTS -> R.string.imp_cross
+        ImportError.TOO_LARGE -> R.string.imp_large
+        ImportError.TOO_SMALL -> R.string.imp_small
+        ImportError.UNREADABLE -> R.string.imp_unreadable
+    }
 
 /** A refused boundary edit's words (F13). */
 private fun boundaryErrorText(rejection: Rejection): Int? =

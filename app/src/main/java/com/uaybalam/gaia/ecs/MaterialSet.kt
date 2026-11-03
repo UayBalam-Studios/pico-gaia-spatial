@@ -97,6 +97,29 @@ class MaterialSet {
             )
         }
 
+    private val solids = HashMap<Pair<Int, Boolean>, Material>()
+
+    /** A flat color that's lit unless the light mode is `UNLIT_BAKED`: the preview's lawn, soil, edging and rows (UI-11). */
+    fun solid(argb: Int, mode: LightMode): Material =
+        solids.getOrPut(argb to (mode == LightMode.UNLIT_BAKED)) {
+            own(
+                if (mode == LightMode.UNLIT_BAKED) {
+                    unlit(color(argb))
+                } else {
+                    PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+                        setBaseColor(color(argb))
+                        setRoughness(VisualConfig.ITEM_ROUGHNESS)
+                        setMetallic(0f)
+                    }
+                },
+            )
+        }
+
+    private val tints = HashMap<Pair<Int, Float>, Material>()
+
+    /** A see-through flat color with no lighting: the preview's ring and marker discs (UI-11). */
+    fun tint(argb: Int, alpha: Float): Material = tints.getOrPut(argb to alpha) { own(unlit(color(argb, alpha), transparent = true)) }
+
     private val palettes = HashMap<Boolean, Material>()
     private val glasses = HashMap<Boolean, Material>()
     private val textures = ArrayList<TextureResource>()

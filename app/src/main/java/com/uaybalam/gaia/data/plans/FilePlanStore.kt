@@ -6,6 +6,8 @@ import com.uaybalam.gaia.core.plan.PlanCodec
 import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanIndexEntry
 import com.uaybalam.gaia.core.plan.PlanRead
+import com.uaybalam.gaia.core.plan.Snapshot
+import com.uaybalam.gaia.core.plan.SnapshotCodec
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -29,15 +31,17 @@ sealed interface PlanFile {
 class PlanStartup(val plan: Plan?, val index: PlanIndex, val corrupt: List<String>)
 
 /**
- * Plans on disk (DATA-04, DATA-06): `plans/index.json` and `plans/<id>/plan.json`. Each write goes to a `.tmp` file, is synced,
- * then atomically replaces the file; a corrupt file is renamed `.corrupt-<epochMs>` and skipped. Blocking, so it runs on
- * Dispatchers.IO. It uses no Android APIs, so JVM tests cover it.
+ * Plans on disk (DATA-04, DATA-06): `plans/index.json`, `plans/<id>/plan.json`, `thumb.png` and `snapshots/<snapId>.json`. Each
+ * write goes to a `.tmp` file, is synced, then atomically replaces the file; a corrupt file is renamed `.corrupt-<epochMs>` and
+ * skipped. Blocking, so it runs on Dispatchers.IO. It uses no Android APIs, so JVM tests cover it.
  */
 class FilePlanStore(private val root: () -> File) {
     private val plansDir: File get() = File(root(), PLANS_DIR)
     private val indexFile: File get() = File(plansDir, INDEX_FILE)
 
     private fun planFile(id: String) = File(File(plansDir, id), PLAN_FILE)
+
+    private fun snapshotsDir(planId: String) = File(File(plansDir, planId), SNAPSHOTS_DIR)
 
     /** Writes [plan] and returns its size in bytes. */
     fun writePlan(plan: Plan): Int {
@@ -66,6 +70,49 @@ class FilePlanStore(private val root: () -> File) {
 
     fun deletePlan(id: String) {
         File(plansDir, id).deleteRecursively()
+    }
+
+    /** The plan's 256 px thumbnail (DATA-04). */
+    fun writeThumb(planId: String, png: ByteArray) = writeAtomically(File(File(plansDir, planId), THUMB_FILE), png)
+
+    /** The thumbnail's bytes, or null when the plan has none yet. */
+    fun readThumb(planId: String): ByteArray? {
+        val file = File(File(plansDir, planId), THUMB_FILE)
+        return try {
+            if (file.isFile) file.readBytes() else null
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    /** Writes [snapshot] of [owner] and returns its size in bytes (FR-35). */
+    fun writeSnapshot(owner: Plan, snapshot: Snapshot): Int {
+        val bytes = SnapshotCodec.encode(snapshot, owner).toByteArray(Charsets.UTF_8)
+        writeAtomically(File(snapshotsDir(owner.id), snapshot.id + JSON), bytes)
+        return bytes.size
+    }
+
+    /** The plan's snapshots, newest first. A file that doesn't read is renamed like a corrupt plan and left out. */
+    fun readSnapshots(planId: String, nowEpochMs: Long): List<Snapshot> {
+        val files = snapshotsDir(planId).listFiles { file -> file.isFile && file.name.endsWith(JSON) }.orEmpty()
+        val read =
+            files.mapNotNull { file ->
+                val text =
+                    try {
+                        file.readText(Charsets.UTF_8)
+                    } catch (e: IOException) {
+                        null
+                    }
+                text?.let(SnapshotCodec::decode) ?: run {
+                    quarantine(file, nowEpochMs)
+                    null
+                }
+            }
+        return read.sortedByDescending { it.createdAtMs }
+    }
+
+    fun deleteSnapshot(planId: String, snapId: String) {
+        File(snapshotsDir(planId), snapId + JSON).delete()
     }
 
     /**
@@ -139,6 +186,9 @@ class FilePlanStore(private val root: () -> File) {
         const val PLANS_DIR = "plans"
         const val INDEX_FILE = "index.json"
         const val PLAN_FILE = "plan.json"
+        const val SNAPSHOTS_DIR = "snapshots"
+        const val THUMB_FILE = "thumb.png"
+        const val JSON = ".json"
         const val TMP_SUFFIX = ".tmp"
         const val CORRUPT_INFIX = ".corrupt-"
     }

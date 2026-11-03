@@ -5,6 +5,7 @@ import com.uaybalam.gaia.core.plan.PlacedItem
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanIndexEntry
+import com.uaybalam.gaia.core.plan.Snapshot
 import com.uaybalam.gaia.core.units.UnitSystem
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -159,6 +160,35 @@ class FilePlanStoreTest {
         store.deletePlan("p_a")
         assertFalse(File(temp.root, "plans/p_a").exists())
         assertEquals("p_b", store.startup(NOW).plan?.id)
+    }
+
+    @Test
+    fun `snapshots come back newest first and deleting one removes its file`() {
+        val owner = plan("p_a", items = 2)
+        val older = Snapshot("s_1", "Before the fence", 1_000L, owner.content)
+        val newer = Snapshot("s_2", "After", 2_000L, plan("p_a", items = 5).content)
+        store.writeSnapshot(owner, older)
+        store.writeSnapshot(owner, newer)
+        assertEquals(listOf(newer, older), store.readSnapshots("p_a", NOW))
+        store.deleteSnapshot("p_a", "s_2")
+        assertEquals(listOf(older), store.readSnapshots("p_a", NOW))
+        assertFalse(File(temp.root, "plans/p_a/snapshots/s_2.json").exists())
+    }
+
+    @Test
+    fun `a snapshot that doesn't read is renamed and left out`() {
+        store.writeSnapshot(plan("p_a"), Snapshot("s_1", "Kept", 1_000L, plan("p_a").content))
+        File(temp.root, "plans/p_a/snapshots/s_2.json").writeText("{ not json")
+        assertEquals(listOf("s_1"), store.readSnapshots("p_a", NOW).map { it.id })
+        assertTrue(File(temp.root, "plans/p_a/snapshots/s_2.json.corrupt-$NOW").exists())
+    }
+
+    @Test
+    fun `deleting a plan takes its snapshots`() {
+        save("p_a", plan("p_a"), plan("p_b"))
+        store.writeSnapshot(plan("p_a"), Snapshot("s_1", "Gone", 1_000L, plan("p_a").content))
+        store.deletePlan("p_a")
+        assertTrue(store.readSnapshots("p_a", NOW).isEmpty())
     }
 
     private companion object {

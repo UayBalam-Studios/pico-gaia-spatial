@@ -1,0 +1,11 @@
+# Light in the preview: PH boxes show lit and shaded faces
+13:05:21.738 EVT debug_cmd cmd=fixture_plan arg=mockup
+13:05:21.753 EVT cost_total region=MX amount=29825 count=33
+13:05:21.754 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+13:05:21.757 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+13:05:21.757 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+13:05:21.762 EVT plan_created id=p_642536f152ea
+13:05:21.762 EVT plan_opened id=p_642536f152ea
+13:05:27.083 EVT preview_built ms=4870 tris=13036 models=33 ph=0
+13:05:41.655 EVT debug_cmd cmd=models arg=ph
+13:06:04.503 EVT debug_cmd cmd=models arg=real

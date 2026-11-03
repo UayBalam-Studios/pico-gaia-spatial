@@ -1,0 +1,11 @@
+# PRD import errors check: selfcross, empty and toolarge, with their F13 messages
+13:00:15.840 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:15.840 EVT boundary_import_started
+13:00:16.608 EVT boundary_import_failed reason=SELF_INTERSECTS
+13:00:19.642 EVT preview_built ms=4041 tris=692 models=1 ph=0
+13:00:38.210 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:38.210 EVT boundary_import_started
+13:00:38.213 EVT boundary_import_failed reason=NO_POLYGON
+13:00:58.251 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:58.251 EVT boundary_import_started
+13:00:58.253 EVT boundary_import_failed reason=TOO_LARGE

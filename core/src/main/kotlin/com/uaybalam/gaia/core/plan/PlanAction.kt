@@ -15,7 +15,7 @@ enum class MoveHow(val evt: String) { TAP("tap"), DRAG("drag"), NUDGE("nudge"), 
 
 /**
  * A change to a plan (FR-03). [undoName] is the snake_case name undo, redo and `plot_edit_rejected` report (FR-12, FR-16), or null
- * when undo doesn't record it. Importing arrives with its phase.
+ * when undo doesn't record it.
  */
 sealed interface PlanAction {
     val undoName: String? get() = null
@@ -93,6 +93,11 @@ sealed interface PlanAction {
 
     data object ClearBoundary : PlanAction {
         override val undoName get() = "clear_boundary"
+    }
+
+    /** FR-37's "Use this boundary": the imported boundary, where it came from, its location and north 0, in one undo step. */
+    data class ReplaceBoundary(val vertices: List<Vec2>, val info: ImportInfo, val location: GeoPoint) : PlanAction {
+        override val undoName get() = "replace_boundary"
     }
 
     data class SetLocation(val location: GeoPoint?) : PlanAction {

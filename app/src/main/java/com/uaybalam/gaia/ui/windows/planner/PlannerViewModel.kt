@@ -1,23 +1,43 @@
 package com.uaybalam.gaia.ui.windows.planner
 
 import androidx.compose.ui.graphics.ImageBitmap
+import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.PreviewClip
+import com.uaybalam.gaia.config.PreviewMode
 import com.uaybalam.gaia.core.catalog.Catalog
+import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.editor.DeselectReason
 import com.uaybalam.gaia.core.editor.EditorIntent
+import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.editor.EditorState
+import com.uaybalam.gaia.core.editor.NudgeDir
+import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.map.MapTransform
+import com.uaybalam.gaia.core.preview.DioramaTransform
+import com.uaybalam.gaia.core.plan.MapView
 import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanTotals
+import com.uaybalam.gaia.core.importing.ImportError
 import com.uaybalam.gaia.core.plan.Rejection
+import com.uaybalam.gaia.core.plan.Snapshot
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.plans.PlanThumbnails
 import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
 import com.uaybalam.gaia.domain.AutoSaver
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GardenState
+import com.uaybalam.gaia.domain.IndoorDisplay
+import com.uaybalam.gaia.domain.IndoorView
+import com.uaybalam.gaia.domain.InspectorPane
+import com.uaybalam.gaia.domain.InspectorPanes
+import com.uaybalam.gaia.domain.ViewTarget
+import com.uaybalam.gaia.ui.windows.planner.preview.PreviewActions
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.domain.PlanLibrary
@@ -28,6 +48,14 @@ import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.domain.SettingsSession
+import com.uaybalam.gaia.domain.SnapshotLibrary
+import com.uaybalam.gaia.domain.ExportOutcome
+import com.uaybalam.gaia.domain.PlanExport
+import com.uaybalam.gaia.domain.PlanImports
+import com.uaybalam.gaia.domain.BoundaryImport
+import com.uaybalam.gaia.domain.BoundaryPreview
+import com.uaybalam.gaia.ui.windows.planner.inspector.AddActions
+import com.uaybalam.gaia.ui.windows.planner.inspector.ItemActions
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlansActions
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlotActions
 import com.uaybalam.gaia.ui.windows.planner.inspector.SettingsActions
@@ -39,9 +67,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-/** Which pane the Inspector shows beside Summary and the Item pane (UI-01). */
-enum class InspectorPane { SUMMARY, PLOT, PLANS, SETTINGS }
 
 /** The Plans and Settings panes' data, and a failed save to tell the user about (F13). */
 data class LibraryUiState(
@@ -80,7 +105,15 @@ class PlannerViewModel(
     rules: PlanRules,
     thumbnails: ThumbnailRepository,
     private val sun: SunSession,
-    private val pane: MutableStateFlow<InspectorPane>,
+    private val snapshots: SnapshotLibrary,
+    private val export: PlanExport,
+    private val planImports: PlanImports,
+    private val boundaryImport: BoundaryImport,
+    private val planThumbs: PlanThumbnails,
+    private val indoor: IndoorView,
+    display: IndoorDisplay,
+    onMapDrawn: (Long, Int) -> Unit,
+    private val panes: InspectorPanes,
     private val warningsRequest: MutableStateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
@@ -88,6 +121,75 @@ class PlannerViewModel(
 
     /** The catalog's thumbnails by type id. */
     val thumbs: StateFlow<Map<String, ImageBitmap>> = thumbnails.state
+
+    /** Which main area shows (D-47): the 3D preview or the 2D map. */
+    val previewMode: StateFlow<PreviewMode> = display.mode
+
+    /** How deep the diorama may be (FR-43). */
+    val previewDepthM: StateFlow<Double> = display.depthM
+
+    /** Whether the diorama shows through a portal the main area's size. */
+    val previewClip: StateFlow<PreviewClip> = display.clip
+
+    /** The main area's view, live while a drag turns or pans it. */
+    val view: StateFlow<MapView> = indoor.view
+
+    /** True while a drag turns or pans the view. */
+    val viewDragging: StateFlow<Boolean> = indoor.dragging
+
+    /** A window edit the plan refused, to say why (F13). */
+    val refused: StateFlow<Rejection?> = indoor.refused
+
+    fun mapTransform(view: MapView): MapTransform = indoor.mapTransform(view)
+
+    val mapActions =
+        MapActions(
+            onTap = indoor::mapTap,
+            onDragStart = indoor::mapDragStart,
+            onDrag = indoor::dragBy,
+            onDragEnd = indoor::dragEnd,
+            onZoomIn = { indoor.zoom(1) },
+            onZoomOut = { indoor.zoom(-1) },
+            onFit = indoor::reset,
+            onNorthUp = indoor::north,
+            onDrawn = onMapDrawn,
+        )
+
+    val previewActions =
+        PreviewActions(
+            onZoomIn = { indoor.zoom(1) },
+            onZoomOut = { indoor.zoom(-1) },
+            onTurnLeft = { indoor.turn(-1) },
+            onTurnRight = { indoor.turn(1) },
+            onReset = indoor::reset,
+            onNorth = indoor::north,
+        )
+
+    /** The preview's transform for [view], at a [zoom] between levels while a change animates, on the window's [surfaceZ]. */
+    fun diorama(view: MapView, zoom: Double, surfaceZ: Double?): DioramaTransform = indoor.diorama(view, zoom, surfaceZ)
+
+    /** The lawn's radius that keeps it inside the main area at the fit. */
+    fun maxLawnRadiusM(): Double = indoor.maxLawnRadiusM()
+
+    fun lawnRadiusFactor(): Double = indoor.lawnRadiusFactor()
+
+    /** The view's target in plan meters, the fit's center for a plan never viewed. */
+    fun viewTarget(view: MapView): Vec2 = indoor.target(view)
+
+    /** A pinch on the preview: [hit] is the plan point under it, [uid] the item it landed on. */
+    fun onPreviewTap(hit: Vec2?, uid: String?, onEntity: Boolean) {
+        when {
+            uid != null -> indoor.tap(hit ?: state.value.plan.item(uid)?.position ?: Vec2.ZERO, ViewTarget.ITEM, uid)
+            hit != null && onEntity -> indoor.tap(hit, ViewTarget.GROUND, null)
+            else -> indoor.tapNone()
+        }
+    }
+
+    fun onViewDragStart(uid: String?) = indoor.dragStart(uid)
+
+    fun onViewDrag(dxDp: Double, dyDp: Double) = indoor.dragBy(dxDp, dyDp)
+
+    fun onViewDragEnd(cancelled: Boolean) = indoor.dragEnd(cancelled)
 
     /** The sun's time zone offset, for the Plot pane's D-42 note. */
     fun zoneOffsetSeconds(): Int = sun.zoneOffsetSeconds()
@@ -100,36 +202,106 @@ class PlannerViewModel(
     val plotError: StateFlow<Rejection?> = _plotError.asStateFlow()
 
     val libraryState: StateFlow<LibraryUiState> =
-        combine(pane, settings.state, library.index, saver.saveFailed, ::LibraryUiState)
+        combine(panes.pane, settings.state, library.index, saver.saveFailed, ::LibraryUiState)
             .stateIn(
                 scope,
                 SharingStarted.Eagerly,
-                LibraryUiState(pane.value, settings.state.value, library.index.value, saver.saveFailed.value),
+                LibraryUiState(panes.pane.value, settings.state.value, library.index.value, saver.saveFailed.value),
             )
+
+    /** The header's selected button: the pane on screen, which the Item pane covers (UI-02). */
+    fun shownPane(itemShown: Boolean): InspectorPane = panes.shown(itemShown)
+
+    val addActions =
+        AddActions(
+            onBack = panes::backToSummary,
+            onArm = indoor::arm,
+            onPlaceCenter = indoor::placeCenter,
+            onKeepPlacing = indoor::setKeepPlacing,
+            onCancel = indoor::cancel,
+        )
+
+    val itemActions =
+        ItemActions(
+            onBack = ::onItemBack,
+            onClose = ::onCloseItem,
+            onBuy = ::onBuy,
+            onRotate = { indoor.edit(EditorIntent.Rotate(it)) },
+            onDuplicate = { indoor.edit(EditorIntent.Duplicate) },
+            onDelete = { indoor.edit(EditorIntent.Delete) },
+            onNudge = indoor::nudge,
+        )
 
     val plansActions =
         PlansActions(
-            onBack = ::onBackToSummary,
+            onBack = panes::backToSummary,
             onRename = library::rename,
             onNew = library::create,
             onDuplicate = library::duplicate,
             onDelete = library::delete,
             onOpen = library::open,
+            onSaveSnapshot = { snapshots.save() },
+            onRestoreSnapshot = snapshots::restore,
+            onDeleteSnapshot = snapshots::delete,
+            onExport = { export.export() },
+            onIncludeLocation = export::setIncludeLocation,
+            onImportPlan = planImports::start,
         )
+
+    /** An imported boundary waiting in the main area, and why the last import failed (FR-36, FR-37). */
+    val boundaryPreview: StateFlow<BoundaryPreview?> = boundaryImport.preview
+
+    val boundaryImportFailed: StateFlow<ImportError?> = boundaryImport.failed
+
+    val planImportFailed: StateFlow<Boolean> = planImports.failed
+
+    /** Import shows only with a picker: DBG `picker fake`, or the system's once its probe found it (OQ-03). */
+    fun canImport(): Boolean = planImports.available()
+
+    fun onApplyImport() = boundaryImport.apply()
+
+    fun onCancelImport() = boundaryImport.cancel()
+
+    fun onImportFailureShown() {
+        boundaryImport.onFailureShown()
+        planImports.onFailureShown()
+    }
+
+    /** Export's switch, whether it's running, and how the last one ended (FR-36). */
+    val includeLocation: StateFlow<Boolean> = export.includeLocation
+
+    val exporting: StateFlow<Boolean> = export.running
+
+    val exportOutcome: StateFlow<ExportOutcome?> = export.outcome
+
+    fun canExport(): Boolean = export.available()
+
+    fun onExportOutcomeShown() = export.onOutcomeShown()
+
+    /** The other plans' tiles (DATA-04). */
+    val planThumbImages: StateFlow<Map<String, ImageBitmap>> = planThumbs.images
+
+    fun loadPlanThumbs(index: PlanIndex) = planThumbs.load(index)
+
+    /** The open plan's snapshots, newest first (FR-35). */
+    val snapshotList: StateFlow<List<Snapshot>> = snapshots.list
+
+    fun hasDefaultName(snapshot: Snapshot): Boolean = snapshots.hasDefaultName(snapshot)
 
     val plotActions =
         PlotActions(
-            onBack = ::onBackToSummary,
+            onBack = panes::backToSummary,
             onRect = { w, d -> applyPlot(PlanAction.SetRect(w, d)) },
             onClear = { applyPlot(PlanAction.ClearBoundary) },
             onEdgeLength = { edge, length -> applyPlot(PlanAction.SetEdgeLength(edge, length)) },
             onLocation = { applyPlot(PlanAction.SetLocation(it)) },
             onNorth = { applyPlot(PlanAction.SetNorth(it, NorthSource.TYPED)) },
+            onImportBoundary = boundaryImport::start,
         )
 
     val settingsActions =
         SettingsActions(
-            onBack = ::onBackToSummary,
+            onBack = panes::backToSummary,
             onChecklistMode = settings::setChecklistMode,
             onBreakMinutes = settings::setBreakMinutes,
             onDockFollow = settings::setDockFollow,
@@ -158,14 +330,14 @@ class PlannerViewModel(
     fun onChecklistNotNow() = session.declineChecklist()
 
     /** The name button always opens Plans. */
-    fun onOpenPlans() = showPane(InspectorPane.PLANS)
+    fun onOpenPlans() = panes.show(InspectorPane.PLANS)
 
     /** The plot chip opens the Plot pane (UI-02). */
-    fun onOpenPlot() = showPane(InspectorPane.PLOT)
+    fun onOpenPlot() = panes.show(InspectorPane.PLOT)
 
     /** The footer's warnings chip: the Summary pane, which scrolls to them (UI-14). */
     fun onShowWarnings() {
-        showPane(InspectorPane.SUMMARY)
+        panes.show(InspectorPane.SUMMARY)
         warningsRequest.value = true
     }
 
@@ -181,24 +353,19 @@ class PlannerViewModel(
         _plotError.value = coordinator.applyPlot(action).rejection
     }
 
-    /** A header button opens its pane, or closes it if it's open (UI-02). */
-    fun onTogglePlans() = togglePane(InspectorPane.PLANS)
+    /** A header button opens its pane, or closes it if it's the one on screen (UI-02). */
+    fun onToggleAdd() = panes.toggle(InspectorPane.ADD)
 
-    fun onToggleSettings() = togglePane(InspectorPane.SETTINGS)
+    fun onToggleShopping() = panes.toggle(InspectorPane.SHOPPING)
 
-    fun onBackToSummary() {
-        pane.value = InspectorPane.SUMMARY
-    }
+    fun onTogglePlans() = panes.toggle(InspectorPane.PLANS)
 
-    private fun togglePane(target: InspectorPane) {
-        if (pane.value == target) onBackToSummary() else showPane(target)
-    }
+    fun onToggleSettings() = panes.toggle(InspectorPane.SETTINGS)
 
-    /** A pane's back button returns to Summary (UI-01), so any selection ends here. */
-    private fun showPane(target: InspectorPane) {
-        pane.value = target
-        coordinator.edit(EditorIntent.Deselect(DeselectReason.CANCEL), canEdit = true, user = null)
-    }
+    fun onBackToSummary() = panes.backToSummary()
+
+    /** A Shopping row's button: the type's first Amazon search (FR-38). */
+    fun onOpenTypeLink(type: CatalogItem) = links.open(type, 0)
 
     fun onSaveFailureShown() = saver.onSaveFailureShown()
 
@@ -219,15 +386,56 @@ class PlannerViewModel(
 
     fun onRedo() = coordinator.redo()
 
-    /** A row selects the item here and in the garden, which read the same plan session (UI-04). */
+    /** A row selects the item here and in the garden, which read the same plan session, and focuses the preview on it (UI-04, D-48). */
     fun onSelect(uid: String) {
-        pane.value = InspectorPane.SUMMARY
-        coordinator.edit(EditorIntent.Select(uid), canEdit = true, user = null)
+        panes.showItem()
+        indoor.select(uid)
     }
 
-    /** Back and close return to the Summary pane, which deselects (FR-04). */
+    /** The Item pane's close deselects, which shows the pane under it: Summary, Add or Shopping (UI-05). */
     fun onCloseItem() {
         coordinator.edit(EditorIntent.Deselect(DeselectReason.CANCEL), canEdit = true, user = null)
+    }
+
+    /** The Item pane's back returns to Summary (UI-01). */
+    private fun onItemBack() {
+        panes.backToSummary()
+        onCloseItem()
+    }
+
+    fun onRefusedShown() = indoor.onRefusedShown()
+
+    /**
+     * A key no field or button used (§5.5, when `KEY_EVENTS`): arrows nudge relative to the view, R and Shift+R rotate, Ctrl+D
+     * duplicates, Delete or Backspace deletes, Ctrl+Z and Ctrl+Shift+Z undo and redo, Esc cancels. True when it did something.
+     */
+    fun onKey(keyCode: Int, ctrl: Boolean, shift: Boolean): Boolean {
+        if (!PlatformConfig.KEY_EVENTS) return false
+        val shortcut = WindowKeys.shortcut(keyCode, ctrl, shift) ?: return false
+        val editor = state.value.editor
+        when (shortcut) {
+            WindowShortcut.UNDO -> onUndo()
+            WindowShortcut.REDO -> onRedo()
+            WindowShortcut.CANCEL -> {
+                if (editor.mode == EditorMode.Idle && !editor.hasSelection) return false
+                indoor.cancel()
+            }
+            else -> {
+                if (editor.selectedUid == null) return false
+                when (shortcut) {
+                    WindowShortcut.NUDGE_FORWARD -> indoor.nudge(NudgeDir.FORWARD)
+                    WindowShortcut.NUDGE_BACK -> indoor.nudge(NudgeDir.BACK)
+                    WindowShortcut.NUDGE_LEFT -> indoor.nudge(NudgeDir.LEFT)
+                    WindowShortcut.NUDGE_RIGHT -> indoor.nudge(NudgeDir.RIGHT)
+                    WindowShortcut.ROTATE_CW -> indoor.edit(EditorIntent.Rotate(EditorConfig.ROTATE_SMALL_DEG))
+                    WindowShortcut.ROTATE_CCW -> indoor.edit(EditorIntent.Rotate(-EditorConfig.ROTATE_SMALL_DEG))
+                    WindowShortcut.DUPLICATE -> indoor.edit(EditorIntent.Duplicate)
+                    WindowShortcut.DELETE -> indoor.edit(EditorIntent.Delete)
+                    else -> return false
+                }
+            }
+        }
+        return true
     }
 
     fun onClearItems() = coordinator.clearItems()

@@ -1,0 +1,25 @@
+# PRD check 04: a pinch on i_m01 selects it and focuses the 3D preview at zoom 2; the same tap on the 2D map selects it
+12:51:42.224 EVT debug_cmd cmd=preview_mode arg=spatial
+12:51:42.224 EVT preview_mode mode=spatial_view
+12:51:42.226 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:51:43.015 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:51:49.820 EVT preview_built ms=5926 tris=13036 models=33 ph=0
+12:52:02.966 EVT debug_cmd cmd=view_reset arg=-
+12:52:02.967 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:52:05.672 EVT debug_cmd cmd=view_tap arg="9.2953 9.1489"
+12:52:05.674 EVT view_tap x=9.30 z=9.15 target=item uid=i_m01
+12:52:05.676 EVT item_selected uid=i_m01 type=bed
+12:52:05.677 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+12:52:05.689 EVT clearance_shown uid=i_m01 n=3 min=0.70
+12:52:06.487 EVT plan_saved id=p_6ef78e8d11fd ms=9 bytes=3671
+12:52:06.827 EVT thumb_saved id=p_6ef78e8d11fd ms=339 bytes=12153
+12:52:11.837 EVT preview_built ms=5875 tris=13140 models=33 ph=0
+12:52:29.799 EVT debug_cmd cmd=deselect arg=-
+12:52:29.800 EVT intent_ignored reason=not_aligned
+12:52:30.162 EVT debug_cmd cmd=pane arg=summary
+12:52:30.506 EVT debug_cmd cmd=preview_mode arg=map
+12:52:30.507 EVT preview_mode mode=map_2d
+12:52:30.509 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=2 tx=9.30 tz=9.15
+12:52:50.477 EVT debug_cmd cmd=view_tap arg="9.2953 9.1489"
+12:52:50.479 EVT view_tap x=9.30 z=9.15 target=item uid=i_m01
+12:53:13.084 EVT debug_cmd cmd=pane arg=summary

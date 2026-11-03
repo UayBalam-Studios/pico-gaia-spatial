@@ -10,6 +10,7 @@ import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.garden.Clearance
 import com.uaybalam.gaia.core.garden.ClearanceTarget
 import com.uaybalam.gaia.core.geom.Polygon
+import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.Corners
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.Plot
@@ -23,6 +24,15 @@ import com.uaybalam.gaia.core.units.Units
 @Composable
 fun edgeName(edge: Int, corners: Int): String =
     stringResource(R.string.edge_pair, Corners.letter(edge), Corners.letter((edge + 1) % corners))
+
+/** A region's storefront by name: "Amazon México" (FR-38). */
+@Composable
+fun storeName(region: Region): String =
+    when (region) {
+        Region.MX -> stringResource(R.string.store_name_mx)
+        Region.US -> stringResource(R.string.store_name_us)
+        Region.UK -> stringResource(R.string.store_name_uk)
+    }
 
 /** How a boundary came to be (D-15). */
 @Composable

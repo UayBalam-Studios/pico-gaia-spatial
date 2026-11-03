@@ -1,0 +1,10 @@
+# PRD plan import check: the fake picker, plan_v1.json becomes "My homestead (imported)" and the open plan
+12:57:50.084 EVT debug_cmd cmd=picker arg=fake
+12:57:50.443 EVT debug_cmd cmd=import_plan_file arg=<redacted>
+12:57:50.451 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+12:57:50.452 EVT cost_total region=MX amount=1100 count=1
+12:57:50.454 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=7.31 tz=4.90
+12:57:50.460 EVT plan_created id=p_a9f5ec568359
+12:57:50.460 EVT plan_opened id=p_a9f5ec568359
+12:57:50.461 EVT plan_imported id=p_a9f5ec568359 items=1 dropped=0
+12:57:55.621 EVT preview_built ms=4919 tris=684 models=1 ph=0

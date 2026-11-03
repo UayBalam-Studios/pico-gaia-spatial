@@ -44,6 +44,31 @@ class DebugSettings(context: Context) {
         get() = prefs.getString(GROUND_MODE, null)
         set(value) = prefs.edit { putString(GROUND_MODE, value) }
 
+    /** DBG `preview_mode`: spatial or map; null = `PREVIEW_MODE`. */
+    var previewMode: String?
+        get() = prefs.getString(PREVIEW_MODE, null)
+        set(value) = prefs.edit { putString(PREVIEW_MODE, value) }
+
+    /** DBG `preview_depth`: meters, 0 for no limit; null = `PREVIEW_DEPTH_M`. */
+    var previewDepth: String?
+        get() = prefs.getString(PREVIEW_DEPTH, null)
+        set(value) = prefs.edit { putString(PREVIEW_DEPTH, value) }
+
+    /** DBG `preview_clip`: portal or none; null = `PREVIEW_CLIP`. */
+    var previewClip: String?
+        get() = prefs.getString(PREVIEW_CLIP, null)
+        set(value) = prefs.edit { putString(PREVIEW_CLIP, value) }
+
+    /** DBG `exporter`: real or fake. */
+    var exporter: String
+        get() = prefs.getString(EXPORTER, REAL) ?: REAL
+        set(value) = prefs.edit { putString(EXPORTER, value) }
+
+    /** DBG `picker`: real or fake. */
+    var picker: String
+        get() = prefs.getString(PICKER, REAL) ?: REAL
+        set(value) = prefs.edit { putString(PICKER, value) }
+
     var probeAnchorId: String?
         get() = prefs.getString(PROBE_ANCHOR, null)
         set(value) = prefs.edit { putString(PROBE_ANCHOR, value) }
@@ -66,6 +91,11 @@ class DebugSettings(context: Context) {
         const val PROBE_ANCHOR = "probe_anchor"
         const val SUN_TZ = "sun_tz"
         const val GROUND_MODE = "ground_mode"
+        const val PREVIEW_MODE = "preview_mode"
+        const val PREVIEW_DEPTH = "preview_depth"
+        const val PREVIEW_CLIP = "preview_clip"
+        const val EXPORTER = "exporter"
+        const val PICKER = "picker"
         const val RESULT_PREFIX = "probe_result_"
     }
 }

@@ -61,15 +61,16 @@ class PlotActions(
     val onEdgeLength: (Int, Double) -> Unit,
     val onLocation: (GeoPoint?) -> Unit,
     val onNorth: (Double?) -> Unit,
+    val onImportBoundary: () -> Unit,
 )
 
 /**
- * The Plot pane (UI-06): the shape, a rectangle's size or a boundary's sides to type, and the facts, sized in the site frame (FR-42);
- * then the location and north the sun needs (FR-26), and the D-42 note when the plot is far from this headset's time zone. No mockup
- * draws it. Importing arrives with Phase 6.
+ * The Plot pane (UI-06): the shape, a rectangle's size or a boundary's sides to type, and the facts, sized in the site frame (FR-42),
+ * with the imported file's name; Import boundary when there's a picker (FR-37); then the location and north the sun needs (FR-26),
+ * and the D-42 note when the plot is far from this headset's time zone. No mockup draws it.
  */
 @Composable
-fun PlotPane(plan: Plan, zoneOffsetSeconds: Int, actions: PlotActions, modifier: Modifier = Modifier) {
+fun PlotPane(plan: Plan, zoneOffsetSeconds: Int, canImport: Boolean, actions: PlotActions, modifier: Modifier = Modifier) {
     val plot = plan.plot
     var shape by remember(plot.shape) { mutableStateOf(plot.shape) }
     Column(
@@ -84,6 +85,17 @@ fun PlotPane(plan: Plan, zoneOffsetSeconds: Int, actions: PlotActions, modifier:
             PlotShape.NONE -> Unit
         }
         if (plot.hasBoundary) Facts(plan)
+        if (canImport) {
+            Button(
+                onClick = actions.onImportBoundary,
+                modifier = Modifier.fillMaxWidth(),
+                size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
+                shape = GaiaButtons.pill,
+                colors = GaiaButtons.row(),
+            ) {
+                Text(text = stringResource(R.string.import_boundary), maxLines = 1)
+            }
+        }
         LocationRows(plan, zoneOffsetSeconds, actions.onLocation)
         NorthRows(plan, actions.onNorth)
     }
@@ -268,6 +280,7 @@ private fun Facts(plan: Plan) {
         Fact(stringResource(R.string.fact_perimeter, Units.length(polygon.perimeter(), plan.units)))
         Fact(stringResource(R.string.fact_bbox, Units.lengthBare(size.width, plan.units), Units.length(size.depth, plan.units)))
         Fact(stringResource(R.string.fact_source, sourceLabel(plan.plot.source)))
+        plan.plot.importInfo?.let { Fact(stringResource(R.string.imported_from, it.fileName)) }
     }
 }
 

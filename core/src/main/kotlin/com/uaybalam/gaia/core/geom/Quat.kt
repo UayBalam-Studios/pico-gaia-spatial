@@ -55,6 +55,9 @@ data class Quat(val x: Double, val y: Double, val z: Double, val w: Double) {
             return fromBasis(right, trueUp, back)
         }
 
+        /** The rotation whose matrix has the rows [r0], [r1] and [r2]: it takes a vector v to (v·r0, v·r1, v·r2) (FR-43). */
+        fun fromRows(r0: Vec3, r1: Vec3, r2: Vec3): Quat = fromBasis(Vec3(r0.x, r1.x, r2.x), Vec3(r0.y, r1.y, r2.y), Vec3(r0.z, r1.z, r2.z))
+
         /** The rotation whose matrix has the columns [c0], [c1] and [c2] (Shepperd's method). */
         private fun fromBasis(c0: Vec3, c1: Vec3, c2: Vec3): Quat {
             val trace = c0.x + c1.y + c2.z

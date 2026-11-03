@@ -1,0 +1,28 @@
+# PRD check 02: the mockup plan in the 3D preview (portal; then unclipped at 0.20 m and at no limit) and in the 2D map
+12:47:30.997 EVT debug_cmd cmd=preview_mode arg=spatial
+12:47:30.998 EVT preview_mode mode=spatial_view
+12:47:31.002 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+12:47:32.066 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:47:34.886 EVT preview_built ms=1939 tris=108 models=0 ph=0
+12:47:51.429 EVT debug_cmd cmd=fixture_plan arg=mockup
+12:47:51.460 EVT cost_total region=MX amount=29825 count=33
+12:47:51.462 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+12:47:51.468 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:47:51.468 EVT rules_evaluated items=33 warnings=0 outside=0 ms=5
+12:47:51.470 EVT plan_created id=p_6ef78e8d11fd
+12:47:51.470 EVT plan_opened id=p_6ef78e8d11fd
+12:47:58.865 EVT preview_built ms=6430 tris=13036 models=33 ph=0
+12:48:35.345 EVT debug_cmd cmd=preview_clip arg=none
+12:48:35.348 EVT preview_clip clip=none
+12:48:36.124 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=NONE
+12:48:47.824 EVT preview_built ms=4952 tris=13036 models=33 ph=0
+12:48:58.986 EVT debug_cmd cmd=preview_depth arg=0
+12:48:58.987 EVT preview_depth m=0.00
+12:49:20.667 EVT debug_cmd cmd=preview_depth arg=off
+12:49:20.670 EVT preview_depth m=0.20
+12:49:21.037 EVT debug_cmd cmd=preview_clip arg=off
+12:49:21.037 EVT preview_clip clip=portal
+12:49:21.978 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:49:22.863 EVT debug_cmd cmd=preview_mode arg=map
+12:49:22.863 EVT preview_mode mode=map_2d
+12:49:23.012 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41

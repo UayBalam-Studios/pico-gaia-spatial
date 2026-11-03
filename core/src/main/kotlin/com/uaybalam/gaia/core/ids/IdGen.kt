@@ -13,10 +13,13 @@ interface IdGen {
 
     fun planId(): String = next(PLAN_PREFIX, PLAN_DIGITS)
 
+    fun snapshotId(): String = next(SNAPSHOT_PREFIX, ITEM_DIGITS)
+
     private companion object {
         const val ITEM_PREFIX = "i"
         const val ITEM_DIGITS = 8
         const val PIN_PREFIX = "n"
+        const val SNAPSHOT_PREFIX = "s"
         const val PLAN_PREFIX = "p"
         const val PLAN_DIGITS = 12
     }

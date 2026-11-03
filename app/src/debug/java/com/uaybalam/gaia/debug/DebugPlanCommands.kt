@@ -4,8 +4,6 @@ import android.content.Context
 import android.os.Process
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.PlotConfig
-import com.uaybalam.gaia.core.editor.DeselectReason
-import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.NudgeDir
 import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.garden.AlignMath
@@ -29,9 +27,9 @@ import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.AppContainer
-import com.uaybalam.gaia.ui.windows.planner.InspectorPane
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -53,6 +51,7 @@ class DebugPlanCommands(
     private val app: AppContainer,
     private val settings: DebugSettings,
     private val sunCommands: DebugSunCommands,
+    private val indoorCommands: DebugIndoorCommands,
 ) {
     private val garden get() = app.gardenSession
     private val plans get() = app.planSession
@@ -112,7 +111,7 @@ class DebugPlanCommands(
             "break_minutes" -> arg?.toIntOrNull()?.let(app.settings::setBreakMinutes)
             "break_now" -> garden.debugBreakNow()
             "kill_now" -> Process.killProcess(Process.myPid())
-            "pane" -> InspectorPane.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let { app.inspectorPane.value = it }
+            "pane" -> pane(arg)
             "warnings_chip" -> showWarnings()
             "walk_start" -> garden.beginWalk()
             "walk_finish" -> garden.finishWalk()
@@ -144,7 +143,7 @@ class DebugPlanCommands(
             "pin_delete" -> pinUid(arg)?.let(garden::deletePin)
             "seed_plan" -> seedPlan(arg)
             "fixture_plan" -> if (arg == "mockup") fixturePlan()
-            else -> sunCommands.handle(cmd, arg)
+            else -> if (!indoorCommands.handle(cmd, arg)) sunCommands.handle(cmd, arg)
         }
     }
 
@@ -183,8 +182,10 @@ class DebugPlanCommands(
         }
     }
 
+    /** The window's Summary row: selects, shows the Item pane and focuses the 3D preview (D-48). */
     private fun windowSelect(uid: String) {
-        app.sessionCoordinator.edit(EditorIntent.Select(uid), garden.canEdit(), garden.userPose())
+        app.inspectorPanes.showItem()
+        app.indoorView.select(uid)
     }
 
     /** A pinch on empty ground, at the user's feet. */
@@ -280,9 +281,18 @@ class DebugPlanCommands(
      */
     /** What the footer's warnings chip does (UI-14). */
     private fun showWarnings() {
-        app.inspectorPane.value = InspectorPane.SUMMARY
-        app.sessionCoordinator.edit(EditorIntent.Deselect(DeselectReason.CANCEL), canEdit = true, user = null)
+        app.inspectorPanes.show(InspectorPane.SUMMARY)
         app.warningsAsked.value = true
+    }
+
+    /** §5.7's `pane`: `summary` is a back button, `item` a pinch on the selected item, the rest their header buttons opening. */
+    private fun pane(arg: String?) {
+        val panes = app.inspectorPanes
+        when (arg) {
+            "summary" -> panes.backToSummary()
+            "item" -> if (plans.state.value.editor.selectedUid != null) panes.showItem()
+            else -> InspectorPane.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let(panes::show)
+        }
     }
 
     private fun seedPlan(arg: String?) {
@@ -329,7 +339,7 @@ class DebugPlanCommands(
     private fun fixturePlan() {
         app.appScope.launch {
             val text = withContext(Dispatchers.IO) { context().assets.open(FIXTURE).use { it.readBytes().decodeToString() } }
-            (PlanCodec.decode(text) as? PlanRead.Ok)?.let { app.planLibrary.addPlan(it.plan) }
+            (PlanCodec.decode(text) as? PlanRead.Ok)?.let { app.planLibrary.addPlan(it.plan, logOpened = true) }
         }
     }
 

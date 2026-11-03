@@ -3,6 +3,8 @@ package com.uaybalam.gaia.platform
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.anchors.AnchorStore
+import com.uaybalam.gaia.data.export.Exporter
+import com.uaybalam.gaia.data.files.DocumentPicker
 import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
@@ -39,6 +41,18 @@ interface DebugHooks {
 
     /** The source DBG `ground_mode` picked; null = what `GROUND_MODE` says. */
     fun groundSource(): GroundSource?
+
+    /** The fake exporter while DBG `exporter fake` is on; null = what `EXPORT_MODE` says. */
+    fun exporter(): Exporter?
+
+    /** The fake picker while DBG `picker fake` is on; null = the system's, when `PICKER_AVAILABLE`. */
+    fun documentPicker(): DocumentPicker?
+
+    /** A key went down in PlannerWindow (Phase 6's key probe, `probe_key`). Main thread. */
+    fun onWindowKey(code: Int, ctrl: Boolean, shift: Boolean)
+
+    /** The 2D map drew [shapes] shapes in [nanos] (DBG `perf_map`'s `map_drawn`). Main thread. */
+    fun onMapDrawn(nanos: Long, shapes: Int)
 
     /** The probes while their content is on: they take the garden's gestures. Null otherwise. */
     fun gestureSink(): GestureSink?

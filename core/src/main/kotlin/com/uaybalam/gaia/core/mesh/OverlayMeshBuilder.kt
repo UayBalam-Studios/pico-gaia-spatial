@@ -268,7 +268,11 @@ object OverlayMeshBuilder {
     }
 
     /** Pins at [points] (SP-05): a pole with a sphere on top, in one mesh per kind. */
-    fun pins(points: List<Vec2>): MeshData {
+    fun pins(points: List<Vec2>): MeshData =
+        pins(points, OverlayConfig.PIN_POLE_W_M, OverlayConfig.PIN_POLE_H_M, OverlayConfig.PIN_SPHERE_M)
+
+    /** The same at other sizes: the preview's pins are thicker (UI-11). */
+    fun pins(points: List<Vec2>, poleWidth: Double, poleHeight: Double, sphereRadius: Double): MeshData {
         val sphereVertices = (PIN_SPHERE_SEGMENTS + 1) * (PIN_SPHERE_RINGS + 1)
         val sphereTriangles = 2 * PIN_SPHERE_SEGMENTS * PIN_SPHERE_RINGS
         val writer =
@@ -277,10 +281,16 @@ object OverlayMeshBuilder {
                 points.size * (BoxMeshBuilder.TRIANGLES + sphereTriangles),
             )
         for (p in points) {
-            val h = OverlayConfig.PIN_POLE_H_M
-            writer.box(OrientedBox(OverlayConfig.PIN_POLE_W_M, h, OverlayConfig.PIN_POLE_W_M, p.x, h / 2, p.z))
-            writer.sphereAt(p.x, h, p.z, OverlayConfig.PIN_SPHERE_M)
+            writer.box(OrientedBox(poleWidth, poleHeight, poleWidth, p.x, poleHeight / 2, p.z))
+            writer.sphereAt(p.x, poleHeight, p.z, sphereRadius)
         }
+        return writer.build()
+    }
+
+    /** One flat disc facing up. */
+    fun disc(at: Vec2, radius: Double, segments: Int, y: Double): MeshData {
+        val writer = MeshWriter(segments + 1, segments)
+        writer.discAt(at, radius, segments, y)
         return writer.build()
     }
 

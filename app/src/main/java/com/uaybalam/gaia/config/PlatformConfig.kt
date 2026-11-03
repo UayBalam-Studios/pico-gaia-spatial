@@ -19,7 +19,17 @@ enum class PreviewAttach { ATTACHMENTS, QUADS }
 
 enum class PreviewBg { TRANSPARENT, OPAQUE }
 
+/**
+ * How the 3D preview keeps to the main area (Phase 6): a SpatialView doesn't clip its 3D content to its bounds, so PORTAL shows
+ * the diorama through a portal the main area's size (behind the window's surface, like a shadow box), and NONE leaves it in front
+ * of the surface within `PREVIEW_DEPTH_M`, where zooming spills past the main area.
+ */
+enum class PreviewClip { PORTAL, NONE }
+
 enum class BuyFromStage { DIRECT, LEAVE }
+
+/** Where exports go (FR-36): MediaStore's `Pictures/Gaia` and `Documents/Gaia`, the app's external files, or nowhere. */
+enum class ExportMode { MEDIASTORE, APP_EXTERNAL, NONE }
 
 /**
  * The answers to the Phase 1 probes (FR-41). Phase 1 starts from the PRD's defaults; CLAUDE.md records what the
@@ -59,10 +69,35 @@ object PlatformConfig {
     /** `PhysicalLengthConverter`'s rule for a window's SpatialView on the emulator. The headset's bars confirm it. */
     const val WINDOW_DP_PER_M = 1250.0
     const val PREVIEW_DEPTH_M = 0.20
+
+    /**
+     * On the emulator a portal draws the diorama behind the window's surface, kept to the main area at every zoom, and the window
+     * doesn't clip what lies behind its surface there, so `PREVIEW_DEPTH_M` doesn't apply through it. The headset confirms, and
+     * checks that pinches reach the diorama through the portal.
+     */
+    val PREVIEW_CLIP = PreviewClip.PORTAL
+
+    /**
+     * Whether the preview's light casts shadows through a portal: on the emulator its shadow map darkened a rectangle of the
+     * diorama there. Contact shadows stay either way. The headset confirms.
+     */
+    const val PORTAL_SHADOWS = false
     val PREVIEW_ATTACH = PreviewAttach.QUADS
     val PREVIEW_BG = PreviewBg.OPAQUE
     val BUY_FROM_STAGE = BuyFromStage.LEAVE
     const val STAGE_FADE = false
     const val TRACKING_STATE_AVAILABLE = false
     val INTENT_FLAGS = emptyList<Int>()
+
+    /** Phase 6's picker probe: true once a picked file came back. Until then Import stays hidden (OQ-03). */
+    const val PICKER_AVAILABLE = false
+
+    /** Phase 6's export probe: on the emulator MediaStore took the PNG and the JSON. The headset confirms. */
+    val EXPORT_MODE = ExportMode.MEDIASTORE
+
+    /**
+     * Phase 6's key probe: on the emulator, Esc, Delete, Backspace, R, the arrows and Ctrl+Z all reached PlannerWindow
+     * through `input keyevent`. A keyboard paired with the headset confirms.
+     */
+    const val KEY_EVENTS = true
 }

@@ -1,0 +1,28 @@
+# DATA-04 thumbnails: drawn after a save, the next one held to 10 s after it; the Plans pane shows them
+13:04:39.370 EVT debug_cmd cmd=select arg=2
+13:04:39.373 EVT item_selected uid=i_m02 type=tomato
+13:04:39.377 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=8.90 tz=9.37
+13:04:39.387 EVT clearance_shown uid=i_m02 n=3 min=1.35
+13:04:39.716 EVT debug_cmd cmd=nudge arg=right
+13:04:39.717 EVT item_moved uid=i_m02 x=9.01 z=9.25 how=nudge
+13:04:39.717 EVT cost_total region=MX amount=29825 count=33
+13:04:39.721 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+13:04:39.727 EVT clearance_shown uid=i_m02 n=3 min=1.30
+13:04:40.549 EVT plan_saved id=p_4663519d620f ms=29 bytes=3713
+13:04:41.086 EVT thumb_saved id=p_4663519d620f ms=537 bytes=12108
+13:04:43.149 EVT debug_cmd cmd=nudge arg=left
+13:04:43.149 EVT item_moved uid=i_m02 x=8.79 z=9.38 how=nudge
+13:04:43.150 EVT cost_total region=MX amount=29825 count=33
+13:04:43.153 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+13:04:43.158 EVT clearance_shown uid=i_m02 n=3 min=1.30
+13:04:43.959 EVT plan_saved id=p_4663519d620f ms=7 bytes=3714
+13:04:50.579 EVT thumb_saved id=p_4663519d620f ms=28 bytes=12113
+13:04:52.023 EVT preview_built ms=5980 tris=13140 models=33 ph=0
+13:04:52.389 EVT debug_cmd cmd=plan_new arg=-
+13:04:52.390 EVT cost_total region=MX amount=0 count=0
+13:04:52.391 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+13:04:52.394 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+13:04:52.401 EVT plan_created id=p_219febbdb562
+13:04:54.125 EVT preview_built ms=1009 tris=108 models=0 ph=0
+13:04:55.966 EVT debug_cmd cmd=pane arg=plans
+13:05:18.840 EVT debug_cmd cmd=pane arg=summary

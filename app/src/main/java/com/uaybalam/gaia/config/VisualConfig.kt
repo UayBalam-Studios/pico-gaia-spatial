@@ -2,6 +2,8 @@ package com.uaybalam.gaia.config
 
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.toColorInt
+import com.uaybalam.gaia.core.map.MapPaint
+import com.uaybalam.gaia.core.map.MapRole
 import com.uaybalam.gaia.core.plan.PinKind
 
 /**
@@ -77,6 +79,18 @@ object VisualConfig {
             Color(0xFFF5EAD2), // design-style: fixed-figma-color mockup preview backdrop, bottom
         )
 
+    val previewBase = Color(0xFFC4DC9B) // design-style: fixed-figma-color mockup preview area base
+    val previewBar = Color(0x9E141815) // design-style: fixed-figma-color mockup preview toolbar and compass, #141815 at 62%
+    val previewHint = Color(0x99141815) // design-style: fixed-figma-color mockup preview hint, #141815 at 60%
+    val previewBarButton = white.copy(alpha = 0.10f)
+    val previewBarDivider = white.copy(alpha = 0.20f)
+    val labelPlate = Color(0x8C000000) // design-style: fixed-figma-color mockup preview labels, black at 55%
+    val planMapBoundaryFill = Color(0x408CC154) // design-style: fixed-figma-color mockup 2D map boundary, #8cc154 at 25%
+    val edging = Color(0xFFA9764A) // design-style: fixed-figma-color mockup soil bed edging
+
+    /** Overlap and too-close warnings (FR-20). */
+    val caution = staleDot
+
     val walkCardFill = selection.copy(alpha = 0.12f)
     val walkCardRing = selection.copy(alpha = 0.40f)
     val edgeCardFill = selection.copy(alpha = 0.12f)
@@ -110,6 +124,24 @@ object VisualConfig {
     const val WARNING_3D = 0xFFF1C33D.toInt()
     const val MEASURE_3D = 0xFF3D8BFD.toInt()
 
+    /** A 2D map shape's color (UI-11b), on the map and in the plan thumbnails. */
+    fun mapColor(paint: MapPaint): Color =
+        when (paint) {
+            is MapPaint.Swatch -> swatch(paint.hex).copy(alpha = paint.alpha.toFloat())
+            is MapPaint.PinColor -> pinColor(paint.kind)
+            is MapPaint.Role ->
+                when (paint.role) {
+                    MapRole.BOUNDARY_FILL -> planMapBoundaryFill
+                    MapRole.BOUNDARY_EDGE -> edging
+                    MapRole.ITEM_EDGE -> mapFootprintEdge
+                    MapRole.SELECTED -> selection
+                    MapRole.OUTSIDE -> invalid
+                    MapRole.CAUTION -> caution
+                    MapRole.MEASURE -> measure
+                    MapRole.CANDIDATE, MapRole.MARKER -> marker
+                }
+        }
+
     /** A pin kind's color on the ground (SP-05). */
     fun pin3d(kind: PinKind): Int =
         when (kind) {
@@ -129,4 +161,20 @@ object VisualConfig {
     const val MODEL_ROUGHNESS = 0.92f
     const val GLASS_3D = 0xFFBFE6EA.toInt()
     const val GLASS_ALPHA = 0.26f
+
+    // The 3D preview (UI-11).
+    const val LAWN_3D = 0xFF8CC154.toInt()
+    const val SOIL_3D = 0xFF7A5335.toInt()
+    const val EDGING_3D = 0xFFA9764A.toInt()
+    const val ROWS_3D = 0xFF5F3F27.toInt()
+    const val PREVIEW_LIGHT_3D = 0xFFFFF2D0.toInt()
+    const val PREVIEW_CLEAR_3D = 0xFFCFE9E6.toInt()
+    const val RING_ALPHA = 0.92f
+    const val MARKER_DISC_ALPHA = 0.90f
+
+    // The PNG plan sheet (FR-36).
+    const val SHEET_PAPER = WHITE_3D
+    const val SHEET_INK = 0xFF17201A.toInt()
+    const val SHEET_MUTED = 0xFF5F6B62.toInt()
+    const val SHEET_BOUNDARY = 0xFF8C6338.toInt()
 }

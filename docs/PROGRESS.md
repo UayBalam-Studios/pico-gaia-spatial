@@ -10,7 +10,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | 3 — Saved plans & site alignment | Done on the emulator (2026-10-31). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 4 — Map the property in place | Done on the emulator (2026-11-01). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 5 — Life-size models, sun & shadows | Done on the emulator (2026-11-02). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
-| 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Not started |
+| 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Done on the emulator (2026-11-02). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 7 — Polish, performance, comfort, outdoor safety & accessibility | Not started |
 | 8 — Store readiness | Not started |
 
@@ -724,4 +724,113 @@ Steps marked [outdoor] need the yard, in shade.
 - [ ] Walk 30 m away: distant items turn into simple boxes, then disappear past 60 m, without flickering between states.
 
 ### Next
-Say "Continue with the next phase in docs/PRD.md" to run Phase 6 (indoor companion: 3D preview, shopping, snapshots, export and import). Without the headset it again builds on the defaults, and it would add to what the stop rule could undo.
+Phase 6 is next (see below).
+
+## Phase 6 — Indoor companion: 3D preview, shopping, snapshots, export & import
+Done on the emulator, 2026-11-02. The human stayed on the emulator, so R-12's fallback applies again: the human device steps, the perf gate, Phase 1's stop rule (R-01, R-02) and the pass with real gestures stay open. **Only the headset can show whether pinches and drags reach the diorama through its portal, and how the preview reads at arm's length.** On the emulator every gesture went through DBG, which runs the same hit math the real pinch path uses.
+
+### Done
+- **Probes and config (task 1).** `PlatformConfig` gains `PICKER_AVAILABLE` (false: choosing a file needs a person), `EXPORT_MODE` (`MEDIASTORE`) and `KEY_EVENTS` (true), with the picker, export and key probes. `IndoorDisplay` lets DBG `preview_mode`, `preview_depth` and `preview_clip` override the main area.
+- **Core math (tasks 2, 3, 5–9).** The view fields in the plan file and schema; `preview/{PreviewCamera,PreviewFit,PreviewHit,PreviewSceneBuilder,ThumbLayout}`, `PolygonMeshBuilder`; `map/{MapLayout PLAN,MapScene,ScaleBar}`; `FreeSpot`, `ShoppingList`, `SnapshotCodec`; `PlanSheetLayout`, `Slug`, `ExportFields`; `importing/*`, `geo/{GeoProjection,Simplify}`, `PlanImport` and `ReplaceBoundary`. All 23 of the PRD's unit tests.
+- **Main area (task 3).** The 2D map (`PlanMapView`, UI-11b) and the 3D preview (`PlanPreview`, `PreviewAssembler`, UI-11), sharing `IndoorView`: the saved view, turn, tilt, zoom, north and reset, focus on a selection from the preview or a Summary row, taps through each area's hit path, and drags that turn, pan or move the selected item. Through a portal the diorama stays inside the main area at every zoom (see Deviations).
+- **Editing indoors (task 4).** The Add pane (UI-10) with arming and "+" through `FreeSpot`; placing on the soil or the map; the Item pane's EDIT section with the view-relative nudge pad; §5.5's keyboard shortcuts; the compact Garden card atop Summary; the header's Add items and Shopping list buttons, which show the pane on screen as selected (`InspectorPanes`).
+- **Shopping (task 5).** `ShoppingPane` (UI-09) and `shopping_opened`.
+- **Snapshots (task 6).** `SnapshotLibrary` and `snapshots/<snapId>.json`, the Plans pane's Save snapshot and rows, Restore as one undo step that keeps the site, and Delete.
+- **Export (task 7).** `PlanExport`, `PlanSheetRenderer`, `MediaStoreExporter`, `AppExternalExporter` and the debug `FakeExporter`; the Plans pane's Export and "Include location"; `gaia-<slug>-<yyyyMMdd-HHmm>` names.
+- **Imports (tasks 8, 9).** `SystemDocumentPicker` and the debug `FakeDocumentPicker`; `PlanImports` (Plans pane → Import plan) and `BoundaryImport` (Plot pane → Import boundary, the preview and its card in either main area, apply as one undo step, the F13 messages).
+- **Thumbnails (task 10).** `PlanThumbnails` and `PlanThumbRenderer`: `thumb.png` after a save, at most once per 10 s with a trailing one, in the Plans pane's tiles.
+- **Debug (task 12).** §5.7's Phase 6 rows (task 11, the fixture, came in Phase 4).
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-6/. The scripted pass ran at 1–6/60 because the emulator's window was covered, so it checks the logic; the timings ran at 60/60 with the window uncovered. The pass ran on the build just before the label fix (see the timing), which changes only how label quads are made: 14_labels_final_build.png shows the final build drawing check 04's view the same. Every gesture went through DBG, so none of these proves a real pinch, drag or button press.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `:app:assembleDebug`, `:app:assembleRelease` | Pass; 38.6 MB debug, 29.7 MB unsigned release | — |
+| `testDebugUnitTest :core:test` | 607 of 607 pass: 587 in `:core`, 20 in `:app` | — |
+| `:app:lintDebug` | Pass: 0 errors, 36 warnings, the same kinds as Phase 5 | — |
+| Design-style verifier | PASS: 0 errors, 0 warnings, with Phase 6's nine fixed colors added to the list | — |
+| Models tool and reference | `gen_models.py --self-test`: 20 models read, 0 problems; `farm.js`'s SHA-256 unchanged; the assets unchanged | — |
+| Probes | `probe_export mode=mediastore ok=true` with content URIs for both files; `probe_key` for Esc, Delete, Backspace, R, ↑, ← and Ctrl+Z; `probe_picker_open`, then Back with nobody to pick → `probe_picker ok=false reason=cancelled` (the picker showed only the system's empty Recent list) | 01_probes.txt, 01_picker.png |
+| 02, the mockup plan | `plan_created`, `plan_opened`, `preview_built … tris=13036 models=33 ph=0`, `view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0`; without the portal at 0.20 m and at no limit; on the map `view_changed mode=map azimuth=29.66 elevation=90.00` | 02_preview.txt, 02_preview.png, 02_preview_unclipped*.png, 02_map.png, 02_compare.md |
+| 03, the view | Preview: `azimuth=97.00`, `zoom=2`, `elevation=78.00`, `azimuth=180.04`, then reset to 52/33/0. Map: `intent_ignored reason=map_view` for a turn, zoom 1, a pan (`tx=7.95 tz=7.61`), north up (`azimuth=209.70`) and back, Fit | 03_view.txt, 03_north.png, 03_map_north_up.png |
+| 04, selecting | `view_tap x=9.30 z=9.15 target=item uid=i_m01`, `item_selected uid=i_m01 type=bed`, `view_changed … zoom=2`; the Item pane reads "Position 3.55 m, 12.55 m · 0°", the clearances 0.70, 1.10 and 4.85 m and two buy links. The same tap on the map | 04_item.txt, 04_item.png, 04_item_map.png, 04_compare.md |
+| 05, placing | In both main areas: `item_armed type=tomato`, `view_tap "10 10"` → `item_placed … source=map`, `place_center bed` → `item_placed … source=center`, two undos → `cost_total … count=33` | 05_place_spatial.txt, 05_place_map.txt, 05_add_armed_*.png |
+| 06, panes | `shopping_opened types=15 total=29825`; the Shopping, Plans, Settings, Add and Summary panes beside mockups 18, 19, 20 and 14 | 06_panes.txt, 06_*.png |
+| Snapshots | `snapshot_saved`, `item_moved uid=i_m01 … how=nudge`, `snapshot_restored`; `state` shows every item back where it was and the markers unchanged; a second snapshot with the default name; the Plans pane shows both | 04_snapshots.txt, 04_snapshots.png |
+| Export | Fake writer: two `export_done`, the JSON with `location=null anchor_ids=0`, then `location=set` with "Include location". MediaStore: `export_done kind=png uri=content://media/…` and `kind=json`; the pulled files are `gaia-my-homestead-20261102-1257.png` and `.json`, the JSON has `"location":null` and no anchor id, and the sheet shows no coordinates | 05_export.txt, 05_sheet.png, 05_export.json, 05_export_snack.png |
+| Plan import | `picker fake`, `import_plan_file plan_v1.json` → `plan_created`, `plan_opened`, `plan_imported id=p_a9f5ec568359 items=1 dropped=0` ("My homestead (imported)") | 06_plan_import.txt, 06_plan_import.png |
+| Boundary import | On the imported plan: `boundary_parsed format=KML points=4 area=599.97`, the cyan preview and its card in both main areas; `import_apply` → `plot_changed … source=IMPORTED`, `site_frame psi0=14.99`, `location_set state=set`, `north_set deg=0.0 source=IMPORTED`, `boundary_applied`; `undo` → the walked boundary, the location cleared; GeoJSON, GPX and CSV → the same 4 points and 599.97 m² | 07_import.txt, 07_preview.png, 07_preview_map.png, 07_applied.png |
+| Import errors | `SELF_INTERSECTS`, `NO_POLYGON`, `TOO_LARGE`, each with its F13 message | 08_import_errors.txt, 08_import_error.png |
+| 09, fitting an imported boundary | A walked plan with markers A (0, 0) and B (6, 0) takes parcel.kml; in the garden `fit_boundary`, corners 1 and 2 pinched at (0, 0) and (−7.76, 28.98) → `boundary_fitted psi=90.00 residual=0.00`, `north_set deg=270.0 source=IMPORTED` | 09_fit_imported.txt |
+| Keyboard (added) | Through `input keyevent`: ↑ → `item_moved … how=nudge`, R and Shift+R → `item_rotated` 345.34 and 330.34, Ctrl+D → `item_duplicated`, Delete → `item_deleted`, Ctrl+Z and Ctrl+Shift+Z → `undo` and `redo`, Esc → `item_deselected reason=cancel` | 10_keys.txt |
+| Thumbnails (added) | `thumb_saved` right after a save; the next save's waits until 10 s after it; `thumb.png` is 256 × 256 (FR-43's default view); the Plans pane shows it in a plan's tile | 11_thumbs.txt, 11_thumb.png, 11_plans_thumbs.png |
+| Light (added) | `models ph`: the PH boxes show lit and shaded faces in the preview | 12_light.txt, 12_light_ph.png |
+| Privacy (PRIV-02, added) | Over the whole pass's 676 EVT lines: no coordinates and no imported file names; `debug_cmd` now redacts `import_file` and `import_plan_file` like `location` | 13_privacy.txt |
+| StrictMode (added) | With debug lines on for the tag and a live capture across the pass: 10 `DiskReadViolation`s, all from `GaiaApp.onCreate` loading the SDK's native library, and no `AndroidRuntime` lines. The capture holds only Gaia's lines | 98_capture.txt |
+| No FATAL or ANR | Nothing naming Gaia in the crash buffer, the events buffer (from 2026-10-31) or the system buffer's ANR lines, after the pass and again after the timing runs | 99_errors.txt |
+
+**Emulator timing, recorded only** (the gate is on the headset; 14_perf.txt). Taken at about 60/60; a sample counts only when every frame rate reading within 2 s of it is 45/60 or more.
+- `preview_built ms`: with the mockup plan, median 19, p95 31, max 68 over 15 rebuilds. With 200 items, a 64-corner boundary, 50 pins and 20 tapes, median 63, p95 77, max 116 over 15, at 142,088 triangles (gate ≤ 100 ms p95, ≤ 250k triangles). **The first run, on the build before, gave 184 and 1961 ms:** the labels' quads were made one after another, and each mesh waits for a frame. The preview now makes one quad per distinct text, in parallel, and keeps them while the texts don't change.
+- `map_drawn ms` (the map's drawing on Main) with 200 items and 50 pins: median 3, p95 4, max 6 (gate ≤ 8).
+- `export_done kind=png ms` with the mockup plan: median 86, p95 94 over 8 (gate ≤ 1.5 s).
+- `plan_saved ms`: median 6–7, max 9 (gate ≤ 50).
+
+### Permissions in the merged manifest (§5.2)
+Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx.core), in debug and release. The picker, MediaStore and Canvas need none.
+
+### Deviations
+- **The 3D preview shows through a portal (`PREVIEW_CLIP = PORTAL`, new).** FR-43 puts PreviewRoot in front of the window within `PREVIEW_DEPTH_M`. A SpatialView doesn't clip its 3D content to its bounds, so on the emulator any zoom spilled the diorama over the Inspector and out of the window. Knowledge base 6.1 documents portals, also inside a window's SpatialView. Through one the size of the main area, with its 32 dp corners, the diorama sits behind the window's surface and stays inside the main area at every zoom, as in mockups 14 and 17. The window doesn't clip it there, so `PREVIEW_DEPTH_M` no longer applies and the fit is set by width and height alone. The changes that come with it:
+  - The lawn reaches a horizon (3 × the fit box's diagonal, against UI-11's 0.6).
+  - The backdrop is a plain sky plane (`#cfe9e6`, the gradient's middle) inside the portal, since the portal's own background is black.
+  - The toolbar, compass, hint and import card float 8 dp above the portal, which would otherwise hide them.
+  - The light casts no shadows through the portal (`PORTAL_SHADOWS = false`): its shadow map darkened a rectangle of the diorama. Contact shadows stay.
+  - The portal masks the diorama to its outline without cutting it at its plane (`allowClipping = false`), so a zoom's near side isn't sliced off.
+  - `PREVIEW_CLIP = NONE` keeps FR-43's placement, with two changes made before the portal: the lawn's far edge sits on the measured window surface instead of FR-43's (0, −36 dp, 0) root, and the lawn is capped to the main area's width.
+- **The diorama looks about a quarter smaller than mockup 14,** because it sits behind the surface and is seen in perspective. The fit assumes the window's plane; no viewing distance is assumed.
+- **Focus only for D-48's selections.** A pinch on an item in the preview and a Summary row focus the preview; placing (including "+") and duplicating don't. So "+" keeps searching around the same target, as FR-40's reference sequence needs.
+- **The import preview isn't an editor mode.** FR-04 lists IMPORT_PREVIEW; `BoundaryImport` holds the candidate instead, and the main area keeps working under it.
+- **A pinch on an item while placing or moving** means the ground under it (SP-06) placed the indoor way, facing the site frame with `source=map`, not the garden's way.
+- **Panes.** The Item pane covers Add and Shopping while an item is selected, and the header shows the pane actually on screen as selected. Its back button returns to Summary; its close button only deselects, so the Add or Shopping pane under it comes back. Leaving the Add pane disarms (`item_disarmed reason=mode`).
+- **The Add card's price uses the app's accent.** UI-10 says PicoTheme's accent, but 6.1.9's color scheme has no accent role.
+- **Snapshots.** Delete is two taps, like Restore (SP-13); UI-07 doesn't say. A snapshot still named for its time shows only its count under the name, as mockup 19's second row does. `snapshot_meta` became a plurals resource.
+- **Export.** One Export button writes both files. Its message is "Saved to Pictures/Gaia · Documents/Gaia". An app-external export's `export_done uri` is its folder's URI, without the file name (PRIV-02). `export_failed` has its own message, "Couldn't export this plan."
+- **Imports.** The card's facts are "KML · 4 points · 600 m²" (`import_facts`, plurals); FR-37 doesn't spell them out. The Plot pane shows "Imported from parcel.kml" among the facts. A plan file that doesn't read says "Couldn't read this file."
+- **`location_set` only when the location changes,** as in Phase 5. The parcel's origin equals the mockup plan's location, so check 07 runs on the imported plan, which has none.
+- **Check 09's walked plan** is re-created with Phase 4's corners (0, 0) to (10, 8), so its center is (5, 4), not the PRD's (6, 4). The check reads only the fit's turn and residual and north, which don't depend on it.
+- **The full Garden card is gone,** with its tips and the four strings only it used: from Phase 6 the main area is the preview or the map (UI-03).
+- **Thumbnails** are drawn after a save, with a last one 10 s later if saves came faster, so the newest content always gets one; `thumb_saved id ms bytes` is a new EVT line. A plan gets its first at its first autosave. They're decoded at half size for the 64 dp tiles.
+- **New strings and EVT lines.** Store names for the shopping note, `export_failed`, `imported_from`, `import_facts`, `sheet_footer`; EVT `thumb_saved`, `preview_clip` (debug), `preview_surface` (records the window's surface).
+- **Files beyond the PRD's list.** `:core`: `plan/{PlanImport,ExportFields}`, `sheet/Slug`, `preview/DioramaSeat`. `:app`: `domain/{IndoorView,IndoorDisplay,InspectorPanes,SnapshotLibrary,PlanExport,PlanImports,BoundaryImport}`, `data/plans/{PlanThumbnails,PlanThumbRenderer}`, `ui/windows/planner/{MainArea,MainToolbar,ImportCard,WindowKeys}`, the `ic_gaia_{zoom_in,zoom_out,fit,cart,add_items,snapshot,export}` icons, and `debug/DebugIndoorCommands`. `EditorConfig` gains the rotation steps the dock and the window share.
+- **DBG beyond §5.7.** `preview_mode`, `preview_depth`, `preview_clip`, `probe_keys`, `perf_map` and `snap_delete`.
+
+### Known issues
+- **Pinches through the portal are untested.** Every tap and drag here went through DBG, which uses the same hit math as the real path. Whether the SDK's gestures reach entities in a portal world inside a window is for the pass with real gestures and the headset.
+- **Low contrast on light glass,** as in earlier phases: the Add cards' small accent prices and the Est. chips are hard to read on the emulator's bright glass. The mockups' glass is dark; the headset's readability step decides.
+- **Rebuilds wait for frames.** In the covered-window pass (1–6/60, the build before the label fix) a preview rebuild took 5–8 s, because each mesh creation waits for a frame (Phase 4). On the final build at 60/60 it's under 0.1 s (see the timing).
+- **The map's toolbar covers the plan's top-left corner at zoom 0.** FR-32's fit uses the whole main area, while the 3D preview's leaves the toolbar's band free. Kept, since `MapLayoutPlanTest` checks FR-32's fit of 34.00 dp/m.
+- **Nothing has typed or pressed for real.** The new panes' buttons, switches and fields go through the same actions DBG uses; the keyboard went through `input keyevent`.
+- **Emulator state.** Left running, with Gaia installed at the final build and `log.tag.StrictMode` cleared again. The debug settings are back to normal (`preview_mode`, `preview_clip` and `preview_depth` off, `picker real`, `exporter real`, `hmd provider`). The pass's test plans and exports stay until `pm clear com.uaybalam.gaia` (exports in `/sdcard/Pictures/Gaia` and `/sdcard/Documents/Gaia`). No other project's app was on screen, so no capture needed cropping.
+
+### Still open on the emulator
+- **The picker probe.** Run DBG `probe_picker`, choose any file, and `probe_picker ok=true` sets `PICKER_AVAILABLE`. Until then Import shows only with DBG `picker fake`.
+- **The pass with real mouse gestures,** from Phase 2, now also covers the preview's pinch, drag and buttons, the map's pointer input, and the new panes.
+
+### Still open on the headset
+- **Perf gate.** A preview rebuild ≤ 100 ms p95 off Main with 200 items (`preview_built ms`), ≤ 250k triangles, no dropped frames while turning, tilting or zooming; with MAP_2D a map redraw ≤ 8 ms with 200 items and 50 pins; `plan_saved ms` ≤ 50; PNG export ≤ 1.5 s.
+- **`PREVIEW_MODE`, `PREVIEW_CLIP` and `PORTAL_SHADOWS`.** `SPATIAL_VIEW` only if the portal preview renders and takes pinches; otherwise the 2D map stays.
+- **Phase 1's to 5's checklists and perf gates, and the stop rule (R-01, R-02).** All still open.
+
+### Human device checklist (PICO Space Pro; open, can wait for hardware per R-12)
+- [ ] With `fixture_plan mockup` (SPATIAL_VIEW): the preview reads like mockup 14 — soil bed, edging and rows, items at scale, labels readable; turning, tilting and zooming are smooth; record any part of the diorama clipped by the window.
+- [ ] With your own plan, the preview matches the garden: boundary, items, pins and markers in the right places; the compass points to real north.
+- [ ] Place and move items in the preview, then go to the garden: they stand where the preview put them.
+- [ ] Pinch an item: the view focuses on it and the Item pane reads like mockup 17; the EDIT section's arrows move it the way they point as you look at the preview.
+- [ ] The shopping list's total matches the footer, and its links open the right searches.
+- [ ] Save a snapshot, change the plan in the garden, and restore it indoors.
+- [ ] Export, then find the PNG and JSON where the probe said; the PNG sheet is legible and shows no coordinates.
+- [ ] [outdoor] Import a real boundary file (from Google Earth, a GPS app or a county GIS site) through the picker if one exists, and fit it to two real corners in the garden; record how far its other corners land from the real ones and how you got the file onto the headset (OQ-03).
+- [ ] With a paired keyboard (if `KEY_EVENTS`): the arrows nudge, R rotates, Ctrl+Z undoes.
+
+### Next
+Say "Continue with the next phase in docs/PRD.md" to run Phase 7 (polish, performance, comfort, outdoor safety and accessibility). Much of its performance and comfort work needs the headset.

@@ -3,11 +3,13 @@ package com.uaybalam.gaia.core.editor
 import com.uaybalam.gaia.core.config.PlacementConfig
 import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.garden.AlignMath
+import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.geom.PolygonOps
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.edgeEnd
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.ImportInfo
 import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.NorthSource
 import com.uaybalam.gaia.core.plan.Plot
@@ -108,6 +110,22 @@ object BoundaryEditor {
     }
 
     /** No vertices, shape NONE, source NONE, no import info; north and location belong to the plot, not its outline. */
+    /** An imported boundary (FR-37) with where it came from, its location, and north 0 from the import. */
+    fun replace(plot: Plot, vertices: List<Vec2>, info: ImportInfo, location: GeoPoint): BoundaryEdit {
+        problemWith(vertices)?.let { return BoundaryEdit.Refused(it) }
+        return BoundaryEdit.Done(
+            plot.copy(
+                vertices = PolygonOps.normalize(vertices),
+                shape = PlotShape.POLYGON,
+                source = PlotSource.IMPORTED,
+                importInfo = info,
+                location = location,
+                northBearingDeg = 0.0,
+                northSource = NorthSource.IMPORTED,
+            ),
+        )
+    }
+
     fun clear(plot: Plot): Plot = plot.copy(vertices = emptyList(), shape = PlotShape.NONE, source = PlotSource.NONE, importInfo = null)
 
     private fun centerOf(plot: Plot): Vec2 {

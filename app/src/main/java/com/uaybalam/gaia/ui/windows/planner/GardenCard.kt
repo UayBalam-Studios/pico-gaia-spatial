@@ -1,10 +1,10 @@
 package com.uaybalam.gaia.ui.windows.planner
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -32,40 +32,32 @@ import java.util.Locale
 import kotlin.math.hypot
 
 /**
- * The Garden card, the main area in Phases 1–5 (UI-03). No mockup draws this full-size card, so it follows UI-03's text
- * with the compact card's look. The mockups' 1 dp border is left out: app-authored borders fail the design-style
- * verifier (R10).
+ * The compact Garden card atop the Summary pane from Phase 6 (UI-03, mockups 14–16): the title, the status lines and a full-width
+ * "Go to garden". The mockups' 1 dp border is left out: app-authored borders fail the design-style verifier (R10).
  */
 @Composable
 fun GardenCard(site: Site, units: UnitSystem, onGoToGarden: (OpenSource) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier =
             modifier
-                .clip(RoundedCornerShape(UiConfig.MAIN_CORNER))
+                .fillMaxWidth()
+                .height(UiConfig.COMPACT_CARD_HEIGHT)
+                .clip(RoundedCornerShape(UiConfig.COMPACT_CARD_CORNER))
                 .background(VisualConfig.gardenCardFill)
-                .padding(UiConfig.CARD_PADDING),
-        verticalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+                .padding(UiConfig.COMPACT_CARD_PADDING),
     ) {
         Text(
             text = stringResource(R.string.garden_card_title),
             color = PicoTheme.colorScheme.labelPrimary,
-            style = GaiaType.headline,
+            style = GaiaType.title,
         )
+        Spacer(Modifier.height(UiConfig.COMPACT_CARD_GAP))
         StatusLines(site, units)
-        Spacer(Modifier.weight(1f))
-        Tip(R.string.tip_shade)
-        Tip(R.string.tip_lenses)
-        Tip(R.string.tip_hazards)
-        Text(
-            text = stringResource(R.string.garden_indoor_caption),
-            color = PicoTheme.colorScheme.labelSecondary,
-            style = GaiaType.caption,
-        )
         Spacer(Modifier.weight(1f))
         Button(
             onClick = { onGoToGarden(OpenSource.CARD) },
             modifier = Modifier.fillMaxWidth(),
-            size = ButtonDefaults.buttonSize(height = UiConfig.CARD_GO_HEIGHT),
+            size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
             shape = GaiaButtons.pill,
             colors = GaiaButtons.primary(),
         ) {
@@ -98,6 +90,7 @@ private fun StatusLines(site: Site, units: UnitSystem) {
                 ),
             color = PicoTheme.colorScheme.labelSecondary,
             style = GaiaType.body,
+            maxLines = 1,
         )
         site.lastAlignedAtMs?.let { at ->
             val time = LAST_VISIT.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
@@ -105,14 +98,10 @@ private fun StatusLines(site: Site, units: UnitSystem) {
                 text = stringResource(R.string.garden_status_last, time),
                 color = PicoTheme.colorScheme.labelSecondary,
                 style = GaiaType.body,
+                maxLines = 1,
             )
         }
     }
 }
 
 private val LAST_VISIT = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US)
-
-@Composable
-private fun Tip(text: Int) {
-    Text(text = stringResource(text), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.body)
-}

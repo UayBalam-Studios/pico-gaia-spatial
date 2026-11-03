@@ -50,17 +50,19 @@ import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.core.plan.TypeTotal
 import com.uaybalam.gaia.core.rules.RulesResult
 import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.ui.common.sourceLabel
 import com.uaybalam.gaia.ui.common.statusColor
 import com.uaybalam.gaia.ui.common.warningText
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
+import com.uaybalam.gaia.ui.windows.planner.GardenCard
 import kotlinx.coroutines.delay
 
 /**
- * The Inspector's Summary pane (UI-04, mockups 14–16): the plan's title and count, its site facts, one row per type in catalog
- * order, each opening to its items, and the warnings. The compact Garden card arrives with Phase 6's preview. [scrollToWarnings]
- * brings the warnings into view (UI-14), then [onWarningsShown] clears it so coming back to this pane doesn't scroll again.
+ * The Inspector's Summary pane (UI-04, mockups 14–16): the compact Garden card (UI-03), the plan's title and count, its site facts,
+ * one row per type in catalog order, each opening to its items, and the warnings. [scrollToWarnings] brings the warnings into view
+ * (UI-14), then [onWarningsShown] clears it so coming back to this pane doesn't scroll again.
  */
 @Composable
 fun SummaryPane(
@@ -73,12 +75,14 @@ fun SummaryPane(
     onWarningsShown: () -> Unit,
     onSelect: (String) -> Unit,
     onClearItems: () -> Unit,
+    onGoToGarden: (OpenSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
     ) {
+        GardenCard(plan.site, plan.units, onGoToGarden)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.summary_title),

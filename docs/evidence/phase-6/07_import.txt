@@ -1,0 +1,53 @@
+# PRD boundary import check: parcel.kml previewed, applied (location, north 0, IMPORTED) and undone; GeoJSON, GPX and CSV parse the same
+12:58:14.339 EVT debug_cmd cmd=preview_mode arg=spatial
+12:58:14.341 EVT preview_mode mode=spatial_view
+12:58:34.366 EVT debug_cmd cmd=picker arg=fake
+12:58:34.787 EVT debug_cmd cmd=import_file arg=<redacted>
+12:58:34.787 EVT boundary_import_started
+12:58:34.795 EVT boundary_parsed format=KML points=4 area=599.97 ms=4
+12:58:40.622 EVT preview_built ms=5007 tris=692 models=1 ph=0
+12:58:57.384 EVT debug_cmd cmd=preview_mode arg=map
+12:58:57.385 EVT preview_mode mode=map_2d
+12:58:57.386 EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=7.31 tz=4.90
+12:59:19.553 EVT debug_cmd cmd=preview_mode arg=spatial
+12:59:19.554 EVT preview_mode mode=spatial_view
+12:59:19.556 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=7.31 tz=4.90
+12:59:19.620 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:59:25.614 EVT preview_built ms=4992 tris=692 models=1 ph=0
+12:59:39.533 EVT debug_cmd cmd=import_apply arg=-
+12:59:39.533 EVT plot_changed shape=POLYGON vertices=4 area=599.97 perimeter=100.00 source=IMPORTED
+12:59:39.534 EVT site_frame psi0=14.99
+12:59:39.534 EVT location_set state=set
+12:59:39.534 EVT north_set deg=0.0 source=IMPORTED
+12:59:39.534 EVT cost_total region=MX amount=1100 count=1
+12:59:39.534 EVT boundary_applied format=KML points=4 area=599.97
+12:59:39.534 EVT sun_updated mode=NOW az=230.6 el=38.1 minute=779
+12:59:39.535 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+12:59:40.341 EVT plan_saved id=p_a9f5ec568359 ms=6 bytes=1128
+12:59:40.601 EVT thumb_saved id=p_a9f5ec568359 ms=261 bytes=7219
+12:59:44.612 EVT preview_built ms=4995 tris=804 models=1 ph=0
+13:00:04.665 EVT debug_cmd cmd=undo arg=-
+13:00:04.667 EVT undo action=replace_boundary
+13:00:04.668 EVT plot_changed shape=POLYGON vertices=4 area=143.28 perimeter=48.84 source=WALKED
+13:00:04.668 EVT site_frame psi0=0.00
+13:00:04.668 EVT location_set state=cleared
+13:00:04.669 EVT north_set deg=- source=NONE
+13:00:04.669 EVT cost_total region=MX amount=1100 count=1
+13:00:04.673 EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+13:00:05.481 EVT plan_saved id=p_a9f5ec568359 ms=9 bytes=938
+13:00:05.490 EVT thumb_saved id=p_a9f5ec568359 ms=9 bytes=7404
+13:00:07.234 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:07.235 EVT boundary_import_started
+13:00:07.239 EVT boundary_parsed format=GeoJSON points=4 area=599.97 ms=2
+13:00:08.260 EVT debug_cmd cmd=import_cancel arg=-
+13:00:08.260 EVT boundary_import_cancelled
+13:00:09.877 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:09.877 EVT boundary_import_started
+13:00:09.881 EVT boundary_parsed format=GPX points=4 area=599.97 ms=2
+13:00:10.902 EVT debug_cmd cmd=import_cancel arg=-
+13:00:10.902 EVT boundary_import_cancelled
+13:00:12.503 EVT debug_cmd cmd=import_file arg=<redacted>
+13:00:12.503 EVT boundary_import_started
+13:00:12.505 EVT boundary_parsed format=CSV points=4 area=599.97 ms=1
+13:00:13.531 EVT debug_cmd cmd=import_cancel arg=-
+13:00:13.531 EVT boundary_import_cancelled

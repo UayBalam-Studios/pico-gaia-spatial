@@ -50,9 +50,27 @@ class MeshData(
         return MeshData(keptPositions, keptNormals, keptUvs, kept)
     }
 
-    private companion object {
-        const val COMPONENTS = 3
-        const val UV_COMPONENTS = 2
-        const val UNUSED = -1
+    companion object {
+        private const val COMPONENTS = 3
+        private const val UV_COMPONENTS = 2
+        private const val UNUSED = -1
+
+        /** [meshes] as one mesh drawn with one material, so one entity shows them all. */
+        fun concat(meshes: List<MeshData>): MeshData {
+            val positions = FloatArray(meshes.sumOf { it.positions.size })
+            val normals = FloatArray(meshes.sumOf { it.normals.size })
+            val uvs = FloatArray(meshes.sumOf { it.uvs.size })
+            val indices = IntArray(meshes.sumOf { it.indices.size })
+            var vertexBase = 0
+            var at = 0
+            for (mesh in meshes) {
+                mesh.positions.copyInto(positions, vertexBase * COMPONENTS)
+                mesh.normals.copyInto(normals, vertexBase * COMPONENTS)
+                mesh.uvs.copyInto(uvs, vertexBase * UV_COMPONENTS)
+                for (index in mesh.indices) indices[at++] = index + vertexBase
+                vertexBase += mesh.vertexCount
+            }
+            return MeshData(positions, normals, uvs, indices)
+        }
     }
 }

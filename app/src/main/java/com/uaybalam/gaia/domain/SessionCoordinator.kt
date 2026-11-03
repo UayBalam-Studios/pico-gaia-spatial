@@ -16,6 +16,7 @@ import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.log.Evt
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
+import com.uaybalam.gaia.core.plan.PlanContent
 import com.uaybalam.gaia.core.plan.PlanReducer
 import com.uaybalam.gaia.core.plan.PlanResult
 import com.uaybalam.gaia.core.plan.PlanTotals
@@ -145,6 +146,13 @@ class SessionCoordinator(
     /** A boundary edit from the Plot pane, which the garden may be open behind, so its selected corner can stop existing (UI-06). */
     fun applyPlot(action: PlanAction): PlanResult {
         val result = apply(action)
+        if (result.rejection == null) dropMissingSelection()
+        return result
+    }
+
+    /** A snapshot's content (FR-35): one undo step that keeps the site; the selection goes if its item did. */
+    fun restoreContent(content: PlanContent): PlanResult {
+        val result = apply(PlanAction.RestoreContent(content))
         if (result.rejection == null) dropMissingSelection()
         return result
     }

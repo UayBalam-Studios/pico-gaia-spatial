@@ -108,13 +108,32 @@ class PlanLibrary(
             GaiaLog.evt("plan_duplicated", "src" to source.id, "id" to copy.id)
         }
 
-    /** A whole plan from elsewhere, as a new plan under a new id, opened at once (DBG `fixture_plan`). */
-    fun addPlan(plan: Plan) =
+    /** A plan made elsewhere (DBG `fixture_plan`) becomes a new plan under a new id, and the open one; [logOpened] also says so. */
+    fun addPlan(plan: Plan, logOpened: Boolean = false) =
         change {
             val now = clock.epochMs()
             val added = plan.copy(id = ids.planId(), createdAtMs = now, updatedAtMs = now)
             adopt(added)
             GaiaLog.evt("plan_created", "id" to added.id)
+            if (logOpened) GaiaLog.evt("plan_opened", "id" to added.id)
+        }
+
+    /**
+     * An imported plan (FR-36), opened as it is under the id `PlanImport` gave it; returns once it's the open plan. False when
+     * there's no room for another plan.
+     */
+    suspend fun import(plan: Plan): Boolean =
+        actions.withLock {
+            if (_index.value.plans.size >= SaveConfig.MAX_PLANS) {
+                GaiaLog.evt("intent_ignored", "reason" to "max_plans")
+                return@withLock false
+            }
+            closeGarden()
+            saver.flush()
+            adopt(plan)
+            GaiaLog.evt("plan_created", "id" to plan.id)
+            GaiaLog.evt("plan_opened", "id" to plan.id)
+            true
         }
 
     /** Rename: 1–40 characters after trimming, on the open plan. An invalid name changes nothing. */

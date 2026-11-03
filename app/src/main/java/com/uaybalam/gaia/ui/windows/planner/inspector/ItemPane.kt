@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,9 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.Kind
+import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.LinkConfig
+import com.uaybalam.gaia.core.editor.NudgeDir
 import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.PlacedItem
@@ -51,10 +54,22 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.roundToInt
 
+/** What the Item pane's controls do. */
+class ItemActions(
+    val onBack: () -> Unit,
+    val onClose: () -> Unit,
+    val onBuy: (Int) -> Unit,
+    val onRotate: (Double) -> Unit,
+    val onDuplicate: () -> Unit,
+    val onDelete: () -> Unit,
+    val onNudge: (NudgeDir) -> Unit,
+)
+
 /**
- * The Item pane (UI-05, mockup 17): the item's picture, price and description, its facts, its status and clearance lines, and its
- * buy links. The EDIT section arrives with Phase 6's preview. Positions show in the site frame (FR-42), which is the plan frame until
- * a boundary exists.
+ * The Item pane (UI-05, mockup 17): the item's picture, price and description, its facts, its status and clearance lines, its buy
+ * links, and under them (the pane scrolls, D-52) the EDIT section: rotate, duplicate, delete and the nudge pad, whose ↑ is away
+ * from the viewer in the 3D preview and up the 2D map (FR-40). Positions show in the site frame (FR-42), which is the plan frame
+ * until a boundary exists. Back returns to Summary; close only deselects, so the Add or Shopping pane under it comes back.
  */
 @Composable
 fun ItemPane(
@@ -64,8 +79,7 @@ fun ItemPane(
     plan: Plan,
     catalog: Catalog,
     rules: RulesState,
-    onBack: () -> Unit,
-    onBuy: (Int) -> Unit,
+    actions: ItemActions,
     modifier: Modifier = Modifier,
 ) {
     val region = plan.region
@@ -77,14 +91,14 @@ fun ItemPane(
         verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(R.drawable.ic_gaia_back, R.string.back_to_summary, onBack)
+            RoundButton(R.drawable.ic_gaia_back, R.string.back_to_summary, actions.onBack)
             Text(
                 text = stringResource(if (type.kind == Kind.PLANT) R.string.category_plant else R.string.category_structure),
                 color = PicoTheme.colorScheme.labelSecondary,
                 style = GaiaType.label,
                 modifier = Modifier.weight(1f).padding(horizontal = UiConfig.HEADER_GAP),
             )
-            RoundButton(R.drawable.ic_gaia_close, R.string.close_item, onBack)
+            RoundButton(R.drawable.ic_gaia_close, R.string.close_item, actions.onClose)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.PANE_ROW_GAP_WIDE)) {
             ThumbnailTile(type, thumb, UiConfig.PANE_TILE, UiConfig.PANE_TILE_CORNER, UiConfig.PANE_SWATCH)
@@ -126,11 +140,72 @@ fun ItemPane(
             Text(text = stringResource(R.string.buy_this_item_caps), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
             Column(verticalArrangement = Arrangement.spacedBy(UiConfig.BUY_ROW_GAP)) {
                 type.links.forEachIndexed { index, link ->
-                    BuyRow(link.label, region, onClick = { onBuy(index) })
+                    BuyRow(link.label, region, onClick = { actions.onBuy(index) })
                 }
             }
             Text(text = stringResource(R.string.buy_disclaimer), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
         }
+        CapsLabel(R.string.edit_caps)
+        EditRow(actions)
+        NudgePad(actions.onNudge)
+    }
+}
+
+/** ⟲ 15°, ⟳ 15°, ⟳ 90°, Duplicate and Delete (UI-05). */
+@Composable
+private fun EditRow(actions: ItemActions) {
+    Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.EDIT_GAP)) {
+        RoundButton(R.drawable.ic_gaia_rotate_left, R.string.rotate_ccw_15) { actions.onRotate(-EditorConfig.ROTATE_SMALL_DEG) }
+        RoundButton(R.drawable.ic_gaia_rotate_right, R.string.rotate_cw_15) { actions.onRotate(EditorConfig.ROTATE_SMALL_DEG) }
+        RoundButton(R.drawable.ic_gaia_rotate_90, R.string.rotate_cw_90) { actions.onRotate(EditorConfig.ROTATE_LARGE_DEG) }
+        RoundButton(R.drawable.ic_gaia_duplicate, R.string.duplicate, actions.onDuplicate)
+        IconButton(
+            onClick = actions.onDelete,
+            size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
+            colors = GaiaButtons.dangerIcon(),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_delete),
+                contentDescription = stringResource(R.string.delete),
+                modifier = Modifier.size(UiConfig.BUTTON_ICON),
+            )
+        }
+    }
+}
+
+/** ↑ ← → ↓, relative to the view (FR-40). */
+@Composable
+private fun NudgePad(onNudge: (NudgeDir) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(UiConfig.EDIT_GAP)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.EDIT_GAP)) {
+            Spacer(Modifier.size(UiConfig.BUTTON_DP))
+            NudgeButton(R.drawable.ic_gaia_arrow_up, R.string.nudge_forward) { onNudge(NudgeDir.FORWARD) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.EDIT_GAP)) {
+            NudgeButton(R.drawable.ic_gaia_arrow_left, R.string.nudge_left) { onNudge(NudgeDir.LEFT) }
+            Spacer(Modifier.size(UiConfig.BUTTON_DP))
+            NudgeButton(R.drawable.ic_gaia_arrow_right, R.string.nudge_right) { onNudge(NudgeDir.RIGHT) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.EDIT_GAP)) {
+            Spacer(Modifier.size(UiConfig.BUTTON_DP))
+            NudgeButton(R.drawable.ic_gaia_arrow_down, R.string.nudge_back) { onNudge(NudgeDir.BACK) }
+        }
+    }
+}
+
+@Composable
+private fun NudgeButton(icon: Int, description: Int, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
+        shape = RoundedCornerShape(UiConfig.NUDGE_CORNER),
+        colors = GaiaButtons.nudgeIcon(),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = stringResource(description),
+            modifier = Modifier.size(UiConfig.BUTTON_ICON),
+        )
     }
 }
 

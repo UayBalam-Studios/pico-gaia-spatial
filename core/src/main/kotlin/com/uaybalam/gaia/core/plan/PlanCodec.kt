@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.core.plan
 
+import com.uaybalam.gaia.core.config.PreviewConfig
 import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Vec2
@@ -10,6 +11,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -27,7 +29,7 @@ sealed interface PlanRead {
 
 /**
  * The plan file `gaia.plan` version 1 (DATA-03), in its field order. Unknown fields are ignored and a higher version is
- * refused. `map`'s azimuth and elevation arrive with Phase 6's preview.
+ * refused. `map`'s azimuth and elevation (Phase 6) are optional: a file without them reads 52 and 33.
  */
 object PlanCodec {
     private val json =
@@ -38,9 +40,19 @@ object PlanCodec {
 
     fun encode(plan: Plan): String = json.encodeToString(PlanDto.serializer(), PlanDto.of(plan))
 
+    /** The plan as a JSON tree, for files that carry one inside them (snapshots, DATA-04). */
+    fun encodeElement(plan: Plan): JsonElement = json.encodeToJsonElement(PlanDto.serializer(), PlanDto.of(plan))
+
     fun decode(text: String): PlanRead =
         try {
-            val root = json.parseToJsonElement(text).jsonObject
+            decodeElement(json.parseToJsonElement(text))
+        } catch (e: IllegalArgumentException) {
+            PlanRead.Corrupt(e.message ?: "invalid")
+        }
+
+    fun decodeElement(element: JsonElement): PlanRead =
+        try {
+            val root = element.jsonObject
             require(root["schema"]?.jsonPrimitive?.content == SCHEMA) { "schema: expected $SCHEMA" }
             val version = requireNotNull(root["version"]?.jsonPrimitive?.int) { "version: missing" }
             if (version > VERSION) PlanRead.TooNew(version) else PlanRead.Ok(json.decodeFromJsonElement(PlanDto.serializer(), root).toPlan())
@@ -100,7 +112,7 @@ object PlanCodec {
                 pins = pins.map { it.toPin() },
                 measurements = measurements.map { Measurement(pointOf("measurements.a", it.a), pointOf("measurements.b", it.b)) },
                 sun = sun.toSun(),
-                map = MapView(map.zoomLevel, map.centerX, map.centerZ, map.northUp),
+                map = MapView(map.zoomLevel, map.centerX, map.centerZ, map.northUp, map.azimuthDeg, map.elevationDeg),
             )
         }
 
@@ -119,7 +131,7 @@ object PlanCodec {
                     pins = plan.pins.map { PinDto(it.uid, it.kind.name, it.label, it.x, it.z) },
                     measurements = plan.measurements.map { MeasureDto(pairOf(it.a), pairOf(it.b)) },
                     sun = SunDto(plan.sun.mode.name, plan.sun.date?.toString(), plan.sun.minuteOfDay, plan.sun.shadows),
-                    map = MapDto(plan.map.zoomLevel, plan.map.centerX, plan.map.centerZ, plan.map.northUp),
+                    map = MapDto(plan.map.zoomLevel, plan.map.centerX, plan.map.centerZ, plan.map.northUp, plan.map.azimuthDeg, plan.map.elevationDeg),
                 )
         }
     }
@@ -216,6 +228,8 @@ object PlanCodec {
         val centerX: Double = 0.0,
         val centerZ: Double = 0.0,
         val northUp: Boolean = false,
+        val azimuthDeg: Double = PreviewConfig.DEFAULT_AZIM_DEG,
+        val elevationDeg: Double = PreviewConfig.DEFAULT_ELEV_DEG,
     )
 
     private const val SCHEMA = "gaia.plan"

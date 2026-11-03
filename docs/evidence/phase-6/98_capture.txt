@@ -1,0 +1,1090 @@
+--------- beginning of main
+11-02 12:45:50.971  7807  7807 I Gaia    : EVT app_started
+11-02 12:45:51.003  7807  7830 I Gaia    : EVT catalog_loaded count=20 ms=22
+11-02 12:45:51.054  7807  7832 I Gaia    : EVT models_loaded count=20 tris=13402 ms=72
+11-02 12:45:51.108  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:568)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:10191)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.<init>(RandomAccessFile.java:307)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1458)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.108  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.<init>(RandomAccessFile.java:307)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1458)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.108  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.length(RandomAccessFile.java:653)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.findEND(ZipFile.java:1543)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1643)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.108  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.109  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.lseek(BlockGuardOs.java:242)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.lseek(ForwardingOs.java:469)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.seek(RandomAccessFile.java:635)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.readFullyAt(ZipFile.java:1507)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.findEND(ZipFile.java:1558)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1643)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.109  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:618)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.readBytes(RandomAccessFile.java:405)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.read(RandomAccessFile.java:434)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.readFully(RandomAccessFile.java:493)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.readFullyAt(ZipFile.java:1511)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.findEND(ZipFile.java:1558)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1643)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.109  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.lseek(BlockGuardOs.java:242)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.lseek(ForwardingOs.java:469)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.seek(RandomAccessFile.java:635)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.readFullyAt(ZipFile.java:1507)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.findEND(ZipFile.java:1602)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1643)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.109  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:618)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.readBytes(RandomAccessFile.java:405)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.read(RandomAccessFile.java:434)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.readFully(RandomAccessFile.java:493)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.readFullyAt(ZipFile.java:1511)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.findEND(ZipFile.java:1602)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1643)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.109  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.110  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at sun.nio.ch.FileDispatcherImpl.size(FileDispatcherImpl.java:102)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at sun.nio.ch.FileChannelImpl.map(FileChannelImpl.java:943)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1666)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.110  7807  7807 D StrictMode: StrictMode policy violation; ~duration=85 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at sun.nio.ch.FileChannelImpl.map(FileChannelImpl.java:980)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.initCEN(ZipFile.java:1666)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1461)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.110  7807  7807 D StrictMode: StrictMode policy violation; ~duration=82 ms: android.os.strictmode.DiskReadViolation
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1728)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at libcore.io.BlockGuardOs.lseek(BlockGuardOs.java:242)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at libcore.io.ForwardingOs.lseek(ForwardingOs.java:469)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.io.RandomAccessFile.seek(RandomAccessFile.java:635)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.readFullyAt(ZipFile.java:1507)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.<init>(ZipFile.java:1463)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$Source.get(ZipFile.java:1414)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile$CleanableResource.<init>(ZipFile.java:783)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:285)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.zip.ZipFile.<init>(ZipFile.java:247)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:183)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.util.jar.JarFile.<init>(JarFile.java:176)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at libcore.io.ClassPathURLStreamHandler.<init>(ClassPathURLStreamHandler.java:52)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.maybeInit(DexPathList.java:863)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList$NativeLibraryElement.findNativeLibrary(DexPathList.java:885)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.DexPathList.findLibrary(DexPathList.java:594)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at dalvik.system.BaseDexClassLoader.findLibrary(BaseDexClassLoader.java:371)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1064)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.System.loadLibrary(System.java:1765)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.runtime.SpatialPackLoaderProvider.<clinit>(SpatialPackLoaderProvider.java:5)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.nativeInitSpatialInstance(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialInstance(SpatialSessionController.java:86)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.view.SpatialSessionController.initSpatialSession(SpatialSessionController.java:75)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.spatial.app.SpatialContainerManager.initializeSession(SpatialContainerManager.java:911)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initializeEngine$spatialsdk_core_core(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:9)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.core.app.SpatialApp.initialize(r8-map-id-fd4f5f9a2a0101235ca02f46b305f24f1c483f0da63ddab35a42e25ffa3a3130:49)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.pico.spatial.ui.foundation.dsl.SpatialAppScopeKt.launch(SpatialAppScope.kt:51)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.uaybalam.gaia.platform.GaiaApp.onCreate(GaiaApp.kt:17)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1395)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8955)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3101)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:284)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.os.Looper.loop(Looper.java:384)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:10342)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:621)
+11-02 12:45:51.110  7807  7807 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:946)
+11-02 12:45:51.152  7807  7830 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 12:45:51.152  7807  7807 I Gaia    : EVT cost_total region=US amount=0 count=0
+11-02 12:45:51.153  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=0.00 tz=0.00
+11-02 12:45:51.156  7807  7807 I Gaia    : EVT plan_created id=p_c75c5ac5a72e
+11-02 12:45:51.937  7807  7807 I Gaia    : EVT lifecycle container=planner state=foreground
+11-02 12:45:51.995  7807  7807 I Gaia    : EVT launch_window_shown elapsed_ms=1105
+11-02 12:45:56.640  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd arg=fake
+11-02 12:45:57.002  7807  7807 I Gaia    : EVT debug_cmd cmd=region arg=MX
+11-02 12:45:57.002  7807  7807 I Gaia    : EVT settings_changed key=region value=MX
+11-02 12:45:57.005  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 12:45:57.359  7807  7807 I Gaia    : EVT debug_cmd cmd=units arg=metric
+11-02 12:45:57.360  7807  7807 I Gaia    : EVT settings_changed key=units value=METRIC
+11-02 12:45:58.172  7807  7807 I Gaia    : EVT plan_saved id=p_c75c5ac5a72e ms=8 bytes=572
+11-02 12:45:58.183  7807  7807 I Gaia    : EVT thumb_saved id=p_c75c5ac5a72e ms=12 bytes=888
+11-02 12:46:00.119  7807  7807 I Gaia    : EVT debug_cmd cmd=probe_export arg=-
+11-02 12:46:00.189  7807  7807 I Gaia    : EVT probe_export mode=mediastore ok=true uri=content://media/external_primary/images/media/37 json_uri=content://media/external_primary/file/38 reason=-
+11-02 12:46:00.865  7807  7807 I Gaia    : EVT debug_cmd cmd=probe_keys arg=on
+11-02 12:46:01.257  7807  7807 I Gaia    : EVT probe_key code=111 key=KEYCODE_ESCAPE ctrl=false shift=false
+11-02 12:46:01.631  7807  7807 I Gaia    : EVT probe_key code=112 key=KEYCODE_FORWARD_DEL ctrl=false shift=false
+11-02 12:46:01.974  7807  7807 I Gaia    : EVT probe_key code=67 key=KEYCODE_DEL ctrl=false shift=false
+11-02 12:46:02.319  7807  7807 I Gaia    : EVT probe_key code=46 key=KEYCODE_R ctrl=false shift=false
+11-02 12:46:02.657  7807  7807 I Gaia    : EVT probe_key code=19 key=KEYCODE_DPAD_UP ctrl=false shift=false
+11-02 12:46:03.005  7807  7807 I Gaia    : EVT probe_key code=21 key=KEYCODE_DPAD_LEFT ctrl=false shift=false
+11-02 12:46:03.349  7807  7807 I Gaia    : EVT probe_key code=113 key=KEYCODE_CTRL_LEFT ctrl=false shift=false
+11-02 12:46:03.350  7807  7807 I Gaia    : EVT probe_key code=54 key=KEYCODE_Z ctrl=true shift=false
+11-02 12:47:05.580  7807  7807 I Gaia    : EVT debug_cmd cmd=probe_keys arg=off
+11-02 12:47:05.948  7807  7807 I Gaia    : EVT debug_cmd cmd=probe_picker arg=-
+11-02 12:47:05.951  7807  7807 I Gaia    : EVT probe_picker_open mime_types=6
+11-02 12:47:06.836  7807  7807 I Gaia    : EVT lifecycle container=planner state=background
+11-02 12:47:28.941  7807  7807 I Gaia    : EVT lifecycle container=planner state=foreground
+11-02 12:47:28.945  7807  7807 I Gaia    : EVT probe_picker ok=false reason=cancelled
+11-02 12:47:30.997  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:47:30.998  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:47:31.002  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-02 12:47:32.066  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:47:34.886  7807  7807 I Gaia    : EVT preview_built ms=1939 tris=108 models=0 ph=0
+11-02 12:47:51.429  7807  7807 I Gaia    : EVT debug_cmd cmd=fixture_plan arg=mockup
+11-02 12:47:51.460  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 12:47:51.462  7807  7807 I Gaia    : EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-02 12:47:51.468  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:47:51.468  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=5
+11-02 12:47:51.470  7807  7807 I Gaia    : EVT plan_created id=p_6ef78e8d11fd
+11-02 12:47:51.470  7807  7807 I Gaia    : EVT plan_opened id=p_6ef78e8d11fd
+11-02 12:47:58.865  7807  7807 I Gaia    : EVT preview_built ms=6430 tris=13036 models=33 ph=0
+11-02 12:48:35.345  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_clip arg=none
+11-02 12:48:35.348  7807  7807 I Gaia    : EVT preview_clip clip=none
+11-02 12:48:36.124  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=NONE
+11-02 12:48:47.824  7807  7807 I Gaia    : EVT preview_built ms=4952 tris=13036 models=33 ph=0
+11-02 12:48:58.986  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_depth arg=0
+11-02 12:48:58.987  7807  7807 I Gaia    : EVT preview_depth m=0.00
+11-02 12:49:20.667  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_depth arg=off
+11-02 12:49:20.670  7807  7807 I Gaia    : EVT preview_depth m=0.20
+11-02 12:49:21.037  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_clip arg=off
+11-02 12:49:21.037  7807  7807 I Gaia    : EVT preview_clip clip=portal
+11-02 12:49:21.978  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:49:22.863  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=map
+11-02 12:49:22.863  7807  7807 I Gaia    : EVT preview_mode mode=map_2d
+11-02 12:49:23.012  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:50:06.299  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:50:06.300  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:50:06.303  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:50:06.886  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:50:14.834  7807  7807 I Gaia    : EVT preview_built ms=6962 tris=13036 models=33 ph=0
+11-02 12:50:26.072  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:50:26.077  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:50:26.884  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=6 bytes=3694
+11-02 12:50:27.112  7807  7807 I Gaia    : EVT debug_cmd cmd=view_turn arg=right
+11-02 12:50:27.113  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:50:27.886  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=1002 bytes=12153
+11-02 12:50:27.926  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=11 bytes=3694
+11-02 12:50:28.033  7807  7807 I Gaia    : EVT debug_cmd cmd=view_zoom arg=in
+11-02 12:50:28.035  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=1 tx=10.07 tz=6.41
+11-02 12:50:28.400  7807  7807 I Gaia    : EVT debug_cmd cmd=view_zoom arg=in
+11-02 12:50:28.402  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=2 tx=10.07 tz=6.41
+11-02 12:50:29.210  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3694
+11-02 12:50:29.384  7807  7807 I Gaia    : EVT debug_cmd cmd=view_drag arg="0 400"
+11-02 12:50:29.386  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=97.00 elevation=78.00 zoom=2 tx=10.07 tz=6.41
+11-02 12:50:30.198  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=11 bytes=3694
+11-02 12:50:30.327  7807  7807 I Gaia    : EVT debug_cmd cmd=view_north arg=-
+11-02 12:50:30.328  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=180.04 elevation=78.00 zoom=2 tx=10.07 tz=6.41
+11-02 12:50:31.139  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=10 bytes=3708
+11-02 12:50:36.908  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=23 bytes=12153
+11-02 12:50:37.820  7807  7807 I Gaia    : EVT preview_built ms=4989 tris=13036 models=33 ph=0
+11-02 12:50:52.832  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:50:52.834  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:50:53.643  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+11-02 12:50:53.657  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=15 bytes=12153
+11-02 12:50:53.776  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=map
+11-02 12:50:53.776  7807  7807 I Gaia    : EVT preview_mode mode=map_2d
+11-02 12:50:53.778  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:51:13.532  7807  7807 I Gaia    : EVT debug_cmd cmd=view_turn arg=right
+11-02 12:51:13.533  7807  7807 I Gaia    : EVT intent_ignored reason=map_view
+11-02 12:51:14.470  7807  7807 I Gaia    : EVT debug_cmd cmd=view_zoom arg=in
+11-02 12:51:14.473  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=10.07 tz=6.41
+11-02 12:51:15.281  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+11-02 12:51:15.291  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=9 bytes=5475
+11-02 12:51:15.432  7807  7807 I Gaia    : EVT debug_cmd cmd=view_drag arg="120 0"
+11-02 12:51:15.438  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+11-02 12:51:16.247  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3693
+11-02 12:51:16.444  7807  7807 I Gaia    : EVT debug_cmd cmd=view_north arg=-
+11-02 12:51:16.446  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=209.70 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+11-02 12:51:17.255  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3692
+11-02 12:51:25.291  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=9 bytes=5475
+11-02 12:51:39.402  7807  7807 I Gaia    : EVT debug_cmd cmd=view_north arg=-
+11-02 12:51:39.403  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+11-02 12:51:39.758  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:51:39.760  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:51:40.573  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=12 bytes=3694
+11-02 12:51:40.583  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=11 bytes=5475
+11-02 12:51:42.224  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:51:42.224  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:51:42.226  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:51:43.015  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:51:49.820  7807  7807 I Gaia    : EVT preview_built ms=5926 tris=13036 models=33 ph=0
+11-02 12:52:02.966  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:52:02.967  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:52:05.672  7807  7807 I Gaia    : EVT debug_cmd cmd=view_tap arg="9.2953 9.1489"
+11-02 12:52:05.674  7807  7807 I Gaia    : EVT view_tap x=9.30 z=9.15 target=item uid=i_m01
+11-02 12:52:05.676  7807  7807 I Gaia    : EVT item_selected uid=i_m01 type=bed
+11-02 12:52:05.677  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+11-02 12:52:05.689  7807  7875 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-02 12:52:06.487  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=9 bytes=3671
+11-02 12:52:06.827  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=339 bytes=12153
+11-02 12:52:11.837  7807  7807 I Gaia    : EVT preview_built ms=5875 tris=13140 models=33 ph=0
+11-02 12:52:29.799  7807  7807 I Gaia    : EVT debug_cmd cmd=deselect arg=-
+11-02 12:52:29.800  7807  7807 I Gaia    : EVT intent_ignored reason=not_aligned
+11-02 12:52:30.162  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:52:30.506  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=map
+11-02 12:52:30.507  7807  7807 I Gaia    : EVT preview_mode mode=map_2d
+11-02 12:52:30.509  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=2 tx=9.30 tz=9.15
+11-02 12:52:50.477  7807  7807 I Gaia    : EVT debug_cmd cmd=view_tap arg="9.2953 9.1489"
+11-02 12:52:50.479  7807  7807 I Gaia    : EVT view_tap x=9.30 z=9.15 target=item uid=i_m01
+11-02 12:53:13.084  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:53:14.849  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:53:14.851  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:53:14.858  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+11-02 12:53:15.896  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:53:23.838  7807  7807 I Gaia    : EVT preview_built ms=6940 tris=13140 models=33 ph=0
+11-02 12:53:34.879  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:53:34.880  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:53:35.693  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=12 bytes=3694
+11-02 12:53:35.710  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=17 bytes=12153
+11-02 12:53:37.570  7807  7807 I Gaia    : EVT debug_cmd cmd=arm_view arg=tomato
+11-02 12:53:37.571  7807  7807 I Gaia    : EVT item_deselected reason=cancel
+11-02 12:53:37.572  7807  7807 I Gaia    : EVT item_armed type=tomato keep=false
+11-02 12:53:37.572  7807  7807 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+11-02 12:53:45.847  7807  7807 I Gaia    : EVT preview_built ms=5019 tris=13036 models=33 ph=0
+11-02 12:54:00.462  7807  7807 I Gaia    : EVT debug_cmd cmd=view_tap arg="10 10"
+11-02 12:54:00.465  7807  7807 I Gaia    : EVT view_tap x=10.00 z=10.00 target=ground uid=-
+11-02 12:54:00.466  7807  7807 I Gaia    : EVT item_placed uid=i_6c94253b type=tomato x=10.06 z=10.09 yaw=330.34 source=map dist=-
+11-02 12:54:00.466  7807  7807 I Gaia    : EVT cost_total region=MX amount=29870 count=34
+11-02 12:54:00.466  7807  7807 I Gaia    : EVT item_disarmed reason=placed
+11-02 12:54:00.466  7807  7807 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+11-02 12:54:00.466  7807  7807 I Gaia    : EVT item_selected uid=i_6c94253b type=tomato
+11-02 12:54:00.471  7807  7873 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 12:54:00.480  7807  7873 I Gaia    : EVT clearance_shown uid=i_6c94253b n=3 min=0.35
+11-02 12:54:00.947  7807  7807 I Gaia    : EVT item_entity_ready uid=i_6c94253b ms=482
+11-02 12:54:01.277  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3813
+11-02 12:54:01.512  7807  7807 I Gaia    : EVT debug_cmd cmd=place_center arg=bed
+11-02 12:54:01.515  7807  7807 I Gaia    : EVT item_placed uid=i_9f56951c type=bed x=9.98 z=6.40 yaw=330.34 source=center dist=-
+11-02 12:54:01.515  7807  7807 I Gaia    : EVT cost_total region=MX amount=30970 count=35
+11-02 12:54:01.515  7807  7807 I Gaia    : EVT item_selected uid=i_9f56951c type=bed
+11-02 12:54:01.820  7807  7834 I Gaia    : EVT rules_evaluated items=35 warnings=0 outside=0 ms=4
+11-02 12:54:01.832  7807  7834 I Gaia    : EVT clearance_shown uid=i_9f56951c n=3 min=0.05
+11-02 12:54:01.860  7807  7807 I Gaia    : EVT item_entity_ready uid=i_9f56951c ms=346
+11-02 12:54:01.866  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=589 bytes=12172
+11-02 12:54:02.325  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3927
+11-02 12:54:03.183  7807  7807 I Gaia    : EVT debug_cmd cmd=undo arg=-
+11-02 12:54:03.184  7807  7807 I Gaia    : EVT undo action=place_item
+11-02 12:54:03.184  7807  7807 I Gaia    : EVT cost_total region=MX amount=29870 count=34
+11-02 12:54:03.185  7807  7807 I Gaia    : EVT item_deselected reason=deleted
+11-02 12:54:03.188  7807  7833 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 12:54:03.550  7807  7807 I Gaia    : EVT debug_cmd cmd=undo arg=-
+11-02 12:54:03.550  7807  7807 I Gaia    : EVT undo action=place_item
+11-02 12:54:03.551  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 12:54:03.554  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 12:54:04.360  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=9 bytes=3694
+11-02 12:54:04.566  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:54:06.363  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=map
+11-02 12:54:06.364  7807  7807 I Gaia    : EVT preview_mode mode=map_2d
+11-02 12:54:06.366  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:54:11.290  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=13 bytes=5475
+11-02 12:54:26.273  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:54:26.276  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:54:28.974  7807  7807 I Gaia    : EVT debug_cmd cmd=arm_view arg=tomato
+11-02 12:54:28.975  7807  7807 I Gaia    : EVT item_armed type=tomato keep=false
+11-02 12:54:28.975  7807  7807 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+11-02 12:54:51.440  7807  7807 I Gaia    : EVT debug_cmd cmd=view_tap arg="10 10"
+11-02 12:54:51.442  7807  7807 I Gaia    : EVT view_tap x=10.00 z=10.00 target=item uid=i_m01
+11-02 12:54:51.442  7807  7807 I Gaia    : EVT item_placed uid=i_2c6fa5b5 type=tomato x=10.06 z=10.09 yaw=330.34 source=map dist=-
+11-02 12:54:51.443  7807  7807 I Gaia    : EVT cost_total region=MX amount=29870 count=34
+11-02 12:54:51.443  7807  7807 I Gaia    : EVT item_disarmed reason=placed
+11-02 12:54:51.443  7807  7807 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+11-02 12:54:51.443  7807  7807 I Gaia    : EVT item_selected uid=i_2c6fa5b5 type=tomato
+11-02 12:54:51.446  7807  7834 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 12:54:51.455  7807  7834 I Gaia    : EVT clearance_shown uid=i_2c6fa5b5 n=3 min=0.35
+11-02 12:54:52.250  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3813
+11-02 12:54:52.260  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=10 bytes=5568
+11-02 12:54:52.466  7807  7807 I Gaia    : EVT debug_cmd cmd=place_center arg=bed
+11-02 12:54:52.467  7807  7807 I Gaia    : EVT item_placed uid=i_3dfd400f type=bed x=9.98 z=6.40 yaw=330.34 source=center dist=-
+11-02 12:54:52.468  7807  7807 I Gaia    : EVT cost_total region=MX amount=30970 count=35
+11-02 12:54:52.468  7807  7807 I Gaia    : EVT item_selected uid=i_3dfd400f type=bed
+11-02 12:54:52.472  7807  7834 I Gaia    : EVT rules_evaluated items=35 warnings=0 outside=0 ms=4
+11-02 12:54:52.480  7807  7834 I Gaia    : EVT clearance_shown uid=i_3dfd400f n=3 min=0.05
+11-02 12:54:53.281  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=13 bytes=3927
+11-02 12:54:54.129  7807  7807 I Gaia    : EVT debug_cmd cmd=undo arg=-
+11-02 12:54:54.129  7807  7807 I Gaia    : EVT undo action=place_item
+11-02 12:54:54.130  7807  7807 I Gaia    : EVT cost_total region=MX amount=29870 count=34
+11-02 12:54:54.130  7807  7807 I Gaia    : EVT item_deselected reason=deleted
+11-02 12:54:54.134  7807  7834 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 12:54:54.480  7807  7807 I Gaia    : EVT debug_cmd cmd=undo arg=-
+11-02 12:54:54.481  7807  7807 I Gaia    : EVT undo action=place_item
+11-02 12:54:54.481  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 12:54:54.485  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 12:54:55.290  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+11-02 12:54:55.567  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:54:57.288  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:54:57.289  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:54:57.290  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:54:57.874  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:55:02.276  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=25 bytes=12153
+11-02 12:55:04.821  7807  7807 I Gaia    : EVT preview_built ms=5954 tris=13036 models=33 ph=0
+11-02 12:55:17.333  7807  7807 I Gaia    : EVT debug_cmd cmd=view_reset arg=-
+11-02 12:55:17.336  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 12:55:17.687  7807  7807 I Gaia    : EVT debug_cmd cmd=shopping arg=-
+11-02 12:55:17.688  7807  7807 I Gaia    : EVT shopping_opened types=15 total=29825
+11-02 12:55:40.515  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=plans
+11-02 12:56:01.852  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=settings
+11-02 12:56:08.002  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=add
+11-02 12:56:13.952  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:56:43.276  7807  7807 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+11-02 12:56:43.279  7807  7807 I Gaia    : EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=MX units=METRIC psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_6ef78e8d11fd plans=2 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 light_mode=lit_shadows light_on=true sun_az=293.54 sun_el=3.91 shadows=true ground_mode=flat lod=33:0:0 items_dy=i_m01:0.00:0.00,i_m02:0.00:0.00,i_m03:0.00:0.00,i_m04:0.00:0.00,i_m05:0.00:0.00,i_m06:0.00:0.00,i_m07:0.00:0.00,i_m08:0.00:0.00,i_m09:0.00:0.00,i_m10:0.00:0.00,i_m11:0.00:0.00,i_m12:0.00:0.00,i_m13:0.00:0.00,i_m14:0.00:0.00,i_m15:0.00:0.00,i_m16:0.00:0.00,i_m17:0.00:0.00,i_m18:0.00:0.00,i_m19:0.00:0.00,i_m20:0.00:0.00,i_m21:0.00:0.00,i_m22:0.00:0.00,i_m23:0.00:0.00,i_m24:0.00:0.00,i_m25:0.00:0.00,i_m26:0.00:0.00,i_m27:0.00:0.00,i_m28:0.00:0.00,i_m29:0.00:0.00,i_m30:0.00:0.00,i_m31:0.00:0.00,i_m32:0.00:0.00,i_m33:0.00:0.00 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false
+11-02 12:56:44.594  7807  7807 I Gaia    : EVT debug_cmd cmd=snap_save arg="Before move"
+11-02 12:56:44.608  7807  7807 I Gaia    : EVT snapshot_saved plan=p_6ef78e8d11fd snap=s_a9481cc1
+11-02 12:56:45.421  7807  7807 I Gaia    : EVT debug_cmd cmd=select arg=1
+11-02 12:56:45.421  7807  7807 I Gaia    : EVT item_selected uid=i_m01 type=bed
+11-02 12:56:45.422  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+11-02 12:56:45.425  7807  7875 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-02 12:56:46.229  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=6 bytes=3671
+11-02 12:56:46.255  7807  7807 I Gaia    : EVT debug_cmd cmd=nudge arg=right
+11-02 12:56:46.255  7807  7807 I Gaia    : EVT item_moved uid=i_m01 x=9.44 z=9.01 how=nudge
+11-02 12:56:46.255  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 12:56:46.596  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 12:56:46.598  7807  7834 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.50
+11-02 12:56:46.602  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=373 bytes=12153
+11-02 12:56:47.059  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=4 bytes=3693
+11-02 12:56:47.600  7807  7807 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+11-02 12:56:47.601  7807  7807 I Gaia    : EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_m01 armed=- keep=false items=33 items_xz=i_m01:9.44:9.01,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=MX units=METRIC psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_6ef78e8d11fd plans=2 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 light_mode=lit_shadows light_on=true sun_az=293.54 sun_el=3.91 shadows=true ground_mode=flat lod=33:0:0 items_dy=i_m01:0.00:0.00,i_m02:0.00:0.00,i_m03:0.00:0.00,i_m04:0.00:0.00,i_m05:0.00:0.00,i_m06:0.00:0.00,i_m07:0.00:0.00,i_m08:0.00:0.00,i_m09:0.00:0.00,i_m10:0.00:0.00,i_m11:0.00:0.00,i_m12:0.00:0.00,i_m13:0.00:0.00,i_m14:0.00:0.00,i_m15:0.00:0.00,i_m16:0.00:0.00,i_m17:0.00:0.00,i_m18:0.00:0.00,i_m19:0.00:0.00,i_m20:0.00:0.00,i_m21:0.00:0.00,i_m22:0.00:0.00,i_m23:0.00:0.00,i_m24:0.00:0.00,i_m25:0.00:0.00,i_m26:0.00:0.00,i_m27:0.00:0.00,i_m28:0.00:0.00,i_m29:0.00:0.00,i_m30:0.00:0.00,i_m31:0.00:0.00,i_m32:0.00:0.00,i_m33:0.00:0.00 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false
+11-02 12:56:48.913  7807  7807 I Gaia    : EVT debug_cmd cmd=snap_restore arg=1
+11-02 12:56:48.913  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 12:56:48.913  7807  7807 I Gaia    : EVT snapshot_restored plan=p_6ef78e8d11fd snap=s_a9481cc1
+11-02 12:56:48.915  7807  7830 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 12:56:48.916  7807  7830 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-02 12:56:49.716  7807  7807 I Gaia    : EVT plan_saved id=p_6ef78e8d11fd ms=3 bytes=3671
+11-02 12:56:50.248  7807  7807 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+11-02 12:56:50.249  7807  7807 I Gaia    : EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_m01 armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=MX units=METRIC psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_6ef78e8d11fd plans=2 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 light_mode=lit_shadows light_on=true sun_az=293.54 sun_el=3.91 shadows=true ground_mode=flat lod=33:0:0 items_dy=i_m01:0.00:0.00,i_m02:0.00:0.00,i_m03:0.00:0.00,i_m04:0.00:0.00,i_m05:0.00:0.00,i_m06:0.00:0.00,i_m07:0.00:0.00,i_m08:0.00:0.00,i_m09:0.00:0.00,i_m10:0.00:0.00,i_m11:0.00:0.00,i_m12:0.00:0.00,i_m13:0.00:0.00,i_m14:0.00:0.00,i_m15:0.00:0.00,i_m16:0.00:0.00,i_m17:0.00:0.00,i_m18:0.00:0.00,i_m19:0.00:0.00,i_m20:0.00:0.00,i_m21:0.00:0.00,i_m22:0.00:0.00,i_m23:0.00:0.00,i_m24:0.00:0.00,i_m25:0.00:0.00,i_m26:0.00:0.00,i_m27:0.00:0.00,i_m28:0.00:0.00,i_m29:0.00:0.00,i_m30:0.00:0.00,i_m31:0.00:0.00,i_m32:0.00:0.00,i_m33:0.00:0.00 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false
+11-02 12:56:51.597  7807  7807 I Gaia    : EVT debug_cmd cmd=snap_save arg=-
+11-02 12:56:51.605  7807  7807 I Gaia    : EVT snapshot_saved plan=p_6ef78e8d11fd snap=s_a1ef7cb3
+11-02 12:56:52.433  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=plans
+11-02 12:56:52.434  7807  7807 I Gaia    : EVT item_deselected reason=cancel
+11-02 12:56:56.240  7807  7807 I Gaia    : EVT thumb_saved id=p_6ef78e8d11fd ms=12 bytes=12153
+11-02 12:57:01.624  7807  7807 I Gaia    : EVT preview_built ms=5034 tris=13036 models=33 ph=0
+11-02 12:57:15.551  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 12:57:17.430  7807  7807 I Gaia    : EVT debug_cmd cmd=exporter arg=fake
+11-02 12:57:17.782  7807  7807 I Gaia    : EVT debug_cmd cmd=export arg="both off"
+11-02 12:57:18.094  7807  7807 I Gaia    : EVT export_captured kind=png bytes=209490
+11-02 12:57:18.095  7807  7807 I Gaia    : EVT export_done kind=png uri=fake://png bytes=209490 ms=310
+11-02 12:57:18.099  7807  7807 I Gaia    : EVT export_captured kind=json bytes=3650 location=null anchor_ids=0
+11-02 12:57:18.099  7807  7807 I Gaia    : EVT export_done kind=json uri=fake://json bytes=3650 ms=5
+11-02 12:57:20.644  7807  7807 I Gaia    : EVT debug_cmd cmd=export arg="json on"
+11-02 12:57:20.652  7807  7807 I Gaia    : EVT export_captured kind=json bytes=3671 location=set anchor_ids=0
+11-02 12:57:20.652  7807  7807 I Gaia    : EVT export_done kind=json uri=fake://json bytes=3671 ms=7
+11-02 12:57:22.584  7807  7807 I Gaia    : EVT debug_cmd cmd=exporter arg=real
+11-02 12:57:22.963  7807  7807 I Gaia    : EVT debug_cmd cmd=export arg="both off"
+11-02 12:57:23.375  7807  7807 I Gaia    : EVT export_done kind=png uri=content://media/external_primary/images/media/39 bytes=209490 ms=410
+11-02 12:57:23.432  7807  7807 I Gaia    : EVT export_done kind=json uri=content://media/external_primary/file/40 bytes=3650 ms=57
+11-02 12:57:50.084  7807  7807 I Gaia    : EVT debug_cmd cmd=picker arg=fake
+11-02 12:57:50.443  7807  7807 I Gaia    : EVT debug_cmd cmd=import_plan_file arg=<redacted>
+11-02 12:57:50.451  7807  7873 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+11-02 12:57:50.452  7807  7807 I Gaia    : EVT cost_total region=MX amount=1100 count=1
+11-02 12:57:50.454  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=7.31 tz=4.90
+11-02 12:57:50.460  7807  7807 I Gaia    : EVT plan_created id=p_a9f5ec568359
+11-02 12:57:50.460  7807  7807 I Gaia    : EVT plan_opened id=p_a9f5ec568359
+11-02 12:57:50.461  7807  7807 I Gaia    : EVT plan_imported id=p_a9f5ec568359 items=1 dropped=0
+11-02 12:57:55.621  7807  7807 I Gaia    : EVT preview_built ms=4919 tris=684 models=1 ph=0
+11-02 12:58:14.339  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:58:14.341  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:58:34.366  7807  7807 I Gaia    : EVT debug_cmd cmd=picker arg=fake
+11-02 12:58:34.787  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 12:58:34.787  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 12:58:34.795  7807  7807 I Gaia    : EVT boundary_parsed format=KML points=4 area=599.97 ms=4
+11-02 12:58:40.622  7807  7807 I Gaia    : EVT preview_built ms=5007 tris=692 models=1 ph=0
+11-02 12:58:57.384  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=map
+11-02 12:58:57.385  7807  7807 I Gaia    : EVT preview_mode mode=map_2d
+11-02 12:58:57.386  7807  7807 I Gaia    : EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=7.31 tz=4.90
+11-02 12:59:19.553  7807  7807 I Gaia    : EVT debug_cmd cmd=preview_mode arg=spatial
+11-02 12:59:19.554  7807  7807 I Gaia    : EVT preview_mode mode=spatial_view
+11-02 12:59:19.556  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=7.31 tz=4.90
+11-02 12:59:19.620  7807  7807 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-02 12:59:25.614  7807  7807 I Gaia    : EVT preview_built ms=4992 tris=692 models=1 ph=0
+11-02 12:59:39.533  7807  7807 I Gaia    : EVT debug_cmd cmd=import_apply arg=-
+11-02 12:59:39.533  7807  7807 I Gaia    : EVT plot_changed shape=POLYGON vertices=4 area=599.97 perimeter=100.00 source=IMPORTED
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT site_frame psi0=14.99
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT location_set state=set
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT north_set deg=0.0 source=IMPORTED
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT cost_total region=MX amount=1100 count=1
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT boundary_applied format=KML points=4 area=599.97
+11-02 12:59:39.534  7807  7807 I Gaia    : EVT sun_updated mode=NOW az=230.6 el=38.1 minute=779
+11-02 12:59:39.535  7807  7833 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+11-02 12:59:40.341  7807  7807 I Gaia    : EVT plan_saved id=p_a9f5ec568359 ms=6 bytes=1128
+11-02 12:59:40.601  7807  7807 I Gaia    : EVT thumb_saved id=p_a9f5ec568359 ms=261 bytes=7219
+11-02 12:59:44.612  7807  7807 I Gaia    : EVT preview_built ms=4995 tris=804 models=1 ph=0
+11-02 13:00:04.665  7807  7807 I Gaia    : EVT debug_cmd cmd=undo arg=-
+11-02 13:00:04.667  7807  7807 I Gaia    : EVT undo action=replace_boundary
+11-02 13:00:04.668  7807  7807 I Gaia    : EVT plot_changed shape=POLYGON vertices=4 area=143.28 perimeter=48.84 source=WALKED
+11-02 13:00:04.668  7807  7807 I Gaia    : EVT site_frame psi0=0.00
+11-02 13:00:04.668  7807  7807 I Gaia    : EVT location_set state=cleared
+11-02 13:00:04.669  7807  7807 I Gaia    : EVT north_set deg=- source=NONE
+11-02 13:00:04.669  7807  7807 I Gaia    : EVT cost_total region=MX amount=1100 count=1
+11-02 13:00:04.673  7807  7830 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+11-02 13:00:05.481  7807  7807 I Gaia    : EVT plan_saved id=p_a9f5ec568359 ms=9 bytes=938
+11-02 13:00:05.490  7807  7807 I Gaia    : EVT thumb_saved id=p_a9f5ec568359 ms=9 bytes=7404
+11-02 13:00:07.234  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:07.235  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:07.239  7807  7807 I Gaia    : EVT boundary_parsed format=GeoJSON points=4 area=599.97 ms=2
+11-02 13:00:08.260  7807  7807 I Gaia    : EVT debug_cmd cmd=import_cancel arg=-
+11-02 13:00:08.260  7807  7807 I Gaia    : EVT boundary_import_cancelled
+11-02 13:00:09.877  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:09.877  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:09.881  7807  7807 I Gaia    : EVT boundary_parsed format=GPX points=4 area=599.97 ms=2
+11-02 13:00:10.902  7807  7807 I Gaia    : EVT debug_cmd cmd=import_cancel arg=-
+11-02 13:00:10.902  7807  7807 I Gaia    : EVT boundary_import_cancelled
+11-02 13:00:12.503  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:12.503  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:12.505  7807  7807 I Gaia    : EVT boundary_parsed format=CSV points=4 area=599.97 ms=1
+11-02 13:00:13.531  7807  7807 I Gaia    : EVT debug_cmd cmd=import_cancel arg=-
+11-02 13:00:13.531  7807  7807 I Gaia    : EVT boundary_import_cancelled
+11-02 13:00:15.840  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:15.840  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:16.608  7807  7807 I Gaia    : EVT boundary_import_failed reason=SELF_INTERSECTS
+11-02 13:00:19.642  7807  7807 I Gaia    : EVT preview_built ms=4041 tris=692 models=1 ph=0
+11-02 13:00:38.210  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:38.210  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:38.213  7807  7807 I Gaia    : EVT boundary_import_failed reason=NO_POLYGON
+11-02 13:00:58.251  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:00:58.251  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:00:58.253  7807  7807 I Gaia    : EVT boundary_import_failed reason=TOO_LARGE
+11-02 13:01:22.830  7807  7807 I Gaia    : EVT debug_cmd cmd=plan_new arg=-
+11-02 13:01:22.836  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 13:01:22.838  7807  7875 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 13:01:22.845  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-02 13:01:22.849  7807  7807 I Gaia    : EVT plan_created id=p_efbd8d6b1c47
+11-02 13:01:25.154  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="0 0 270"
+11-02 13:01:25.498  7807  7807 I Gaia    : EVT debug_cmd cmd=garden_open arg=-
+11-02 13:01:25.499  7807  7807 I Gaia    : EVT garden_host host=stage
+11-02 13:01:25.500  7807  7807 I Gaia    : EVT garden_open_requested source=debug
+11-02 13:01:25.644  7807  7807 I Gaia    : EVT stage_opened style=mixed ms=144
+11-02 13:01:25.644  7807  7807 I Gaia    : EVT hmd_pose_source source=fake ok=true
+11-02 13:01:25.644  7807  7807 I Gaia    : EVT ground_set y=0.00 source=system
+11-02 13:01:25.646  7807  7807 I Gaia    : EVT window_minimized ok=true
+11-02 13:01:25.646  7807  7807 I Gaia    : EVT ground_mode mode=flat
+11-02 13:01:25.649  7807  7807 I Gaia    : EVT align_started from=start
+11-02 13:01:25.649  7807  7807 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+11-02 13:01:25.649  7807  7807 I Gaia    : EVT lifecycle container=garden state=foreground
+11-02 13:01:25.670  7807  7807 I Gaia    : EVT fake_pose_reached x=0.00 z=0.00 heading=270.00
+11-02 13:01:25.670  7807  7807 I Gaia    : EVT dock_moved reason=start
+11-02 13:01:25.719  7807  7807 I Gaia    : EVT preview_built ms=2080 tris=108 models=0 ph=0
+11-02 13:01:25.733  7807  7807 I Gaia    : EVT light_dir source=fixed
+11-02 13:01:26.457  7807  7807 I Gaia    : EVT lifecycle container=planner state=background
+11-02 13:01:26.624  7807  7807 I Gaia    : EVT garden_ready ms=1124 tris=68 items=0
+11-02 13:01:29.173  7807  7807 I Gaia    : EVT debug_cmd cmd=ground arg=ok
+11-02 13:01:29.174  7807  7807 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+11-02 13:01:29.174  7807  7807 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+11-02 13:01:29.177  7807  7807 I Gaia    : EVT plan_visible ms=0
+11-02 13:01:29.982  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=7 bytes=588
+11-02 13:01:29.988  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=6 bytes=887
+11-02 13:01:31.515  7807  7807 I Gaia    : EVT debug_cmd cmd=here arg=-
+11-02 13:01:31.516  7807  7807 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+11-02 13:01:33.225  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="5 0.5 270"
+11-02 13:01:36.252  7807  7807 I Gaia    : EVT fake_pose_reached x=5.00 z=0.50 heading=270.00
+11-02 13:01:36.253  7807  7807 I Gaia    : EVT perf_frame p95_us=1039 max_us=1039 ticks=12
+11-02 13:01:37.407  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:01:38.480  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="6 0"
+11-02 13:01:38.481  7807  7807 I Gaia    : EVT align_step step=LABELS purpose=A
+11-02 13:01:38.481  7807  7807 I Gaia    : EVT notice key=markers_short
+11-02 13:01:39.447  7807  7807 I Gaia    : EVT debug_cmd cmd=marker_label arg="A Gate"
+11-02 13:01:39.447  7807  7807 I Gaia    : EVT align_step step=LABELS purpose=B
+11-02 13:01:40.371  7807  7807 I Gaia    : EVT debug_cmd cmd=marker_label arg="B Tree"
+11-02 13:01:40.371  7807  7807 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+11-02 13:01:40.371  7807  7807 I Gaia    : EVT align_step step=ALIGNED purpose=-
+11-02 13:01:40.371  7807  7807 I Gaia    : EVT markers_set dist=6.00
+11-02 13:01:41.179  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=6 bytes=703
+11-02 13:01:41.184  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=6 bytes=887
+11-02 13:01:41.522  7807  7807 I Gaia    : EVT debug_cmd cmd=walk_start arg=-
+11-02 13:01:41.523  7807  7807 I Gaia    : EVT boundary_walk_started
+11-02 13:01:41.523  7807  7807 I Gaia    : EVT mode_changed from=IDLE to=WALKING
+11-02 13:01:41.526  7807  7807 I Gaia    : EVT overlays_built ms=1 layers=1
+11-02 13:01:43.193  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="1 1 270"
+11-02 13:01:46.074  7807  7807 I Gaia    : EVT fake_pose_reached x=1.00 z=1.00 heading=270.00
+11-02 13:01:46.282  7807  7807 I Gaia    : EVT perf_frame p95_us=416 max_us=1714 ticks=235
+11-02 13:01:47.116  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:01:48.195  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="0 0"
+11-02 13:01:48.196  7807  7807 I Gaia    : EVT boundary_corner_added n=1 x=0.00 z=0.00 how=pinch edge=-
+11-02 13:01:48.232  7807  7807 I Gaia    : EVT overlays_built ms=35 layers=3
+11-02 13:01:49.702  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="9 1 270"
+11-02 13:01:55.449  7807  7807 I Gaia    : EVT fake_pose_reached x=9.00 z=1.00 heading=270.00
+11-02 13:01:56.283  7807  7807 I Gaia    : EVT perf_frame p95_us=300 max_us=562 ticks=240
+11-02 13:01:56.451  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="10 0"
+11-02 13:01:56.451  7807  7807 I Gaia    : EVT boundary_corner_added n=2 x=10.00 z=0.00 how=pinch edge=0
+11-02 13:01:56.458  7807  7807 I Gaia    : EVT overlays_built ms=6 layers=3
+11-02 13:01:56.494  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:01:58.222  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="9 7 270"
+11-02 13:02:02.491  7807  7807 I Gaia    : EVT fake_pose_reached x=9.00 z=7.00 heading=270.00
+11-02 13:02:02.994  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="10 8"
+11-02 13:02:02.994  7807  7807 I Gaia    : EVT boundary_corner_added n=3 x=10.00 z=8.00 how=pinch edge=1
+11-02 13:02:03.007  7807  7807 I Gaia    : EVT overlays_built ms=12 layers=3
+11-02 13:02:03.574  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:02:04.436  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="1 7 270"
+11-02 13:02:06.283  7807  7807 I Gaia    : EVT perf_frame p95_us=461 max_us=891 ticks=240
+11-02 13:02:10.995  7807  7807 I Gaia    : EVT fake_pose_reached x=1.00 z=7.00 heading=270.00
+11-02 13:02:11.993  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:02:12.591  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="0 8"
+11-02 13:02:12.591  7807  7807 I Gaia    : EVT boundary_corner_added n=4 x=0.00 z=8.00 how=pinch edge=2
+11-02 13:02:13.011  7807  7807 I Gaia    : EVT overlays_built ms=418 layers=3
+11-02 13:02:13.925  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="1 1 270"
+11-02 13:02:16.995  7807  7807 I Gaia    : EVT perf_frame p95_us=385 max_us=505 ticks=28
+11-02 13:02:17.995  7807  7807 I Gaia    : EVT fake_pose_reached x=1.00 z=1.00 heading=270.00
+11-02 13:02:18.995  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:02:18.995  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="0.3 0.2"
+11-02 13:02:18.996  7807  7807 I Gaia    : EVT boundary_walk_finished vertices=4 area=80.00 perimeter=36.00
+11-02 13:02:18.996  7807  7807 I Gaia    : EVT plot_changed shape=POLYGON vertices=4 area=80.00 perimeter=36.00 source=WALKED
+11-02 13:02:18.996  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 13:02:18.996  7807  7807 I Gaia    : EVT mode_changed from=WALKING to=IDLE
+11-02 13:02:18.996  7807  7830 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 13:02:19.011  7807  7807 I Gaia    : EVT overlays_built ms=11 layers=4
+11-02 13:02:19.800  7807  7807 I Gaia    : EVT debug_cmd cmd=garden_close arg=-
+11-02 13:02:19.805  7807  7807 I Gaia    : EVT window_restored ok=true when=before_close
+11-02 13:02:19.810  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=13 bytes=749
+11-02 13:02:19.811  7807  7807 I Gaia    : EVT lifecycle container=planner state=foreground
+11-02 13:02:19.820  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=11 bytes=6876
+11-02 13:02:20.994  7807  7807 I Gaia    : EVT lifecycle container=garden state=background
+11-02 13:02:21.019  7807  7807 I Gaia    : EVT garden_disposed
+11-02 13:02:21.026  7807  7807 I Gaia    : EVT stage_closed reason=debug
+11-02 13:02:23.014  7807  7807 I Gaia    : EVT preview_built ms=2988 tris=292 models=0 ph=0
+11-02 13:02:24.992  7807  7807 I Gaia    : EVT debug_cmd cmd=picker arg=fake
+11-02 13:02:25.991  7807  7807 I Gaia    : EVT debug_cmd cmd=import_file arg=<redacted>
+11-02 13:02:25.992  7807  7807 I Gaia    : EVT boundary_import_started
+11-02 13:02:25.993  7807  7807 I Gaia    : EVT boundary_parsed format=KML points=4 area=599.97 ms=1
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT debug_cmd cmd=import_apply arg=-
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT plot_changed shape=POLYGON vertices=4 area=599.97 perimeter=100.00 source=IMPORTED
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT site_frame psi0=14.99
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT location_set state=set
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT north_set deg=0.0 source=IMPORTED
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT boundary_applied format=KML points=4 area=599.97
+11-02 13:02:26.829  7807  7807 I Gaia    : EVT sun_updated mode=NOW az=231.2 el=37.6 minute=782
+11-02 13:02:26.829  7807  7830 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 13:02:27.632  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=3 bytes=938
+11-02 13:02:28.154  7807  7807 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+11-02 13:02:28.154  7807  7807 I Gaia    : EVT state stage_open=false host=stage align=Aligned ground_y=0.00 hmd=fake dock_pinned=false probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=0 items_xz="" region=MX units=METRIC psi=0.00 tx=0.00 tz=0.00 markers=A:0.00:0.00,B:6.00:0.00 faded=0 plan=p_efbd8d6b1c47 plans=4 anchors=A:none,B:none stale=false vertices=-6.90:-9.54,22.08:-1.78,16.90:17.54,-12.08:9.78 statuses="" measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=231.19 sun_el=37.58 shadows=false ground_mode=flat lod=0:0:0 items_dy="" head_x=1.00 head_y=1.60 head_z=1.00 heading=270.00 head_valid=true
+11-02 13:02:29.467  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="0 1 270"
+11-02 13:02:29.790  7807  7807 I Gaia    : EVT debug_cmd cmd=garden_open arg=-
+11-02 13:02:29.791  7807  7807 I Gaia    : EVT garden_host host=stage
+11-02 13:02:29.791  7807  7807 I Gaia    : EVT garden_open_requested source=debug
+11-02 13:02:29.816  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=7 bytes=6794
+11-02 13:02:30.008  7807  7807 I Gaia    : EVT stage_opened style=mixed ms=217
+11-02 13:02:30.008  7807  7807 I Gaia    : EVT hmd_pose_source source=fake ok=true
+11-02 13:02:30.008  7807  7807 I Gaia    : EVT ground_set y=0.00 source=system
+11-02 13:02:30.009  7807  7807 I Gaia    : EVT window_minimized ok=true
+11-02 13:02:30.009  7807  7807 I Gaia    : EVT ground_mode mode=flat
+11-02 13:02:30.009  7807  7807 I Gaia    : EVT align_started from=markers
+11-02 13:02:30.009  7807  7807 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+11-02 13:02:30.009  7807  7807 I Gaia    : EVT lifecycle container=garden state=foreground
+11-02 13:02:30.017  7807  7807 I Gaia    : EVT dock_moved reason=start
+11-02 13:02:30.018  7807  7807 I Gaia    : EVT sun_updated mode=NOW az=231.2 el=37.6 minute=782
+11-02 13:02:30.018  7807  7807 I Gaia    : EVT perf_frame p95_us=349 max_us=349 ticks=5
+11-02 13:02:30.054  7807  7807 I Gaia    : EVT light_dir source=fixed
+11-02 13:02:30.812  7807  7807 I Gaia    : EVT lifecycle container=planner state=background
+11-02 13:02:31.010  7807  7807 I Gaia    : EVT preview_built ms=4004 tris=436 models=0 ph=0
+11-02 13:02:31.011  7807  7807 I Gaia    : EVT garden_ready ms=1220 tris=68 items=0
+11-02 13:02:31.022  7807  7807 I Gaia    : EVT fake_pose_reached x=0.00 z=1.00 heading=270.00
+11-02 13:02:32.011  7807  7807 I Gaia    : EVT overlays_built ms=1956 layers=4
+11-02 13:02:33.013  7807  7807 I Gaia    : EVT debug_cmd cmd=align_identity arg=-
+11-02 13:02:33.014  7807  7807 I Gaia    : EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+11-02 13:02:33.014  7807  7807 I Gaia    : EVT align_step step=ALIGNED purpose=-
+11-02 13:02:33.016  7807  7807 I Gaia    : EVT plan_visible ms=2
+11-02 13:02:33.016  7807  7807 I Gaia    : EVT light_dir source=sun
+11-02 13:02:33.817  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=2 bytes=938
+11-02 13:02:33.841  7807  7807 I Gaia    : EVT debug_cmd cmd=fit_boundary arg=-
+11-02 13:02:33.841  7807  7807 I Gaia    : EVT align_step step=PINCH_A purpose=FIT
+11-02 13:02:34.995  7807  7807 I Gaia    : EVT debug_cmd cmd=corners arg="1 2"
+11-02 13:02:35.816  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="0 1 270"
+11-02 13:02:35.991  7807  7807 I Gaia    : EVT fake_pose_reached x=0.00 z=1.00 heading=270.00
+11-02 13:02:36.639  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="0 0"
+11-02 13:02:36.639  7807  7807 I Gaia    : EVT align_step step=PINCH_B purpose=FIT
+11-02 13:02:37.492  7807  7807 I Gaia    : EVT debug_cmd cmd=hmd_pose arg="-7.76 28 270"
+11-02 13:02:39.813  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=4 bytes=6794
+11-02 13:02:40.994  7807  7807 I Gaia    : EVT perf_frame p95_us=364 max_us=364 ticks=11
+11-02 13:02:50.996  7807  7807 I Gaia    : EVT perf_frame p95_us=406 max_us=406 ticks=10
+11-02 13:02:58.013  7807  7807 I Gaia    : EVT fake_pose_reached x=-7.76 z=28.00 heading=270.00
+11-02 13:02:59.017  7807  7807 I Gaia    : EVT dock_moved reason=follow
+11-02 13:02:59.019  7807  7807 I Gaia    : EVT debug_cmd cmd=ground_tap arg="-7.76 28.98"
+11-02 13:02:59.020  7807  7807 I Gaia    : EVT boundary_fitted psi=90.00 residual=0.00
+11-02 13:02:59.020  7807  7807 I Gaia    : EVT align_step step=ALIGNED purpose=-
+11-02 13:02:59.021  7807  7807 I Gaia    : EVT plot_changed shape=POLYGON vertices=4 area=599.97 perimeter=100.00 source=IMPORTED
+11-02 13:02:59.021  7807  7807 I Gaia    : EVT site_frame psi0=14.99
+11-02 13:02:59.021  7807  7807 I Gaia    : EVT north_set deg=270.0 source=IMPORTED
+11-02 13:02:59.021  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 13:02:59.022  7807  7807 I Gaia    : EVT sun_updated mode=NOW az=231.3 el=37.5 minute=782
+11-02 13:02:59.023  7807  7874 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 13:02:59.033  7807  7807 I Gaia    : EVT light_dir source=sun
+11-02 13:02:59.065  7807  7807 I Gaia    : EVT overlays_built ms=34 layers=4
+11-02 13:02:59.835  7807  7807 I Gaia    : EVT plan_saved id=p_efbd8d6b1c47 ms=12 bytes=947
+11-02 13:02:59.847  7807  7807 I Gaia    : EVT thumb_saved id=p_efbd8d6b1c47 ms=13 bytes=5506
+11-02 13:03:00.905  7807  7807 I Gaia    : EVT debug_cmd cmd=garden_close arg=-
+11-02 13:03:00.915  7807  7807 I Gaia    : EVT window_restored ok=true when=before_close
+11-02 13:03:00.932  7807  7807 I Gaia    : EVT lifecycle container=planner state=foreground
+11-02 13:03:01.058  7807  7807 I Gaia    : EVT perf_frame p95_us=1746 max_us=1746 ticks=10
+11-02 13:03:01.999  7807  7807 I Gaia    : EVT lifecycle container=garden state=background
+11-02 13:03:02.047  7807  7807 I Gaia    : EVT garden_disposed
+11-02 13:03:02.071  7807  7807 I Gaia    : EVT stage_closed reason=debug
+11-02 13:03:06.046  7807  7807 I Gaia    : EVT preview_built ms=4985 tris=556 models=0 ph=0
+11-02 13:03:07.003  7807  7807 I Gaia    : EVT debug_cmd cmd=fixture_plan arg=mockup
+11-02 13:03:07.028  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:07.031  7807  7807 I Gaia    : EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-02 13:03:07.033  7807  7874 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:03:07.035  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 13:03:07.042  7807  7807 I Gaia    : EVT plan_created id=p_4663519d620f
+11-02 13:03:07.042  7807  7807 I Gaia    : EVT plan_opened id=p_4663519d620f
+11-02 13:03:14.074  7807  7807 I Gaia    : EVT preview_built ms=5887 tris=13036 models=33 ph=0
+11-02 13:03:27.031  7807  7807 I Gaia    : EVT debug_cmd cmd=select arg=1
+11-02 13:03:27.032  7807  7807 I Gaia    : EVT item_selected uid=i_m01 type=bed
+11-02 13:03:27.034  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+11-02 13:03:27.043  7807  7830 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-02 13:03:27.847  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=10 bytes=3671
+11-02 13:03:27.861  7807  7807 I Gaia    : EVT thumb_saved id=p_4663519d620f ms=14 bytes=12153
+11-02 13:03:28.157  7807  7807 I Gaia    : EVT item_moved uid=i_m01 x=9.01 z=9.25 how=nudge
+11-02 13:03:28.159  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:28.967  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=8 bytes=3692
+11-02 13:03:29.029  7807  7875 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:03:29.038  7807  7875 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=1.00
+11-02 13:03:29.274  7807  7807 I Gaia    : EVT item_rotated uid=i_m01 yaw=345.34
+11-02 13:03:29.276  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:29.279  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=3
+11-02 13:03:29.284  7807  7833 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.83
+11-02 13:03:30.088  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=11 bytes=3692
+11-02 13:03:30.462  7807  7807 I Gaia    : EVT item_rotated uid=i_m01 yaw=330.34
+11-02 13:03:30.464  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:30.466  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=3
+11-02 13:03:30.472  7807  7833 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=1.00
+11-02 13:03:31.273  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=8 bytes=3692
+11-02 13:03:31.582  7807  7807 I Gaia    : EVT item_duplicated src=i_m01 uid=i_5ec498c8 x=7.05 z=10.37
+11-02 13:03:31.583  7807  7807 I Gaia    : EVT cost_total region=MX amount=30925 count=34
+11-02 13:03:31.584  7807  7807 I Gaia    : EVT item_selected uid=i_5ec498c8 type=bed
+11-02 13:03:31.585  7807  7833 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 13:03:31.591  7807  7833 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.35
+11-02 13:03:31.594  7807  7833 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=2
+11-02 13:03:31.597  7807  7833 I Gaia    : EVT clearance_shown uid=i_5ec498c8 n=3 min=0.35
+11-02 13:03:32.062  7807  7807 I Gaia    : EVT item_entity_ready uid=i_5ec498c8 ms=481
+11-02 13:03:32.393  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=8 bytes=3796
+11-02 13:03:32.866  7807  7807 I Gaia    : EVT item_deleted uid=i_5ec498c8 type=bed
+11-02 13:03:32.867  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:32.867  7807  7807 I Gaia    : EVT item_deselected reason=deleted
+11-02 13:03:32.869  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:03:32.869  7807  7833 I Gaia    : EVT clearance_shown uid=i_5ec498c8 n=0 min=-
+11-02 13:03:32.872  7807  7833 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:03:33.702  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=35 bytes=3692
+11-02 13:03:34.163  7807  7807 I Gaia    : EVT undo action=delete_item
+11-02 13:03:34.166  7807  7807 I Gaia    : EVT cost_total region=MX amount=30925 count=34
+11-02 13:03:34.972  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=7 bytes=3796
+11-02 13:03:35.053  7807  7834 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=1
+11-02 13:03:35.337  7807  7807 I Gaia    : EVT redo action=delete_item
+11-02 13:03:35.339  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:03:35.340  7807  7873 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 13:03:36.173  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=35 bytes=3692
+11-02 13:03:37.863  7807  7807 I Gaia    : EVT thumb_saved id=p_4663519d620f ms=17 bytes=12131
+11-02 13:03:44.052  7807  7807 I Gaia    : EVT preview_built ms=4831 tris=13036 models=33 ph=0
+11-02 13:04:39.370  7807  7807 I Gaia    : EVT debug_cmd cmd=select arg=2
+11-02 13:04:39.373  7807  7807 I Gaia    : EVT item_selected uid=i_m02 type=tomato
+11-02 13:04:39.377  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=8.90 tz=9.37
+11-02 13:04:39.387  7807  7875 I Gaia    : EVT clearance_shown uid=i_m02 n=3 min=1.35
+11-02 13:04:39.716  7807  7807 I Gaia    : EVT debug_cmd cmd=nudge arg=right
+11-02 13:04:39.717  7807  7807 I Gaia    : EVT item_moved uid=i_m02 x=9.01 z=9.25 how=nudge
+11-02 13:04:39.717  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:04:39.721  7807  7875 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 13:04:39.727  7807  7875 I Gaia    : EVT clearance_shown uid=i_m02 n=3 min=1.30
+11-02 13:04:40.549  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=29 bytes=3713
+11-02 13:04:41.086  7807  7807 I Gaia    : EVT thumb_saved id=p_4663519d620f ms=537 bytes=12108
+11-02 13:04:43.149  7807  7807 I Gaia    : EVT debug_cmd cmd=nudge arg=left
+11-02 13:04:43.149  7807  7807 I Gaia    : EVT item_moved uid=i_m02 x=8.79 z=9.38 how=nudge
+11-02 13:04:43.150  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:04:43.153  7807  7873 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:04:43.158  7807  7873 I Gaia    : EVT clearance_shown uid=i_m02 n=3 min=1.30
+11-02 13:04:43.959  7807  7807 I Gaia    : EVT plan_saved id=p_4663519d620f ms=7 bytes=3714
+11-02 13:04:50.579  7807  7807 I Gaia    : EVT thumb_saved id=p_4663519d620f ms=28 bytes=12113
+11-02 13:04:52.023  7807  7807 I Gaia    : EVT preview_built ms=5980 tris=13140 models=33 ph=0
+11-02 13:04:52.389  7807  7807 I Gaia    : EVT debug_cmd cmd=plan_new arg=-
+11-02 13:04:52.390  7807  7807 I Gaia    : EVT cost_total region=MX amount=0 count=0
+11-02 13:04:52.391  7807  7834 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-02 13:04:52.394  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-02 13:04:52.401  7807  7807 I Gaia    : EVT plan_created id=p_219febbdb562
+11-02 13:04:54.125  7807  7807 I Gaia    : EVT preview_built ms=1009 tris=108 models=0 ph=0
+11-02 13:04:55.966  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=plans
+11-02 13:05:18.840  7807  7807 I Gaia    : EVT debug_cmd cmd=pane arg=summary
+11-02 13:05:21.738  7807  7807 I Gaia    : EVT debug_cmd cmd=fixture_plan arg=mockup
+11-02 13:05:21.753  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:05:21.754  7807  7807 I Gaia    : EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-02 13:05:21.757  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 13:05:21.757  7807  7873 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:05:21.762  7807  7807 I Gaia    : EVT plan_created id=p_642536f152ea
+11-02 13:05:21.762  7807  7807 I Gaia    : EVT plan_opened id=p_642536f152ea
+11-02 13:05:27.083  7807  7807 I Gaia    : EVT preview_built ms=4870 tris=13036 models=33 ph=0
+11-02 13:05:41.655  7807  7807 I Gaia    : EVT debug_cmd cmd=models arg=ph
+11-02 13:06:04.503  7807  7807 I Gaia    : EVT debug_cmd cmd=models arg=real
+11-02 13:06:56.529  7807  7807 I Gaia    : EVT debug_cmd cmd=fixture_plan arg=mockup
+11-02 13:06:56.549  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:06:56.554  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-02 13:06:56.556  7807  7807 I Gaia    : EVT plan_created id=p_f4abdfc256c5
+11-02 13:06:56.556  7807  7807 I Gaia    : EVT plan_opened id=p_f4abdfc256c5
+11-02 13:07:03.083  7807  7807 I Gaia    : EVT preview_built ms=5979 tris=13036 models=33 ph=0
+11-02 13:07:16.530  7807  7807 I Gaia    : EVT debug_cmd cmd=select arg=1
+11-02 13:07:16.530  7807  7807 I Gaia    : EVT item_selected uid=i_m01 type=bed
+11-02 13:07:16.532  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+11-02 13:07:16.539  7807  7875 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-02 13:07:17.367  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=33 bytes=3671
+11-02 13:07:17.714  7807  7807 I Gaia    : EVT item_moved uid=i_m01 x=9.01 z=9.25 how=nudge
+11-02 13:07:17.716  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:07:18.020  7807  7873 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 13:07:18.023  7807  7873 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=1.00
+11-02 13:07:18.034  7807  7807 I Gaia    : EVT thumb_saved id=p_f4abdfc256c5 ms=668 bytes=12153
+11-02 13:07:18.526  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=10 bytes=3692
+11-02 13:07:18.801  7807  7807 I Gaia    : EVT item_rotated uid=i_m01 yaw=345.34
+11-02 13:07:18.803  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:07:18.804  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:07:18.810  7807  7834 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.83
+11-02 13:07:19.610  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+11-02 13:07:19.945  7807  7807 I Gaia    : EVT item_rotated uid=i_m01 yaw=330.34
+11-02 13:07:19.947  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:07:19.948  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 13:07:19.951  7807  7834 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=1.00
+11-02 13:07:20.756  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=9 bytes=3692
+11-02 13:07:21.054  7807  7807 I Gaia    : EVT item_duplicated src=i_m01 uid=i_1517a413 x=7.05 z=10.37
+11-02 13:07:21.054  7807  7807 I Gaia    : EVT cost_total region=MX amount=30925 count=34
+11-02 13:07:21.055  7807  7807 I Gaia    : EVT item_selected uid=i_1517a413 type=bed
+11-02 13:07:21.056  7807  7834 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=2
+11-02 13:07:21.059  7807  7834 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=0.35
+11-02 13:07:21.062  7807  7834 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=2
+11-02 13:07:21.065  7807  7834 I Gaia    : EVT clearance_shown uid=i_1517a413 n=3 min=0.35
+11-02 13:07:21.862  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=8 bytes=3796
+11-02 13:07:22.043  7807  7807 I Gaia    : EVT item_entity_ready uid=i_1517a413 ms=990
+11-02 13:07:22.159  7807  7807 I Gaia    : EVT item_deleted uid=i_1517a413 type=bed
+11-02 13:07:22.160  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:07:22.161  7807  7807 I Gaia    : EVT item_deselected reason=deleted
+11-02 13:07:22.162  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:07:22.162  7807  7834 I Gaia    : EVT clearance_shown uid=i_1517a413 n=0 min=-
+11-02 13:07:22.165  7807  7834 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+11-02 13:07:22.967  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+11-02 13:07:23.248  7807  7807 I Gaia    : EVT undo action=delete_item
+11-02 13:07:23.250  7807  7807 I Gaia    : EVT cost_total region=MX amount=30925 count=34
+11-02 13:07:24.035  7807  7833 I Gaia    : EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+11-02 13:07:24.113  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=10 bytes=3796
+11-02 13:07:24.347  7807  7807 I Gaia    : EVT redo action=delete_item
+11-02 13:07:24.349  7807  7807 I Gaia    : EVT cost_total region=MX amount=29825 count=33
+11-02 13:07:24.350  7807  7875 I Gaia    : EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-02 13:07:25.156  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+11-02 13:07:25.483  7807  7807 I Gaia    : EVT debug_cmd cmd=select arg=1
+11-02 13:07:25.484  7807  7807 I Gaia    : EVT item_selected uid=i_m01 type=bed
+11-02 13:07:25.485  7807  7807 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.01 tz=9.25
+11-02 13:07:25.489  7807  7875 I Gaia    : EVT clearance_shown uid=i_m01 n=3 min=1.00
+11-02 13:07:26.291  7807  7807 I Gaia    : EVT plan_saved id=p_f4abdfc256c5 ms=6 bytes=3713
+11-02 13:07:26.624  7807  7807 I Gaia    : EVT item_deselected reason=cancel
+11-02 13:07:27.390  7807  7807 I Gaia    : EVT thumb_saved id=p_f4abdfc256c5 ms=23 bytes=12131
+11-02 13:07:33.090  7807  7807 I Gaia    : EVT preview_built ms=5034 tris=13036 models=33 ph=0

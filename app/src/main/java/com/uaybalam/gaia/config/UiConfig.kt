@@ -83,9 +83,11 @@ object UiConfig {
     val BUY_ROW_GAP = 6.dp
     val BUY_ICON = 16.dp
 
-    val CARD_PADDING = 40.dp
-    val CARD_GO_HEIGHT = 72.dp
-    val CARD_GAP = 12.dp
+    // The compact Garden card atop the Summary pane (UI-03, mockups 14–16).
+    val COMPACT_CARD_HEIGHT = 180.dp
+    val COMPACT_CARD_CORNER = 24.dp
+    val COMPACT_CARD_PADDING = 20.dp
+    val COMPACT_CARD_GAP = 6.dp
 
     val CHECKLIST_WIDTH = 680.dp
     val CHECKLIST_CORNER = 40.dp
@@ -224,4 +226,65 @@ object UiConfig {
 
     val NOTICE_CORNER = 28.dp
     val NOTICE_PADDING = 16.dp
+
+    // The main area's overlays (UI-11, UI-11b).
+    val MAIN_INSET = 16.dp
+    val MAIN_BAR_HEIGHT = 72.dp
+    val MAIN_BAR_PADDING = 8.dp
+    val MAIN_BAR_GAP = 8.dp
+    val MAIN_BAR_DIVIDER_W = 1.dp
+    val MAIN_BAR_DIVIDER_H = 32.dp
+    val COMPASS = 64.dp
+    val COMPASS_ARROW = 26.dp
+    val COMPASS_LETTER_GAP = 2.dp
+    val HINT_CORNER = 18.dp
+    val HINT_PADDING_H = 16.dp
+    val HINT_PADDING_V = 8.dp
+    val LABEL_CORNER = 8.dp
+    val LABEL_PADDING_H = 8.dp
+    val LABEL_PADDING_V = 2.dp
+    val MAP_LABEL_TEXT = 12.dp
+    val MAP_LABEL_LIFT = 10.dp
+    val MAP_SCALE_BAR = 3.dp
+    val MAP_SCALE_TICK = 8.dp
+    val MAP_NORTH = 40.dp
+    val IMPORT_CARD_WIDTH = 440.dp
+    val IMPORT_CARD_CORNER = 24.dp
+    val IMPORT_CARD_PADDING = 16.dp
+
+    /** How far the main area's buttons, compass and hint float above a portal plane (`PREVIEW_CLIP` PORTAL). */
+    val OVERLAY_LIFT = 8.dp
+
+    // The Add pane (UI-10) and the Item pane's EDIT section (UI-05).
+    val ADD_CARD = 96.dp
+    val ADD_CARD_CORNER = 18.dp
+    val ADD_CARD_PADDING = 12.dp
+    val ADD_CARD_GAP = 14.dp
+    val ADD_CARD_RING = 3.dp
+    val ADD_TILE = 72.dp
+    val ADD_TILE_CORNER = 16.dp
+    val ADD_SWATCH = 44.dp
+    val ADD_KEEP_PADDING = 16.dp
+    val EDIT_GAP = 8.dp
+    val NUDGE_CORNER = 16.dp
+
+    // The Plans pane's snapshot rows (UI-07, mockup 19).
+    val SNAP_ROW = 64.dp
+    val SNAP_ROW_CORNER = 18.dp
+    val SNAP_ROW_PADDING_START = 16.dp
+    val SNAP_ROW_PADDING_END = 6.dp
+    val SNAP_BUTTON = 52.dp
+
+    // The Shopping pane (UI-09, mockup 18).
+    val SHOP_ROW = 60.dp
+    val SHOP_ROW_CORNER = 18.dp
+    val SHOP_ROW_PADDING_START = 6.dp
+    val SHOP_ROW_PADDING_END = 6.dp
+    val SHOP_ROW_GAP = 12.dp
+    val SHOP_TILE = 48.dp
+    val SHOP_TILE_CORNER = 12.dp
+    val SHOP_SWATCH = 28.dp
+    val SHOP_ROWS_GAP = 6.dp
+    val SHOP_LINK_PADDING_H = 14.dp
+    val SHOP_RULE = 1.dp
 }
