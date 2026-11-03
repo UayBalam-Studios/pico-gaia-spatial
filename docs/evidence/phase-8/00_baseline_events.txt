@@ -1,0 +1,98 @@
+# Phase 8 A/B smoke pass, run 00_baseline: the EVT lines of each section
+## install: pm clear, launch, hmd fake, region MX, metric, fake exporter, failing link opener (fps 2)
+17:35:52.979 EVT app_started
+17:35:53.084 EVT catalog_loaded count=20 ms=61
+17:35:53.336 EVT models_loaded count=20 tris=13402 ms=312
+17:35:53.607 EVT cost_total region=US amount=0 count=0
+17:35:53.659 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+17:35:54.152 EVT lifecycle container=planner state=foreground
+17:35:54.360 EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=0.00 tz=0.00
+17:35:54.369 EVT launch_window_shown elapsed_ms=1649
+17:35:54.379 EVT plan_created id=p_3f99d9024f78
+17:36:00.978 EVT debug_cmd cmd=hmd arg=fake
+17:36:01.314 EVT debug_cmd cmd=region arg=MX
+17:36:01.314 EVT settings_changed key=region value=MX
+17:36:01.317 EVT cost_total region=MX amount=0 count=0
+17:36:01.655 EVT debug_cmd cmd=units arg=metric
+17:36:01.655 EVT settings_changed key=units value=METRIC
+17:36:02.011 EVT debug_cmd cmd=exporter arg=fake
+17:36:02.348 EVT debug_cmd cmd=link_opener arg=fail
+17:36:02.468 EVT plan_saved id=p_3f99d9024f78 ms=11 bytes=572
+17:36:02.478 EVT thumb_saved id=p_3f99d9024f78 ms=11 bytes=888
+## pass: the mockup plan, the 3D preview, the map, Settings, Plans, the link-failure dialog, the export snackbar (fps 2)
+17:36:06.636 EVT debug_cmd cmd=fixture_plan arg=mockup
+17:36:06.656 EVT cost_total region=MX amount=29825 count=33
+17:36:06.657 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+17:36:06.662 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+17:36:06.663 EVT rules_evaluated items=33 warnings=0 outside=0 ms=5
+17:36:06.668 EVT plan_created id=p_cae985d60323
+17:36:06.668 EVT plan_opened id=p_cae985d60323
+17:36:08.029 EVT debug_cmd cmd=preview_mode arg=spatial
+17:36:08.030 EVT preview_mode mode=spatial_view
+17:36:08.034 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+17:36:08.828 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+17:36:13.835 EVT preview_built ms=2589 tris=13036 models=33 ph=0
+17:36:36.003 EVT debug_cmd cmd=preview_mode arg=map
+17:36:36.005 EVT preview_mode mode=map_2d
+17:36:36.013 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+17:36:58.753 EVT debug_cmd cmd=pane arg=settings
+17:37:20.370 EVT debug_cmd cmd=pane arg=plans
+17:37:42.186 EVT debug_cmd cmd=pane arg=summary
+17:37:42.521 EVT debug_cmd cmd=select arg=1
+17:37:42.522 EVT item_selected uid=i_m01 type=bed
+17:37:42.551 EVT clearance_shown uid=i_m01 n=3 min=0.70
+17:37:43.679 EVT debug_cmd cmd=link arg=1
+17:37:43.680 EVT link_captured url=https://www.amazon.com.mx/s?k=cama+de+cultivo+elevada
+17:37:43.680 EVT amazon_link_opened type=bed idx=1 region=MX ok=false handler=- reason=no_handler
+17:38:06.115 EVT debug_cmd cmd=link_dialog arg=close
+17:38:08.788 EVT debug_cmd cmd=export arg="png off"
+17:38:09.239 EVT export_captured kind=png bytes=209490
+17:38:09.239 EVT export_done kind=png uri=fake://png bytes=209490 ms=450
+17:38:14.788 EVT debug_cmd cmd=preview_mode arg=spatial
+17:38:14.789 EVT preview_mode mode=spatial_view
+17:38:14.792 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+17:38:15.750 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+## garden: open, align_identity, the dock with the Sun panel, then Add, then leave (fps 3)
+17:38:17.779 EVT debug_cmd cmd=hmd_eye arg=1.95
+17:38:18.124 EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+17:38:20.658 EVT preview_built ms=3908 tris=13140 models=33 ph=0
+17:38:20.800 EVT debug_cmd cmd=garden_open arg=-
+17:38:20.800 EVT garden_host host=stage
+17:38:20.801 EVT garden_open_requested source=debug
+17:38:21.667 EVT stage_opened style=mixed ms=866
+17:38:21.668 EVT hmd_pose_source source=fake ok=true
+17:38:21.668 EVT ground_set y=0.00 source=system
+17:38:21.670 EVT window_minimized ok=true
+17:38:21.670 EVT ground_mode mode=flat
+17:38:21.674 EVT align_started from=markers
+17:38:21.675 EVT align_step step=GROUND_CHECK purpose=-
+17:38:21.676 EVT lifecycle container=garden state=foreground
+17:38:21.709 EVT dock_moved reason=start
+17:38:21.797 EVT light_dir source=fixed
+17:38:22.502 EVT lifecycle container=planner state=background
+17:38:24.683 EVT shadows_built items=33 ms=2868
+17:38:24.685 EVT garden_ready ms=3883 tris=12374 items=33
+17:38:25.634 EVT overlays_built ms=3820 layers=8
+17:38:26.468 EVT debug_cmd cmd=align_identity arg=-
+17:38:26.468 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+17:38:26.468 EVT align_step step=ALIGNED purpose=-
+17:38:26.496 EVT plan_visible ms=23
+17:38:26.496 EVT light_dir source=sun
+17:38:26.781 EVT lod_state near=33 ph=0 hidden=0
+17:38:27.284 EVT plan_saved id=p_cae985d60323 ms=13 bytes=3669
+17:38:27.307 EVT thumb_saved id=p_cae985d60323 ms=24 bytes=12153
+17:38:28.447 EVT debug_cmd cmd=dock_tool arg=sun
+17:38:32.585 EVT perf_frame p95_us=1618 max_us=1618 ticks=12
+17:38:43.584 EVT perf_frame p95_us=1669 max_us=1669 ticks=11
+17:38:53.585 EVT perf_frame p95_us=1631 max_us=1631 ticks=10
+17:39:01.625 EVT debug_cmd cmd=dock_tool arg=add
+17:39:03.615 EVT perf_frame p95_us=2989 max_us=2989 ticks=10
+17:39:14.585 EVT perf_frame p95_us=1758 max_us=1758 ticks=11
+17:39:23.853 EVT debug_cmd cmd=garden_close arg=-
+17:39:23.867 EVT window_restored ok=true when=before_close
+17:39:23.889 EVT lifecycle container=planner state=foreground
+17:39:24.688 EVT perf_frame p95_us=1949 max_us=1949 ticks=10
+17:39:25.631 EVT lifecycle container=garden state=background
+17:39:25.679 EVT garden_disposed
+17:39:25.761 EVT stage_closed reason=debug
+17:39:25.791 EVT preview_built ms=1094 tris=13140 models=33 ph=0

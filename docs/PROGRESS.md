@@ -12,7 +12,7 @@ PRD: docs/PRD.md (v1.2, saved unchanged on 2026-10-30; same SHA-256 as the suppl
 | 5 — Life-size models, sun & shadows | Done on the emulator (2026-11-02). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 6 — Indoor companion: 3D preview, shopping, snapshots, export & import | Done on the emulator (2026-11-02). The human device steps and the perf gate are still open, and no real pinch or drag has run yet |
 | 7 — Polish, performance, comfort, outdoor safety & accessibility | Not started |
-| 8 — Store readiness | Not started |
+| 8 — Store readiness | Done on the emulator (2026-11-02), ahead of Phase 7 at the human's choice. Still open: the Developer Console, the release key, the store captures, applying the icon, and the headset steps |
 
 ## Phase 0 — Environment & scaffold
 
@@ -834,3 +834,120 @@ Unchanged: only `com.uaybalam.gaia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (an
 
 ### Next
 Say "Continue with the next phase in docs/PRD.md" to run Phase 7 (polish, performance, comfort, outdoor safety and accessibility). Much of its performance and comfort work needs the headset.
+
+## Phase 8 — Store readiness
+Done on the emulator, 2026-11-02.
+- **Ahead of Phase 7.** It ran before Phase 7 at the human's choice, although the PRD has it depend on Phase 7. So after Phase 7, rerun `tools/release_checks.sh` and the release check on the emulator. Phase 7's numbers also decide the listing's item limit and its session advice.
+- **What R-12's fallback leaves open:** the Developer Console, the release key, the captures in the yard, applying the icon with App Identity Configurator, and the headset's cold-start gate.
+- **The main finding is a store blocker,** now removed: PICO's own design library put the experimental-API flag in every Gaia build.
+
+### Done
+- **The store blocker.**
+  - `com.pico.spatial.ui:design:6.1.9`'s manifest adds `pico.spatial.use_experimental_api = 1` to every app that uses it.
+  - Knowledge base 6.1 says the PICO Store's review rejects any app with that flag (`spatial-sdk_notes-for-using-experimental-apis.md`).
+  - Gaia calls no experimental API, so the main manifest removes the flag with `tools:node="remove"`, in both builds (the human's choice).
+  - An A/B smoke pass found no difference without it (`02_ab.md`).
+- **The release manifest (task 4, PRIV-01, PRIV-03).**
+  - androidx.core's `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` is removed: it serves `ContextCompat.registerReceiver` below API 33, minSdk is 35, and Gaia registers no receivers. The APK now declares no permissions at all, so with no `INTERNET`, nothing in it can reach the network.
+  - `allowBackup="false"`, and `data_extraction_rules.xml` excludes every domain from cloud backup and from device transfer (the human's choice). Plans leave the headset only through Export.
+  - `androidx.compose.ui:ui-tooling` moves to `debugImplementation`. The template's `implementation` scope shipped Compose's exported `PreviewActivity` in the release, and the release checks found it.
+  - The template's unused `assets/box.usdz` (217 KB) is gone.
+- **The release build (tasks 1–3).**
+  - **R8 stays off:** neither the template nor knowledge base 6.1 documents keep rules for the PICO Spatial SDK.
+  - **Signing (TECH-10):** `signingConfigs.release` reads `GAIA_KEYSTORE_PATH`, `GAIA_KEYSTORE_PASSWORD`, `GAIA_KEY_ALIAS` and `GAIA_KEY_PASSWORD`. Without all four, the release falls back to the debug key, and Gradle warns, naming the missing variables but never their values. **The store artifact must be rebuilt with the real key.**
+  - **The package:** PICO takes an **APK** of at most **3 GB**, 64-bit only (developer.picoxr.com, `upload-a-build`, read 2026-11-02; knowledge base 6.1 has no publishing pages). Gaia's release APK is **26.7 MB**, so PERF-11's 60 MB is the limit that applies.
+- **The release checks (task 4):** `tools/release_checks.sh <apk>` and `tools/check_catalog.py` write `release_checks.txt`: package, manifest, dex classes, signature, the PRD's source greps, placeholders and the catalog against §6.3.
+- **`LinkConfigTest`:** every region has a tag entry, every tag is blank, and no built link carries `tag=`.
+- **The store docs (task 5)** in `docs/store/`, using PICO's rules from the Developer Platform docs:
+  - `listing.md`: name, the 66-character introduction, description, bullets, the Amazon lines, both outdoor wordings, and proposed console fields;
+  - `privacy.md`: PRIV-02–05, matching the About text, and naming the storage location and the publisher, as PICO requires;
+  - `attribution.md`;
+  - `assets-checklist.md`: the layered-icon spec and the console's asset specs;
+  - `capture-plan.md`: each shot's DBG sequence, dry-run on the emulator;
+  - `review-checklist.md`: PICO's PXRC review rows mapped to Gaia.
+- **The icon (task 6).**
+  - `tools/gen_icon.py` writes `design/icon/PH_icon_bg.png`, `PH_icon_fg2.png` and `PH_icon_store.png`, for approval: a sprout over a plot outline in the accent on dark green, made to PICO OS 6's layered-icon rules.
+  - `--self-test` checks those rules and that a rerun matches byte for byte.
+  - The human applies the layers with App Identity Configurator, which also makes the SDF files.
+- **`docs/maintenance.md` (task 7)**, and the **OQ decisions (task 8)** below.
+- **Debug:** DBG `probes_tool on|off` hides the dock's Probes button for store captures.
+
+### Verification (emulator-5554)
+Evidence is in docs/evidence/phase-8/. The smoke passes and the dry run ran at 1–3/60 (the window was covered); the cold starts ran at 62–68/60 with the window uncovered.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Builds | `assembleDebug`; `assembleRelease`, which warns without the TECH-10 variables and still signs and installs | — |
+| Unit tests | 589 `:core` (2 new in `LinkConfigTest`), 20 app on debug, 20 app on release (`testReleaseUnitTest`); no failures | — |
+| Lint | 0 errors, 36 warnings, the same count as Phase 6 | — |
+| Design check | PASS, 0 errors, 0 warnings | — |
+| `gen_models.py --self-test` | 20 models, 0 problems; `farm.js` hash unchanged | — |
+| `gen_icon.py --self-test` | 0 problems; a rerun is byte-identical | `04_icon_layers.png`, `04_icon_circle.png` |
+| Release checks | **0 failed**. Two notes: the debug-key signature, and the placeholders (header app mark, the template's launcher icon, `design/icon/PH_*`, store art not captured) | `release_checks.txt` |
+| Catalog vs §6.3 | 20 items, 0 differences; the checker catches seeded differences | `release_checks.txt` |
+| A/B without the experimental flag | The same EVT names and counts, with matching triangle, model, byte and alignment values. Garden shots are pixel-identical; window shots differ only by the window opening 25 px lower. No exception and no "experimental" line from any process | `00_baseline_*`, `02_ab_*`, `02_ab.md` |
+| Release on the emulator | Installs over the debug build. `catalog_loaded ms=3`, `launch_window_shown elapsed_ms=752` (at 2/60). DBG `dump_state` reaches nothing: no `debug_cmd` and no `state`. No StrictMode lines; not debuggable; no `ALLOW_BACKUP` flag. The window shows the 2D map, with no debug UI | `01_release.txt`, `01_release.png`, `06_backup.txt` |
+| Release cold starts (recorded only; the gate is on the headset) | 5 runs at 60/60: `am start -W` 230–324 ms (median 275), `launch_window_shown` 195–274 ms (median 231), against PERF-01's 2.0 s | `05_cold_start.txt` |
+| Capture dry run | All 7 shots staged, each step reaching its EVT line | `03_capture_*`, `03_capture.txt` |
+| `probes_tool` | Off: the rail ends at Site. On: the Probes button sits below it | `03_capture_probes_{off,on}.png` |
+| Errors | No crash or ANR from Gaia in the crash, events or main buffer | `99_errors.txt` |
+
+### Permissions in the merged manifest (§5.2)
+None, in debug and in release. Phase 8 removed androidx.core's `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, the only one since Phase 0. There's no recorded exception: the knowledge base lists no runtime permission for anchors, planes, HMD or hands (Phase 1).
+
+### OQ decisions (task 8)
+| OQ | Decision or status | Who closes it |
+| --- | --- | --- |
+| OQ-01 Outdoor use | **Open.** It needs Phase 1's outdoor go/no-go on the headset. `listing.md` carries D-05's wording and OQ-01's covered-space wording, ready for either answer | The human, with the product owner |
+| OQ-02 Tracking at yard scale | **Open.** It needs the 15, 30 and 45 m walks. Re-align with markers stays one tap | The human (headset) |
+| OQ-03 Boundary files | **Fallback in effect.** `PICKER_AVAILABLE` stays false, so Import stays hidden until someone picks a file in the picker probe on the headset. Walking or typing the boundary works | The human (headset) |
+| OQ-04 Amazon Associates | **Decided:** plain search links, every `ASSOCIATE_TAG` blank (`LinkConfigTest`). Change it only with Amazon's written approval recorded here | — |
+| OQ-05 PICO Store policy | **Open.** Ask PICO three things: whether outbound shopping links are allowed; whether Amazon may be named in the listing text and seen in screenshots (the console bars other brands' names in assets, so shot 2's buy row is framed to crop); and its view on outdoor use. `LINKS_ENABLED = false` is the fallback | The human |
+| OQ-06 Prices | **As §6.3:** `check_catalog.py` reports no differences. A content pass before release is still recommended, recorded here if it changes numbers | The human |
+| OQ-07 Name | **Open.** It needs the store-name and trademark check. PICO wants a unique name of at most 30 characters; the fallback is "Gaia Homestead". The applicationId stays | The human |
+| OQ-08 Regions | **MX, US and UK stay.** The console's region list has the US and UK but not Mexico, so the MX buy links serve users who pick MX in Settings | The human picks the console regions |
+| OQ-09 Web planner and sharing | **Later.** Not in v1.2 | — |
+| OQ-10 Spanish UI | **English only;** the console declares English. PXRC-Functionalities-R9007 (the app's language should match the system's) is a review risk to raise with PICO | The human |
+| OQ-11 Later features | Unchanged | — |
+
+### Deviations
+- **Phase 8 before Phase 7,** as the human chose. Phase 7's fixes land after these checks: rerun `tools/release_checks.sh` and the release check at Phase 7's end.
+- **Files beyond the PRD's list:**
+  - `app/src/main/AndroidManifest.xml` and `res/xml/data_extraction_rules.xml`: the flag, the permission and backup;
+  - the ui-tooling scope in `app/build.gradle.kts`;
+  - deleting `assets/box.usdz`;
+  - `ExternalLinkOpener`'s comment, reworded so the PRD's `WebView` grep finds nothing;
+  - `tools/{release_checks.sh,check_catalog.py,gen_icon.py}`, `design/icon/` and `docs/store/review-checklist.md`;
+  - DBG `probes_tool`, in `DebugSettings` and `DebugHooksImpl`.
+- **The icon isn't in `mipmap-*`.** PICO OS 6's launcher uses layered icons plus SDF files, which App Identity Configurator writes from the PH_ layers. The SDF format isn't documented, so no hand-made icon files went into `res`. The header's in-app mark stays the PH_ square (UI-02) until the studio's art.
+- **`proguard-rules.pro` is unchanged,** since R8 stays off.
+- **PICO's store specs come from its online developer docs.** Knowledge base 6.1 has no publishing pages except the experimental-API note and the layered-icon guide. The docs are a JavaScript app, so they were read in the built-in browser.
+- **PERF-10 runs 25 minutes, but PICO's review runs 45** (PXRC-Performance-R3002 and R3003). Phase 7's thermal and battery run should last 45 minutes.
+
+### Known issues
+- **Signed with the debug key** until the human's keystore exists (see `docs/maintenance.md`). A device with the debug build needs it uninstalled before the release-key build can go on, which deletes its plans.
+- **The launcher icon is still PICO's template sample** until the configurator step.
+- **Removing the design library's flag is untested on the headset.** If a Spatial UI component misbehaves there, report it to PICO: their library adds the flag, and their store rejects it.
+- **The console's device list** in PICO's docs shows only the PICO 4 and Neo3 families, with a minSdk ≤ 34 rule for PICO 4 Ultra. Gaia's minSdk is 35, from the template.
+- **The release's garden wasn't opened on the emulator.** A release build takes no DBG, and `input tap` is off limits. Opening it is part of the human's signed F1–F12 run.
+- **Debug builds clip the dock's Probes button** below the rail's last tool (debug only).
+- **Emulator state.** Running, with the debug build reinstalled and its data cleared (`pm clear`), so the debug settings are back to their defaults. No other project's app was on screen in any capture.
+
+### Still open on the headset and with the human
+- The perf gate: a release cold start ≤ 2.0 s on the headset, and the package within PERF-11 (26.7 MB now).
+- Phases 1–6's checklists and perf gates, and the stop rule (R-01, R-02).
+- Phase 7, all of it.
+
+### Human checklist (open)
+- [ ] Create the app in the PICO Developer Console and record its App ID in CLAUDE.md.
+- [ ] Make the release key (`docs/maintenance.md`), set the four `GAIA_*` variables, rebuild, and run `tools/release_checks.sh`: no debug-key note this time. Then uninstall the debug build (exporting any plan worth keeping first), install the signed build, and run F1–F12 end to end, including a garden visit.
+- [ ] Apply `design/icon/PH_icon_bg.png` and `PH_icon_fg2.png` with App Identity Configurator (Android Studio → PICO → Tools → Manual), or the studio's art when it exists. Approve or replace the placeholder.
+- [ ] Review `docs/store/listing.md`, `privacy.md`, `attribution.md` and the outdoor and Amazon lines. Run the store-name and trademark check for "Gaia" (OQ-07).
+- [ ] Ask PICO: outbound shopping links and naming Amazon (OQ-05); apps meant for outdoor use (OQ-01); an English-only app in other-language regions (PXRC-R9007); and whether the design library's experimental-API flag needs anything beyond removing it.
+- [ ] Host `docs/store/privacy.md` at a public URL and fill in its contact line.
+- [ ] Answer the IARC content-rating questionnaire in the console.
+- [ ] In the console, confirm that PICO Space Pro is a supported device and that minSdk 35 is accepted. Set Character Support (Mixed Reality, Hand Tracking) and leave App Hardening off.
+- [ ] Make the screenshots and the trailer per `docs/store/capture-plan.md`, in the shade, framed per PRIV-05.
+
+### Next
+Phase 7 (polish, performance, comfort, outdoor safety and accessibility) is the one phase left. Most of its perf and comfort work needs the headset. Its end should rerun `tools/release_checks.sh` and the release check, and its thermal and battery run should last 45 minutes for PICO's review.

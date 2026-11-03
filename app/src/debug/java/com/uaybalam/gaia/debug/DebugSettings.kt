@@ -19,6 +19,11 @@ class DebugSettings(context: Context) {
         get() = prefs.getBoolean(PROBE_CONTENT, false)
         set(value) = prefs.edit { putBoolean(PROBE_CONTENT, value) }
 
+    /** DBG `probes_tool`: whether the dock's rail shows the Probes button; off for store captures. */
+    var probesTool: Boolean
+        get() = prefs.getBoolean(PROBES_TOOL, true)
+        set(value) = prefs.edit { putBoolean(PROBES_TOOL, value) }
+
     /** DBG `link_opener`: real, fake or fail. */
     var linkOpener: String
         get() = prefs.getString(LINK_OPENER, REAL) ?: REAL
@@ -84,6 +89,7 @@ class DebugSettings(context: Context) {
         const val FAKE = "fake"
         const val PROVIDER = "provider"
         const val PROBE_CONTENT = "probe_content"
+        const val PROBES_TOOL = "probes_tool"
         const val LINK_OPENER = "link_opener"
         const val ANCHORS = "anchors"
         const val ANCHOR_MODE = "anchor_mode"

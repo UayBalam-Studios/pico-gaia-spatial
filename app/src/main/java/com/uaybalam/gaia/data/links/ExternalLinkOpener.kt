@@ -9,7 +9,7 @@ import androidx.core.net.toUri
 import com.uaybalam.gaia.config.PlatformConfig
 
 /**
- * Opens a URL with an ACTION_VIEW + CATEGORY_BROWSABLE intent, never in a WebView (D-18). The 6.1 knowledge base
+ * Opens a URL with an ACTION_VIEW + CATEGORY_BROWSABLE intent, never inside the app (D-18). The 6.1 knowledge base
  * documents no special flags for launching another app from a spatial app, so it starts from the caller's Activity;
  * NEW_TASK is added only when the context isn't an Activity. The handler is resolved first (the manifest's `<queries>`
  * makes browsers visible) so the EVT can name it.

@@ -56,6 +56,14 @@ Log tag: Gaia
 
 **Phase 6 kept these values and added two.** `PREVIEW_MODE` stays `MAP_2D`, so a release build shows the 2D map; both main areas are built, and DBG `preview_mode spatial|map|off` picks one on the emulator. A SpatialView doesn't clip its 3D content to its bounds, so the 3D preview now shows the diorama through a portal the main area's size (`PREVIEW_CLIP = PORTAL`, new), behind the window's surface, where the window doesn't clip it and `PREVIEW_DEPTH_M` no longer applies. The portal world's shadow map darkened a rectangle of the diorama, so the preview's light casts no shadows through it (`PORTAL_SHADOWS = false`, new; contact shadows stay). DBG `preview_clip none` brings back the unclipped diorama in front of the surface within `PREVIEW_DEPTH_M`.
 
+**Phase 8 kept the same values, and added none.** It ran before Phase 7, at the human's choice.
+- It changes no config value. The store copy follows what these values ship:
+  - the 2D map (`PREVIEW_MODE = MAP_2D`);
+  - markers pinched each visit (`ANCHORS_AVAILABLE` false);
+  - no Import (`PICKER_AVAILABLE` false).
+- When the headset flips one, update `docs/store/listing.md` and the capture plan.
+- The release manifest has no permissions, no experimental-API flag and no backup. Rerun `tools/release_checks.sh` after any phase that touches the build.
+
 | Answer | Config now | Known so far | The headset settles |
 | --- | --- | --- | --- |
 | `YAW_SIGN` | +1 | `frame_probe` advanced 155.01° in about 5 s; the fixed camera can't confirm the direction | Spin direction |
@@ -138,7 +146,7 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
   - worldscaletype `1` (Dynamic)
   - captionbar `0`
   - materialbackground `1`
-- **Template sample asset:** `app/src/main/assets/box.usdz` (unused).
+- **Template sample asset:** `app/src/main/assets/box.usdz` was unused, and Phase 8 removed it from the APK.
 - **Modules:** `:app` (Android) and `:core` (pure Kotlin JVM through `org.jetbrains.kotlin.jvm` at the pinned Kotlin version, with JUnit from the version catalog).
 - **Files `pico-cli setup` manages aren't tracked:** `.pico/`, `.pico-env.json`, `.claude/settings*.json`, `.claude/skills/` and `.claude/hooks/`. On a fresh clone, run setup first (docs/PROGRESS.md, Part A, has the command).
 
@@ -202,13 +210,61 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - `KeyboardType.Decimal` has no minus sign on the system keyboard, so latitude and longitude use `KeyboardType.Text` and `GeoPoint.parse`.
 - Kotlin's `combine` takes at most 5 typed flows, so `GardenViewModel` nests a second one.
 
+**SDK facts from Phase 8 (6.1.9):**
+- `com.pico.spatial.ui:design:6.1.9`'s own manifest adds `<meta-data android:name="pico.spatial.use_experimental_api" android:value="1">`, so every app on the template carries it.
+  - PICO's store review rejects any app with that flag (`spatial-sdk_notes-for-using-experimental-apis.md`).
+  - Gaia's main manifest removes it with `tools:node="remove"`, in both builds.
+  - Gaia uses no `@ExperimentalSpatialApi` API. In 6.1.9 those are an audio stream timestamp, two `setTexture` overloads, and the 7-argument `PortalComponent` with `panelColor` and `backgroundMode`.
+  - An A/B smoke pass on the emulator found no difference without the flag: the same EVT lines, and identical garden shots (`docs/evidence/phase-8/02_ab.md`). The headset confirms.
+  - Check the merged manifest again after every SDK change.
+- The template puts `androidx.compose.ui:ui-tooling` in `implementation` scope, which shipped Compose's exported `PreviewActivity` in release builds. Gaia uses none of it, so it's `debugImplementation` now.
+- The only permission in the merged manifest was androidx.core's signature-level `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, for `ContextCompat.registerReceiver` below API 33. minSdk is 35, so the main manifest removes it, and the APK declares no permissions at all, not even `INTERNET`.
+- The knowledge base documents no ProGuard or R8 keep rules for the SDK, so minify stays off.
+- PICO OS 6 launcher icons are layered:
+  - the `icon.3d.list` and `icon.sdf.list` meta-data;
+  - `drawable/icon_3d_layer_*` and `icon_3d_sdf_*`;
+  - the flat `mipmap-xxxhdpi/ic_spatial_launcher.png`.
+
+  App Identity Configurator (Android Studio → PICO → Tools) writes them from a background and one or two foreground layers. The SDF files' format isn't documented, so don't hand-make them.
+
+**PICO Store facts.** Read on 2026-11-02 at developer.picoxr.com/document/distribute/ (`upload-a-build`, `sign-your-app`, `app-information-review`, `edit-app-information`, `app-review-overview`). The docs are a JavaScript app, so WebFetch sees only the navigation: read them in the built-in browser with `get_page_text`. The rules are summarized in docs/store/.
+- **The package:**
+  - an APK of at most 3 GB, 64-bit only;
+  - some package prefixes are banned (`com.test.`, `com.vr.`, `com.xr.` and others);
+  - each upload's versionCode must be higher than every earlier one's;
+  - every build carries the developer's own key, the same key every time, and PICO adds a platform signature;
+  - the store checks the manifest for `android:sharedUserId`.
+- **The listing:**
+  - a name of at most 30 characters, which must be unique;
+  - console art of at most 2 MB per image:
+    - a 1:1 icon at least 380 px wide;
+    - Cover Art 16:9 and 1:1, each at least 978 px wide;
+    - 4–7 detail images, 16:9, at least 1680 px wide;
+  - up to 3 MP4 videos, 16:9 at 1080p or 1440p, at most 100 MB each;
+  - no text, logo or watermark on the images, and no other brand's name, icon or image in any asset;
+  - a privacy-policy URL that names where data is stored and the publisher;
+  - an IARC rating.
+- **PXRC review:**
+  - 72 FPS for interactive apps;
+  - 45 minutes with no crash and no heat or battery warning (PERF-10 says 25);
+  - a launch screen within 5 s;
+  - no Google Play services;
+  - data survives a reboot;
+  - the app's language matches the system language.
+- **The console's lists:**
+  - the region list has no Mexico;
+  - the docs' device list doesn't show the PICO Space Pro yet.
+
 ## Commands
 Run every command from the repo root. pico-cli 0.6.1 takes the space form (`group cmd`) in `--help`; each command below was checked with `--help`.
 
 **Gradle.** Prefix each Gradle command with `JAVA_HOME="$HOME/.pico/primer-cli/jdk/jdk-21.0.12.1+1/Contents/Home"`.
 - Build: `./gradlew :app:assembleDebug`
-- Unit tests: `./gradlew testDebugUnitTest :core:test`
+- Unit tests: `./gradlew testDebugUnitTest :core:test`. Before a release, also run `testReleaseUnitTest`.
 - Lint: `./gradlew :app:lintDebug`
+- Release (Phase 8): `./gradlew :app:assembleRelease` makes `app/build/outputs/apk/release/app-release.apk`.
+  - It's signed from `GAIA_KEYSTORE_PATH`, `GAIA_KEYSTORE_PASSWORD`, `GAIA_KEY_ALIAS` and `GAIA_KEY_PASSWORD` (TECH-10).
+  - Without all four, the build warns and signs with the debug key. It then installs over the debug build, since both use the debug key. A release build isn't debuggable, so `run-as` fails on it.
 
 **Environment check.** `pico-cli doctor --agent-tool claude-code --platform spatial --format json`. pico-cli 0.6.1 has no `--project` flag, so run it from the repo root. Knowledge: `pico-cli knowledge doctor --format json`.
 
@@ -217,6 +273,12 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
 **Tools.**
 - Models (Phase 5): `tools/.venv/bin/python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `tools/.venv/bin/python3 tools/gen_models.py --self-test`. The output is deterministic, so a re-run with no factory change leaves git clean.
 - Reference check: `shasum -a 256 docs/ui/web-planner/farm.js` → `26849de01dd09383b0c00b620b9efd8d53ee847e52ebfa1e93274577b1b3eca4`
+- Release checks (Phase 8): `bash tools/release_checks.sh app/build/outputs/apk/release/app-release.apk > docs/evidence/phase-8/release_checks.txt`.
+  - It checks the package, the manifest, the dex classes, the signature, the source greps, the placeholders and the catalog.
+  - It exits 1 on a FAIL. NOTE lines are for a person.
+- Catalog against PRD §6.3: `python3 -I tools/check_catalog.py`, Python's stdlib only.
+- Placeholder icon (Phase 8): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon` · `--self-test`.
+- Maintenance (prices, links, new items, SDK bumps, release keys): docs/maintenance.md.
 
 **Emulator.** Other projects share it, and their windows may be open on it. Don't stop the emulator or another project's app unless the human asks.
 - Health: `pico-cli emulator doctor --format json` · `pico-cli emulator status --format json`
@@ -256,6 +318,7 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - **`hmd_jump` is a recenter now.** Inside the garden it fires `recenter_detected` and `Rebase`, which restarts the marker steps or marks the alignment stale. Between pinches, walk with `hmd_pose` and wait for `fake_pose_reached`. `recenter` needs frames under 50 ms apart, so it can't fire at 2–3/60.
   - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. That also clears saved plans and Settings, and the region and units go back to the device locale's (DBG `region MX`, `units metric`).
   - From Phase 6: §5.7's rows, plus `preview_mode spatial|map|off`, `preview_depth <m>|off` (0 = no limit), `preview_clip portal|none|off`, `probe_keys on|off`, `perf_map on|off` (logs `map_drawn ms shapes`) and `snap_delete n`. `import_file` and `import_plan_file` need `picker fake` first (else `intent_ignored reason=picker_not_fake`), and `debug_cmd` redacts their file names like `location` (PRIV-02). `select n` focuses the 3D preview like a Summary row. `pane add|shopping|plot|plans|settings` opens a pane the way its header button does, `pane summary` is a back button, and `pane item` shows the selected item's pane.
+  - From Phase 8: `probes_tool on|off` shows or hides the dock rail's debug Probes button, for store captures from a debug build. The garden reads it when it opens, and it persists like every `DebugSettings` value.
   - Saved plans: `pico-cli shell "run-as com.uaybalam.gaia cat files/plans/index.json"`, and `files/plans/<id>/plan.json`, `thumb.png` and `snapshots/<snapId>.json`. `run-as` can't write to /sdcard, so a binary comes out as `pico-cli shell "run-as com.uaybalam.gaia base64 files/plans/<id>/thumb.png" | tr -d '\r' | base64 -d > <file>`.
   - Import fixtures (Phase 6): `pico-cli files push core/src/test/resources/import/<file> /sdcard/Android/data/com.uaybalam.gaia/files/debug/<file>`, and the same for `core/src/test/resources/plan/plan_v1.json`. `pm clear` empties that folder, so push them again after it.
   - Exports: `pico-cli files pull /sdcard/Pictures/Gaia/<name>.png <local>` and `/sdcard/Documents/Gaia/<name>.json`.

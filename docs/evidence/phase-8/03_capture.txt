@@ -1,0 +1,91 @@
+# Capture-plan dry run (debug build, probes_tool off, the mockup plan, region US, imperial): the EVT lines of each part
+## setup: pm clear, hmd fake, region US, imperial units, probes_tool off, labels on, the mockup plan
+17:50:27.410 EVT app_started
+17:50:27.444 EVT catalog_loaded count=20 ms=23
+17:50:27.491 EVT models_loaded count=20 tris=13402 ms=70
+17:50:27.598 EVT cost_total region=US amount=0 count=0
+17:50:27.720 EVT lifecycle container=planner state=foreground
+17:50:27.774 EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=0.00 tz=0.00
+17:50:27.774 EVT plan_created id=p_b90350607388
+17:50:27.776 EVT launch_window_shown elapsed_ms=444
+17:50:31.650 EVT debug_cmd cmd=hmd arg=fake
+17:50:31.990 EVT debug_cmd cmd=region arg=US
+17:50:32.324 EVT debug_cmd cmd=units arg=imperial
+17:50:32.664 EVT debug_cmd cmd=probes_tool arg=off
+17:50:33.003 EVT debug_cmd cmd=show_labels arg=on
+17:50:33.346 EVT debug_cmd cmd=fixture_plan arg=mockup
+17:50:33.372 EVT cost_total region=US amount=1625 count=33
+17:50:33.374 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+17:50:33.382 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+17:50:33.387 EVT plan_created id=p_d3550a91a7d2
+17:50:33.387 EVT plan_opened id=p_d3550a91a7d2
+## indoor: shot 6 (the 3D preview) and shot 7 (the shopping list)
+17:50:35.856 EVT debug_cmd cmd=preview_mode arg=spatial
+17:50:35.857 EVT preview_mode mode=spatial_view
+17:50:35.862 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+17:50:36.861 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+17:50:42.728 EVT preview_built ms=3970 tris=13036 models=33 ph=0
+17:51:05.300 EVT debug_cmd cmd=pane arg=shopping
+17:51:05.303 EVT shopping_opened types=15 total=1625
+17:51:27.954 EVT debug_cmd cmd=pane arg=summary
+## garden: shots 1 (a bed being placed), 2 (the Item card and its buy row), 3 (the boundary), 4 (shadows at 17:00), 5 (the mini-map)
+17:51:29.571 EVT debug_cmd cmd=hmd_eye arg=1.95
+17:51:29.905 EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+17:51:32.557 EVT debug_cmd cmd=garden_open arg=-
+17:51:32.558 EVT garden_host host=stage
+17:51:32.560 EVT garden_open_requested source=debug
+17:51:33.667 EVT stage_opened style=mixed ms=1108
+17:51:33.668 EVT hmd_pose_source source=fake ok=true
+17:51:33.668 EVT ground_set y=0.00 source=system
+17:51:33.669 EVT window_minimized ok=true
+17:51:33.670 EVT ground_mode mode=flat
+17:51:33.675 EVT align_started from=markers
+17:51:33.675 EVT align_step step=GROUND_CHECK purpose=-
+17:51:33.676 EVT lifecycle container=garden state=foreground
+17:51:33.696 EVT dock_moved reason=start
+17:51:33.733 EVT light_dir source=fixed
+17:51:34.498 EVT lifecycle container=planner state=background
+17:51:35.668 EVT shadows_built items=33 ms=1926
+17:51:36.683 EVT garden_ready ms=4123 tris=12374 items=33
+17:51:36.697 EVT overlays_built ms=2955 layers=7
+17:51:38.212 EVT debug_cmd cmd=align_identity arg=-
+17:51:38.213 EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+17:51:38.213 EVT align_step step=ALIGNED purpose=-
+17:51:38.245 EVT plan_visible ms=22
+17:51:38.245 EVT light_dir source=sun
+17:51:38.811 EVT lod_state near=33 ph=0 hidden=0
+17:51:39.108 EVT plan_saved id=p_d3550a91a7d2 ms=88 bytes=3671
+17:51:39.143 EVT thumb_saved id=p_d3550a91a7d2 ms=38 bytes=12153
+17:51:59.491 EVT debug_cmd cmd=dock_tool arg=add
+17:51:59.827 EVT debug_cmd cmd=arm arg=bed
+17:51:59.828 EVT item_armed type=bed keep=false
+17:51:59.828 EVT mode_changed from=IDLE to=ARMED
+17:52:28.578 EVT debug_cmd cmd=disarm arg=-
+17:52:28.580 EVT item_disarmed reason=cancel
+17:52:28.580 EVT mode_changed from=ARMED to=IDLE
+17:52:28.938 EVT debug_cmd cmd=select arg=1
+17:52:28.939 EVT item_selected uid=i_m01 type=bed
+17:52:28.962 EVT clearance_shown uid=i_m01 n=3 min=0.70
+17:52:29.613 EVT overlays_built ms=646 layers=1
+17:52:57.306 EVT debug_cmd cmd=deselect arg=-
+17:52:57.307 EVT item_deselected reason=ground
+17:52:57.322 EVT overlays_built ms=6 layers=1
+17:52:57.661 EVT debug_cmd cmd=dock_tool arg=boundary
+17:53:24.967 EVT debug_cmd cmd=dock_tool arg=sun
+17:53:25.303 EVT debug_cmd cmd=sun_mode arg=chosen
+17:53:25.712 EVT debug_cmd cmd=sun_time arg=17:00
+17:53:25.713 EVT sun_updated mode=CHOSEN az=289.3 el=17.0 minute=1020
+17:53:25.720 EVT light_dir source=sun
+17:53:26.049 EVT debug_cmd cmd=sun_shadows arg=on
+17:53:26.533 EVT plan_saved id=p_d3550a91a7d2 ms=19 bytes=3671
+17:53:26.558 EVT thumb_saved id=p_d3550a91a7d2 ms=24 bytes=12153
+17:53:26.649 EVT shadows_built items=33 ms=826
+17:53:54.379 EVT debug_cmd cmd=dock_tool arg=site
+17:54:22.096 EVT debug_cmd cmd=garden_close arg=-
+17:54:22.120 EVT window_restored ok=true when=before_close
+17:54:22.150 EVT lifecycle container=planner state=foreground
+17:54:23.630 EVT lifecycle container=garden state=background
+17:54:23.707 EVT garden_disposed
+17:54:23.811 EVT stage_closed reason=debug
+17:54:24.662 EVT preview_built ms=1787 tris=13036 models=33 ph=0
+17:54:26.642 EVT debug_cmd cmd=probes_tool arg=on

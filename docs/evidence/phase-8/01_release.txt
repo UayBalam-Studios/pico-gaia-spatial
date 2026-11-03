@@ -1,0 +1,27 @@
+# The release build on the emulator: app-release.apk (signed with the debug key), installed over the debug build
+$ pico-cli app install app/build/outputs/apk/release/app-release.apk --replace
+  Success
+$ dumpsys package com.uaybalam.gaia (flags, version, signing)
+  versionCode=1 minSdk=35 targetSdk=35
+  versionName=1.0.0
+  apkSigningVersion=2
+  flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+  signatures=PackageSignatures{71afbb version:2, signatures:[cf108567], past signatures:[]}
+  pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+  privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+  ALLOW_BACKUP in pkgFlags: no; DEBUGGABLE: no
+$ DBG dump_state (am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd dump_state)
+  Broadcasting: Intent { act=com.uaybalam.gaia.DEBUG flg=0x400000 pkg=com.uaybalam.gaia (has extras) } Broadcast completed: result=0
+  Gaia lines in the 5 s after: 0; debug_cmd: 0; state: 0
+## EVT lines from launch
+17:47:43.909 EVT app_started
+17:47:43.914 EVT catalog_loaded count=20 ms=3
+17:47:43.922 EVT models_loaded count=20 tris=13402 ms=11
+17:47:44.053 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+17:47:44.053 EVT cost_total region=US amount=0 count=0
+17:47:44.054 EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=0.00 tz=0.00
+17:47:44.058 EVT plan_created id=p_554ab323efd7
+17:47:44.627 EVT lifecycle container=planner state=foreground
+17:47:44.650 EVT launch_window_shown elapsed_ms=752
+StrictMode lines from Gaia's process (pid 31313): 0 (release builds don't enable StrictMode, TECH-09)
+Screenshot: 01_release.png (fps 3)

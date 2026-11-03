@@ -175,7 +175,8 @@ class DebugHooksImpl : DebugHooks {
 
     override fun gestureSink(): GestureSink? = if (settings.probeContent) sink else null
 
-    override val hasProbes = true
+    /** DBG `probes_tool off` hides the dock's Probes button for store captures; the garden reads it when it opens. */
+    override val hasProbes get() = !::settings.isInitialized || settings.probesTool
 
     override fun frameObserver(): FrameDriver.Observer = frames
 
@@ -314,6 +315,7 @@ class DebugHooksImpl : DebugHooks {
             "probe_tap_marker" -> arg?.toIntOrNull()?.let(tapProbe::hitMarker)
             "probe_anchor" -> anchorProbe.run(arg)
             "probe_content" -> setProbeContent(arg == "on")
+            "probes_tool" -> settings.probesTool = arg != "off"
             "probe_result" -> recordResult(arg)
             "frame_probe" -> frameProbe.on = arg == "on"
             "dump_state" -> dumpState()

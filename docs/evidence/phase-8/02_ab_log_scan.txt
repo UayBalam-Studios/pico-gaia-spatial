@@ -1,0 +1,3 @@
+# Live log scan during run 02_ab: lines matching experimental|AndroidRuntime|FATAL|SpatialUIProvider|gaia exceptions
+# 20 matching lines in all; 0 from Gaia (pid 29818 or naming the package) kept below; 0 other-process lines mention "experimental" (not kept)
+

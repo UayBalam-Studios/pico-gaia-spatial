@@ -1,0 +1,6 @@
+# Backup after Phase 8 (allowBackup="false"; data_extraction_rules exclude every domain)
+ALLOW_BACKUP in the package flags: no
+$ bmgr enabled
+Backup Manager currently disabled
+$ bmgr list transports
+* com.android.localtransport/.LocalTransport

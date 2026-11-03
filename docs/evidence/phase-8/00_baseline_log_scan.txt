@@ -1,0 +1,5 @@
+# Live log scan during run 00_baseline: lines matching experimental|AndroidRuntime|FATAL|SpatialUIProvider|gaia exceptions
+# 23 matching lines in all; 3 from Gaia (pid 28401 or naming the package) kept below; 0 other-process lines mention "experimental" (not kept)
+11-02 17:35:50.374   816   947 W InputDispatcher: channel '1be5f01 Sys2996:com.uaybalam.gaia/com.pico.spatial.ui.platform.stub.SpatialStubActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+11-02 17:35:50.375   816   947 W InputDispatcher: channel '41412f7 Sys2996:com.uaybalam.gaia/com.pico.spatial.ui.platform.stub.SpatialStubActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+11-02 17:35:50.375   816   947 W InputDispatcher: channel '92642a0 com.uaybalam.gaia/com.pico.spatial.ui.platform.stub.SpatialStubActivity' ~ Consumer closed input channel or an error occurred.  events=0x9

@@ -1,0 +1,7 @@
+# Release cold starts on the emulator (record only; the gate, ≤ 2.0 s, is on the headset)
+# Each run: pico-cli app stop, then am start -W; launch_window_shown elapsed_ms from the same launch
+run 1: fps before 65/60, after 65/60; am start -W TotalTime=298 ms; launch_window_shown elapsed_ms=248
+run 2: fps before 62/60, after 64/60; am start -W TotalTime=324 ms; launch_window_shown elapsed_ms=274
+run 3: fps before 65/60, after 68/60; am start -W TotalTime=262 ms; launch_window_shown elapsed_ms=216
+run 4: fps before 68/60, after 62/60; am start -W TotalTime=230 ms; launch_window_shown elapsed_ms=195
+run 5: fps before 67/60, after 65/60; am start -W TotalTime=275 ms; launch_window_shown elapsed_ms=231
