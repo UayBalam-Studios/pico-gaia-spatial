@@ -959,3 +959,20 @@ Phase 7 (polish, performance, comfort, outdoor safety and accessibility) is the 
   - **The fallback:** if they don't, set `MAP_2D` back and restore the map wording in `docs/store/listing.md` and `capture-plan.md`.
   - DBG `preview_mode map` still shows the 2D map on the emulator.
 - **Records updated:** `docs/store/listing.md`, `capture-plan.md` and `assets-checklist.md` now describe the 3D preview, and CLAUDE.md's probe table says `SPATIAL_VIEW`.
+
+### 2026-11-03: a shared CLAUDE.md, TechnomancerDev's setup and the Tripo asset pipeline
+- **Who.** TechnomancerDev (Windows) joined to make 3D assets.
+- **What sergio-nnz agreed** (relayed by TechnomancerDev on 2026-11-03):
+  - The team shares this repo's CLAUDE.md. Each person's context goes in sections of its own, and his lines stay as he wrote them.
+  - An item's generated model may be overridden by a Tripo model finished in Blender. This is an exception to CLAUDE.md's "Item models come only from `tools/gen_models.py`".
+- **Added.** Only new sections and new files; no app code, asset, build or version changes.
+  - **CLAUDE.md**, after "Definition of done":
+    - "Working together": branches, PRs, commits and docs;
+    - "TechnomancerDev's sessions", with "Restoring the workspace";
+    - "Asset pipeline: Tripo → Blender → Gaia";
+    - "TechnomancerDev's Windows machine": the Windows equivalents of the Stack table and commands.
+  - **`docs/assets/tripo-pipeline.md`:** the prompt template, the Tripo settings and the Blender steps.
+  - **`docs/maintenance.md`:** "Replacing a generated model with a Tripo model".
+  - **`tools/workspace/setup_workspace.ps1`:** rebuilds TechnomancerDev's workspace outside the repo from a fresh clone.
+  - **`tools/blender/blender_bridge.py`:** starts the Blender MCP bridge on a project's own port (Gaia uses 9878).
+- **Not built yet.** The override in `gen_models.py`, which the first Tripo asset's branch adds.
