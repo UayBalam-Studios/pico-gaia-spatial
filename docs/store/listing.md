@@ -3,7 +3,7 @@
 A draft for the PICO Developer Console (PRD Phase 8, D-01, D-05, D-18, D-37). Gaia is free and uses no PICO platform services. Phase 8 prepares the listing and doesn't publish it.
 
 **The copy describes the build that would ship today.** PICO requires listing text that matches the app (`developer.picoxr.com/document/distribute/app-information-review/`), and three headset probes still decide features:
-- The planner window shows a **2D plan map**. Its 3D preview turns on only if the headset's preview probe sets `PREVIEW_MODE` to `SPATIAL_VIEW`. When it does, use the alternative bullet below.
+- The planner window shows a **3D preview** of the plan (`PREVIEW_MODE = SPATIAL_VIEW`), by the human's choice on 2026-11-03, ahead of the headset's preview probe. If the headset shows pinches don't reach it, `PREVIEW_MODE` goes back to `MAP_2D`; then use the map wording below instead.
 - The two site markers are **pinched on each visit**. "Saved as world anchors" belongs in the copy only after the headset's anchor probe sets `ANCHORS_AVAILABLE`.
 - **Importing boundary or plan files stays hidden** (`PICKER_AVAILABLE` false), so the copy doesn't mention it.
 
@@ -19,7 +19,7 @@ Gaia lets you plan a homestead on the land itself. Put on your headset in your y
 
 Walk around them to judge the fit, and let Gaia add the numbers: sizes, clearances and distances. Walk your property line to map it, measure with a virtual tape, and mark the water spigot, the trees and the gate. Set your location and see where every item's shadow falls at any date and hour.
 
-Two site markers put your plan back in the same place on every visit. Indoors, the planner window shows the whole plan as a map, with the shopping list, snapshots and exports to a PNG plan sheet or a plan file.
+Two site markers put your plan back in the same place on every visit. Indoors, the planner window shows the whole plan in 3D: turn, tilt and zoom it, and edit it there. The shopping list, snapshots and exports to a PNG plan sheet or a plan file are beside it.
 
 Every item has an estimated price and a link to Amazon search results for it.
 
@@ -32,8 +32,9 @@ Prices shown are estimates for planning.
 - A virtual tape, clearances between items, and pins for landmarks.
 - Sun and shadows for your location, at any date and hour.
 - Two site markers bring the plan back to the same spot each visit.
-- An indoor plan map, a shopping list with estimated totals, snapshots, and PNG and plan-file exports.
-- With the 3D preview (only once `PREVIEW_MODE` is `SPATIAL_VIEW`): "A 3D preview of the whole plan indoors: turn, tilt and zoom it."
+- A 3D preview of the whole plan indoors: turn, tilt and zoom it.
+- A shopping list with estimated totals, snapshots, and PNG and plan-file exports.
+- With `PREVIEW_MODE` back at `MAP_2D`, the long description's 3D sentence and the first bullet above become "Indoors, the planner window shows the whole plan as a map." and "An indoor plan map".
 
 The item limit (200 placed items, `MAX_ITEMS`) is pending Phase 7's performance numbers. Don't quote it until then.
 

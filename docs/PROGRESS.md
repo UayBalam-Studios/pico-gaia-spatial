@@ -951,3 +951,11 @@ None, in debug and in release. Phase 8 removed androidx.core's `DYNAMIC_RECEIVER
 
 ### Next
 Phase 7 (polish, performance, comfort, outdoor safety and accessibility) is the one phase left. Most of its perf and comfort work needs the headset. Its end should rerun `tools/release_checks.sh` and the release check, and its thermal and battery run should last 45 minutes for PICO's review.
+
+## After Phase 8
+### 2026-11-03: the 3D preview is the default
+- **The change.** At the human's choice, `PlatformConfig.PREVIEW_MODE` is now `SPATIAL_VIEW`, so debug and release builds open PlannerWindow on the 3D preview. Phase 6 had kept `MAP_2D` until the headset's preview probe.
+  - **The risk:** R-16 still holds. Only the headset can show whether pinches and drags reach the diorama through its portal inside the window.
+  - **The fallback:** if they don't, set `MAP_2D` back and restore the map wording in `docs/store/listing.md` and `capture-plan.md`.
+  - DBG `preview_mode map` still shows the 2D map on the emulator.
+- **Records updated:** `docs/store/listing.md`, `capture-plan.md` and `assets-checklist.md` now describe the 3D preview, and CLAUDE.md's probe table says `SPATIAL_VIEW`.

@@ -8,7 +8,7 @@ The screenshots and the trailer for the PICO Store listing (PRD Phase 8 task 5, 
   - Clear trip hazards before walking with the headset on.
 - **Framing (PRIV-05):** frame out neighbors, faces, house numbers, car plates and anything else that identifies the place or a person.
 - **What the images show:**
-  - only what the store build does. Today that's the 2D plan map and markers pinched each visit;
+  - only what the store build does. Today that's the 3D preview (`PREVIEW_MODE = SPATIAL_VIEW`) and markers pinched each visit;
   - no text, logo or watermark added over the images;
   - no other brand's name or art. Shot 2's buy row reads "Amazon US ↗": crop it out, or wait for PICO's answer (OQ-05).
 - **Where the raw captures go:** keep them outside the repo, for example in `~/Gaia-store-captures/`. They show your yard, and the repo is on GitHub. Only the approved finals go to the console.
@@ -44,7 +44,7 @@ pico-cli capture screenshot --spatial --size 2560x1440 -o ~/Gaia-store-captures/
 | 3 | A walked boundary with side lengths and fence panels | Detail 3 | `DBG deselect`, then `DBG dock_tool boundary`. If no edge has fence panels yet: `DBG fence_edge <i>` (1-based edge) | Look along a fenced edge, with the side-length labels and the corner flags in view |
 | 4 | Sun shadows at 17:00 | Detail 4 | `DBG dock_tool sun`, `DBG sun_mode chosen`, `DBG sun_date 2026-06-21` (or a date that suits your yard), `DBG sun_time 17:00` and `DBG sun_shadows on`. The log shows `sun_updated mode=CHOSEN … minute=1020` | Tall items (the greenhouse, a tree, the coop) with their long shadows on the real ground, and the Sun panel's time in the dock |
 | 5 | The mini-map | Detail 5 | `DBG dock_tool site` | The dock, with the mini-map and "You're … from marker A", and part of the plan behind it |
-| 6 | PlannerWindow's main area | Detail 6 | Leave the garden. `DBG preview_mode map` matches the store build (`PREVIEW_MODE = MAP_2D`). Use `preview_mode spatial` only if the headset's preview probe has turned the 3D preview on | The whole planner window, straight on, indoors or in the shade |
+| 6 | PlannerWindow's 3D preview | Detail 6 | Leave the garden. The store build shows the 3D preview (`PREVIEW_MODE = SPATIAL_VIEW`); if `preview_mode` was overridden, `DBG preview_mode off` brings it back. Capture the 2D map instead only if `PREVIEW_MODE` goes back to `MAP_2D` | The whole planner window, straight on, indoors or in the shade |
 | 7 | The shopping list | Detail 7 | `DBG pane shopping` | The planner window, with the list and its estimated total |
 
 **Then:**
@@ -85,4 +85,4 @@ Recordings run up to 60 s; PICO allows up to 3 videos.
   - `sun_updated mode=CHOSEN az=289.3 el=17.0 minute=1020`;
   - `stage_closed`.
 - **`probes_tool`:** `03_capture_probes_off.png` and `03_capture_probes_on.png` are taken with the fake head raised so the dock's whole rail shows. With `probes_tool off` the rail ends at Site; with it on, the Probes button sits below Site.
-- **Shot 6** was taken with the 3D preview. For the store, use the 2D map unless `PREVIEW_MODE` changes.
+- **Shot 6** was taken with the 3D preview, which has been the default since 2026-11-03.

@@ -53,7 +53,7 @@ PICO OS 6 shows a layered icon on its spatial desktop: a background and one or t
 - **No other brand's name, icon or image in any asset.** The Item card's buy row reads "Amazon US ↗", or the region's store. Either frame shot 2 so that row can be cropped out, or ask PICO first (OQ-05).
 - **No names, icons or images of other headset brands.**
 - **Match the app.**
-  - Screenshots and text must show what the build does. Today that's the 2D plan map (`PREVIEW_MODE = MAP_2D`) and markers pinched each visit (`ANCHORS_AVAILABLE` false).
+  - Screenshots and text must show what the build does. Today that's the 3D preview (`PREVIEW_MODE = SPATIAL_VIEW`, the default since 2026-11-03) and markers pinched each visit (`ANCHORS_AVAILABLE` false).
   - Images must not be misleading or over-processed.
   - Main elements go in the upper center.
 - **Languages:** the assets and the introduction come in each region's language, or at least English.
