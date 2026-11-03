@@ -77,3 +77,8 @@ How to keep Gaia's catalog, buy links, models and release builds right between v
   - leave App Hardening off, because it can't be turned off once it's on;
   - Character Support: Mixed Reality and Hand Tracking.
 - **Installing over a debug build.** A device with a debug build can't take a release-key build over it, because the signatures differ. `pico-cli app uninstall com.uaybalam.gaia` removes the debug build first, and **deletes its saved plans**: export any plan worth keeping first.
+
+## Replacing a generated model with a Tripo model (added 2026-11-03)
+sergio-nnz agreed on 2026-11-03 that an item's model may come from Tripo, finished in Blender, in place of its factory.
+- **Where it's written down.** The rule is in CLAUDE.md, "Asset pipeline: Tripo → Blender → Gaia". The steps, the prompt template and the Blender settings are in docs/assets/tripo-pipeline.md.
+- **What stays the same.** The override still goes through `gen_models.py`, so the triangle limit, the palette, `meta.json` and the thumbnails work as for any other model. Steps 3 and 4 of "Adding a catalog item" apply unchanged.
