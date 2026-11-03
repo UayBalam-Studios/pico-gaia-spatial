@@ -1,0 +1,18 @@
+# Phase 6 probes: export (MediaStore), keys (input keyevent), picker (opened, then Back with nobody to pick)
+12:46:00.119 EVT debug_cmd cmd=probe_export arg=-
+12:46:00.189 EVT probe_export mode=mediastore ok=true uri=content://media/external_primary/images/media/37 json_uri=content://media/external_primary/file/38 reason=-
+12:46:00.865 EVT debug_cmd cmd=probe_keys arg=on
+12:46:01.257 EVT probe_key code=111 key=KEYCODE_ESCAPE ctrl=false shift=false
+12:46:01.631 EVT probe_key code=112 key=KEYCODE_FORWARD_DEL ctrl=false shift=false
+12:46:01.974 EVT probe_key code=67 key=KEYCODE_DEL ctrl=false shift=false
+12:46:02.319 EVT probe_key code=46 key=KEYCODE_R ctrl=false shift=false
+12:46:02.657 EVT probe_key code=19 key=KEYCODE_DPAD_UP ctrl=false shift=false
+12:46:03.005 EVT probe_key code=21 key=KEYCODE_DPAD_LEFT ctrl=false shift=false
+12:46:03.349 EVT probe_key code=113 key=KEYCODE_CTRL_LEFT ctrl=false shift=false
+12:46:03.350 EVT probe_key code=54 key=KEYCODE_Z ctrl=true shift=false
+12:47:05.580 EVT debug_cmd cmd=probe_keys arg=off
+12:47:05.948 EVT debug_cmd cmd=probe_picker arg=-
+12:47:05.951 EVT probe_picker_open mime_types=6
+12:47:06.836 EVT lifecycle container=planner state=background
+12:47:28.941 EVT lifecycle container=planner state=foreground
+12:47:28.945 EVT probe_picker ok=false reason=cancelled

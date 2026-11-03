@@ -1,0 +1,18 @@
+# Error scan after the Phase 6 pass (2026-11-02 13:08)
+## crash buffer, lines naming Gaia
+0
+## events buffer: am_crash / am_anr naming Gaia (logcat -b events -d on the device)
+0
+## events buffer starts
+10-31 14:42:01.927 (it goes back past this build's first run)
+## system buffer: ANR lines naming Gaia
+0
+## system buffer starts
+11-02 12:45:45.852 (cleared just before the pass; the pass's process started at 12:45:50)
+## Gaia process errors (level E) with Gaia frames
+0
+
+# Again after the timing runs and the final build (2026-11-02 13:59)
+crash lines naming Gaia: 0
+am_crash / am_anr naming Gaia: 0
+ANR lines naming Gaia: 0

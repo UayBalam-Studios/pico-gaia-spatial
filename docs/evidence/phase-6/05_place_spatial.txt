@@ -1,0 +1,46 @@
+# PRD check 05 (spatial): arm a card and pinch the ground, then "+", then undo twice back to 33 items
+12:53:14.849 EVT debug_cmd cmd=preview_mode arg=spatial
+12:53:14.851 EVT preview_mode mode=spatial_view
+12:53:14.858 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+12:53:15.896 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:53:23.838 EVT preview_built ms=6940 tris=13140 models=33 ph=0
+12:53:34.879 EVT debug_cmd cmd=view_reset arg=-
+12:53:34.880 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:53:35.693 EVT plan_saved id=p_6ef78e8d11fd ms=12 bytes=3694
+12:53:35.710 EVT thumb_saved id=p_6ef78e8d11fd ms=17 bytes=12153
+12:53:37.570 EVT debug_cmd cmd=arm_view arg=tomato
+12:53:37.571 EVT item_deselected reason=cancel
+12:53:37.572 EVT item_armed type=tomato keep=false
+12:53:37.572 EVT mode_changed from=IDLE to=ARMED
+12:53:45.847 EVT preview_built ms=5019 tris=13036 models=33 ph=0
+12:54:00.462 EVT debug_cmd cmd=view_tap arg="10 10"
+12:54:00.465 EVT view_tap x=10.00 z=10.00 target=ground uid=-
+12:54:00.466 EVT item_placed uid=i_6c94253b type=tomato x=10.06 z=10.09 yaw=330.34 source=map dist=-
+12:54:00.466 EVT cost_total region=MX amount=29870 count=34
+12:54:00.466 EVT item_disarmed reason=placed
+12:54:00.466 EVT mode_changed from=ARMED to=IDLE
+12:54:00.466 EVT item_selected uid=i_6c94253b type=tomato
+12:54:00.471 EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+12:54:00.480 EVT clearance_shown uid=i_6c94253b n=3 min=0.35
+12:54:00.947 EVT item_entity_ready uid=i_6c94253b ms=482
+12:54:01.277 EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3813
+12:54:01.512 EVT debug_cmd cmd=place_center arg=bed
+12:54:01.515 EVT item_placed uid=i_9f56951c type=bed x=9.98 z=6.40 yaw=330.34 source=center dist=-
+12:54:01.515 EVT cost_total region=MX amount=30970 count=35
+12:54:01.515 EVT item_selected uid=i_9f56951c type=bed
+12:54:01.820 EVT rules_evaluated items=35 warnings=0 outside=0 ms=4
+12:54:01.832 EVT clearance_shown uid=i_9f56951c n=3 min=0.05
+12:54:01.860 EVT item_entity_ready uid=i_9f56951c ms=346
+12:54:01.866 EVT thumb_saved id=p_6ef78e8d11fd ms=589 bytes=12172
+12:54:02.325 EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3927
+12:54:03.183 EVT debug_cmd cmd=undo arg=-
+12:54:03.184 EVT undo action=place_item
+12:54:03.184 EVT cost_total region=MX amount=29870 count=34
+12:54:03.185 EVT item_deselected reason=deleted
+12:54:03.188 EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+12:54:03.550 EVT debug_cmd cmd=undo arg=-
+12:54:03.550 EVT undo action=place_item
+12:54:03.551 EVT cost_total region=MX amount=29825 count=33
+12:54:03.554 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+12:54:04.360 EVT plan_saved id=p_6ef78e8d11fd ms=9 bytes=3694
+12:54:04.566 EVT debug_cmd cmd=pane arg=summary

@@ -12,6 +12,9 @@ class ActivityTracker : Application.ActivityLifecycleCallbacks {
 
     fun contextOr(fallback: Context): Context = current?.get() ?: fallback
 
+    /** The most recently started Activity, if it's still alive: the system picker registers on it (FR-37). */
+    fun activity(): Activity? = current?.get()
+
     override fun onActivityStarted(activity: Activity) {
         current = WeakReference(activity)
     }

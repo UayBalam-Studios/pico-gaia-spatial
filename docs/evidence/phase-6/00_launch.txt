@@ -1,0 +1,18 @@
+# Fresh install (pm clear), launch, region MX and metric units; the fixtures pushed to getExternalFilesDir("debug")
+12:45:50.971 EVT app_started
+12:45:51.003 EVT catalog_loaded count=20 ms=22
+12:45:51.054 EVT models_loaded count=20 tris=13402 ms=72
+12:45:51.152 EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+12:45:51.152 EVT cost_total region=US amount=0 count=0
+12:45:51.153 EVT view_changed mode=map azimuth=0.00 elevation=90.00 zoom=0 tx=0.00 tz=0.00
+12:45:51.156 EVT plan_created id=p_c75c5ac5a72e
+12:45:51.937 EVT lifecycle container=planner state=foreground
+12:45:51.995 EVT launch_window_shown elapsed_ms=1105
+12:45:56.640 EVT debug_cmd cmd=hmd arg=fake
+12:45:57.002 EVT debug_cmd cmd=region arg=MX
+12:45:57.002 EVT settings_changed key=region value=MX
+12:45:57.005 EVT cost_total region=MX amount=0 count=0
+12:45:57.359 EVT debug_cmd cmd=units arg=metric
+12:45:57.360 EVT settings_changed key=units value=METRIC
+12:45:58.172 EVT plan_saved id=p_c75c5ac5a72e ms=8 bytes=572
+12:45:58.183 EVT thumb_saved id=p_c75c5ac5a72e ms=12 bytes=888

@@ -11,10 +11,6 @@
     <string name="garden_status_new">Not placed in your garden yet</string>
     <string name="garden_status_markers">Markers: %1$s · %2$s, %3$s apart</string>
     <string name="garden_status_last">Last visit: %1$s</string>
-    <string name="tip_shade">Go in the shade, on a cloudy day or near dusk.</string>
-    <string name="tip_lenses">Never leave the headset lenses-up in the sun.</string>
-    <string name="tip_hazards">Clear trip hazards and stay away from pools, steps and roads.</string>
-    <string name="garden_indoor_caption">Garden mode also works in a large, clear room.</string>
 
     <string name="checklist_title">Before you go outside</string>
     <string name="checklist_sun">Use Gaia in the shade, on a cloudy day or near dusk. Direct sunlight can permanently damage the headset\'s screens.</string>
@@ -323,4 +319,61 @@
     <string name="about_amazon">Gaia isn\'t affiliated with Amazon. Amazon is a trademark of Amazon.com, Inc. or its affiliates.</string>
     <string name="about_links">Buy links open Amazon search results in your browser. Gaia doesn\'t see or store anything you do there.</string>
     <string name="about_privacy">Your plans and garden markers stay on this headset. Gaia never records what the cameras see.</string>
+    <!-- Phase 6: the main area (UI-11, UI-11b) -->
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="turn_left">Turn the view left</string>
+    <string name="turn_right">Turn the view right</string>
+    <string name="reset_view">Reset view</string>
+    <string name="fit_view">Fit</string>
+    <string name="north_up">North up</string>
+    <string name="map_toolbar">Map</string>
+    <string name="preview_toolbar">3D view</string>
+    <string name="compass_cd">Turn north up the screen</string>
+    <string name="preview_hint">Pinch and drag to turn the view · pinch an item to select it</string>
+    <!-- Phase 6: editing indoors (UI-02, UI-05, UI-10) -->
+    <string name="add_items">Add items</string>
+    <string name="add_at_center">Add at center</string>
+    <string name="edit_caps">EDIT</string>
+    <string name="shopping_title">Shopping list</string>
+    <string name="shopping_row_meta">× %1$d · %2$s</string>
+    <string name="total">Total</string>
+    <string name="shopping_note">Prices in %1$s · %2$s. Estimates only. Amazon prices and availability vary.</string>
+    <string name="store_name_mx">Amazon México</string>
+    <string name="store_name_us">Amazon.com</string>
+    <string name="store_name_uk">Amazon.co.uk</string>
+    <!-- Phase 6: imports (FR-36, FR-37, UI-06) -->
+    <string name="plan_imported_name">%1$s (imported)</string>
+    <string name="import_boundary">Import boundary</string>
+    <string name="use_boundary">Use this boundary</string>
+    <plurals name="import_facts">
+        <item quantity="one">%1$s · %2$d point · %3$s</item>
+        <item quantity="other">%1$s · %2$d points · %3$s</item>
+    </plurals>
+    <string name="imported_from">Imported from %1$s</string>
+    <string name="imp_none">No boundary found in this file.</string>
+    <string name="imp_cross">This boundary crosses itself.</string>
+    <string name="imp_large">This boundary is over 1 km across.</string>
+    <string name="imp_small">This boundary is smaller than 1 m².</string>
+    <string name="imp_unreadable">Couldn\'t read this file.</string>
+    <!-- Phase 6: snapshots (FR-35, UI-07) -->
+    <string name="save_snapshot">Save snapshot</string>
+    <string name="snapshot_name">Snapshot · %1$s</string>
+    <string name="snapshots_caps">SNAPSHOTS</string>
+    <string name="restore">Restore</string>
+    <string name="tap_again_restore">Tap again to restore</string>
+    <string name="no_snapshots">No snapshots yet. Save one before big changes.</string>
+    <string name="delete_snapshot_cd">Delete snapshot %1$s</string>
+    <!-- Phase 6: export (FR-36, UI-07) -->
+    <string name="export_import_caps">EXPORT AND IMPORT</string>
+    <string name="export">Export</string>
+    <string name="include_location">Include location</string>
+    <string name="import_plan">Import plan</string>
+    <string name="export_done">Saved to %1$s</string>
+    <string name="export_failed">Couldn\'t export this plan.</string>
+    <string name="sheet_footer">Made with Gaia · Prices are estimates</string>
+    <plurals name="snapshot_meta">
+        <item quantity="one">%1$s · %2$d item</item>
+        <item quantity="other">%1$s · %2$d items</item>
+    </plurals>
 </resources>

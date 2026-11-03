@@ -151,13 +151,16 @@
       }
     },
     "map": {
+      "description": "PlannerWindow's view. azimuthDeg and elevationDeg (Phase 6, the 3D preview's view, D-48) are optional: a file without them reads 52 and 33.",
       "type": "object",
       "required": ["zoomLevel", "centerX", "centerZ", "northUp"],
       "properties": {
         "zoomLevel": { "type": "integer", "minimum": 0, "maximum": 4 },
         "centerX": { "type": "number" },
         "centerZ": { "type": "number" },
-        "northUp": { "type": "boolean" }
+        "northUp": { "type": "boolean" },
+        "azimuthDeg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "default": 52 },
+        "elevationDeg": { "type": "number", "minimum": 12, "maximum": 78, "default": 33 }
       }
     }
   }

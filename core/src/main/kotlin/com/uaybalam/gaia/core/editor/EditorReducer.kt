@@ -7,6 +7,7 @@ import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.UserPose
+import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.log.Evt
 import com.uaybalam.gaia.core.plan.MoveHow
@@ -50,6 +51,15 @@ sealed interface EditorIntent {
 
     data class GroundTap(val p: Vec2) : EditorIntent
 
+    /**
+     * FR-40: a pinch on the 3D preview's soil or lawn, or a tap on the 2D map: places the armed item there facing the site
+     * frame (`source=map`), moves the moving one there, or deselects.
+     */
+    data class MapTap(val p: Vec2) : EditorIntent
+
+    /** FR-40's "+": places [typeId] at [p], already chosen and snapped, facing the site frame. */
+    data class PlaceAt(val typeId: String, val p: Vec2, val source: PlaceSource) : EditorIntent
+
     /** A pinch on an item. [hit] is the point under the pinch, when the SDK reported one. */
     data class ItemTap(val uid: String, val hit: Vec2?) : EditorIntent
 
@@ -77,7 +87,8 @@ sealed interface EditorIntent {
 
     data object BringHere : EditorIntent
 
-    data class NudgeBy(val dir: NudgeDir) : EditorIntent
+    /** [headingDeg] is the direction ↑ means on the plan: the user's heading in the garden, the view's forward indoors (FR-40). */
+    data class NudgeBy(val dir: NudgeDir, val headingDeg: Double? = null) : EditorIntent
 
     data class Rotate(val deltaDeg: Double) : EditorIntent
 
@@ -158,6 +169,8 @@ object EditorReducer {
             is EditorIntent.SetKeepPlacing -> EditorResult(state.copy(keepPlacing = intent.on))
             EditorIntent.Cancel -> cancel(state, ctx)
             is EditorIntent.GroundTap -> groundTap(state, intent.p, ctx)
+            is EditorIntent.MapTap -> mapTap(state, intent.p, ctx)
+            is EditorIntent.PlaceAt -> EditorResult(state, PlanAction.PlaceItem(intent.typeId, intent.p.x, intent.p.z, siteFacing(ctx), intent.source))
             is EditorIntent.ItemTap -> itemTap(state, intent, ctx)
             is EditorIntent.CornerTap -> cornerTap(state, intent.index, ctx)
             is EditorIntent.PostTap -> postTap(state, intent.edge)
@@ -171,7 +184,7 @@ object EditorReducer {
             is EditorIntent.Placed -> placed(state, intent.uid, ctx)
             EditorIntent.BeginMove -> beginMove(state)
             EditorIntent.BringHere -> bringHere(state, ctx)
-            is EditorIntent.NudgeBy -> nudge(state, intent.dir, ctx)
+            is EditorIntent.NudgeBy -> nudge(state, intent.dir, intent.headingDeg, ctx)
             is EditorIntent.Rotate -> onSelected(state) { PlanAction.RotateItem(it, intent.deltaDeg) }
             is EditorIntent.Raise ->
                 onSelected(state) {
@@ -274,6 +287,24 @@ object EditorReducer {
             is EditorMode.Pinning -> addPin(state, mode.kind, p)
             is EditorMode.MovingCorner -> moveCorner(state, mode.index, p, ctx)
         }
+
+    private fun mapTap(state: EditorState, p: Vec2, ctx: EditContext): EditorResult =
+        when (val mode = state.mode) {
+            EditorMode.Idle -> deselect(state, DeselectReason.GROUND)
+            is EditorMode.Armed -> {
+                val at = Snap.point(p, ctx.snap, ctx.psi0Deg)
+                EditorResult(state, PlanAction.PlaceItem(mode.typeId, at.x, at.z, siteFacing(ctx), PlaceSource.MAP))
+            }
+            is EditorMode.Moving -> {
+                val at = Snap.point(p, ctx.snap, ctx.psi0Deg)
+                val idle = toIdle(state, emptyList())
+                EditorResult(idle.state, PlanAction.MoveItem(mode.uid, at.x, at.z, MoveHow.MAP), idle.events)
+            }
+            else -> EditorResult(state)
+        }
+
+    /** Indoors an item is placed square to the site frame: yaw ψ0 on the plan (FR-40, FR-42). */
+    private fun siteFacing(ctx: EditContext): Double = Angles.normalize(ctx.psi0Deg)
 
     private fun itemTap(state: EditorState, intent: EditorIntent.ItemTap, ctx: EditContext): EditorResult {
         val hit = intent.hit ?: ctx.plan.item(intent.uid)?.position
@@ -408,10 +439,10 @@ object EditorReducer {
         return EditorResult(state, PlanAction.MoveItem(uid, p.x, p.z, MoveHow.HERE))
     }
 
-    private fun nudge(state: EditorState, dir: NudgeDir, ctx: EditContext): EditorResult {
+    private fun nudge(state: EditorState, dir: NudgeDir, viewHeading: Double?, ctx: EditContext): EditorResult {
         val uid = state.selectedUid ?: return EditorResult(state)
         val item = ctx.plan.item(uid) ?: return EditorResult(state)
-        val heading = ctx.user?.headingDeg ?: NO_POSE_HEADING
+        val heading = viewHeading ?: ctx.user?.headingDeg ?: NO_POSE_HEADING
         val p = Nudge.target(item.position, dir, heading, ctx.snap, ctx.psi0Deg)
         return EditorResult(state, PlanAction.MoveItem(uid, p.x, p.z, MoveHow.NUDGE))
     }

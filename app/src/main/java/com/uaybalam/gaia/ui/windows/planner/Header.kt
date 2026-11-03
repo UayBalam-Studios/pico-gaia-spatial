@@ -37,13 +37,14 @@ import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
- * The header (UI-02): the app mark, the name and plan, which opens Plans, the plot chip, which opens Plot, Undo, Redo, Plans, Settings
- * and "Go to garden". A control whose phase hasn't arrived isn't shown, so Add items and Shopping list come later.
+ * The header (UI-02): the app mark, the name and plan, which opens Plans, the plot chip, which opens Plot, Undo, Redo, Add items,
+ * Shopping list, Plans, Settings and "Go to garden". [pane] is the pane on screen, whose button shows selected.
  */
 @Composable
 fun Header(
@@ -56,6 +57,8 @@ fun Header(
     onRedo: () -> Unit,
     onOpenPlans: () -> Unit,
     onOpenPlot: () -> Unit,
+    onToggleAdd: () -> Unit,
+    onToggleShopping: () -> Unit,
     onTogglePlans: () -> Unit,
     onToggleSettings: () -> Unit,
     onGoToGarden: (OpenSource) -> Unit,
@@ -79,6 +82,10 @@ fun Header(
             Modifier.size(UiConfig.HEADER_DIVIDER_W, UiConfig.HEADER_DIVIDER_H)
                 .background(VisualConfig.headerDivider),
         )
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        HeaderIcon(R.drawable.ic_gaia_add_items, R.string.add_items, true, onToggleAdd, pane == InspectorPane.ADD)
+        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
+        HeaderIcon(R.drawable.ic_gaia_cart, R.string.shopping_title, true, onToggleShopping, pane == InspectorPane.SHOPPING)
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
         HeaderIcon(R.drawable.ic_gaia_plans, R.string.plans_title, true, onTogglePlans, pane == InspectorPane.PLANS)
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))

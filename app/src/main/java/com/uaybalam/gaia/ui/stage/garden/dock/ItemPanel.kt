@@ -214,9 +214,9 @@ private fun ActionGrid(moving: Boolean, canBringHere: Boolean, actions: ItemActi
             ActionCell(R.drawable.ic_gaia_duplicate, R.string.duplicate, R.string.duplicate, onClick = actions.onDuplicate)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_ACTION_GAP)) {
-            ActionCell(R.drawable.ic_gaia_rotate_left, R.string.cap_rot_left, R.string.rotate_ccw_15, onClick = { actions.onRotate(-ROTATE_SMALL) })
-            ActionCell(R.drawable.ic_gaia_rotate_right, R.string.cap_rot_right, R.string.rotate_cw_15, onClick = { actions.onRotate(ROTATE_SMALL) })
-            ActionCell(R.drawable.ic_gaia_rotate_90, R.string.cap_rot_90, R.string.rotate_cw_90, onClick = { actions.onRotate(ROTATE_LARGE) })
+            ActionCell(R.drawable.ic_gaia_rotate_left, R.string.cap_rot_left, R.string.rotate_ccw_15, onClick = { actions.onRotate(-EditorConfig.ROTATE_SMALL_DEG) })
+            ActionCell(R.drawable.ic_gaia_rotate_right, R.string.cap_rot_right, R.string.rotate_cw_15, onClick = { actions.onRotate(EditorConfig.ROTATE_SMALL_DEG) })
+            ActionCell(R.drawable.ic_gaia_rotate_90, R.string.cap_rot_90, R.string.rotate_cw_90, onClick = { actions.onRotate(EditorConfig.ROTATE_LARGE_DEG) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_ACTION_GAP)) {
             ActionCell(R.drawable.ic_gaia_raise, R.string.raise, R.string.raise, onClick = { actions.onRaise(true) })
@@ -341,6 +341,3 @@ private fun BuyRow(region: Region, onBuy: () -> Unit) {
         }
     }
 }
-
-private const val ROTATE_SMALL = 15.0
-private const val ROTATE_LARGE = 90.0

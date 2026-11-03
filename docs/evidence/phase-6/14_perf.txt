@@ -1,0 +1,14 @@
+# Emulator timings, recorded only (the gate is on the headset). A sample counts only when every frame rate reading within 2 s of it is 45/60 or more.
+preview_built ms, mockup plan (33 items): median 19, p95 31, max 68 over 15 kept (0 left out)
+plan_saved ms, mockup plan: median 6, p95 7, max 8 over 15 kept (0 left out)
+preview_built ms, 200 items, 64 corners, 50 pins, 20 tapes: median 63, p95 77, max 116 over 15 kept (0 left out)
+the seeded plan's last preview_built: ms=49 tris=142088 models=200 ph=0 (≤ 250k triangles)
+plan_saved ms, 200 items: median 7, p95 9, max 9 over 15 kept (0 left out)
+map_drawn ms (main-thread drawing), 200 items and 50 pins: median 3, p95 4, max 6 over 17 kept (0 left out)
+export_done kind=png ms (mockup plan, fake writer): median 86, p95 94, max 94 over 8 kept (0 left out)
+
+# The first run, on the build before the label fix (kept for the record)
+preview_built ms, mockup plan (33 items): median 184, p95 198, max 200 over 13 kept (2 left out)
+preview_built ms, 200 items, 64 corners, 50 pins, 20 tapes: median 1961, p95 2038, max 2047 over 14 kept (0 left out)
+map_drawn ms, 200 items and 50 pins: median 3, p95 4, max 5 over 16 kept; export_done kind=png ms: median 85, p95 88, max 88 over 8 kept
+The preview made one label quad after another, and making a mesh waits for a frame (Phase 4): about 116 labels cost about 1.9 s. The final build makes one quad per distinct text, in parallel, and keeps them while the texts don't change. The numbers above are from the final build.

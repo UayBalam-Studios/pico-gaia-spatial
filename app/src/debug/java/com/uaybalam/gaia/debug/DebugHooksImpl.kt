@@ -24,6 +24,8 @@ import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.config.LightMode
 import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.PreviewClip
+import com.uaybalam.gaia.config.PreviewMode
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.editor.EditorMode
@@ -32,6 +34,8 @@ import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
+import com.uaybalam.gaia.data.export.Exporter
+import com.uaybalam.gaia.data.files.DocumentPicker
 import com.uaybalam.gaia.data.ground.FlatGroundSource
 import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.ground.PlaneGroundSource
@@ -92,9 +96,12 @@ class DebugHooksImpl : DebugHooks {
     private val realPlanes by lazy { PlaneGroundSource(container.appScope) }
     private val fakeLinks = FakeLinkOpener(fail = false)
     private val failingLinks = FakeLinkOpener(fail = true)
+    private val fakeExporter = FakeExporter()
+    private lateinit var fakePicker: FakeDocumentPicker
     private val headless = HeadlessGardenHost { container.frameDriver }
     private var scene: GardenAssembler? = null
     private var previewOn by mutableStateOf(false)
+    private var perfMap = false
     private val frames = FrameStats()
 
     override fun install(container: AppContainer) {
@@ -105,6 +112,7 @@ class DebugHooksImpl : DebugHooks {
         val context = { container.activities.contextOr(app) }
         settings = DebugSettings(app)
         fakeAnchors = FakeAnchorStore(app, settings)
+        fakePicker = FakeDocumentPicker(app)
         tapProbe = GroundTapProbe(session, container.gardenGestures)
         dragProbe = DragProbe(session)
         anchorProbe = AnchorProbe(session, settings, scope)
@@ -113,10 +121,13 @@ class DebugHooksImpl : DebugHooks {
         blendProbe = BlendProbe(session)
         dockProbe = DockProbe(session)
         stageProbe = StageProbe(session, context, container::selectedHost, scope)
-        platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, scope)
+        platformProbes = PlatformProbes(session, container.linkOpener, container.permissionGate, context, app, container.systemPicker, scope)
         frameProbe = FrameProbe { lightProbe.cubeEntity }
-        planCommands = DebugPlanCommands(context, container, settings, DebugSunCommands(container, settings, fakeGround))
+        planCommands = DebugPlanCommands(context, container, settings, DebugSunCommands(container, settings, fakeGround), DebugIndoorCommands(container))
         container.frameDriver.add(frameProbe)
+        container.indoorDisplay.overrideMode(previewModeOf(settings.previewMode))
+        container.indoorDisplay.overrideDepth(settings.previewDepth?.toDoubleOrNull())
+        container.indoorDisplay.overrideClip(previewClipOf(settings.previewClip))
         StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().penaltyLog().build())
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectLeakedClosableObjects().penaltyLog().build())
         scope.launch { container.debugCommands.collect(::handle) }
@@ -150,6 +161,17 @@ class DebugHooksImpl : DebugHooks {
             GROUND_FLAT -> FlatGroundSource
             else -> null
         }
+
+    override fun exporter(): Exporter? = if (::settings.isInitialized && settings.exporter == FAKE) fakeExporter else null
+
+    override fun documentPicker(): DocumentPicker? = if (::settings.isInitialized && settings.picker == FAKE) fakePicker else null
+
+    override fun onWindowKey(code: Int, ctrl: Boolean, shift: Boolean) = platformProbes.onKey(code, ctrl, shift)
+
+    /** DBG `perf_map on`: every 2D map draw logs its main-thread time (Phase 6's perf gate, recorded only). */
+    override fun onMapDrawn(nanos: Long, shapes: Int) {
+        if (perfMap) GaiaLog.evt("map_drawn", "ms" to nanos / NANOS_PER_MS, "shapes" to shapes)
+    }
 
     override fun gestureSink(): GestureSink? = if (settings.probeContent) sink else null
 
@@ -208,7 +230,7 @@ class DebugHooksImpl : DebugHooks {
                     .clip(RoundedCornerShape(UiConfig.DOCK_PANEL_CORNER))
                     .background(VisualConfig.probeFill)
                     .padding(UiConfig.DOCK_PANEL_PADDING),
-            verticalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+            verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
         ) {
             Text(text = "Probes", color = PicoTheme.colorScheme.labelPrimary, style = PicoTheme.typography.titleMedium)
             Box(
@@ -217,8 +239,8 @@ class DebugHooksImpl : DebugHooks {
                     .background(VisualConfig.white)
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
-                verticalArrangement = Arrangement.spacedBy(UiConfig.CARD_GAP),
+                horizontalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
+                verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
             ) {
                 PROBE_BUTTONS.forEach { (label, cmd, arg) ->
                     Button(
@@ -278,6 +300,17 @@ class DebugHooksImpl : DebugHooks {
             "probe_dock" -> dockProbe.run()
             "probe_hover" -> lightProbe.setHover(arg == "on")
             "probe_preview" -> previewOn = arg == "on"
+            "probe_picker" -> platformProbes.runPicker()
+            "probe_export" -> platformProbes.runExport()
+            "probe_keys" -> platformProbes.keysOn = arg == "on"
+            "perf_map" -> perfMap = arg == "on"
+            "preview_mode" -> setPreviewMode(arg)
+            "preview_depth" -> setPreviewDepth(arg)
+            "preview_clip" -> setPreviewClip(arg)
+            "exporter" -> settings.exporter = if (arg == FAKE) FAKE else REAL
+            "picker" -> settings.picker = if (arg == FAKE) FAKE else REAL
+            "import_file" -> arg?.let { importWith(it, container.boundaryImport::start) }
+            "import_plan_file" -> arg?.let { importWith(it, container.planImports::start) }
             "probe_tap_marker" -> arg?.toIntOrNull()?.let(tapProbe::hitMarker)
             "probe_anchor" -> anchorProbe.run(arg)
             "probe_content" -> setProbeContent(arg == "on")
@@ -292,6 +325,47 @@ class DebugHooksImpl : DebugHooks {
             else -> planCommands.handle(command.cmd, arg)
         }
     }
+
+    /** DBG `preview_mode spatial|map|off`: which main area PlannerWindow shows; off goes back to `PREVIEW_MODE`. */
+    private fun setPreviewMode(arg: String?) {
+        settings.previewMode = arg?.takeIf { previewModeOf(it) != null }
+        container.indoorDisplay.overrideMode(previewModeOf(settings.previewMode))
+        GaiaLog.evt("preview_mode", "mode" to container.indoorDisplay.mode.value.name.lowercase())
+    }
+
+    /** DBG `preview_depth <m>|off`: the diorama's depth limit, 0 for none; off goes back to `PREVIEW_DEPTH_M`. */
+    private fun setPreviewDepth(arg: String?) {
+        val depth = arg?.toDoubleOrNull()?.takeIf { it >= 0.0 }
+        settings.previewDepth = depth?.toString()
+        container.indoorDisplay.overrideDepth(depth)
+        GaiaLog.evt("preview_depth", "m" to container.indoorDisplay.depthM.value)
+    }
+
+    /** §5.7's `import_file` and `import_plan_file`: with the fake picker on, the next pick is `getExternalFilesDir("debug")/<path>`. */
+    private fun importWith(path: String, start: () -> Unit) {
+        if (settings.picker != FAKE) {
+            GaiaLog.evt("intent_ignored", "reason" to "picker_not_fake")
+            return
+        }
+        fakePicker.next = path
+        start()
+    }
+
+    /** DBG `preview_clip portal|none|off`: whether the diorama shows through a portal; off goes back to `PREVIEW_CLIP`. */
+    private fun setPreviewClip(arg: String?) {
+        settings.previewClip = arg?.takeIf { previewClipOf(it) != null }
+        container.indoorDisplay.overrideClip(previewClipOf(settings.previewClip))
+        GaiaLog.evt("preview_clip", "clip" to container.indoorDisplay.clip.value.name.lowercase())
+    }
+
+    private fun previewClipOf(arg: String?): PreviewClip? = PreviewClip.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }
+
+    private fun previewModeOf(arg: String?): PreviewMode? =
+        when (arg) {
+            PREVIEW_SPATIAL -> PreviewMode.SPATIAL_VIEW
+            PREVIEW_MAP -> PreviewMode.MAP_2D
+            else -> null
+        }
 
     /** Debug addition to §5.7: the discs and drag cube off, for the memory baseline (task 12). */
     private fun setProbeContent(on: Boolean) {
@@ -436,6 +510,11 @@ class DebugHooksImpl : DebugHooks {
         const val GROUND_FAKE = "fake"
         const val GROUND_PLANES = "planes"
         const val GROUND_FLAT = "flat"
+        const val FAKE = "fake"
+        const val REAL = "real"
+        const val PREVIEW_SPATIAL = "spatial"
+        const val PREVIEW_MAP = "map"
+        const val NANOS_PER_MS = 1_000_000.0
         const val POSE_VALUES = 3
         const val DOCK_BAR_M = 0.10
         const val DOCK_BAR_HEIGHT = 6

@@ -1,0 +1,15 @@
+# PRD check 06: the Shopping pane (mockup 18), Plans (19), Settings (20), Add (UI-10) and Summary with the compact Garden card (14)
+12:54:57.288 EVT debug_cmd cmd=preview_mode arg=spatial
+12:54:57.289 EVT preview_mode mode=spatial_view
+12:54:57.290 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:54:57.874 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:55:02.276 EVT thumb_saved id=p_6ef78e8d11fd ms=25 bytes=12153
+12:55:04.821 EVT preview_built ms=5954 tris=13036 models=33 ph=0
+12:55:17.333 EVT debug_cmd cmd=view_reset arg=-
+12:55:17.336 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:55:17.687 EVT debug_cmd cmd=shopping arg=-
+12:55:17.688 EVT shopping_opened types=15 total=29825
+12:55:40.515 EVT debug_cmd cmd=pane arg=plans
+12:56:01.852 EVT debug_cmd cmd=pane arg=settings
+12:56:08.002 EVT debug_cmd cmd=pane arg=add
+12:56:13.952 EVT debug_cmd cmd=pane arg=summary

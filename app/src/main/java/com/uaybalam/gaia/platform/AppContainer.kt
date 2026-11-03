@@ -3,15 +3,26 @@ package com.uaybalam.gaia.platform
 import android.app.Application
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.uaybalam.gaia.R
+import com.uaybalam.gaia.config.ExportMode
 import com.uaybalam.gaia.config.GroundMode
 import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.core.config.ExportConfig
+import com.uaybalam.gaia.core.config.ImportConfig
 import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.ids.RandomIdGen
 import com.uaybalam.gaia.core.plan.Plan
+import com.uaybalam.gaia.core.plan.PlotSource
+import com.uaybalam.gaia.core.sheet.SheetTexts
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.AssetCatalogRepository
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.export.AppExternalExporter
+import com.uaybalam.gaia.data.export.Exporter
+import com.uaybalam.gaia.data.export.MediaStoreExporter
+import com.uaybalam.gaia.data.files.DocumentPicker
+import com.uaybalam.gaia.data.files.SystemDocumentPicker
 import com.uaybalam.gaia.data.ground.FlatGroundSource
 import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.ground.PlaneGroundSource
@@ -24,6 +35,7 @@ import com.uaybalam.gaia.data.models.ModelSource
 import com.uaybalam.gaia.data.permissions.PermissionGate
 import com.uaybalam.gaia.data.permissions.SystemPermissionGate
 import com.uaybalam.gaia.data.plans.FilePlanStore
+import com.uaybalam.gaia.data.plans.PlanThumbnails
 import com.uaybalam.gaia.data.settings.PrefsSettingsStore
 import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
 import com.uaybalam.gaia.debug.DebugHooksImpl
@@ -31,6 +43,13 @@ import com.uaybalam.gaia.domain.AutoSaver
 import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.domain.GardenSession
 import com.uaybalam.gaia.domain.GroundSession
+import com.uaybalam.gaia.domain.IndoorDisplay
+import com.uaybalam.gaia.domain.BoundaryImport
+import com.uaybalam.gaia.domain.IndoorView
+import com.uaybalam.gaia.domain.InspectorPanes
+import com.uaybalam.gaia.domain.PlanExport
+import com.uaybalam.gaia.domain.PlanImports
+import com.uaybalam.gaia.domain.SnapshotLibrary
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.PlanLibrary
 import com.uaybalam.gaia.domain.PlanRules
@@ -43,8 +62,9 @@ import com.uaybalam.gaia.domain.StageGardenHost
 import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenGestures
-import com.uaybalam.gaia.ui.windows.planner.InspectorPane
+import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -70,9 +90,10 @@ class AppContainer(val app: Application) {
     val sessionCoordinator = SessionCoordinator(planSession, catalogRepository, idGen, clock, settings, appScope)
     private val worldAnchors = WorldAnchorStore(PlatformConfig.ANCHORS_AVAILABLE, appScope)
     val siteAnchors = SiteAnchors({ debugHooks.anchorStore() ?: worldAnchors }, planSession, sessionCoordinator)
+    private val planStore = FilePlanStore { app.filesDir }
     val planLibrary =
         PlanLibrary(
-            store = FilePlanStore { app.filesDir },
+            store = planStore,
             plans = planSession,
             coordinator = sessionCoordinator,
             settings = settings,
@@ -88,7 +109,26 @@ class AppContainer(val app: Application) {
             closeGarden = { gardenSession.closeForPlanChange() },
             removeAnchors = siteAnchors::removeAll,
         ).also { siteAnchors.orphaned = it::addOrphans }
-    val autoSaver = AutoSaver(planSession, clock, appScope, planLibrary::persist).also { planLibrary.saver = it }
+    /** The plans' thumbnails (DATA-04), drawn after saves the way the main area shows plans. */
+    val planThumbnails = PlanThumbnails(planStore, catalogRepository, { indoorDisplay.mode.value }, clock, appScope)
+    val autoSaver =
+        AutoSaver(planSession, clock, appScope) { plan -> planLibrary.persist(plan).also { planThumbnails.onSaved(plan) } }
+            .also { planLibrary.saver = it }
+
+    /** The open plan's snapshots, named "Snapshot · Oct 24, 09:12" in the device's locale and time zone (FR-35). */
+    val snapshots =
+        SnapshotLibrary(
+            store = planStore,
+            plans = planSession,
+            coordinator = sessionCoordinator,
+            ids = idGen,
+            clock = clock,
+            defaultName = { at ->
+                val time = DateTimeFormatter.ofPattern(SNAPSHOT_TIME, Locale.getDefault()).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+                app.getString(R.string.snapshot_name, time)
+            },
+            scope = appScope,
+        )
 
     private val externalLinks: LinkOpener = ExternalLinkOpener()
     val linkCoordinator =
@@ -129,13 +169,91 @@ class AppContainer(val app: Application) {
             hmdFor = ::selectedHmd,
         )
 
-    /** App-scoped, so the open pane outlives the window's composition and DBG `pane` can reach it. */
-    val inspectorPane = MutableStateFlow(InspectorPane.SUMMARY)
+    /** The Inspector's open pane, app-scoped so it outlives the window's composition and DBG `pane` can reach it. */
+    val inspectorPanes = InspectorPanes(planSession, sessionCoordinator)
 
     /** The footer's warnings chip was pressed and the Summary pane hasn't scrolled to them yet (UI-14). */
     val warningsAsked = MutableStateFlow(false)
     val frameDriver = FrameDriver(gardenSession, debugHooks.frameObserver())
     val gardenGestures = GardenGestures { debugHooks.gestureSink() ?: gardenSession }
+
+    /** Which main area PlannerWindow shows, and how deep the 3D preview may be (D-47, R-16). */
+    val indoorDisplay = IndoorDisplay()
+
+    /** The system picker. Probes use it whatever `PICKER_AVAILABLE` says. */
+    val systemPicker = SystemDocumentPicker(app, activities, ImportConfig.MAX_BYTES)
+    private val mediaStoreExporter by lazy { MediaStoreExporter(app) }
+    private val appExternalExporter by lazy { AppExternalExporter(app) }
+
+    /** The picker imports use: DBG `picker fake`, else the system's once the probe found it; null hides Import (OQ-03). */
+    fun documentPicker(): DocumentPicker? = debugHooks.documentPicker() ?: systemPicker.takeIf { PlatformConfig.PICKER_AVAILABLE }
+
+    /** Where exports go: DBG `exporter fake`, else what `EXPORT_MODE` says; null hides Export (FR-36). */
+    fun exporter(): Exporter? =
+        debugHooks.exporter()
+            ?: when (PlatformConfig.EXPORT_MODE) {
+                ExportMode.MEDIASTORE -> mediaStoreExporter
+                ExportMode.APP_EXTERNAL -> appExternalExporter
+                ExportMode.NONE -> null
+            }
+
+    /** Plans pane → Import plan (FR-36). */
+    val planImports =
+        PlanImports(
+            picker = ::documentPicker,
+            library = planLibrary,
+            catalogs = catalogRepository,
+            ids = idGen,
+            clock = clock,
+            importedName = { name -> app.getString(R.string.plan_imported_name, name) },
+            scope = appScope,
+        )
+
+    /** Plot pane → Import boundary, and its preview in the main area (FR-37). */
+    val boundaryImport = BoundaryImport(::documentPicker, planSession, sessionCoordinator, clock, appScope)
+
+    /** Export (FR-36): the sheet's words from strings.xml, its date and the file names' stamp in the device's time zone. */
+    val planExport =
+        PlanExport(
+            plans = planSession,
+            catalogs = catalogRepository,
+            clock = clock,
+            exporter = ::exporter,
+            sheetTexts = {
+                SheetTexts(
+                    noBoundary = app.getString(R.string.no_boundary),
+                    source = { source -> sourceText(source) },
+                    date = DateTimeFormatter.ofPattern(SHEET_DATE, Locale.getDefault()).format(Instant.ofEpochMilli(clock.epochMs()).atZone(ZoneId.systemDefault())),
+                    total = app.getString(R.string.total),
+                    estimate = { amount -> app.getString(R.string.est_price, amount) },
+                    footer = app.getString(R.string.sheet_footer),
+                )
+            },
+            stamp = { at -> DateTimeFormatter.ofPattern(ExportConfig.FILE_DATE_PATTERN, Locale.US).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) },
+            scope = appScope,
+        )
+
+    private fun sourceText(source: PlotSource): String =
+        when (source) {
+            PlotSource.TYPED -> app.getString(R.string.source_typed)
+            PlotSource.EDITED -> app.getString(R.string.source_edited)
+            PlotSource.IMPORTED -> app.getString(R.string.source_imported)
+            PlotSource.WALKED -> app.getString(R.string.source_walked)
+            PlotSource.NONE -> ""
+        }
+
+    /** PlannerWindow's main area: the view, its buttons and drags, and taps turned into editor intents (FR-40, FR-43). */
+    val indoorView =
+        IndoorView(
+            plans = planSession,
+            coordinator = sessionCoordinator,
+            catalogs = catalogRepository,
+            display = indoorDisplay,
+            areaWidthDp = UiConfig.MAIN_WIDTH.value.toDouble(),
+            areaHeightDp = UiConfig.BODY_HEIGHT.value.toDouble(),
+            showItemPane = inspectorPanes::showItem,
+            scope = appScope,
+        )
 
     /** The opener link probes use: the real browser, ignoring DBG `link_opener`. */
     val linkOpener: LinkOpener get() = externalLinks
@@ -159,6 +277,8 @@ class AppContainer(val app: Application) {
 
     private companion object {
         const val DEBUG_COMMAND_BUFFER = 32
+        const val SNAPSHOT_TIME = "MMM d, HH:mm"
+        const val SHEET_DATE = "MMM d, yyyy"
     }
 }
 

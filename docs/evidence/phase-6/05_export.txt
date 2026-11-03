@@ -1,0 +1,14 @@
+# PRD export check: the fake exporter (location null, then set with Include location), then MediaStore; the files pulled
+12:57:17.430 EVT debug_cmd cmd=exporter arg=fake
+12:57:17.782 EVT debug_cmd cmd=export arg="both off"
+12:57:18.094 EVT export_captured kind=png bytes=209490
+12:57:18.095 EVT export_done kind=png uri=fake://png bytes=209490 ms=310
+12:57:18.099 EVT export_captured kind=json bytes=3650 location=null anchor_ids=0
+12:57:18.099 EVT export_done kind=json uri=fake://json bytes=3650 ms=5
+12:57:20.644 EVT debug_cmd cmd=export arg="json on"
+12:57:20.652 EVT export_captured kind=json bytes=3671 location=set anchor_ids=0
+12:57:20.652 EVT export_done kind=json uri=fake://json bytes=3671 ms=7
+12:57:22.584 EVT debug_cmd cmd=exporter arg=real
+12:57:22.963 EVT debug_cmd cmd=export arg="both off"
+12:57:23.375 EVT export_done kind=png uri=content://media/external_primary/images/media/39 bytes=209490 ms=410
+12:57:23.432 EVT export_done kind=json uri=content://media/external_primary/file/40 bytes=3650 ms=57

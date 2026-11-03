@@ -3,6 +3,8 @@ package com.uaybalam.gaia.debug
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.uaybalam.gaia.data.anchors.AnchorStore
+import com.uaybalam.gaia.data.export.Exporter
+import com.uaybalam.gaia.data.files.DocumentPicker
 import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.links.LinkOpener
@@ -29,6 +31,14 @@ class DebugHooksImpl : DebugHooks {
     override fun sunZone(): ZoneId? = null
 
     override fun groundSource(): GroundSource? = null
+
+    override fun exporter(): Exporter? = null
+
+    override fun documentPicker(): DocumentPicker? = null
+
+    override fun onWindowKey(code: Int, ctrl: Boolean, shift: Boolean) = Unit
+
+    override fun onMapDrawn(nanos: Long, shapes: Int) = Unit
 
     override fun gestureSink(): GestureSink? = null
 

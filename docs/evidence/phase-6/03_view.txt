@@ -1,0 +1,52 @@
+# PRD check 03: turn, zoom, tilt by a drag, north and reset in the 3D preview; then zoom, pan, north up and Fit on the 2D map
+12:50:06.299 EVT debug_cmd cmd=preview_mode arg=spatial
+12:50:06.300 EVT preview_mode mode=spatial_view
+12:50:06.303 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:50:06.886 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+12:50:14.834 EVT preview_built ms=6962 tris=13036 models=33 ph=0
+12:50:26.072 EVT debug_cmd cmd=view_reset arg=-
+12:50:26.077 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:50:26.884 EVT plan_saved id=p_6ef78e8d11fd ms=6 bytes=3694
+12:50:27.112 EVT debug_cmd cmd=view_turn arg=right
+12:50:27.113 EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:50:27.886 EVT thumb_saved id=p_6ef78e8d11fd ms=1002 bytes=12153
+12:50:27.926 EVT plan_saved id=p_6ef78e8d11fd ms=11 bytes=3694
+12:50:28.033 EVT debug_cmd cmd=view_zoom arg=in
+12:50:28.035 EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=1 tx=10.07 tz=6.41
+12:50:28.400 EVT debug_cmd cmd=view_zoom arg=in
+12:50:28.402 EVT view_changed mode=preview azimuth=97.00 elevation=33.00 zoom=2 tx=10.07 tz=6.41
+12:50:29.210 EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3694
+12:50:29.384 EVT debug_cmd cmd=view_drag arg="0 400"
+12:50:29.386 EVT view_changed mode=preview azimuth=97.00 elevation=78.00 zoom=2 tx=10.07 tz=6.41
+12:50:30.198 EVT plan_saved id=p_6ef78e8d11fd ms=11 bytes=3694
+12:50:30.327 EVT debug_cmd cmd=view_north arg=-
+12:50:30.328 EVT view_changed mode=preview azimuth=180.04 elevation=78.00 zoom=2 tx=10.07 tz=6.41
+12:50:31.139 EVT plan_saved id=p_6ef78e8d11fd ms=10 bytes=3708
+12:50:36.908 EVT thumb_saved id=p_6ef78e8d11fd ms=23 bytes=12153
+12:50:37.820 EVT preview_built ms=4989 tris=13036 models=33 ph=0
+12:50:52.832 EVT debug_cmd cmd=view_reset arg=-
+12:50:52.834 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+12:50:53.643 EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+12:50:53.657 EVT thumb_saved id=p_6ef78e8d11fd ms=15 bytes=12153
+12:50:53.776 EVT debug_cmd cmd=preview_mode arg=map
+12:50:53.776 EVT preview_mode mode=map_2d
+12:50:53.778 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+12:51:13.532 EVT debug_cmd cmd=view_turn arg=right
+12:51:13.533 EVT intent_ignored reason=map_view
+12:51:14.470 EVT debug_cmd cmd=view_zoom arg=in
+12:51:14.473 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=10.07 tz=6.41
+12:51:15.281 EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+12:51:15.291 EVT thumb_saved id=p_6ef78e8d11fd ms=9 bytes=5475
+12:51:15.432 EVT debug_cmd cmd=view_drag arg="120 0"
+12:51:15.438 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+12:51:16.247 EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3693
+12:51:16.444 EVT debug_cmd cmd=view_north arg=-
+12:51:16.446 EVT view_changed mode=map azimuth=209.70 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+12:51:17.255 EVT plan_saved id=p_6ef78e8d11fd ms=8 bytes=3692
+12:51:25.291 EVT thumb_saved id=p_6ef78e8d11fd ms=9 bytes=5475
+12:51:39.402 EVT debug_cmd cmd=view_north arg=-
+12:51:39.403 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=1 tx=7.95 tz=7.61
+12:51:39.758 EVT debug_cmd cmd=view_reset arg=-
+12:51:39.760 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+12:51:40.573 EVT plan_saved id=p_6ef78e8d11fd ms=12 bytes=3694
+12:51:40.583 EVT thumb_saved id=p_6ef78e8d11fd ms=11 bytes=5475

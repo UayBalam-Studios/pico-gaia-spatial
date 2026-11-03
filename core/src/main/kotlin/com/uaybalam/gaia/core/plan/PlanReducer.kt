@@ -51,6 +51,7 @@ object PlanReducer {
             is PlanAction.SetEdgeLength -> boundary(plan, action, ctx) { BoundaryEditor.setEdgeLength(it, action.edge, action.length) }
             is PlanAction.TransformBoundary -> boundary(plan, action, ctx) { BoundaryEditor.transform(it, action.psiDeg, action.tx, action.tz) }
             PlanAction.ClearBoundary -> clearBoundary(plan, ctx)
+            is PlanAction.ReplaceBoundary -> boundary(plan, action, ctx) { BoundaryEditor.replace(it, action.vertices, action.info, rounded(action.location)) }
             is PlanAction.SetLocation -> setLocation(plan, action, ctx)
             is PlanAction.SetNorth -> setNorth(plan, action, ctx)
             is PlanAction.AddMeasurement -> addMeasurement(plan, action, ctx)
@@ -179,11 +180,15 @@ object PlanReducer {
     private fun setLocation(plan: Plan, action: PlanAction.SetLocation, ctx: ReducerContext): PlanResult {
         val location = action.location
         if (location != null && !location.inRange) return refused(plan, action, Rejection.OUT_OF_RANGE)
-        val rounded = location?.let { GeoPoint(round(it.lat * LOCATION_SCALE) / LOCATION_SCALE, round(it.lon * LOCATION_SCALE) / LOCATION_SCALE) }
+        val rounded = location?.let(::rounded)
         if (rounded == plan.plot.location) return PlanResult(plan)
         val plot = plan.plot.copy(location = rounded)
         return PlanResult(plan.copy(plot = plot).touched(ctx), PlotEvents.changed(plan.plot, plot))
     }
+
+    /** FR-26: a location keeps 6 decimals. */
+    private fun rounded(location: GeoPoint): GeoPoint =
+        GeoPoint(round(location.lat * LOCATION_SCALE) / LOCATION_SCALE, round(location.lon * LOCATION_SCALE) / LOCATION_SCALE)
 
     /** FR-26: normalized to [0, 360) with one decimal, or null with no source. */
     private fun setNorth(plan: Plan, action: PlanAction.SetNorth, ctx: ReducerContext): PlanResult {

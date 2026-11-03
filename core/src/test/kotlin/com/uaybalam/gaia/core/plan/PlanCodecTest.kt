@@ -20,8 +20,10 @@ class PlanCodecTest {
         val plan = read("plan_v1.json")
         val encoded = PlanCodec.encode(plan)
         assertEquals(plan, (PlanCodec.decode(encoded) as PlanRead.Ok).plan)
-        // A parsed tree prints its fields in file order and its numbers as written.
-        assertEquals(Json.parseToJsonElement(fixture("plan_v1.json")).toString(), Json.parseToJsonElement(encoded).toString())
+        // A parsed tree prints its fields in file order and its numbers as written. The file predates Phase 6's view
+        // fields, so a write adds them at the end of `map` with the defaults it read.
+        val written = fixture("plan_v1.json").replace("\"northUp\":false}", "\"northUp\":false,\"azimuthDeg\":52.0,\"elevationDeg\":33.0}")
+        assertEquals(Json.parseToJsonElement(written).toString(), Json.parseToJsonElement(encoded).toString())
     }
 
     @Test

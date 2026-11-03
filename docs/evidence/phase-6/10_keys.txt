@@ -1,0 +1,59 @@
+# Keyboard shortcuts (§5.5) through input keyevent: arrows, R, Shift+R, Ctrl+D, Delete, Ctrl+Z, Ctrl+Shift+Z, Esc
+13:06:56.529 EVT debug_cmd cmd=fixture_plan arg=mockup
+13:06:56.549 EVT cost_total region=MX amount=29825 count=33
+13:06:56.554 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+13:06:56.556 EVT plan_created id=p_f4abdfc256c5
+13:06:56.556 EVT plan_opened id=p_f4abdfc256c5
+13:07:03.083 EVT preview_built ms=5979 tris=13036 models=33 ph=0
+13:07:16.530 EVT debug_cmd cmd=select arg=1
+13:07:16.530 EVT item_selected uid=i_m01 type=bed
+13:07:16.532 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.30 tz=9.15
+13:07:16.539 EVT clearance_shown uid=i_m01 n=3 min=0.70
+13:07:17.367 EVT plan_saved id=p_f4abdfc256c5 ms=33 bytes=3671
+13:07:17.714 EVT item_moved uid=i_m01 x=9.01 z=9.25 how=nudge
+13:07:17.716 EVT cost_total region=MX amount=29825 count=33
+13:07:18.020 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+13:07:18.023 EVT clearance_shown uid=i_m01 n=3 min=1.00
+13:07:18.034 EVT thumb_saved id=p_f4abdfc256c5 ms=668 bytes=12153
+13:07:18.526 EVT plan_saved id=p_f4abdfc256c5 ms=10 bytes=3692
+13:07:18.801 EVT item_rotated uid=i_m01 yaw=345.34
+13:07:18.803 EVT cost_total region=MX amount=29825 count=33
+13:07:18.804 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+13:07:18.810 EVT clearance_shown uid=i_m01 n=3 min=0.83
+13:07:19.610 EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+13:07:19.945 EVT item_rotated uid=i_m01 yaw=330.34
+13:07:19.947 EVT cost_total region=MX amount=29825 count=33
+13:07:19.948 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+13:07:19.951 EVT clearance_shown uid=i_m01 n=3 min=1.00
+13:07:20.756 EVT plan_saved id=p_f4abdfc256c5 ms=9 bytes=3692
+13:07:21.054 EVT item_duplicated src=i_m01 uid=i_1517a413 x=7.05 z=10.37
+13:07:21.054 EVT cost_total region=MX amount=30925 count=34
+13:07:21.055 EVT item_selected uid=i_1517a413 type=bed
+13:07:21.056 EVT rules_evaluated items=34 warnings=0 outside=0 ms=2
+13:07:21.059 EVT clearance_shown uid=i_m01 n=3 min=0.35
+13:07:21.062 EVT rules_evaluated items=34 warnings=0 outside=0 ms=2
+13:07:21.065 EVT clearance_shown uid=i_1517a413 n=3 min=0.35
+13:07:21.862 EVT plan_saved id=p_f4abdfc256c5 ms=8 bytes=3796
+13:07:22.043 EVT item_entity_ready uid=i_1517a413 ms=990
+13:07:22.159 EVT item_deleted uid=i_1517a413 type=bed
+13:07:22.160 EVT cost_total region=MX amount=29825 count=33
+13:07:22.161 EVT item_deselected reason=deleted
+13:07:22.162 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+13:07:22.162 EVT clearance_shown uid=i_1517a413 n=0 min=-
+13:07:22.165 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+13:07:22.967 EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+13:07:23.248 EVT undo action=delete_item
+13:07:23.250 EVT cost_total region=MX amount=30925 count=34
+13:07:24.035 EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+13:07:24.113 EVT plan_saved id=p_f4abdfc256c5 ms=10 bytes=3796
+13:07:24.347 EVT redo action=delete_item
+13:07:24.349 EVT cost_total region=MX amount=29825 count=33
+13:07:24.350 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+13:07:25.156 EVT plan_saved id=p_f4abdfc256c5 ms=7 bytes=3692
+13:07:25.483 EVT debug_cmd cmd=select arg=1
+13:07:25.484 EVT item_selected uid=i_m01 type=bed
+13:07:25.485 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=2 tx=9.01 tz=9.25
+13:07:25.489 EVT clearance_shown uid=i_m01 n=3 min=1.00
+13:07:26.291 EVT plan_saved id=p_f4abdfc256c5 ms=6 bytes=3713
+13:07:26.624 EVT item_deselected reason=cancel
+13:07:27.390 EVT thumb_saved id=p_f4abdfc256c5 ms=23 bytes=12131

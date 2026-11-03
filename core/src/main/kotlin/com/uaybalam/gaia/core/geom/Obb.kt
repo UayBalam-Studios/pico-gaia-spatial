@@ -41,6 +41,14 @@ data class Obb(val center: Vec2, val halfW: Double, val halfD: Double, val yawDe
         return abs(d.dot(xAxis)) <= halfW && abs(d.dot(zAxis)) <= halfD
     }
 
+    /** How far [p] is from the rectangle; 0 inside it (FR-32's hit test). */
+    fun distanceTo(p: Vec2): Double {
+        val d = p - center
+        val outX = (abs(d.dot(xAxis)) - halfW).coerceAtLeast(0.0)
+        val outZ = (abs(d.dot(zAxis)) - halfD).coerceAtLeast(0.0)
+        return kotlin.math.hypot(outX, outZ)
+    }
+
     /** The SAT penetration depth against [other]: the smallest overlap along the four axes, or 0 when they're apart. */
     fun penetration(other: Obb): Double {
         val d = other.center - center

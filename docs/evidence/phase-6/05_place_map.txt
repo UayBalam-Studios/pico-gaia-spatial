@@ -1,0 +1,39 @@
+# PRD check 05 (map): arm a card and pinch the ground, then "+", then undo twice back to 33 items
+12:54:06.363 EVT debug_cmd cmd=preview_mode arg=map
+12:54:06.364 EVT preview_mode mode=map_2d
+12:54:06.366 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+12:54:11.290 EVT thumb_saved id=p_6ef78e8d11fd ms=13 bytes=5475
+12:54:26.273 EVT debug_cmd cmd=view_reset arg=-
+12:54:26.276 EVT view_changed mode=map azimuth=29.66 elevation=90.00 zoom=0 tx=10.07 tz=6.41
+12:54:28.974 EVT debug_cmd cmd=arm_view arg=tomato
+12:54:28.975 EVT item_armed type=tomato keep=false
+12:54:28.975 EVT mode_changed from=IDLE to=ARMED
+12:54:51.440 EVT debug_cmd cmd=view_tap arg="10 10"
+12:54:51.442 EVT view_tap x=10.00 z=10.00 target=item uid=i_m01
+12:54:51.442 EVT item_placed uid=i_2c6fa5b5 type=tomato x=10.06 z=10.09 yaw=330.34 source=map dist=-
+12:54:51.443 EVT cost_total region=MX amount=29870 count=34
+12:54:51.443 EVT item_disarmed reason=placed
+12:54:51.443 EVT mode_changed from=ARMED to=IDLE
+12:54:51.443 EVT item_selected uid=i_2c6fa5b5 type=tomato
+12:54:51.446 EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+12:54:51.455 EVT clearance_shown uid=i_2c6fa5b5 n=3 min=0.35
+12:54:52.250 EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3813
+12:54:52.260 EVT thumb_saved id=p_6ef78e8d11fd ms=10 bytes=5568
+12:54:52.466 EVT debug_cmd cmd=place_center arg=bed
+12:54:52.467 EVT item_placed uid=i_3dfd400f type=bed x=9.98 z=6.40 yaw=330.34 source=center dist=-
+12:54:52.468 EVT cost_total region=MX amount=30970 count=35
+12:54:52.468 EVT item_selected uid=i_3dfd400f type=bed
+12:54:52.472 EVT rules_evaluated items=35 warnings=0 outside=0 ms=4
+12:54:52.480 EVT clearance_shown uid=i_3dfd400f n=3 min=0.05
+12:54:53.281 EVT plan_saved id=p_6ef78e8d11fd ms=13 bytes=3927
+12:54:54.129 EVT debug_cmd cmd=undo arg=-
+12:54:54.129 EVT undo action=place_item
+12:54:54.130 EVT cost_total region=MX amount=29870 count=34
+12:54:54.130 EVT item_deselected reason=deleted
+12:54:54.134 EVT rules_evaluated items=34 warnings=0 outside=0 ms=3
+12:54:54.480 EVT debug_cmd cmd=undo arg=-
+12:54:54.481 EVT undo action=place_item
+12:54:54.481 EVT cost_total region=MX amount=29825 count=33
+12:54:54.485 EVT rules_evaluated items=33 warnings=0 outside=0 ms=2
+12:54:55.290 EVT plan_saved id=p_6ef78e8d11fd ms=7 bytes=3694
+12:54:55.567 EVT debug_cmd cmd=pane arg=summary

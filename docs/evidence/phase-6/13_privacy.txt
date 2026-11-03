@@ -1,0 +1,4 @@
+# PRIV-02: EVT lines with coordinates or imported file names, over the whole pass
+lines scanned: 676
+coordinates: 0
+file names: 0

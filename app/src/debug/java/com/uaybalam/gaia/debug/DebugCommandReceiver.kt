@@ -12,8 +12,8 @@ class DebugCommandReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val cmd = intent.getStringExtra(EXTRA_CMD) ?: return
         val arg = intent.getStringExtra(EXTRA_ARG)
-        // TECH-02: no EVT line ever carries coordinates.
-        GaiaLog.evt("debug_cmd", "cmd" to cmd, "arg" to if (cmd == LOCATION) REDACTED else arg)
+        // TECH-02 and PRIV-02: no EVT line ever carries coordinates or an imported file's name.
+        GaiaLog.evt("debug_cmd", "cmd" to cmd, "arg" to if (cmd in PRIVATE) REDACTED else arg)
         val app = context.applicationContext as? GaiaApp ?: return
         app.container.debugCommands.tryEmit(DebugCommand(cmd, arg))
     }
@@ -21,7 +21,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
     private companion object {
         const val EXTRA_CMD = "cmd"
         const val EXTRA_ARG = "arg"
-        const val LOCATION = "location"
+        val PRIVATE = setOf("location", "import_file", "import_plan_file")
         const val REDACTED = "<redacted>"
     }
 }

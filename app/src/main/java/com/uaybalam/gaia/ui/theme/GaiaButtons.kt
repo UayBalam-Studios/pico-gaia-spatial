@@ -64,6 +64,19 @@ object GaiaButtons {
             contentColor = PicoTheme.colorScheme.labelPrimary,
         )
 
+    /** The main area's toolbar buttons (UI-11): white 10%, or the header's selected tint when on. */
+    @Composable
+    fun barIcon(selected: Boolean): ButtonColors =
+        IconButtonDefaults.iconButtonColors(
+            containerColor = if (selected) VisualConfig.headerSelected else VisualConfig.previewBarButton,
+            contentColor = VisualConfig.white,
+        )
+
+    /** A button on the main area's dark plates (UI-11): white 10% with white text, like the toolbar's. */
+    @Composable
+    fun onPlate(): ButtonColors =
+        ButtonDefaults.buttonColors(containerColor = VisualConfig.previewBarButton, contentColor = VisualConfig.white)
+
     /** Switches are green when on (UI-23). */
     @Composable
     fun switchColors(): SwitchColors = SwitchDefaults.switchColors(checkedTrackColor = VisualConfig.switchOn)
