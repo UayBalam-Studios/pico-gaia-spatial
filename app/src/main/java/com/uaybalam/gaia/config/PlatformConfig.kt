@@ -64,7 +64,12 @@ object PlatformConfig {
      * the platform's rule gives it (1250 dp/m on the emulator).
      */
     const val DOCK_DP_PER_M = 1600.0
-    val PREVIEW_MODE = PreviewMode.MAP_2D
+
+    /**
+     * The 3D preview, by the human's choice on 2026-11-03, ahead of the headset's preview probe. If pinches and drags don't reach
+     * the diorama through its portal there (R-16), set `MAP_2D` back and restore the map copy in docs/store.
+     */
+    val PREVIEW_MODE = PreviewMode.SPATIAL_VIEW
 
     /** `PhysicalLengthConverter`'s rule for a window's SpatialView on the emulator. The headset's bars confirm it. */
     const val WINDOW_DP_PER_M = 1250.0

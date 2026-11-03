@@ -64,6 +64,8 @@ Log tag: Gaia
 - When the headset flips one, update `docs/store/listing.md` and the capture plan.
 - The release manifest has no permissions, no experimental-API flag and no backup. Rerun `tools/release_checks.sh` after any phase that touches the build.
 
+**After Phase 8 (2026-11-03): `PREVIEW_MODE` is `SPATIAL_VIEW`, at the human's choice,** ahead of the headset's preview probe. Debug and release builds open on the 3D preview; DBG `preview_mode map` still shows the 2D map. If the headset shows pinches and drags don't reach the diorama through its portal (R-16), set `MAP_2D` back and restore the map wording in `docs/store/listing.md` and the capture plan.
+
 | Answer | Config now | Known so far | The headset settles |
 | --- | --- | --- | --- |
 | `YAW_SIGN` | +1 | `frame_probe` advanced 155.01° in about 5 s; the fixed camera can't confirm the direction | Spin direction |
@@ -76,7 +78,7 @@ Log tag: Gaia
 | `DRAG_MODE` | `AS_REPORTED` | No real drag has run | Drag probe |
 | Ground-pinch error by distance and input | n/a | No real pinch has run | Ground pinch probe [outdoor] |
 | `DOCK_DP_PER_M` | 1600 | This now means the dock's layout units per meter. `PhysicalLengthConverter`'s rule gives 1250 dp/m here, so the 0.64 m panel holds 800 dp; `GardenDock` scales its density so UI-15's 1024 × 640 layout still fills it (`probe_dock dp_per_m=1250 rule_dp_per_m=1250 panel_dp=800`). `W_DP` and `H_DP` stay 1024 and 640 | The 0.10 m bars match; the text stays readable |
-| `PREVIEW_MODE` | `MAP_2D` | `probe_preview rendered=true attach=true`; `tap` and `drag` stay false until a real pinch | `SPATIAL_VIEW` only if it renders and takes pinches |
+| `PREVIEW_MODE` | `SPATIAL_VIEW` (the human's choice, 2026-11-03; `MAP_2D` until then) | `probe_preview rendered=true attach=true`; `tap` and `drag` stay false until a real pinch | It stays only if it renders and takes pinches; otherwise back to `MAP_2D` |
 | `WINDOW_DP_PER_M` | 1250 | The same rule as the dock, so the probe's Compose bar is 125 dp | The 0.10 m bars match |
 | `PREVIEW_DEPTH_M` | 0.20 | A flat capture can't show clipping. Only `PREVIEW_CLIP = NONE` uses it (Phase 6) | The human's answer from the side |
 | `PREVIEW_CLIP` | `PORTAL` | Phase 6: through a `PortalComponent` plane the diorama keeps to the main area at every zoom and isn't clipped behind the window's surface. `NONE` puts it in front of the surface, where a zoom spills over the Inspector and out of the window | That it renders the same, and pinches reach items through it |
