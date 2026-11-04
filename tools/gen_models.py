@@ -138,7 +138,9 @@ def build_item(item, entry, stage, glb_dir):
         return build_factory(item, entry, stage)
     from models import imported
 
-    return imported.build(item, entry, stage, glb_dir)
+    result = imported.build(item, entry, stage, glb_dir)
+    result["reach"] = overhang_points(result.pop("points"), item)
+    return result
 
 
 def check(item, entry, reach):
