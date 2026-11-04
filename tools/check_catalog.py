@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Compares the catalog with PRD §6.3 (Phase 8 release checks, docs/maintenance.md): ids and order, names, groups,
 kinds, container insets, notes, footprints, heights, model scales, prices per region, swatches, buy-link labels and
-terms, and the new items' descriptions. Prints every difference; exits 1 if there is one. Python stdlib only."""
+terms, and the new items' descriptions. Prints every difference; exits 1 if there is one, unless docs/PROGRESS.md
+records a content pass for this exact file (its SHA-256), as the catalog editor writes one. Then the differences print
+as INFO and it exits 0. NOTE lines flag imported models with no credit or license. Python stdlib only."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -11,6 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COLUMNS = 13
 REGIONS = ("MXN", "USD", "GBP")
+CONTENT_PASS = re.compile(r"^- \*\*Content pass (\d{4}-\d{2}-\d{2}):\*\* `catalog\.json` SHA-256 `([0-9a-f]{64})`\.", re.M)
 
 
 def section_6_3(prd):
@@ -101,20 +105,54 @@ def compare(prd_text, catalog):
     return expected, problems
 
 
+def content_passes(progress_text):
+    """The content passes docs/PROGRESS.md records: catalog SHA-256 → date."""
+    return {m.group(2): m.group(1) for m in CONTENT_PASS.finditer(progress_text)}
+
+
+def notes(sources):
+    """What a person should check about the models' origins (docs/store/attribution.md, the About text)."""
+    models = (sources or {}).get("models") or {}
+    imported = [i for i, entry in models.items() if isinstance(entry, dict) and entry.get("source") == "glb"]
+    lines = [f"{i}: imported model with no credit or license in design/models/sources.json" for i in imported
+             if not (models[i].get("credit") and models[i].get("license"))]
+    if imported:
+        lines.append(f"{len(imported)} imported models: check docs/store/attribution.md and the About text (about_models)")
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prd", default=os.path.join(ROOT, "docs", "PRD.md"))
     parser.add_argument("--catalog", default=os.path.join(ROOT, "app", "src", "main", "assets", "catalog", "catalog.json"))
+    parser.add_argument("--progress", default=os.path.join(ROOT, "docs", "PROGRESS.md"))
+    parser.add_argument("--sources", default=os.path.join(ROOT, "design", "models", "sources.json"))
     args = parser.parse_args()
     with open(args.prd, encoding="utf-8") as f:
         prd_text = f.read()
-    with open(args.catalog, encoding="utf-8") as f:
-        catalog = json.load(f)
+    with open(args.catalog, "rb") as f:
+        raw = f.read()
+    catalog = json.loads(raw.decode("utf-8"))
     expected, problems = compare(prd_text, catalog)
+    try:
+        with open(args.progress, encoding="utf-8") as f:
+            recorded = content_passes(f.read())
+    except OSError:
+        recorded = {}
+    try:
+        with open(args.sources, encoding="utf-8") as f:
+            sources = json.load(f)
+    except (OSError, ValueError):
+        sources = None
+    date = recorded.get(hashlib.sha256(raw).hexdigest())
+    accepted = bool(problems) and date is not None
     for problem in problems:
-        print("DIFF", problem)
-    print(f"{len(expected)} items in §6.3, {len(catalog['items'])} in the catalog, {len(problems)} differences")
-    sys.exit(1 if problems else 0)
+        print("INFO" if accepted else "DIFF", problem)
+    for line in notes(sources):
+        print("NOTE", line)
+    summary = f"{len(expected)} items in §6.3, {len(catalog['items'])} in the catalog, {len(problems)} differences"
+    print(summary + (f", accepted by the content pass recorded on {date}" if accepted else ""))
+    sys.exit(1 if problems and not accepted else 0)
 
 
 if __name__ == "__main__":

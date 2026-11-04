@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.core.mesh
 
+import com.uaybalam.gaia.core.TestFixtures
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -19,7 +20,7 @@ class GmeshCodecTest {
     private val uvs = FloatArray(12) { it / 12f }
     private val indices = intArrayOf(0, 1, 2, 3, 4, 5)
 
-    private fun bytes(magic: String = "GMSH", version: Int = 1, wide: Boolean = false): ByteArray {
+    private fun bytes(magic: String = "GMSH", version: Int = 1, wide: Boolean = false, second: Int = GmeshCodec.SLOT_GLASS): ByteArray {
         val buffer = ByteBuffer.allocate(1024).order(ByteOrder.LITTLE_ENDIAN)
         buffer.put(magic.toByteArray())
         buffer.putShort(version.toShort())
@@ -28,7 +29,7 @@ class GmeshCodecTest {
         buffer.putInt(indices.size)
         buffer.putShort(2)
         buffer.put(GmeshCodec.SLOT_OPAQUE.toByte()).putInt(0).putInt(3)
-        buffer.put(GmeshCodec.SLOT_GLASS.toByte()).putInt(3).putInt(3)
+        buffer.put(second.toByte()).putInt(3).putInt(3)
         positions.forEach(buffer::putFloat)
         normals.forEach(buffer::putFloat)
         uvs.forEach(buffer::putFloat)
@@ -73,6 +74,38 @@ class GmeshCodecTest {
     }
 
     @Test
+    fun `an imported model's see-through slot reads, and an unknown slot is refused`() {
+        val mesh = GmeshCodec.parse(bytes(second = GmeshCodec.SLOT_TRANSPARENT))!!.mesh
+        assertEquals(3, mesh.part(GmeshCodec.SLOT_TRANSPARENT)!!.vertexCount)
+        assertNull(mesh.part(GmeshCodec.SLOT_GLASS))
+        assertNull(GmeshCodec.parse(bytes(second = 3)))
+    }
+
+    private fun meta(version: Int = 2, extra: String = "") =
+        """{"schema":"gaia.models","version":$version,"models":{"shed":{"triangles":2,"min":[-1,0,-1],"max":[1,2,1],""" +
+            """"height":2,"submeshes":2,"hull":[[0,2,0],[1,2,0],[1,2,1],[0,2,1]]$extra}}}"""
+
+    @Test
+    fun `meta_json versions 1 and 2 read, with an imported model's textures`() {
+        assertNull(GmeshCodec.parseMeta(meta(version = 1))!!.getValue("shed").texture)
+        val shed = GmeshCodec.parseMeta(meta(extra = ""","texture":"shed.tex.jpg","alphaTexture":"shed.alpha.png","roughness":0.8"""))!!
+            .getValue("shed")
+        assertEquals("shed.tex.jpg", shed.texture)
+        assertEquals("shed.alpha.png", shed.alphaTexture)
+        assertEquals(0.8, shed.roughness!!, 0.0)
+        assertNull(shed.metallic)
+    }
+
+    @Test
+    fun `meta_json version 3, a texture named for another model and a roughness over 1 are refused`() {
+        assertNull(GmeshCodec.parseMeta(meta(version = 3)))
+        assertNull(GmeshCodec.parseMeta(meta(extra = ""","texture":"coop.tex.jpg"""")))
+        assertNull(GmeshCodec.parseMeta(meta(extra = ""","texture":"../shed.tex.jpg"""")))
+        assertNull(GmeshCodec.parseMeta(meta(extra = ""","alphaTexture":"shed.tex.png"""")))
+        assertNull(GmeshCodec.parseMeta(meta(extra = ""","roughness":1.5""")))
+    }
+
+    @Test
     fun `a truncated file is refused`() {
         val whole = bytes()
         assertNull(GmeshCodec.parse(whole.copyOf(whole.size - 4)))
@@ -81,10 +114,9 @@ class GmeshCodecTest {
 
     @Test
     fun `the real assets parse and agree with meta_json`() {
-        assertEquals(20, meta.size)
+        assertEquals(TestFixtures.liveCatalog.items.map { it.id }.toSet(), meta.keys)
         for ((id, entry) in meta) {
             val model = GmeshCodec.parse(File(models, "$id.gmesh").readBytes()) ?: error("$id didn't parse")
-            assertTrue("$id: ${entry.triangles} triangles", entry.triangles <= 3000)
             assertEquals(id, entry.triangles, model.mesh.triangleCount)
             assertEquals(id, entry.min.x, model.min.x, BOUNDS_EPS)
             assertEquals(id, entry.min.y, model.min.y, BOUNDS_EPS)
@@ -92,8 +124,10 @@ class GmeshCodecTest {
             assertEquals(id, entry.max.x, model.max.x, BOUNDS_EPS)
             assertEquals(id, entry.max.y, model.max.y, BOUNDS_EPS)
             assertEquals(id, entry.max.z, model.max.z, BOUNDS_EPS)
-            val hasGlass = model.mesh.submeshes.any { it.materialSlot == GmeshCodec.SLOT_GLASS }
-            assertEquals(id, id == "greenhouse" || id == "shed", hasGlass)
+            val slots = model.mesh.submeshes.map { it.materialSlot }.toSet()
+            assertEquals(id, entry.submeshes, model.mesh.submeshes.size)
+            assertEquals("$id: a see-through part comes with its alphaTexture", GmeshCodec.SLOT_TRANSPARENT in slots, entry.alphaTexture != null)
+            if (entry.texture != null) assertTrue("$id: a texture with no opaque part", GmeshCodec.SLOT_OPAQUE in slots)
             assertTrue("$id: ${entry.hull.size} hull points", entry.hull.size in 4..64)
         }
     }

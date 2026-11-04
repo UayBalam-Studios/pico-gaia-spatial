@@ -129,13 +129,19 @@ note "store art (the console icon, both covers, the detail images, the video) is
 note "PH_ item boxes are a runtime fallback for a model that fails to load, not a shipped asset"
 
 echo
-echo "## Catalog (§6.3)"
+echo "## Catalog (§6.3, or a content pass recorded in docs/PROGRESS.md)"
 if catalog=$(python3 -I tools/check_catalog.py); then
-  pass "catalog.json matches §6.3 ($(echo "$catalog" | tail -1))"
+  summary=$(echo "$catalog" | tail -1)
+  case "$summary" in
+    *"accepted by the content pass"*) pass "catalog.json differs from §6.3 as a recorded content pass says ($summary)"
+      echo "$catalog" | grep '^INFO ' | indent ;;
+    *) pass "catalog.json matches §6.3 ($summary)" ;;
+  esac
 else
-  fail "catalog.json differs from §6.3"
-  echo "$catalog" | indent
+  fail "catalog.json differs from §6.3, and no content pass in docs/PROGRESS.md records this file"
+  echo "$catalog" | grep -v '^NOTE ' | indent
 fi
+while IFS= read -r line; do note "$line"; done < <(echo "$catalog" | sed -n 's/^NOTE //p')
 
 echo
 echo "## Result: $fails failed"
