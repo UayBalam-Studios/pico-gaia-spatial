@@ -91,30 +91,36 @@ fun Header(
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
         HeaderIcon(R.drawable.ic_gaia_settings, R.string.settings_title, true, onToggleSettings, pane == InspectorPane.SETTINGS)
         Spacer(Modifier.width(UiConfig.HEADER_GAP))
-        Button(
-            onClick = { onGoToGarden(OpenSource.BUTTON) },
-            size = ButtonDefaults.buttonSize(width = UiConfig.GO_BUTTON_WIDTH, height = UiConfig.BUTTON_DP),
-            shape = GaiaButtons.pill,
-            colors = GaiaButtons.primary(),
+        GoToGardenButton(onGoToGarden)
+    }
+}
+
+/** The header's primary pill (UI-02). */
+@Composable
+internal fun GoToGardenButton(onGoToGarden: (OpenSource) -> Unit) {
+    Button(
+        onClick = { onGoToGarden(OpenSource.BUTTON) },
+        size = ButtonDefaults.buttonSize(width = UiConfig.GO_BUTTON_WIDTH, height = UiConfig.BUTTON_DP),
+        shape = GaiaButtons.pill,
+        colors = GaiaButtons.primary(),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.BUTTON_ICON_GAP),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(UiConfig.BUTTON_ICON_GAP),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_gaia_sprout),
-                    contentDescription = null,
-                    modifier = Modifier.size(UiConfig.BUTTON_ICON),
-                )
-                Text(text = stringResource(R.string.go_to_garden))
-            }
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_sprout),
+                contentDescription = null,
+                modifier = Modifier.size(UiConfig.BUTTON_ICON),
+            )
+            Text(text = stringResource(R.string.go_to_garden))
         }
     }
 }
 
 /** "Gaia" over the plan's name, which opens the Plans pane (UI-02). */
 @Composable
-private fun NameButton(planName: String, onClick: () -> Unit) {
+internal fun NameButton(planName: String, onClick: () -> Unit) {
     val description = stringResource(R.string.open_plans)
     Column(
         modifier =
@@ -155,12 +161,12 @@ private fun NameButton(planName: String, onClick: () -> Unit) {
 
 /** The plot's size, area and source, which opens the Plot pane (UI-02). */
 @Composable
-private fun PlotChip(text: String, onClick: () -> Unit) {
+internal fun PlotChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.plot_chip_cd)
     ButtonChip(
-        label = { Text(text = text, style = GaiaType.body, fontWeight = FontWeight.Bold, maxLines = 1) },
+        label = { Text(text = text, style = GaiaType.body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = description },
+        modifier = modifier.semantics { contentDescription = description },
         leadingIcon = {
             Icon(
                 painter = painterResource(R.drawable.ic_gaia_plot),
@@ -174,7 +180,7 @@ private fun PlotChip(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
+internal fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
@@ -191,7 +197,7 @@ private fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: (
 
 /** A `PH_` square of the app mark's color with its initial, until Phase 8's studio mark (UI-02). */
 @Composable
-private fun AppMark() {
+internal fun AppMark() {
     Box(
         modifier =
             Modifier.size(UiConfig.APP_MARK)

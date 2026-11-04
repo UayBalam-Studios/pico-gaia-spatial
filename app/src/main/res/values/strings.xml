@@ -288,6 +288,10 @@
 
     <string name="settings_title">Settings</string>
     <string name="outdoors_caps">OUTDOORS</string>
+    <string name="indoors_caps">INDOORS</string>
+    <string name="volume_toolbar">Garden volume controls</string>
+    <string name="garden_volume">Garden in its own volume</string>
+    <string name="garden_volume_caption">The 3D preview opens beside this window, which narrows to its panes. Close the volume to go back.</string>
     <string name="outdoor_checklist">Outdoor checklist</string>
     <string name="once_a_day">Once a day</string>
     <string name="every_visit">Every visit</string>

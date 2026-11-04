@@ -20,6 +20,15 @@ object UiConfig {
     val INSPECTOR_PADDING = 20.dp
     val FOOTER_HEIGHT = 64.dp
 
+    /** PlannerWindow while the garden is in its own volume: no main area, the Inspector at full width (the mockup's 640 × 800). */
+    val NARROW_WINDOW_WIDTH = 640.dp
+
+    /** The narrow window's body: 800 less the padding, the two 56 dp header rows, the footer and the 16 dp gaps between them. */
+    val NARROW_BODY_HEIGHT = 528.dp
+
+    /** The Garden volume's toolbar: the pill, then the compass. */
+    val VOLUME_TOOLBAR_GAP = 24.dp
+
     val BUTTON_DP = 56.dp
     val ROW_DP = 52.dp
     val ROW_BUTTON_DP = 48.dp

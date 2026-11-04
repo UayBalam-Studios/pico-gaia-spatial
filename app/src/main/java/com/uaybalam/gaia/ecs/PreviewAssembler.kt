@@ -28,6 +28,7 @@ import com.uaybalam.gaia.core.config.SunConfig
 import com.uaybalam.gaia.core.garden.AlignMath
 import com.uaybalam.gaia.core.geom.Quat
 import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.mesh.LabelQuad
 import com.uaybalam.gaia.core.mesh.LabelQuadBuilder
@@ -56,6 +57,12 @@ class PreviewInput(val scene: PreviewSceneInput, val items: ItemsInput, val ligh
 
 /** The portal the diorama shows through (`PREVIEW_CLIP` PORTAL): the main area's size and corners, [z] meters in the view. */
 class PortalSpec(val widthM: Double, val heightM: Double, val cornerM: Double, val z: Double)
+
+/**
+ * Where the labels face when it isn't the view's camera (the Garden volume): [towardViewer] in the view's space, tilted back
+ * [tiltDeg], at [sizeScale] × their dp sizes.
+ */
+class LabelFacing(val towardViewer: Vec3, val tiltDeg: Double, val sizeScale: Double)
 
 /**
  * The 3D preview's entities (FR-43, UI-11). PreviewRoot sits in the SpatialView, scaled and turned by the view; TargetOffset
@@ -97,6 +104,7 @@ class PreviewAssembler(plans: PlanSession, private val clock: Clock, private val
     private var world: Entity? = null
     private var portal: Entity? = null
     private var castsShadows = true
+    private var labelFacing: LabelFacing? = null
 
     /** The transform last written, for turning a hit back into the plan. */
     val shown: DioramaTransform? get() = view
@@ -175,6 +183,12 @@ class PreviewAssembler(plans: PlanSession, private val clock: Clock, private val
         orientLabels()
     }
 
+    /** Turns the labels toward [facing] instead of the camera; null goes back to the camera. */
+    fun faceLabels(facing: LabelFacing?) {
+        labelFacing = facing
+        orientLabels()
+    }
+
     /** New content: the items follow at once; the scene's meshes rebuild off Main and `preview_built` reports when all show. */
     fun sync(input: PreviewInput) {
         light.enabled = input.lightMode != LightMode.UNLIT_BAKED
@@ -202,7 +216,8 @@ class PreviewAssembler(plans: PlanSession, private val clock: Clock, private val
     }
 
     private fun same(a: PreviewSceneInput, b: PreviewSceneInput): Boolean =
-        a.plan == b.plan && a.catalog === b.catalog && a.rules === b.rules && a.selectedUid == b.selectedUid && a.candidate == b.candidate
+        a.plan == b.plan && a.catalog === b.catalog && a.rules === b.rules && a.selectedUid == b.selectedUid && a.candidate == b.candidate &&
+            a.ground == b.ground
 
     private suspend fun build(input: PreviewInput) {
         val built = withContext(Dispatchers.Default) { PreviewSceneBuilder.build(input.scene) }
@@ -356,17 +371,24 @@ class PreviewAssembler(plans: PlanSession, private val clock: Clock, private val
         retired.values.forEach { it.close() }
     }
 
-    /** Each label faces the viewer, tilted back by the elevation, and is sized so its text is its dp size at the view's S. */
+    /**
+     * Each label faces the viewer, tilted back by the elevation, and is sized so its text is its dp size at the view's S; with a
+     * [LabelFacing] they face its viewer instead, at its tilt and size.
+     */
     private fun orientLabels() {
         val t = view ?: return
-        val toViewer = AlignMath.rotate(t.psi0Deg, Vec2(t.basis.c.x, t.basis.c.z))
+        val facing = labelFacing
+        val towardSite = facing?.let { t.basis.fromView(it.towardViewer) } ?: t.basis.c
+        val toViewer = AlignMath.rotate(t.psi0Deg, Vec2(towardSite.x, towardSite.z))
         val length = hypot(toViewer.x, toViewer.z)
         if (length == 0.0) return
         val yaw = Math.toDegrees(atan2(-toViewer.x / length, toViewer.z / length))
         val dpPerPlanMeter = t.scale * PlatformConfig.WINDOW_DP_PER_M
+        val tilt = facing?.tiltDeg ?: elevationDeg
+        val sizeScale = facing?.sizeScale ?: 1.0
         for ((entity, spec) in labels) {
-            entity.setYaw(yaw, elevationDeg)
-            val height = (spec.sizeDp * LabelConfig.CELL_HEIGHT_PX / LabelConfig.TEXT_PX / dpPerPlanMeter).toFloat()
+            entity.setYaw(yaw, tilt)
+            val height = (sizeScale * spec.sizeDp * LabelConfig.CELL_HEIGHT_PX / LabelConfig.TEXT_PX / dpPerPlanMeter).toFloat()
             entity.transform.setScaleVector(Vector3(height, height, height))
         }
     }

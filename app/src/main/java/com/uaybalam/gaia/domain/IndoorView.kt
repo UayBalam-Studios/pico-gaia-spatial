@@ -160,9 +160,10 @@ class IndoorView(
     /**
      * Selecting an item in the preview or from a Summary row focuses the preview on it (D-48): the target moves there and the zoom
      * rises to at least `FOCUS_ZOOM`. A placement's selection doesn't, so "+" keeps searching around the same target (FR-40).
+     * With the garden in its own volume the window shows no preview, so its saved view stays.
      */
     fun focus(uid: String) {
-        if (mode != PreviewMode.SPATIAL_VIEW) return
+        if (mode != PreviewMode.SPATIAL_VIEW || display.inVolume.value) return
         val item = plan.item(uid) ?: return
         val current = materialized()
         settle(current.copy(centerX = item.x, centerZ = item.z, zoomLevel = max(current.zoomLevel, PreviewConfig.FOCUS_ZOOM)))
@@ -263,9 +264,11 @@ class IndoorView(
     /**
      * A tap at plan point [p] on [target] (FR-40, `view_tap`): an item selects; the ground places the armed item, takes the moving
      * one there, or deselects. While placing or moving, a tap on an item means the ground under it (SP-06), placed the indoor way.
+     * [source] names where it came from when that isn't the window (`source=volume`).
      */
-    fun tap(p: Vec2, target: ViewTarget, uid: String?) {
-        GaiaLog.evt("view_tap", "x" to p.x, "z" to p.z, "target" to target.evt, "uid" to uid)
+    fun tap(p: Vec2, target: ViewTarget, uid: String?, source: String? = null) {
+        val fields = listOfNotNull("x" to p.x, "z" to p.z, "target" to target.evt, "uid" to uid, source?.let { "source" to it })
+        GaiaLog.evt("view_tap", *fields.toTypedArray())
         if (target == ViewTarget.ITEM && uid != null && plans.state.value.editor.mode == EditorMode.Idle) {
             showItemPane()
             edit(EditorIntent.ItemTap(uid, p))
@@ -290,8 +293,9 @@ class IndoorView(
     }
 
     /** A pinch that landed on nothing the preview knows (`view_tap target=none`): it changes nothing. */
-    fun tapNone() {
-        GaiaLog.evt("view_tap", "target" to ViewTarget.NONE.evt)
+    fun tapNone(source: String? = null) {
+        val fields = listOfNotNull("target" to ViewTarget.NONE.evt, source?.let { "source" to it })
+        GaiaLog.evt("view_tap", *fields.toTypedArray())
     }
 
     /** DBG `view_tap "x z"`: a tap at that plan point through the shown main area's hit path. */
@@ -310,13 +314,30 @@ class IndoorView(
     /** The nudge pad, relative to the view (FR-40). */
     fun nudge(dir: NudgeDir) = edit(EditorIntent.NudgeBy(dir, forwardHeadingDeg()))
 
-    /** ↑'s heading on the plan: the preview's forward on the ground, or up the map. */
-    fun forwardHeadingDeg(): Double =
-        if (mode == PreviewMode.SPATIAL_VIEW) {
+    /** The Garden volume's forward for the nudge pad while the garden is in its own volume; set by [VolumeView]. */
+    var volumeForwardDeg: (() -> Double)? = null
+
+    /** ↑'s heading on the plan: the Garden volume's viewer's forward, the preview's forward on the ground, or up the map. */
+    fun forwardHeadingDeg(): Double {
+        val volume = volumeForwardDeg
+        if (display.inVolume.value && volume != null) return volume()
+        return if (mode == PreviewMode.SPATIAL_VIEW) {
             PreviewCamera.forwardHeadingDeg(shown.azimuthDeg, SiteFrame.psi0(plan.plot))
         } else {
             MapLayout.upHeadingDeg(mapTransform(shown).phiDeg)
         }
+    }
+
+    /**
+     * The Garden volume turns the plan: its saved azimuth, the one the window's preview turns too, settled like the toolbar's
+     * changes (`view_changed mode=volume azimuth viewer`). A plan never viewed has its target spelled out first, so the window's
+     * preview still shows what it showed.
+     */
+    fun setAzimuth(azimuthDeg: Double, viewerYawDeg: Double) {
+        val next = materialized().copy(azimuthDeg = Angles.normalize(azimuthDeg))
+        coordinator.apply(PlanAction.SetMap(next))
+        GaiaLog.evt("view_changed", "mode" to "volume", "azimuth" to next.azimuthDeg, "viewer" to viewerYawDeg)
+    }
 
     /** The view's target in plan meters: the saved one, or the fit's center for a plan never viewed. */
     fun target(current: MapView = shown): Vec2 =

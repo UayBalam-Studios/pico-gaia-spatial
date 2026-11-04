@@ -45,6 +45,8 @@ data class AppSettings(
     val breakMinutes: Int = SafetyConfig.BREAK_DEFAULT_MIN,
     val dockFollow: Boolean = true,
     val fadeWalking: Boolean = true,
+    /** The 3D preview in its own volume beside a narrow PlannerWindow (after Phase 8); off is the full window. */
+    val gardenVolume: Boolean = false,
 ) {
     val snap: SnapSettings get() = SnapSettings(snapOn, gridStepM)
 

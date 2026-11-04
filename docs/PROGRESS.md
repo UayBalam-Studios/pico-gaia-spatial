@@ -959,3 +959,93 @@ Phase 7 (polish, performance, comfort, outdoor safety and accessibility) is the 
   - **The fallback:** if they don't, set `MAP_2D` back and restore the map wording in `docs/store/listing.md` and `capture-plan.md`.
   - DBG `preview_mode map` still shows the 2D map on the emulator.
 - **Records updated:** `docs/store/listing.md`, `capture-plan.md` and `assets-checklist.md` now describe the 3D preview, and CLAUDE.md's probe table says `SPATIAL_VIEW`.
+
+### 2026-11-03: the Garden volume, behind a Settings switch
+The mockup "PlannerWindow + Garden volume · the 3D preview as its own volume (proposal)", as an option. Not a PRD phase; Phase 7 is still next. Done on the emulator; the headset settles how it feels.
+- **The human's answers:**
+  - **The switch:** in Settings, saved and off by default, plus a DBG command.
+  - **Closing:** closing the volume turns the mode off.
+  - **Zoom:** none in the volume; walk closer instead.
+- **Off, nothing changes:** an A/B against main's build is pixel-identical.
+
+#### Done
+- **The probe** (`docs/evidence/garden-volume/01_probe.md`): a volume opens from the app's context; its content space is the box around its center; it clips what crosses its bounds; it minimizes and restores with the garden open; `windowConstraints` alone resizes PlannerWindow. Recorded in CLAUDE.md.
+- **The switch.** `AppSettings.gardenVolume`, saved by `PrefsSettingsStore` as `garden_volume`. Settings → INDOORS → "Garden in its own volume", with a caption. DBG `garden_volume on|off`. `settings_changed key=garden_volume`.
+- **The host.** `:core`'s `VolumeRules` (pure, 14 tests) decides; `domain/GardenVolumeHost` opens, closes, minimizes and restores the volume (id `garden_volume`, tag `garden`) through the Context-based API.
+  - It opens while the switch is on and PlannerWindow is up, at launch too, and closes when either goes. PlannerWindow's resize relaunch doesn't count as it going (`isChangingConfigurations`).
+  - The garden: `StageGardenHost` minimizes it with PlannerWindow, and restores it before the Stage closes. If minimizing fails, it closes it and opens it again after.
+  - A close Gaia didn't ask for turns the switch off, and the window widens.
+  - Its EVT lines: `volume_placement side planner containers`, `volume_opened ms`, `volume_closed reason=setting|planner|garden|user|failed`, `volume_minimized ok`, `volume_restored ok`.
+- **The volume.** `WindowContainer("garden_volume", Form.Volumetric)`: 0.80 × 0.50 × 0.80 m (`VolumeConfig`), pinned by `windowConstraints`, level with the floor (Gravity), base panel on hover, no glass, `WorldScale.Fixed`, to PlannerWindow's left (`VOLUME_SIDE`).
+  - **Its content.** `ui/volume/GardenVolume` uses the window preview's `PreviewAssembler` with no portal, through an input builder the two now share (`ecs/PreviewInputs.kt`). Cast shadows are on, since there's no portal.
+  - **The slab.** `PreviewSceneBuilder` takes a `PreviewGround`. `Lawn` is the window's disc and stays the default; `Slab` is the fit box plus a margin, with a lawn top and soil sides.
+  - **`core/preview/VolumeLayout`** (16 tests):
+    - the scale fits the slab's diagonal to the floor and the tallest item under the top band, so every turn stays inside the volume;
+    - a level transform at elevation 0;
+    - the viewer's side: the compass, the toolbar's pose, the labels' facing;
+    - a drag in volume meters as a plan delta.
+  - **The toolbar.** An attachment with Turn left, Turn right | Reset and the compass, which a pinch turns north ahead. It sits inside the volume on the viewer's side. The labels face that side too, through `PreviewAssembler.faceLabels`; the window's labels are unchanged.
+  - **Pinches** (`domain/VolumeView`):
+    - on an item, it's selected and the window shows its Item pane;
+    - on the ground, it places the armed item or deselects;
+    - a drag on the selected item moves it, as one undo step;
+    - any other drag turns the plan.
+
+    The azimuth is the plan's saved one, shared with the window's preview. Its EVT lines: `view_changed mode=volume azimuth viewer`, `view_tap … source=volume`, `volume_viewpoint side yaw`.
+  - **`IndoorView` while the switch is on:** no zoom focus on a selection, and the nudge pad's ↑ is the volume viewer's forward.
+- **The narrow PlannerWindow.** 640 × 800 dp:
+  - `CompactHeader`: `Header`'s parts in two rows;
+  - the Inspector at full width (528 dp tall);
+  - the footer;
+  - the boundary import's card at the body's bottom; its ribbon shows on the slab.
+
+  `MainApp`'s constraints follow `IndoorDisplay.inVolume`.
+- **Debug:**
+  - `volume_tap`, `volume_drag`, `volume_move`, `volume_turn`, `volume_reset`, `volume_north`, `volume_viewpoint`;
+  - `volume_side`;
+  - the probe, `probe_volume`.
+
+#### Verification (emulator-5554)
+Evidence is in docs/evidence/garden-volume/.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Builds | `assembleDebug`, `assembleRelease` | — |
+| Unit tests | 619 `:core` (30 new: 14 `VolumeRulesTest`, 16 `VolumeLayoutTest`), 20 app; no failures. The window's preview tests pass unchanged | — |
+| Lint | 0 errors, 36 warnings, the same as Phase 8 | — |
+| Design check | PASS, 0 errors, 0 warnings | — |
+| `gen_models.py --self-test` | 20 models, 0 problems; `farm.js` hash unchanged | — |
+| Release checks | 0 failed; no permission and no experimental-API flag | `release_checks.txt` |
+| The probe | See its table | `01_probe.md`, `01_probe_events.txt` |
+| Switch off, A/B against main | **0 of 4,661,280 pixels differ**; the same EVT lines | `33_ab_main_off.png`, `34_ab_branch_off.png`, `03_ab_events.txt` |
+| The pass | 40 checks, 0 failed: on, off, on again; turn, north, reset, the four sides; select, move and undo, turn by drag, deselect, place; the garden round trip; relaunch; the user's close | `02_verify.md`, `20`–`32_*.png`, `02_verify_events.txt` |
+| Found after it, fixed | The volume closed and reopened on each switch-on (the window's resize relaunch); the narrow header's plot chip was cut at half the row | `02_verify.md`, `35_narrow_header_chip.png` |
+| Rerun after the fix | 20 checks, 0 failed: each switch-on opens the volume once and nothing closes it; off, the garden round trip, relaunch and the user's close as before | `02_verify.md`, `04_open_once_events.txt` |
+| StrictMode | 20 lines with a Gaia frame, all the SDK's 10 `DiskReadViolation`s per launch at `GaiaApp.kt:17` | `02_verify_events.txt` |
+| Errors | No crash or ANR from Gaia after the probe's own (below) | `02_verify.md` |
+
+#### Deviations
+- **Not a PRD phase.** It goes under "After Phase 8", like the 3D default. The store docs stay as they are while the switch defaults off.
+- **The probe's first version caused an ANR.** At 2/60 it made five meshes on Main, which the containers share. It was fixed, and the stale system dialog it left needed an emulator restart (the human's choice).
+- **Two values guess until the headset answers:**
+  - `VIEWPOINT_YAW_SIGN`: `ViewPoint` in 6.1.9 has only its value, and the emulator only reports Front;
+  - `VOLUME_SIDE` LEFT, which the fixed camera can't see, so the volume's shots use `volume_side system`.
+- **Every switch relaunches PlannerWindow's Activity** (a configuration change): its dialogs and scroll positions start over.
+- **The Settings row wasn't pinched** on the emulator (no `input tap` on spatial containers); DBG `garden_volume` calls the same `setGardenVolume`.
+- **The probe stays in debug builds:** `VolumeProbe` and `probe_volume`, as Phase 1's probes do.
+
+#### Known issues
+- **Pinches and drags in the volume ran through DBG only,** like every gesture so far. How a real drag reports travel there, and `DRAG_Y_TO_DEPTH`, need the headset.
+- **The volume's labels use the window's dp sizes, tilted 30°** (`LABEL_SCALE`, `LABEL_TILT_DEG`). On the emulator they're small; the headset judges them.
+- **In imperial units the narrow header's plot chip can end in "…"**, as it does for the mockup plan's 51 ft 4 in × 71 ft 2 in.
+- **Emulator state.** Running after the restart, with the debug build installed; the user's plan open; the switch off; no other project's app on screen in any capture.
+
+#### Human device checklist (PICO Space Pro)
+- [ ] In Settings → INDOORS, turn on "Garden in its own volume": the window narrows and the volume opens on its left. Judge its size (0.80 × 0.50 × 0.80 m) and its height.
+- [ ] Walk around the volume: the toolbar and the labels face you from each side (`VIEWPOINT_YAW_SIGN`). Judge the labels' size and lean (`LABEL_SCALE`, `LABEL_TILT_DEG`).
+- [ ] Pinch an item: it's selected and the window shows its Item pane. Pinch the ground: the armed item is placed, or the selection goes.
+- [ ] Drag the selected item: it follows your hand (`DRAG_Y_TO_DEPTH`), and Undo takes it back in one step. Drag elsewhere: the plan turns.
+- [ ] Check the cast shadows in the volume: no dark rectangle (Phase 6's portal artifact).
+- [ ] Go to garden and back: the volume leaves with the window and returns with it.
+- [ ] Close the volume with its own button: the switch goes off and the window widens.
+- [ ] Close the window: the volume closes too, and the next launch opens both.

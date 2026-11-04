@@ -131,6 +131,9 @@ class PlannerViewModel(
     /** Whether the diorama shows through a portal the main area's size. */
     val previewClip: StateFlow<PreviewClip> = display.clip
 
+    /** The garden is in its own volume: the window is narrow, with no main area. */
+    val inVolume: StateFlow<Boolean> = display.inVolume
+
     /** The main area's view, live while a drag turns or pans it. */
     val view: StateFlow<MapView> = indoor.view
 
@@ -306,6 +309,7 @@ class PlannerViewModel(
             onBreakMinutes = settings::setBreakMinutes,
             onDockFollow = settings::setDockFollow,
             onFadeWalking = settings::setFadeWalking,
+            onGardenVolume = settings::setGardenVolume,
             onShowLabels = settings::setShowLabels,
             onSnapOn = settings::setSnapOn,
             onReduceMotion = settings::setReduceMotion,
