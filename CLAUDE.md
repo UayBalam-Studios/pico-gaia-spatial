@@ -273,12 +273,22 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
 **Design check.** `bash .claude/skills/spatial-ui-design-style/scripts/verify-design-style.sh app/src --design-color accent=#B9E27F --design-color primaryFill=#F4F6F1 --design-color onPrimaryFill=#17201A --design-color appMark=#5F9A3C --design-color gardenCardFill=#296FB04A --design-color checklistAmber=#FFD36B --design-color snackFill=#E00C0E0C --design-color noticeFill=#D10C0E0C --design-color mapDisc=#1F2A20 --design-color tile=#ECE6D8 --design-color switchOn=#6FB04A --design-color alignedDot=#6FD08C --design-color alignedText=#C9F2D5 --design-color staleDot=#F1C33D --design-color marker=#2EC4D6 --design-color onMarker=#0C0E0C --design-color selection=#FFCE54 --design-color deleteFill=#2EE2543A --design-color deleteIcon=#FFB3A3 --design-color mapFootprintEdge=#59000000 --design-color anchorsSaved=#9BE0A9 --design-color bannerAmber=#F5C84C --design-color bannerText=#FFE7A6 --design-color paneDangerFill=#24FF9B85 --design-color measure=#3D8BFD --design-color mapBoundaryFill=#298CC154 --design-color invalid=#E2543A --design-color pinWater=#3F86B0 --design-color pinTree=#4D8531 --design-color pinUtility=#E07F34 --design-color pinGate=#B98A58 --design-color previewBase=#C4DC9B --design-color previewBackdropTop=#A9D8EE --design-color previewBackdropMiddle=#CFE9E6 --design-color previewBackdropBottom=#F5EAD2 --design-color previewBar=#9E141815 --design-color previewHint=#99141815 --design-color labelPlate=#8C000000 --design-color planMapBoundaryFill=#408CC154 --design-color edging=#A9764A`. Add new fixed colors to the list. Rule R10 rejects `Modifier.border`; R5 wants `// design-style: fixed-figma-color` on each color literal.
 
 **Tools.**
-- Models (Phase 5): `tools/.venv/bin/python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `tools/.venv/bin/python3 tools/gen_models.py --self-test`. The output is deterministic, so a re-run with no factory change leaves git clean.
+- Models (Phase 5; imports since 2026-11-04): `tools/.venv/bin/python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets` · `tools/.venv/bin/python3 tools/gen_models.py --self-test`.
+  - Each item's source is in `design/models/sources.json`: a procedural factory with its pinned seed, or a GLB in `design/models/` with its scale, rotation, atlas size and material settings.
+  - It builds into a temporary stage, checks every model, self-tests the result, and only then syncs into the assets, writing just the files that changed (PNGs by pixels, `.gmesh` normals within 1e-6). On any error the assets stay as they were.
+  - `--only bed,shed` rebuilds some items and keeps the rest; `--force` rewrites files that only differ in bytes.
+  - Triangles are reported, never capped (the human's choice, 2026-11-04). The checks are height ≤ 4 m, height within 0.10 m of `heightM`, overhang and hull size.
+  - A re-run with no source change leaves git clean.
+- Catalog editor (2026-11-04): `tools/.venv/bin/python3 tools/catalog_editor.py --open`, at http://127.0.0.1:8770/ on this computer only (`--port`, `--root`). The workflow is in docs/maintenance.md.
+  - Its draft lives in the git-ignored `tools/out/editor/`. Publish writes `catalog.json`, `design/models/sources.json`, `design/models/<id>.glb` and the app's models, textures and thumbnails.
+  - "Record a content pass" appends the line `check_catalog.py` accepts to docs/PROGRESS.md.
+- Tools' tests: `tools/.venv/bin/python3 -m unittest discover -s tools/tests -t tools` (stdlib `unittest`, about 20 s).
+- Import probe: `tools/.venv/bin/python3 tools/models/probe_glb.py --out tools/out/probe.glb [--dense]` writes a GLB with one of everything the importer and the textured materials must handle.
 - Reference check: `shasum -a 256 docs/ui/web-planner/farm.js` → `26849de01dd09383b0c00b620b9efd8d53ee847e52ebfa1e93274577b1b3eca4`
 - Release checks (Phase 8): `bash tools/release_checks.sh app/build/outputs/apk/release/app-release.apk > docs/evidence/phase-8/release_checks.txt`.
   - It checks the package, the manifest, the dex classes, the signature, the source greps, the placeholders and the catalog.
   - It exits 1 on a FAIL. NOTE lines are for a person.
-- Catalog against PRD §6.3: `python3 -I tools/check_catalog.py`, Python's stdlib only.
+- Catalog against PRD §6.3: `python3 -I tools/check_catalog.py`, Python's stdlib only. It also accepts a catalog whose SHA-256 a content pass in docs/PROGRESS.md records, and prints NOTE lines for imported models with no credit or license.
 - Placeholder icon (Phase 8): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon` · `--self-test`.
 - Maintenance (prices, links, new items, SDK bumps, release keys): docs/maintenance.md.
 
@@ -346,7 +356,8 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - Prices are estimates from `catalog.json`, always labeled "Est.", never called Amazon prices.
   - EVT lines never contain latitude or longitude (`debug_cmd` redacts `location` arguments); exports strip the location unless "Include location" is on.
   - Indices in EVT lines (`i`, `j`, `edge`, `index`) are 0-based like `:core`; DBG corner, edge, link, pin and snapshot numbers are 1-based, and the UI letters corners A, B, C ….
-  - Item models come only from `tools/gen_models.py`; `docs/ui/web-planner/farm.js` is a read-only reference.
+  - Item models come only from `tools/gen_models.py`: its procedural factories, or GLBs in `design/models/` brought in through `design/models/sources.json` (usually by the catalog editor). Never hand-edit a `.gmesh`, an atlas or `meta.json`. `docs/ui/web-planner/farm.js` is a read-only reference.
+  - The logic tests compute with a frozen copy of §6.3's catalog (`core/src/test/resources/catalog/catalog_6_3.json`, `TestFixtures.catalog`). Only the asset tests read the shipped catalog (`TestFixtures.liveCatalog`), so a content pass doesn't touch the logic tests.
   - Before building or changing a screen, pane, dock panel or garden overlay, open its mockup in docs/ui/mockups/ (§6.6); the PRD's numbers win over the pixels, and DBG `fixture_plan mockup` loads the mockups' plan for side-by-side screenshots.
   - Positions, sizes and rotations shown to the user are in the site frame (FR-42); stored coordinates stay in the plan frame.
   - Emulator checks drive the real gesture and intent paths through DBG; the headless garden host and every fake live in the debug source set only.

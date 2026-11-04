@@ -216,6 +216,19 @@ class EditorApiTest(unittest.TestCase):
             catalog_editor.MAX_UPLOAD_BYTES = limit
         self.assertEqual(413, status)
 
+    def test_a_content_pass_lands_in_its_section(self):
+        with open(self.path("docs", "PROGRESS.md"), "w", encoding="utf-8") as f:
+            f.write("# Progress\n\n## Content passes\nThe record.\n\n## After that\nMore.\n")
+        draft = self.state()["draft"]
+        next(i for i in draft["catalog"]["items"] if i["id"] == "tomato")["note"] = "Loves sun"
+        self.put(draft["catalog"], draft["sources"])
+        self.assertEqual(200, self.call("POST", "/api/publish", {})[0])
+        status, result = self.call("POST", "/api/content-pass", {"note": "Notes"})
+        self.assertEqual(200, status, result)
+        text = helpers.read_text(self.path("docs", "PROGRESS.md"))
+        self.assertLess(text.index("- **Content pass"), text.index("## After that"))
+        self.assertIn("The record.\n" + result["line"] + "\n\n## After that", text)
+
     def test_a_stale_revision_is_refused(self):
         state = self.state()
         status, _ = self.call("PUT", "/api/draft", {"revision": state["revision"] - 1, "catalog": state["draft"]["catalog"],

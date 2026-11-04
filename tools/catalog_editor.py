@@ -521,7 +521,12 @@ class Editor:
                         f"\n\n{CONTENT_PASSES}\nCatalog content passes, written by the catalog editor. tools/check_catalog.py "
                         "accepts a catalog.json whose SHA-256 one of these lines records (docs/maintenance.md).\n"
                     )
-                text = text.rstrip("\n") + "\n" + line + "\n"
+                # At the end of the Content passes section, before whatever heading follows it.
+                end = text.find("\n## ", text.index(CONTENT_PASSES) + len(CONTENT_PASSES))
+                if end < 0:
+                    text = text.rstrip("\n") + "\n" + line + "\n"
+                else:
+                    text = text[:end].rstrip("\n") + "\n" + line + "\n" + text[end:]
                 sync.write_file(self.paths.progress, text.encode("utf-8"))
                 recorded = date
             return {"sha": sha, "line": line, "recorded": recorded, "differences": differences}
