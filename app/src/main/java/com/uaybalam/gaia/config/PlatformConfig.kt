@@ -52,6 +52,13 @@ object PlatformConfig {
      */
     const val FLIP_V = true
     const val WINDING_CCW = true
+
+    /**
+     * Whether an imported model's atlas keeps its Bitmap for as long as its texture lives. The knowledge base doesn't say whether
+     * `TextureResource.create` copies the pixels, so this keeps them, as the labels and palettes do. If the headset shows
+     * textures survive a recycle, false saves the Bitmaps' memory.
+     */
+    const val KEEP_TEXTURE_BITMAPS = true
     const val ITEM_HOVER = false
     val FADE_MODE = FadeMode.OUTLINES
     const val ANCHORS_AVAILABLE = false

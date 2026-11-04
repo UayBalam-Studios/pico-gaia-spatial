@@ -71,7 +71,7 @@ class PreviewAssembler(plans: PlanSession, private val clock: Clock, private val
     private val light = Entity()
     private val ground = Entity()
     private val materials = MaterialSet()
-    private val items = ItemAssembler(planFrame, materials, plans, clock, scope)
+    private val items = ItemAssembler(planFrame, materials, plans, clock, scope, VisualConfig.PREVIEW_TEXTURE_SAMPLE)
     private val layers = LinkedHashMap<String, Entity>()
     private val meshes = HashMap<String, MeshResource>()
     private val physics by lazy { PhysicsMaterialResource().also { it.toGlobal() } }

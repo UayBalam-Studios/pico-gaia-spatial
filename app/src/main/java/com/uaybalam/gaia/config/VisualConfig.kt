@@ -162,6 +162,16 @@ object VisualConfig {
     const val GLASS_3D = 0xFFBFE6EA.toInt()
     const val GLASS_ALPHA = 0.26f
 
+    // Imported models' own atlases (FR-29, the catalog editor).
+    /** The largest atlas side the app decodes; a bigger one is sampled down by powers of two. */
+    const val MODEL_TEXTURE_MAX_PX = 2048
+
+    /** How many atlases decode and upload at once, so a plan full of new types doesn't hold every bitmap at the same time. */
+    const val MODEL_TEXTURE_PARALLEL = 2
+
+    /** The 3D preview's diorama is small, so it decodes atlases at 1/2 of their size. */
+    const val PREVIEW_TEXTURE_SAMPLE = 2
+
     // The 3D preview (UI-11).
     const val LAWN_3D = 0xFF8CC154.toInt()
     const val SOIL_3D = 0xFF7A5335.toInt()
