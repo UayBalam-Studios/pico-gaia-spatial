@@ -66,6 +66,13 @@ Log tag: Gaia
 
 **After Phase 8 (2026-11-03): `PREVIEW_MODE` is `SPATIAL_VIEW`, at the human's choice,** ahead of the headset's preview probe. Debug and release builds open on the 3D preview; DBG `preview_mode map` still shows the 2D map. If the headset shows pinches and drags don't reach the diorama through its portal (R-16), set `MAP_2D` back and restore the map wording in `docs/store/listing.md` and the capture plan.
 
+**After Phase 8 (2026-11-03): the Garden volume, behind a Settings switch.** The mockup "PlannerWindow + Garden volume" is an option, off by default: Settings → INDOORS → "Garden in its own volume" (`AppSettings.gardenVolume`, DBG `garden_volume on|off`).
+- **On:** the 3D preview opens in its own Volumetric WindowContainer `garden_volume` (tag `garden`), 0.80 × 0.50 × 0.80 m (`VolumeConfig`), to PlannerWindow's left. PlannerWindow narrows to 640 × 800 dp, with a two-row header and the Inspector at full width.
+- **Off:** today's 1280 × 800 window with its main area, unchanged.
+- **Closing the volume** with its own button turns the switch off, which widens the window again (the human's answer). The volume has no zoom (the human's answer): turn left, turn right, reset, and the compass.
+- `GardenVolumeHost` opens and closes it as `:core`'s `VolumeRules` decides; the garden's Stage minimizes it with PlannerWindow and restores it before closing.
+- Two values wait for the headset: `VOLUME_SIDE` and `VIEWPOINT_YAW_SIGN` (table below). Evidence: docs/evidence/garden-volume/.
+
 | Answer | Config now | Known so far | The headset settles |
 | --- | --- | --- | --- |
 | `YAW_SIGN` | +1 | `frame_probe` advanced 155.01° in about 5 s; the fixed camera can't confirm the direction | Spin direction |
@@ -80,6 +87,8 @@ Log tag: Gaia
 | `DOCK_DP_PER_M` | 1600 | This now means the dock's layout units per meter. `PhysicalLengthConverter`'s rule gives 1250 dp/m here, so the 0.64 m panel holds 800 dp; `GardenDock` scales its density so UI-15's 1024 × 640 layout still fills it (`probe_dock dp_per_m=1250 rule_dp_per_m=1250 panel_dp=800`). `W_DP` and `H_DP` stay 1024 and 640 | The 0.10 m bars match; the text stays readable |
 | `PREVIEW_MODE` | `SPATIAL_VIEW` (the human's choice, 2026-11-03; `MAP_2D` until then) | `probe_preview rendered=true attach=true`; `tap` and `drag` stay false until a real pinch | It stays only if it renders and takes pinches; otherwise back to `MAP_2D` |
 | `WINDOW_DP_PER_M` | 1250 | The same rule as the dock, so the probe's Compose bar is 125 dp | The 0.10 m bars match |
+| `VOLUME_SIDE` | `LEFT` | The Garden volume (after Phase 8) opens on PlannerWindow's left, as in the mockup. The fixed camera can't see that side; DBG `volume_side top` and `system` show it above and in front | The left suits, at the volume's size |
+| `VIEWPOINT_YAW_SIGN` | +1 | `ViewPoint.Right` (value 1) taken as the viewer at the volume's +X. The emulator only reports `front` | Walk around the volume: the toolbar and labels face you on each side |
 | `PREVIEW_DEPTH_M` | 0.20 | A flat capture can't show clipping. Only `PREVIEW_CLIP = NONE` uses it (Phase 6) | The human's answer from the side |
 | `PREVIEW_CLIP` | `PORTAL` | Phase 6: through a `PortalComponent` plane the diorama keeps to the main area at every zoom and isn't clipped behind the window's surface. `NONE` puts it in front of the surface, where a zoom spills over the Inspector and out of the window | That it renders the same, and pinches reach items through it |
 | `PORTAL_SHADOWS` | false | Phase 6: with cast shadows on, the portal world's shadow map darkened a rectangle of the diorama | Whether the headset draws them right |
@@ -137,7 +146,7 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - **Entry chain:**
   - `platform/GaiaApp.kt` is the Application. It emits `app_started`, builds `AppContainer`, installs the debug hooks, then calls `launch(::mainApp)`.
   - `platform/LaunchActivity.kt` (`SpatialLaunchActivity`) is the launcher.
-  - `platform/MainApp.kt` holds `mainApp`: `DefaultWindowContainer` with `PlannerWindow`, and `Stage(id = "garden", immersion = Immersion.Default)` with `GardenStage`. Both sit in `LocalAppContainer` and `PicoTheme`.
+  - `platform/MainApp.kt` holds `mainApp`: `DefaultWindowContainer` with `PlannerWindow`, `Stage(id = "garden", immersion = Immersion.Default)` with `GardenStage`, and the Garden volume's `WindowContainer(id = "garden_volume", form = Form.Volumetric, …)` with `GardenVolume` (after Phase 8). All sit in `LocalAppContainer` and `PicoTheme`. PlannerWindow's `windowConstraints` follow `IndoorDisplay.inVolume`.
   - `domain/StageGardenHost.kt` opens the Stage in the Mixed style through `Context.openStage`, so no Composable is needed.
 - **Launcher window meta-data:**
   - id `planner`
@@ -228,6 +237,17 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
   - the flat `mipmap-xxxhdpi/ic_spatial_launcher.png`.
 
   App Identity Configurator (Android Studio → PICO → Tools) writes them from a background and one or two foreground layers. The SDF files' format isn't documented, so don't hand-make them.
+
+**SDK facts from the Garden volume (after Phase 8, 6.1.9; docs/evidence/garden-volume/01_probe.md):**
+- `WindowContainer(id, form = Form.Volumetric, defaultSize = WindowContainerSize(w, h, d, LengthUnit.Meters), resizeType, enableMaterialBackground, volumeAlignment, defaultVolumeBasePanelType, defaultCaptionBarType, placement, worldScale = WorldScale.Fixed) { … }` declares it, and `Context.openWindowContainer(id, tag, null)` opens it from the app's latest Activity in 38–50 ms. With a tag a second open brings the same one forward. Each opening runs in a new `SpatialStubActivity` task, on the main thread all containers share, so meshes in a volume are made off Main, as everywhere (the probe's first version made five on Main and caused an ANR at 2/60).
+- The volume's `SpatialView` fills it: origin at its center, ±W/2, ±H/2, ±D/2 in meters; view-local z 0 is the back face and z = the depth in px the front. Its converter gives 1250 dp/m, as windows do. A volume **clips** what crosses its bounds, at a rendering cost (knowledge base pitfall `avoid-leaving-objects-partially-outside-volumetric-windowcontainer-bounds.md`), so the slab's diagonal fits the floor at every turn (`VolumeLayout`).
+- `placement` gets a `PlacementContext` whose `containers` hold `ContainerProxy(id, tag, state)`; PlannerWindow's id is `planner`. `Placement.placement(proxy, Placement.Orientation.Left|Right|Top|Bottom)` and `Placement.none()`.
+- `LocalVolumeViewPointManager.current.viewpoint` is a `State<ViewPoint>`. In 6.1.9 `ViewPoint` has only `value` (0 front, 1 right, 2 back, 3 left); the knowledge base's sample reads an `orientation.degree` the jar doesn't have.
+- An open volume stays in the foreground when the Stage opens. `minimizeWindowContainer(id, tag)` and `restoreWindowContainer(id, tag)` both return true with the Stage open.
+- Under ContentSize, changing `Modifier.windowConstraints` alone resizes PlannerWindow (1280 ↔ 640 dp), as the knowledge base's video FAQ says.
+  - Each change **relaunches the window's Activity**, a configuration change (`wm_relaunch_resume_activity`: onStop, onDestroy, onCreate), so its composition is disposed and rebuilt.
+  - `Activity.isChangingConfigurations()` is true meanwhile, which is how PlannerWindow's `onGone` tells a resize from a close. Without that check the host closed and reopened the volume on every switch-on.
+- A dead process's "isn't responding" dialog can outlive it on the emulator, ignoring Back, Enter and `CLOSE_SYSTEM_DIALOGS`; only Wait or an emulator restart clears it.
 
 **PICO Store facts.** Read on 2026-11-02 at developer.picoxr.com/document/distribute/ (`upload-a-build`, `sign-your-app`, `app-information-review`, `edit-app-information`, `app-review-overview`). The docs are a JavaScript app, so WebFetch sees only the navigation: read them in the built-in browser with `get_page_text`. The rules are summarized in docs/store/.
 - **The package:**
@@ -321,6 +341,13 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. That also clears saved plans and Settings, and the region and units go back to the device locale's (DBG `region MX`, `units metric`).
   - From Phase 6: §5.7's rows, plus `preview_mode spatial|map|off`, `preview_depth <m>|off` (0 = no limit), `preview_clip portal|none|off`, `probe_keys on|off`, `perf_map on|off` (logs `map_drawn ms shapes`) and `snap_delete n`. `import_file` and `import_plan_file` need `picker fake` first (else `intent_ignored reason=picker_not_fake`), and `debug_cmd` redacts their file names like `location` (PRIV-02). `select n` focuses the 3D preview like a Summary row. `pane add|shopping|plot|plans|settings` opens a pane the way its header button does, `pane summary` is a back button, and `pane item` shows the selected item's pane.
   - From Phase 8: `probes_tool on|off` shows or hides the dock rail's debug Probes button, for store captures from a debug build. The garden reads it when it opens, and it persists like every `DebugSettings` value.
+  - The Garden volume (after Phase 8):
+    - `garden_volume on|off` is the Settings switch.
+    - `volume_tap "x z"` pinches that plan point through the volume's hit path. `volume_drag "dx dz"` is one whole drag on empty ground and `volume_move "dx dz"` one on the selected item, both in volume meters across the floor, +Z its front.
+    - `volume_turn left|right`, `volume_reset` and `volume_north` press its buttons and compass.
+    - `volume_viewpoint front|right|back|left` stands in for walking around it, which the emulator can't.
+    - `volume_side left|right|top|bottom|system|off` picks where it opens next. Not persisted.
+    - `probe_volume on|off|open|close|minimize|restore|narrow|wide` is its probe: the test cubes, the container calls straight to the platform, and PlannerWindow's width. `close` acts as the volume's own close button, so it turns the switch off.
   - Saved plans: `pico-cli shell "run-as com.uaybalam.gaia cat files/plans/index.json"`, and `files/plans/<id>/plan.json`, `thumb.png` and `snapshots/<snapId>.json`. `run-as` can't write to /sdcard, so a binary comes out as `pico-cli shell "run-as com.uaybalam.gaia base64 files/plans/<id>/thumb.png" | tr -d '\r' | base64 -d > <file>`.
   - Import fixtures (Phase 6): `pico-cli files push core/src/test/resources/import/<file> /sdcard/Android/data/com.uaybalam.gaia/files/debug/<file>`, and the same for `core/src/test/resources/plan/plan_v1.json`. `pm clear` empties that folder, so push them again after it.
   - Exports: `pico-cli files pull /sdcard/Pictures/Gaia/<name>.png <local>` and `/sdcard/Documents/Gaia/<name>.json`.

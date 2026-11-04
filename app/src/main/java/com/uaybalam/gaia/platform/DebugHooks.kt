@@ -80,4 +80,12 @@ interface DebugHooks {
     /** The preview probe, in PlannerWindow's main area; nothing in release builds. */
     @Composable
     fun PlannerProbe(modifier: Modifier)
+
+    /** Whether the volume probe fills the Garden volume. */
+    @Composable
+    fun volumeProbeShowing(): Boolean
+
+    /** The volume probe, filling the Garden volume; nothing in release builds. */
+    @Composable
+    fun VolumeProbe(modifier: Modifier)
 }

@@ -28,6 +28,7 @@ import com.uaybalam.gaia.config.PreviewClip
 import com.uaybalam.gaia.config.PreviewMode
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.config.VolumeSide
 import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
@@ -52,6 +53,7 @@ import com.uaybalam.gaia.debug.probes.PlaneProbe
 import com.uaybalam.gaia.debug.probes.PlatformProbes
 import com.uaybalam.gaia.debug.probes.PreviewProbeView
 import com.uaybalam.gaia.debug.probes.StageProbe
+import com.uaybalam.gaia.debug.probes.VolumeProbeView
 import com.uaybalam.gaia.domain.CloseReason
 import com.uaybalam.gaia.domain.GardenHost
 import com.uaybalam.gaia.domain.OpenSource
@@ -66,6 +68,10 @@ import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.DebugCommand
 import com.uaybalam.gaia.platform.DebugHooks
 import com.uaybalam.gaia.ui.theme.GaiaButtons
+import com.pico.spatial.ui.platform.containers.closeWindowContainer
+import com.pico.spatial.ui.platform.containers.minimizeWindowContainer
+import com.pico.spatial.ui.platform.containers.openWindowContainer
+import com.pico.spatial.ui.platform.containers.restoreWindowContainer
 import java.time.ZoneId
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -101,6 +107,7 @@ class DebugHooksImpl : DebugHooks {
     private val headless = HeadlessGardenHost { container.frameDriver }
     private var scene: GardenAssembler? = null
     private var previewOn by mutableStateOf(false)
+    private var volumeOn by mutableStateOf(false)
     private var perfMap = false
     private val frames = FrameStats()
 
@@ -222,6 +229,12 @@ class DebugHooksImpl : DebugHooks {
     @Composable
     override fun PlannerProbe(modifier: Modifier) = PreviewProbeView(modifier)
 
+    @Composable
+    override fun volumeProbeShowing(): Boolean = volumeOn
+
+    @Composable
+    override fun VolumeProbe(modifier: Modifier) = VolumeProbeView(modifier)
+
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     override fun DockProbes(modifier: Modifier) {
@@ -301,6 +314,8 @@ class DebugHooksImpl : DebugHooks {
             "probe_dock" -> dockProbe.run()
             "probe_hover" -> lightProbe.setHover(arg == "on")
             "probe_preview" -> previewOn = arg == "on"
+            "probe_volume" -> probeVolume(arg)
+            "volume_side" -> setVolumeSide(arg)
             "probe_picker" -> platformProbes.runPicker()
             "probe_export" -> platformProbes.runExport()
             "probe_keys" -> platformProbes.keysOn = arg == "on"
@@ -326,6 +341,46 @@ class DebugHooksImpl : DebugHooks {
             "pause_resume" -> pauseResume()
             else -> planCommands.handle(command.cmd, arg)
         }
+    }
+
+    /**
+     * The Garden volume's probe: `on|off` shows or hides the probe content in the volume, `open|close|minimize|restore` call the
+     * container API on the volume (tag `garden`) from the app's latest Activity, and `narrow|wide` switch PlannerWindow's
+     * constraints between 640 and 1280 dp. Each call logs `probe_volume_call op ok ms context`.
+     */
+    private fun probeVolume(arg: String?) {
+        val context = container.activities.contextOr(container.app)
+        val id = ContainerIds.GARDEN_VOLUME
+        val tag = ContainerIds.VOLUME_TAG
+        val call: (() -> Boolean)? =
+            when (arg) {
+                "on" -> { { volumeOn = true; true } }
+                "off" -> { { volumeOn = false; true } }
+                "open" -> { { context.openWindowContainer(id, tag, null); true } }
+                "close" -> { { context.closeWindowContainer(id, tag); true } }
+                "minimize" -> { { context.minimizeWindowContainer(id, tag) } }
+                "restore" -> { { context.restoreWindowContainer(id, tag) } }
+                "narrow" -> { { container.indoorDisplay.setInVolume(true); true } }
+                "wide" -> { { container.indoorDisplay.setInVolume(false); true } }
+                else -> null
+            }
+        if (call == null) return
+        val started = System.nanoTime()
+        val result = runCatching(call)
+        GaiaLog.evt(
+            "probe_volume_call",
+            "op" to arg,
+            "ok" to (result.getOrNull() ?: false),
+            "error" to result.exceptionOrNull()?.javaClass?.simpleName,
+            "ms" to (System.nanoTime() - started) / NANOS_PER_MS,
+            "context" to context.javaClass.simpleName,
+        )
+    }
+
+    /** DBG `volume_side left|right|top|bottom|system|off`: where the Garden volume opens next; off goes back to `VOLUME_SIDE`. */
+    private fun setVolumeSide(arg: String?) {
+        container.indoorDisplay.overrideVolumeSide(VolumeSide.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) })
+        GaiaLog.evt("volume_side", "side" to container.indoorDisplay.volumeSide.value.name.lowercase())
     }
 
     /** DBG `preview_mode spatial|map|off`: which main area PlannerWindow shows; off goes back to `PREVIEW_MODE`. */

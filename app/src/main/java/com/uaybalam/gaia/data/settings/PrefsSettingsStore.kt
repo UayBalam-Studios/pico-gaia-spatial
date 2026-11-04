@@ -43,6 +43,7 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
                 breakMinutes = read(defaults.breakMinutes) { prefs.getInt(BREAK_MINUTES, defaults.breakMinutes) },
                 dockFollow = read(defaults.dockFollow) { prefs.getBoolean(DOCK_FOLLOW, defaults.dockFollow) },
                 fadeWalking = read(defaults.fadeWalking) { prefs.getBoolean(FADE_WALKING, defaults.fadeWalking) },
+                gardenVolume = read(defaults.gardenVolume) { prefs.getBoolean(GARDEN_VOLUME, defaults.gardenVolume) },
             )
         // Stored as a float, so it's matched back to the unit system's list rather than trusted to the last digit.
         val step = read(AppSettings.defaultStep(units).toFloat()) { prefs.getFloat(GRID_STEP_M, AppSettings.defaultStep(units).toFloat()) }
@@ -64,6 +65,7 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
             putInt(BREAK_MINUTES, settings.breakMinutes)
             putBoolean(DOCK_FOLLOW, settings.dockFollow)
             putBoolean(FADE_WALKING, settings.fadeWalking)
+            putBoolean(GARDEN_VOLUME, settings.gardenVolume)
         }
     }
 
@@ -98,5 +100,6 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
         const val BREAK_MINUTES = "break_minutes"
         const val DOCK_FOLLOW = "dock_follow"
         const val FADE_WALKING = "fade_walking"
+        const val GARDEN_VOLUME = "garden_volume"
     }
 }

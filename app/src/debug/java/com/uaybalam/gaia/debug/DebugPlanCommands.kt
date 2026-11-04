@@ -106,6 +106,7 @@ class DebugPlanCommands(
             "show_labels" -> app.settings.setShowLabels(arg == "on")
             "dock_follow" -> app.settings.setDockFollow(arg == "on")
             "fade_walking" -> app.settings.setFadeWalking(arg == "on")
+            "garden_volume" -> app.settings.setGardenVolume(arg == "on")
             "label_scale" -> LabelScale.parse(arg?.toDoubleOrNull())?.let(app.settings::setLabelScale)
             "checklist_mode" -> app.settings.setChecklistMode(if (arg == "every") ChecklistMode.EVERY else ChecklistMode.DAILY)
             "break_minutes" -> arg?.toIntOrNull()?.let(app.settings::setBreakMinutes)

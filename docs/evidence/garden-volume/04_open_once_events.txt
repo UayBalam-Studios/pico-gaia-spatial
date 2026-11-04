@@ -1,0 +1,93 @@
+# After the relaunch fix: the Garden volume opens once per switch-on (2026-11-03, 64/60 FPS at the start). Gaia's EVT lines. Sorted by time; lines within the same millisecond are in alphabetical order, not logging order.
+11-03 16:12:20.128 EVT app_started
+11-03 16:12:20.164 EVT catalog_loaded count=20 ms=21
+11-03 16:12:20.280 EVT models_loaded count=20 tris=13402 ms=137
+11-03 16:12:20.434 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+11-03 16:12:20.439 EVT cost_total region=US amount=309 count=5
+11-03 16:12:20.440 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=69
+11-03 16:12:20.443 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:12:20.645 EVT lifecycle container=planner state=foreground
+11-03 16:12:20.748 EVT launch_window_shown elapsed_ms=712
+11-03 16:12:20.765 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:12:20.952 EVT preview_built ms=136 tris=5760 models=5 ph=0
+11-03 16:12:27.077 EVT debug_cmd cmd=garden_volume arg=on
+11-03 16:12:27.078 EVT settings_changed key=garden_volume value=true
+11-03 16:12:27.079 EVT volume_placement side=left planner=true containers=1
+11-03 16:12:27.596 EVT lifecycle container=garden_volume state=foreground
+11-03 16:12:27.596 EVT volume_opened ms=518
+11-03 16:12:27.654 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:12:27.657 EVT lifecycle container=planner state=background
+11-03 16:12:28.592 EVT lifecycle container=planner state=foreground
+11-03 16:12:30.539 EVT preview_built ms=1847 tris=5724 models=5 ph=0
+11-03 16:12:53.657 EVT debug_cmd cmd=garden_volume arg=off
+11-03 16:12:53.657 EVT settings_changed key=garden_volume value=false
+11-03 16:12:54.621 EVT lifecycle container=garden_volume state=background
+11-03 16:12:54.664 EVT volume_closed reason=setting
+11-03 16:12:54.671 EVT preview_surface x=0.05 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:12:55.553 EVT lifecycle container=planner state=background
+11-03 16:12:55.626 EVT lifecycle container=planner state=foreground
+11-03 16:12:55.724 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:12:58.546 EVT preview_built ms=1980 tris=5760 models=5 ph=0
+11-03 16:13:20.720 EVT debug_cmd cmd=garden_volume arg=on
+11-03 16:13:20.720 EVT settings_changed key=garden_volume value=true
+11-03 16:13:20.722 EVT volume_placement side=left planner=true containers=1
+11-03 16:13:21.737 EVT volume_opened ms=1016
+11-03 16:13:21.738 EVT lifecycle container=garden_volume state=foreground
+11-03 16:13:21.882 EVT lifecycle container=planner state=background
+11-03 16:13:22.702 EVT lifecycle container=planner state=foreground
+11-03 16:13:24.640 EVT preview_built ms=1695 tris=5724 models=5 ph=0
+11-03 16:13:47.948 EVT debug_cmd cmd=garden_open arg=-
+11-03 16:13:47.950 EVT garden_host host=stage
+11-03 16:13:47.953 EVT garden_open_requested source=debug
+11-03 16:13:48.614 EVT stage_opened style=mixed ms=660
+11-03 16:13:48.627 EVT hmd_tracking start=SUCCESS support=SUPPORTED
+11-03 16:13:48.628 EVT ground_set y=0.00 source=system
+11-03 16:13:48.628 EVT hmd_pose_source source=provider ok=true
+11-03 16:13:48.632 EVT ground_mode mode=flat
+11-03 16:13:48.632 EVT volume_minimized ok=true
+11-03 16:13:48.632 EVT window_minimized ok=true
+11-03 16:13:48.637 EVT align_started from=markers
+11-03 16:13:48.637 EVT align_step step=GROUND_CHECK purpose=-
+11-03 16:13:48.638 EVT lifecycle container=garden state=foreground
+11-03 16:13:48.704 EVT light_dir source=fixed
+11-03 16:13:49.450 EVT lifecycle container=planner state=background
+11-03 16:13:49.461 EVT lifecycle container=garden_volume state=background
+11-03 16:13:49.812 EVT dock_moved reason=start
+11-03 16:13:49.819 EVT garden_ready ms=1865 tris=5622 items=5
+11-03 16:13:59.523 EVT perf_frame p95_us=4292 max_us=4292 ticks=12
+11-03 16:14:10.521 EVT perf_frame p95_us=728 max_us=728 ticks=11
+11-03 16:14:14.499 EVT debug_cmd cmd=garden_close arg=-
+11-03 16:14:14.520 EVT volume_restored ok=true
+11-03 16:14:14.542 EVT window_restored ok=true when=before_close
+11-03 16:14:14.608 EVT lifecycle container=garden_volume state=foreground
+11-03 16:14:14.624 EVT lifecycle container=planner state=foreground
+11-03 16:14:16.536 EVT lifecycle container=garden state=background
+11-03 16:14:16.566 EVT garden_disposed
+11-03 16:14:16.594 EVT stage_closed reason=debug
+11-03 16:14:46.147 EVT app_started
+11-03 16:14:46.184 EVT catalog_loaded count=20 ms=27
+11-03 16:14:46.231 EVT models_loaded count=20 tris=13402 ms=74
+11-03 16:14:46.308 EVT cost_total region=US amount=309 count=5
+11-03 16:14:46.308 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=34
+11-03 16:14:46.308 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+11-03 16:14:46.309 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:14:46.630 EVT volume_placement side=left planner=true containers=1
+11-03 16:14:46.639 EVT lifecycle container=planner state=foreground
+11-03 16:14:46.705 EVT launch_window_shown elapsed_ms=633
+11-03 16:14:46.715 EVT lifecycle container=planner state=background
+11-03 16:14:47.548 EVT lifecycle container=garden_volume state=foreground
+11-03 16:14:47.548 EVT volume_opened ms=918
+11-03 16:14:47.598 EVT lifecycle container=planner state=foreground
+11-03 16:14:47.673 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:14:50.630 EVT preview_built ms=2069 tris=5724 models=5 ph=0
+11-03 16:14:53.498 EVT debug_cmd cmd=probe_volume arg=close
+11-03 16:14:53.501 EVT probe_volume_call op=close ok=true error=- ms=3.07 context=LaunchActivity
+11-03 16:14:54.552 EVT lifecycle container=garden_volume state=background
+11-03 16:14:54.625 EVT settings_changed key=garden_volume value=false
+11-03 16:14:54.625 EVT volume_closed reason=user
+11-03 16:14:56.034 EVT preview_surface x=0.05 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:14:56.582 EVT lifecycle container=planner state=background
+11-03 16:14:56.846 EVT lifecycle container=planner state=foreground
+11-03 16:14:57.062 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:14:59.611 EVT preview_built ms=1974 tris=5760 models=5 ph=0
+11-03 16:15:20.678 EVT debug_cmd cmd=garden_volume arg=off

@@ -1,0 +1,217 @@
+# The Garden volume's verification pass (2026-11-03, emulator bundle 6.1.0, 59-66/60 FPS): Gaia's EVT lines.
+# StrictMode (log.tag.StrictMode D for the pass): 20 violations with a Gaia frame, all DiskReadViolation at GaiaApp.onCreate(GaiaApp.kt:17), 10 per launch x 2 launches (the SDK's native library load in launch(::mainApp)).
+11-03 16:04:45.668 EVT app_started
+11-03 16:04:45.705 EVT catalog_loaded count=20 ms=22
+11-03 16:04:45.782 EVT models_loaded count=20 tris=13402 ms=98
+11-03 16:04:45.914 EVT cost_total region=US amount=309 count=5
+11-03 16:04:45.914 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=60
+11-03 16:04:45.914 EVT rules_evaluated items=5 warnings=0 outside=0 ms=1
+11-03 16:04:46.067 EVT lifecycle container=planner state=foreground
+11-03 16:04:46.156 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:04:46.158 EVT launch_window_shown elapsed_ms=575
+11-03 16:04:46.180 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:04:46.551 EVT preview_built ms=143 tris=5760 models=5 ph=0
+11-03 16:04:49.810 EVT debug_cmd cmd=garden_volume arg=off
+11-03 16:04:55.777 EVT debug_cmd cmd=fixture_plan arg=mockup
+11-03 16:04:55.781 EVT cost_total region=US amount=1625 count=33
+11-03 16:04:55.781 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-03 16:04:55.784 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-03 16:04:55.785 EVT rules_evaluated items=33 warnings=0 outside=0 ms=4
+11-03 16:04:55.885 EVT plan_created id=p_7ec66a5e75ee
+11-03 16:04:55.885 EVT plan_opened id=p_7ec66a5e75ee
+11-03 16:04:56.630 EVT preview_built ms=731 tris=13036 models=33 ph=0
+11-03 16:05:00.985 EVT debug_cmd cmd=garden_volume arg=on
+11-03 16:05:00.985 EVT settings_changed key=garden_volume value=true
+11-03 16:05:00.987 EVT volume_placement side=left planner=true containers=1
+11-03 16:05:01.709 EVT volume_opened ms=723
+11-03 16:05:01.709 EVT lifecycle container=garden_volume state=foreground
+11-03 16:05:01.757 EVT lifecycle container=planner state=background
+11-03 16:05:01.792 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:05:01.911 EVT lifecycle container=planner state=foreground
+11-03 16:05:03.063 EVT lifecycle container=garden_volume state=background
+11-03 16:05:03.071 EVT volume_closed reason=planner
+11-03 16:05:03.072 EVT volume_placement side=left planner=true containers=2
+11-03 16:05:03.246 EVT volume_opened ms=175
+11-03 16:05:03.247 EVT lifecycle container=garden_volume state=foreground
+11-03 16:05:05.351 EVT preview_built ms=2060 tris=13000 models=33 ph=0
+11-03 16:05:22.934 EVT debug_cmd cmd=pane arg=settings
+11-03 16:05:29.197 EVT debug_cmd cmd=pane arg=summary
+11-03 16:05:29.627 EVT debug_cmd cmd=garden_volume arg=off
+11-03 16:05:29.628 EVT settings_changed key=garden_volume value=false
+11-03 16:05:29.763 EVT preview_surface x=0.05 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:05:29.795 EVT lifecycle container=planner state=background
+11-03 16:05:29.864 EVT lifecycle container=planner state=foreground
+11-03 16:05:29.954 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:05:30.000 EVT lifecycle container=garden_volume state=background
+11-03 16:05:30.033 EVT volume_closed reason=setting
+11-03 16:05:30.203 EVT preview_built ms=149 tris=13036 models=33 ph=0
+11-03 16:05:36.355 EVT debug_cmd cmd=volume_side arg=system
+11-03 16:05:36.356 EVT volume_side side=system
+11-03 16:05:36.705 EVT debug_cmd cmd=garden_volume arg=on
+11-03 16:05:36.705 EVT settings_changed key=garden_volume value=true
+11-03 16:05:36.706 EVT volume_placement side=system planner=true containers=1
+11-03 16:05:36.793 EVT volume_opened ms=88
+11-03 16:05:36.793 EVT lifecycle container=garden_volume state=foreground
+11-03 16:05:36.930 EVT lifecycle container=planner state=background
+11-03 16:05:36.996 EVT lifecycle container=planner state=foreground
+11-03 16:05:37.180 EVT preview_built ms=126 tris=13000 models=33 ph=0
+11-03 16:05:37.274 EVT lifecycle container=garden_volume state=background
+11-03 16:05:37.292 EVT volume_closed reason=planner
+11-03 16:05:37.292 EVT volume_placement side=system planner=true containers=2
+11-03 16:05:37.326 EVT volume_opened ms=34
+11-03 16:05:37.327 EVT lifecycle container=garden_volume state=foreground
+11-03 16:05:37.783 EVT preview_built ms=364 tris=13000 models=33 ph=0
+11-03 16:05:56.952 EVT debug_cmd cmd=volume_turn arg=right
+11-03 16:05:56.954 EVT view_changed mode=volume azimuth=97.00 viewer=0.00
+11-03 16:05:57.003 EVT preview_built ms=26 tris=13000 models=33 ph=0
+11-03 16:05:57.761 EVT plan_saved id=p_7ec66a5e75ee ms=5 bytes=3696
+11-03 16:05:57.766 EVT thumb_saved id=p_7ec66a5e75ee ms=6 bytes=12153
+11-03 16:06:03.571 EVT debug_cmd cmd=volume_north arg=-
+11-03 16:06:03.573 EVT view_changed mode=volume azimuth=180.04 viewer=0.00
+11-03 16:06:03.632 EVT preview_built ms=20 tris=13000 models=33 ph=0
+11-03 16:06:04.379 EVT plan_saved id=p_7ec66a5e75ee ms=4 bytes=3710
+11-03 16:06:07.767 EVT thumb_saved id=p_7ec66a5e75ee ms=7 bytes=12153
+11-03 16:06:10.069 EVT debug_cmd cmd=volume_reset arg=-
+11-03 16:06:10.069 EVT view_changed mode=volume azimuth=52.00 viewer=0.00
+11-03 16:06:10.115 EVT preview_built ms=27 tris=13000 models=33 ph=0
+11-03 16:06:10.448 EVT debug_cmd cmd=volume_viewpoint arg=right
+11-03 16:06:10.448 EVT volume_viewpoint side=right yaw=90.00
+11-03 16:06:10.875 EVT plan_saved id=p_7ec66a5e75ee ms=6 bytes=3696
+11-03 16:06:16.869 EVT debug_cmd cmd=volume_viewpoint arg=back
+11-03 16:06:16.869 EVT volume_viewpoint side=back yaw=180.00
+11-03 16:06:17.769 EVT thumb_saved id=p_7ec66a5e75ee ms=9 bytes=12153
+11-03 16:06:23.479 EVT debug_cmd cmd=volume_viewpoint arg=left
+11-03 16:06:23.480 EVT volume_viewpoint side=left yaw=270.00
+11-03 16:06:30.173 EVT debug_cmd cmd=volume_viewpoint arg=front
+11-03 16:06:30.174 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:06:36.536 EVT debug_cmd cmd=volume_tap arg="9.2953 9.1489"
+11-03 16:06:36.537 EVT view_tap x=9.30 z=9.15 target=item uid=i_m01 source=volume
+11-03 16:06:36.537 EVT item_selected uid=i_m01 type=bed
+11-03 16:06:36.542 EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-03 16:06:36.680 EVT preview_built ms=30 tris=13104 models=33 ph=0
+11-03 16:06:42.848 EVT debug_cmd cmd=dump_state arg=-
+11-03 16:06:42.849 EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_m01 armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=US units=IMPERIAL psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_7ec66a5e75ee plans=2 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 light_mode=lit_shadows light_on=true sun_az=293.54 sun_el=3.91 shadows=true ground_mode=flat lod=33:0:0 items_dy=i_m01:0.00:0.00,i_m02:0.00:0.00,i_m03:0.00:0.00,i_m04:0.00:0.00,i_m05:0.00:0.00,i_m06:0.00:0.00,i_m07:0.00:0.00,i_m08:0.00:0.00,i_m09:0.00:0.00,i_m10:0.00:0.00,i_m11:0.00:0.00,i_m12:0.00:0.00,i_m13:0.00:0.00,i_m14:0.00:0.00,i_m15:0.00:0.00,i_m16:0.00:0.00,i_m17:0.00:0.00,i_m18:0.00:0.00,i_m19:0.00:0.00,i_m20:0.00:0.00,i_m21:0.00:0.00,i_m22:0.00:0.00,i_m23:0.00:0.00,i_m24:0.00:0.00,i_m25:0.00:0.00,i_m26:0.00:0.00,i_m27:0.00:0.00,i_m28:0.00:0.00,i_m29:0.00:0.00,i_m30:0.00:0.00,i_m31:0.00:0.00,i_m32:0.00:0.00,i_m33:0.00:0.00 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false
+11-03 16:06:43.202 EVT debug_cmd cmd=volume_move arg="0.02 0"
+11-03 16:06:43.203 EVT mode_changed from=IDLE to=DRAGGING
+11-03 16:06:43.203 EVT mode_changed from=DRAGGING to=IDLE
+11-03 16:06:43.203 EVT item_moved uid=i_m01 x=9.33 z=8.37 how=drag
+11-03 16:06:43.203 EVT cost_total region=US amount=1625 count=33
+11-03 16:06:43.205 EVT rules_evaluated items=33 warnings=3 outside=0 ms=1
+11-03 16:06:43.208 EVT clearance_shown uid=i_m01 n=3 min=0.00
+11-03 16:06:43.280 EVT preview_built ms=43 tris=13128 models=33 ph=0
+11-03 16:06:43.558 EVT debug_cmd cmd=undo arg=-
+11-03 16:06:43.558 EVT undo action=move_item
+11-03 16:06:43.558 EVT cost_total region=US amount=1625 count=33
+11-03 16:06:43.560 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-03 16:06:43.563 EVT clearance_shown uid=i_m01 n=3 min=0.70
+11-03 16:06:43.599 EVT preview_built ms=15 tris=13104 models=33 ph=0
+11-03 16:06:43.902 EVT debug_cmd cmd=dump_state arg=-
+11-03 16:06:43.902 EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false probe_yaw=0.00 mode=IDLE selected=i_m01 armed=- keep=false items=33 items_xz=i_m01:9.30:9.15,i_m02:8.90:9.37,i_m03:9.69:8.93,i_m04:11.55:7.86,i_m05:11.12:8.11,i_m06:11.55:7.86,i_m07:11.99:7.61,i_m08:8.21:7.24,i_m09:8.21:7.24,i_m10:12.55:12.24,i_m11:12.06:11.37,i_m12:11.56:10.50,i_m13:14.20:7.05,i_m14:12.80:1.97,i_m15:4.31:6.46,i_m16:18.28:6.33,i_m17:16.24:3.35,i_m18:-0.55:1.75,i_m19:8.32:-0.65,i_m20:10.95:-4.91,i_m21:12.14:-1.22,i_m22:8.21:18.72,i_m23:7.33:17.17,i_m24:6.45:15.63,i_m25:5.57:14.08,i_m26:4.69:12.54,i_m27:3.81:10.99,i_m28:2.93:9.45,i_m29:2.05:7.90,i_m30:1.17:6.36,i_m31:0.29:4.81,i_m32:-0.59:3.27,i_m33:-1.47:1.72 region=US units=IMPERIAL psi=- tx=- tz=- markers=A:0.00:0.00,B:15.16:0.00 faded=0 plan=p_7ec66a5e75ee plans=2 anchors=A:none,B:none stale=false vertices=8.63:19.71,-2.10:0.85,11.50:-6.89,22.23:11.96 statuses=i_m01:OK,i_m02:IN_CONTAINER,i_m03:IN_CONTAINER,i_m04:OK,i_m05:IN_CONTAINER,i_m06:IN_CONTAINER,i_m07:IN_CONTAINER,i_m08:OK,i_m09:IN_CONTAINER,i_m10:OK,i_m11:OK,i_m12:OK,i_m13:OK,i_m14:OK,i_m15:OK,i_m16:OK,i_m17:OK,i_m18:OK,i_m19:OK,i_m20:OK,i_m21:OK,i_m22:OK,i_m23:OK,i_m24:OK,i_m25:OK,i_m26:OK,i_m27:OK,i_m28:OK,i_m29:OK,i_m30:OK,i_m31:OK,i_m32:OK,i_m33:OK measurements=2 pins=2 light_mode=lit_shadows light_on=true sun_az=293.54 sun_el=3.91 shadows=true ground_mode=flat lod=33:0:0 items_dy=i_m01:0.00:0.00,i_m02:0.00:0.00,i_m03:0.00:0.00,i_m04:0.00:0.00,i_m05:0.00:0.00,i_m06:0.00:0.00,i_m07:0.00:0.00,i_m08:0.00:0.00,i_m09:0.00:0.00,i_m10:0.00:0.00,i_m11:0.00:0.00,i_m12:0.00:0.00,i_m13:0.00:0.00,i_m14:0.00:0.00,i_m15:0.00:0.00,i_m16:0.00:0.00,i_m17:0.00:0.00,i_m18:0.00:0.00,i_m19:0.00:0.00,i_m20:0.00:0.00,i_m21:0.00:0.00,i_m22:0.00:0.00,i_m23:0.00:0.00,i_m24:0.00:0.00,i_m25:0.00:0.00,i_m26:0.00:0.00,i_m27:0.00:0.00,i_m28:0.00:0.00,i_m29:0.00:0.00,i_m30:0.00:0.00,i_m31:0.00:0.00,i_m32:0.00:0.00,i_m33:0.00:0.00 head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false
+11-03 16:06:44.242 EVT debug_cmd cmd=volume_drag arg="0.1 0"
+11-03 16:06:44.242 EVT view_changed mode=volume azimuth=22.00 viewer=0.00
+11-03 16:06:44.268 EVT preview_built ms=9 tris=13104 models=33 ph=0
+11-03 16:06:44.600 EVT debug_cmd cmd=volume_reset arg=-
+11-03 16:06:44.601 EVT view_changed mode=volume azimuth=52.00 viewer=0.00
+11-03 16:06:44.632 EVT preview_built ms=15 tris=13104 models=33 ph=0
+11-03 16:06:44.957 EVT debug_cmd cmd=volume_tap arg="20 13"
+11-03 16:06:44.958 EVT view_tap x=20.00 z=13.00 target=ground uid=- source=volume
+11-03 16:06:44.958 EVT item_deselected reason=ground
+11-03 16:06:45.065 EVT preview_built ms=46 tris=13000 models=33 ph=0
+11-03 16:06:45.309 EVT debug_cmd cmd=arm_view arg=bed
+11-03 16:06:45.309 EVT item_armed type=bed keep=false
+11-03 16:06:45.309 EVT mode_changed from=IDLE to=ARMED
+11-03 16:06:45.406 EVT plan_saved id=p_7ec66a5e75ee ms=4 bytes=3696
+11-03 16:06:45.411 EVT thumb_saved id=p_7ec66a5e75ee ms=6 bytes=12153
+11-03 16:06:45.668 EVT debug_cmd cmd=volume_tap arg="20 13"
+11-03 16:06:45.669 EVT view_tap x=20.00 z=13.00 target=ground uid=- source=volume
+11-03 16:06:45.669 EVT item_placed uid=i_3f341d4f type=bed x=20.09 z=13.11 yaw=330.34 source=map dist=-
+11-03 16:06:45.669 EVT cost_total region=US amount=1685 count=34
+11-03 16:06:45.669 EVT item_disarmed reason=placed
+11-03 16:06:45.669 EVT mode_changed from=ARMED to=IDLE
+11-03 16:06:45.669 EVT item_selected uid=i_3f341d4f type=bed
+11-03 16:06:45.670 EVT rules_evaluated items=34 warnings=1 outside=1 ms=1
+11-03 16:06:45.671 EVT clearance_shown uid=i_3f341d4f n=3 min=0.00
+11-03 16:06:45.701 EVT item_entity_ready uid=i_3f341d4f ms=32
+11-03 16:06:45.784 EVT preview_built ms=17 tris=13372 models=34 ph=0
+11-03 16:06:46.478 EVT plan_saved id=p_7ec66a5e75ee ms=8 bytes=3811
+11-03 16:06:52.032 EVT debug_cmd cmd=undo arg=-
+11-03 16:06:52.032 EVT undo action=place_item
+11-03 16:06:52.032 EVT cost_total region=US amount=1625 count=33
+11-03 16:06:52.032 EVT item_deselected reason=deleted
+11-03 16:06:52.033 EVT rules_evaluated items=33 warnings=0 outside=0 ms=1
+11-03 16:06:52.130 EVT preview_built ms=61 tris=13000 models=33 ph=0
+11-03 16:06:52.379 EVT debug_cmd cmd=pane arg=summary
+11-03 16:06:52.720 EVT debug_cmd cmd=garden_open arg=-
+11-03 16:06:52.720 EVT garden_host host=stage
+11-03 16:06:52.720 EVT garden_open_requested source=debug
+11-03 16:06:52.765 EVT stage_opened style=mixed ms=45
+11-03 16:06:52.768 EVT hmd_tracking start=SUCCESS support=SUPPORTED
+11-03 16:06:52.768 EVT hmd_pose_source source=provider ok=true
+11-03 16:06:52.768 EVT ground_set y=0.00 source=system
+11-03 16:06:52.769 EVT volume_minimized ok=true
+11-03 16:06:52.769 EVT window_minimized ok=true
+11-03 16:06:52.769 EVT ground_mode mode=flat
+11-03 16:06:52.770 EVT align_started from=markers
+11-03 16:06:52.770 EVT align_step step=GROUND_CHECK purpose=-
+11-03 16:06:52.770 EVT lifecycle container=garden state=foreground
+11-03 16:06:52.798 EVT light_dir source=fixed
+11-03 16:06:52.910 EVT dock_moved reason=start
+11-03 16:06:52.921 EVT shadows_built items=33 ms=121
+11-03 16:06:52.927 EVT plan_saved id=p_7ec66a5e75ee ms=17 bytes=3696
+11-03 16:06:52.934 EVT garden_ready ms=213 tris=12374 items=33
+11-03 16:06:52.938 EVT overlays_built ms=137 layers=7
+11-03 16:06:53.082 EVT lifecycle container=garden_volume state=background
+11-03 16:06:53.083 EVT lifecycle container=planner state=background
+11-03 16:06:55.414 EVT thumb_saved id=p_7ec66a5e75ee ms=9 bytes=12153
+11-03 16:06:59.433 EVT debug_cmd cmd=garden_close arg=-
+11-03 16:06:59.441 EVT volume_restored ok=true
+11-03 16:06:59.445 EVT window_restored ok=true when=before_close
+11-03 16:06:59.450 EVT lifecycle container=garden_volume state=foreground
+11-03 16:06:59.452 EVT lifecycle container=planner state=foreground
+11-03 16:06:59.942 EVT lifecycle container=garden state=background
+11-03 16:06:59.947 EVT garden_disposed
+11-03 16:06:59.964 EVT stage_closed reason=debug
+11-03 16:07:09.895 EVT app_started
+11-03 16:07:09.936 EVT catalog_loaded count=20 ms=26
+11-03 16:07:10.010 EVT models_loaded count=20 tris=13402 ms=100
+11-03 16:07:10.132 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-03 16:07:10.132 EVT cost_total region=US amount=1625 count=33
+11-03 16:07:10.132 EVT plan_loaded id=p_7ec66a5e75ee items=33 ms=67
+11-03 16:07:10.134 EVT rules_evaluated items=33 warnings=0 outside=0 ms=3
+11-03 16:07:10.273 EVT volume_placement side=left planner=true containers=1
+11-03 16:07:10.282 EVT lifecycle container=planner state=foreground
+11-03 16:07:10.408 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-03 16:07:10.412 EVT launch_window_shown elapsed_ms=611
+11-03 16:07:10.434 EVT lifecycle container=planner state=background
+11-03 16:07:10.510 EVT volume_opened ms=238
+11-03 16:07:10.515 EVT lifecycle container=garden_volume state=foreground
+11-03 16:07:10.587 EVT lifecycle container=planner state=foreground
+11-03 16:07:10.663 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:07:10.710 EVT lifecycle container=garden_volume state=background
+11-03 16:07:10.723 EVT volume_closed reason=planner
+11-03 16:07:10.723 EVT volume_placement side=left planner=true containers=2
+11-03 16:07:10.758 EVT volume_opened ms=36
+11-03 16:07:10.759 EVT lifecycle container=garden_volume state=foreground
+11-03 16:07:10.982 EVT preview_built ms=159 tris=13000 models=33 ph=0
+11-03 16:07:17.400 EVT debug_cmd cmd=probe_volume arg=close
+11-03 16:07:17.402 EVT probe_volume_call op=close ok=true error=- ms=1.34 context=SpatialStubActivity
+11-03 16:07:17.724 EVT lifecycle container=garden_volume state=background
+11-03 16:07:17.748 EVT volume_closed reason=user
+11-03 16:07:17.748 EVT settings_changed key=garden_volume value=false
+11-03 16:07:17.895 EVT preview_surface x=0.05 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:07:17.932 EVT lifecycle container=planner state=background
+11-03 16:07:18.030 EVT lifecycle container=planner state=foreground
+11-03 16:07:18.174 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:07:18.383 EVT preview_built ms=147 tris=13036 models=33 ph=0
+11-03 16:07:24.032 EVT debug_cmd cmd=volume_side arg=off
+11-03 16:07:24.032 EVT volume_side side=left
+11-03 16:07:24.381 EVT debug_cmd cmd=garden_volume arg=off
+11-03 16:07:24.731 EVT debug_cmd cmd=plan_open arg=p_763f0c1c3bc6
+11-03 16:07:24.733 EVT rules_evaluated items=5 warnings=0 outside=0 ms=1
+11-03 16:07:24.733 EVT cost_total region=US amount=309 count=5
+11-03 16:07:24.733 EVT plan_opened id=p_763f0c1c3bc6
+11-03 16:07:24.733 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=2
+11-03 16:07:24.735 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:07:24.831 EVT preview_built ms=49 tris=5760 models=5 ph=0
+11-03 16:07:25.081 EVT debug_cmd cmd=plan_delete arg=p_7ec66a5e75ee
+11-03 16:07:25.085 EVT plan_deleted id=p_7ec66a5e75ee
