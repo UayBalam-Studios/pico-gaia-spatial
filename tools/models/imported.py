@@ -84,9 +84,8 @@ def _settings(entry, scene, name):
 def build(item, entry, stage, glb_dir, scene=None):
     """Writes the item's `.gmesh`, atlases and thumbnail into [stage]; returns its meta.json entry and report."""
     type_id = item["id"]
-    path = os.path.join(glb_dir, entry["file"])
     if scene is None:
-        scene = gltf.load_file(path)
+        scene = gltf.load_file(os.path.join(glb_dir, entry["file"]))
     settings = _settings(entry, scene, entry["file"])
     warnings = list(scene["warnings"])
     rotation = rotation_matrix(entry.get("rotationDeg") or (0.0, 0.0, 0.0))
