@@ -1,21 +1,32 @@
 package com.uaybalam.gaia.core.catalog
 
+import com.uaybalam.gaia.core.TestFixtures
 import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogCodecTest {
-    private fun realAsset(): String =
-        File(System.getProperty("assetsDir"), "catalog/catalog.json").readText()
+    /** PRD §6.3's catalog, frozen for the tests; the shipped one changes with each content pass. */
+    private fun section63(): String = TestFixtures.resource("/catalog/catalog_6_3.json")
+
+    private fun shipped(): String = File(System.getProperty("assetsDir"), "catalog/catalog.json").readText()
 
     private fun ready(text: String): Catalog = (CatalogCodec.parse(text) as CatalogState.Ready).catalog
 
     private fun failure(text: String): String = (CatalogCodec.parse(text) as CatalogState.Failed).reason
 
     @Test
-    fun `the real asset has 20 items in the catalog's order`() {
-        val catalog = ready(realAsset())
+    fun `section 6_3's catalog has 20 items in the catalog's order`() {
+        val catalog = ready(section63())
         assertEquals(20, catalog.items.size)
         assertEquals(8, catalog.inGroup(Group.PLANTS).size)
         assertEquals(12, catalog.inGroup(Group.STRUCTURES).size)
@@ -31,7 +42,7 @@ class CatalogCodecTest {
 
     @Test
     fun `the bed is a container with its soil height`() {
-        val bed = ready(realAsset())["bed"]!!
+        val bed = ready(section63())["bed"]!!
         assertEquals(Kind.CONTAINER, bed.kind)
         assertEquals(0.30, bed.surfaceY, 0.0)
         assertEquals(0.08, bed.insetM, 0.0)
@@ -40,7 +51,15 @@ class CatalogCodecTest {
 
     @Test
     fun `the barrel's first link has its British term`() {
-        assertEquals("Water butts", ready(realAsset())["barrel"]!!.links[0].termEnGb)
+        assertEquals("Water butts", ready(section63())["barrel"]!!.links[0].termEnGb)
+    }
+
+    @Test
+    fun `the shipped catalog loads, plants first, with the fence "Fence this edge" uses`() {
+        val catalog = ready(shipped())
+        val groups = catalog.items.map { it.group }
+        assertEquals(groups.sortedBy { it.ordinal }, groups)
+        assertEquals(Kind.FENCE, catalog["fence"]?.kind)
     }
 
     @Test
@@ -72,6 +91,44 @@ class CatalogCodecTest {
         val text = file(item("bed", extra = """"kind":"CONTAINER","insetM":0.08"""))
         val reason = failure(text)
         assertTrue(reason, reason.contains("surfaceY"))
+    }
+
+    /** The cases `tools/tests/test_catalog_io.py` runs against the editor's checks: both must give these verdicts. */
+    @Test
+    fun `the shared FR-01 cases give their verdicts`() {
+        val root = Json.parseToJsonElement(TestFixtures.resource("/catalog/fr01_cases.json")).jsonObject
+        val base = root.getValue("base").jsonObject
+        val item = root.getValue("item").jsonObject
+        for (case in root.getValue("cases").jsonArray.map { it.jsonObject }) {
+            val name = case.getValue("name").jsonPrimitive.content
+            val items = caseItems(item, case.getValue("items"))
+            val file = JsonObject(patched(base, case["file"]?.jsonObject) + ("items" to JsonArray(items)))
+            val state = CatalogCodec.parse(file.toString())
+            if (case.getValue("expect").jsonPrimitive.content == "ok") {
+                assertTrue("$name: $state", state is CatalogState.Ready)
+            } else {
+                assertTrue("$name: $state", state is CatalogState.Failed)
+                val field = case["field"]?.jsonPrimitive?.content ?: continue
+                val reason = (state as CatalogState.Failed).reason
+                assertTrue("$name: $reason", reason.contains(field))
+            }
+        }
+    }
+
+    private fun caseItems(item: JsonObject, items: JsonElement): List<JsonObject> {
+        if (items is JsonPrimitive) {
+            val count = items.content.substringBefore(' ').toInt()
+            return List(count) { i -> patched(item, JsonObject(mapOf("id" to JsonPrimitive("itm${'a' + i / 26}${'a' + i % 26}")))) }
+        }
+        return items.jsonArray.map { patched(item, it.jsonObject) }
+    }
+
+    private fun patched(base: JsonObject, patch: JsonObject?): JsonObject {
+        val result = base.toMutableMap()
+        for ((key, value) in patch.orEmpty()) {
+            if (value is JsonObject && "\$delete" in value) result.remove(key) else result[key] = value
+        }
+        return JsonObject(result)
     }
 
     private fun file(vararg items: String, schema: String = "gaia.catalog") =

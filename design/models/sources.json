@@ -1,0 +1,26 @@
+{
+  "schema": "gaia.modelsources",
+  "version": 1,
+  "models": {
+    "tomato": {"source": "factory", "seed": 1337},
+    "lettuce": {"source": "factory", "seed": 1338},
+    "grape": {"source": "factory", "seed": 1339},
+    "corn": {"source": "factory", "seed": 1340},
+    "pumpkin": {"source": "factory", "seed": 1341},
+    "herbspiral": {"source": "factory", "seed": 1342},
+    "fruittree": {"source": "factory", "seed": 1343},
+    "berry": {"source": "factory", "seed": 1344},
+    "compost": {"source": "factory", "seed": 1345},
+    "coop": {"source": "factory", "seed": 1346},
+    "bed": {"source": "factory", "seed": 1347},
+    "greenhouse": {"source": "factory", "seed": 1348},
+    "shed": {"source": "factory", "seed": 1349},
+    "barrel": {"source": "factory", "seed": 1350},
+    "beehive": {"source": "factory", "seed": 1351},
+    "fence": {"source": "factory", "seed": 1352},
+    "tank": {"source": "factory", "seed": 1353},
+    "solar": {"source": "factory", "seed": 1354},
+    "path": {"source": "factory", "seed": 1355},
+    "hutch": {"source": "factory", "seed": 1356}
+  }
+}

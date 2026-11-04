@@ -13,9 +13,16 @@ import com.uaybalam.gaia.core.plan.ReducerContext
 import com.uaybalam.gaia.core.units.UnitSystem
 import java.io.File
 
-/** The real catalog asset, a default plan and the §6.8 fixtures, shared by the tests. */
+/** The catalogs, a default plan and the §6.8 fixtures, shared by the tests. */
 object TestFixtures {
-    val catalog: Catalog by lazy {
+    /**
+     * PRD §6.3's catalog, frozen as `catalog/catalog_6_3.json`: what the logic tests compute with, so their prices, sizes and
+     * ids hold through every content pass the catalog editor makes.
+     */
+    val catalog: Catalog by lazy { (CatalogCodec.parse(resource("/catalog/catalog_6_3.json")) as CatalogState.Ready).catalog }
+
+    /** The catalog the app ships (`app/src/main/assets`), for the tests that check the shipped assets agree with each other. */
+    val liveCatalog: Catalog by lazy {
         val text = File(System.getProperty("assetsDir"), "catalog/catalog.json").readText()
         (CatalogCodec.parse(text) as CatalogState.Ready).catalog
     }

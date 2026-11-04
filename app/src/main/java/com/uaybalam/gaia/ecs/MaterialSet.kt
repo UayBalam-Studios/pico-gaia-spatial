@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.ecs
 
+import android.graphics.Bitmap
 import androidx.core.graphics.toColorInt
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.Material
@@ -8,6 +9,7 @@ import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.uaybalam.gaia.config.LightMode
+import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.config.OverlayConfig
@@ -145,6 +147,51 @@ class MaterialSet {
             )
     }
 
+    private class ModelTexture(val texture: TextureResource, val bitmap: Bitmap?)
+
+    private data class TexturedKey(val name: String, val unlit: Boolean, val transparent: Boolean)
+
+    private val modelTextures = HashMap<String, ModelTexture>()
+    private val textured = HashMap<TexturedKey, Material>()
+
+    /** Whether the imported model atlas [name] has its texture yet. */
+    fun hasModelTexture(name: String): Boolean = name in modelTextures
+
+    /**
+     * Keeps an imported model's atlas [name] for [textured]: persistent, with its [bitmap] kept alive alongside unless
+     * `KEEP_TEXTURE_BITMAPS` says the texture doesn't need it.
+     */
+    fun setModelTexture(name: String, texture: TextureResource, bitmap: Bitmap) {
+        if (name in modelTextures) return
+        texture.toGlobal()
+        val kept = if (PlatformConfig.KEEP_TEXTURE_BITMAPS) bitmap else null
+        if (kept == null) bitmap.recycle()
+        modelTextures[name] = ModelTexture(texture, kept)
+    }
+
+    /**
+     * An imported model's material for its atlas [name] (FR-29): lit unless the light mode is `UNLIT_BAKED`, blended for its
+     * see-through part, with the model's own [roughness] and [metallic] when it sets them. Null until [setModelTexture].
+     */
+    fun textured(name: String, mode: LightMode, transparent: Boolean, roughness: Double?, metallic: Double?): Material? {
+        val texture = modelTextures[name]?.texture ?: return null
+        return textured.getOrPut(TexturedKey(name, mode == LightMode.UNLIT_BAKED, transparent)) {
+            val blending = if (transparent) BlendingMode.TRANSPARENT else BlendingMode.OPAQUE
+            own(
+                if (mode == LightMode.UNLIT_BAKED) {
+                    UnlitMaterial.create(blending).apply { setBaseColorTexture(texture) }
+                } else {
+                    PhysicallyBasedMaterial.create(blending).apply {
+                        setBaseColorTexture(texture)
+                        setRoughness(roughness?.toFloat() ?: VisualConfig.MODEL_ROUGHNESS)
+                        setMetallic(metallic?.toFloat() ?: 0f)
+                        if (transparent) setOpacity(1f)
+                    }
+                },
+            )
+        }
+    }
+
     /** The greenhouse's and shed's glass (FR-29). */
     fun glass(mode: LightMode): Material =
         glasses.getOrPut(mode == LightMode.UNLIT_BAKED) {
@@ -170,8 +217,14 @@ class MaterialSet {
     fun dispose() {
         owned.forEach { it.close() }
         owned.clear()
+        textured.clear()
         textures.forEach { it.close() }
         textures.clear()
+        modelTextures.values.forEach {
+            it.texture.close()
+            it.bitmap?.recycle()
+        }
+        modelTextures.clear()
     }
 
     companion object {

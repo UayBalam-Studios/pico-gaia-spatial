@@ -2,15 +2,63 @@
 
 How to keep Gaia's catalog, buy links, models and release builds right between versions. Commands run from the repo root; Gradle commands need the `JAVA_HOME` prefix from CLAUDE.md.
 
+## The catalog editor
+A local web page for the catalog and its 3D models: names, notes, descriptions, groups, kinds, sizes, scale, swatches, prices, buy-link terms, and each item's model, either the built-in procedural one or a GLB with its own textures.
+
+- **Start it** on the Mac, from the repo root:
+
+  ```bash
+  tools/.venv/bin/python3 tools/catalog_editor.py --open
+  ```
+
+  - It serves http://127.0.0.1:8770/ to this computer only (`--port` picks another port).
+  - Nothing it does reaches the network, and nothing of it ships in the APK.
+  - Ctrl+C stops it. The draft stays in `tools/out/editor/` (git-ignored) for next time.
+- **Edit.** Changes save to the draft as you type; nothing in the repo changes until Publish.
+  - Details: every catalog field, with the app's FR-01 checks shown under each one.
+  - Model: built-in, or drop a `.glb` (or a `.gltf` with its data embedded).
+    - FBX, USDZ, Draco and meshopt files go through Blender first: File → Export → glTF 2.0 (.glb), with compression off.
+    - Set the scale (or **Fit to catalog height**), turn the model so its front faces +Z, pick the atlas size, and say what each material draws as: solid, Gaia's glass, see-through, or hidden.
+    - Then **Use the model's size** fits the catalog's footprint and height to the model, or adjust them by hand.
+    - Fill in the credit and license.
+  - The 3D view draws exactly what the app will: the built `.gmesh` and atlases inside the catalog box, next to a 1.75 m person.
+  - Checks: every problem, the differences from PRD §6.3, and the numbers.
+    - Triangles, draw calls, texture memory and APK bytes are information only: there's no cap, by the human's choice.
+    - The 3D preview still shows boxes past 250,000 triangles in a plan, and the garden still uses boxes past 25 m.
+- **Publish.**
+  - It validates everything, rebuilds the changed models through `gen_models.py`, and checks every model. If anything fails, nothing is written.
+  - Then it writes the GLBs to `design/models/`, `design/models/sources.json`, `catalog.json`, and the app's models, atlases, thumbnails and `meta.json`.
+  - Review the result with `git diff`, and commit it like any change.
+- **Record a content pass** when the published catalog differs from PRD §6.3.
+  - The editor offers it after Publish, or it's on the Checks tab.
+  - It appends a line with the catalog's SHA-256 under "Content passes" in docs/PROGRESS.md, which `tools/check_catalog.py` and the release checks accept.
+  - Any later edit changes the SHA-256, so record again after the last content change before a release.
+- **Then build and check:**
+  - `./gradlew :app:assembleDebug testDebugUnitTest :core:test`;
+  - install, and look at each new model in the garden and the 3D preview (DBG `arm <id>`, then a ground pinch, or the Add pane);
+  - watch the log for `model_failed` and `model_texture_ready`.
+- **Saved plans refer to items by id.**
+  - Removing an item hides its items in users' saved plans (they come back if the id returns), and plans imported from a file drop them.
+  - Ids can't be renamed.
+  - The fence can't be removed, because "Fence this edge" uses it and its width is the panel length (FR-19).
+- **Tests.**
+  - The logic tests compute with a frozen copy of §6.3's catalog (`core/src/test/resources/catalog/catalog_6_3.json`), so a content pass doesn't break them.
+  - The asset tests (`CatalogCodecTest`'s shipped-catalog test, `ModelMetaTest`, `GmeshCodecTest`, `OverlayLimitsTest`) check that whatever ships agrees with itself.
+  - The tools' own tests: `tools/.venv/bin/python3 -m unittest discover -s tools/tests -t tools`.
+- **Credits.**
+  - An imported model's credit, license and source URL live in `design/models/sources.json`; `check_catalog.py` notes any that are missing.
+  - Before a release with imported models, list them in `docs/store/attribution.md`, and update the About text (`about_models`), which credits the Backyard Farm Planner prototype for every model.
+- **Big files.** GitHub refuses files over 100 MB and warns over 50 MB, so the editor caps uploads at 95 MB. Shrink textures in Blender if needed: the atlas is at most 2048 px anyway.
+
 ## Prices and search terms, per region
-- **Where they live:** `app/src/main/assets/catalog/catalog.json`.
-  - Prices are whole units in `price.MXN`, `price.USD` and `price.GBP`.
+- **Where they live:** `app/src/main/assets/catalog/catalog.json`. Edit them in the catalog editor, which keeps the file's layout.
+  - Prices are whole units in `price.MXN`, `price.USD` and `price.GBP`. The editor's D-19 button derives USD and GBP from MXN.
   - Each buy link has `label` (the US search term), `termEs` (Mexico) and, optionally, `termEnGb` (the UK; without it the UK uses `label`).
 - **They're estimates.** The app always labels them "Est." and never calls them Amazon prices (D-19, OQ-06).
 - **After any edit:**
   - Run `python3 -I tools/check_catalog.py`. It compares the file with PRD §6.3 and prints every difference.
-  - A deliberate content pass changes the numbers on purpose. Record it in docs/PROGRESS.md: the release checks accept the catalog when it matches §6.3 or a recorded content pass.
-  - Then run `./gradlew :core:test`. `CatalogCodecTest` checks the item count and order.
+  - A deliberate content pass changes the numbers on purpose. Record it with the catalog editor: the release checks accept the catalog when it matches §6.3 or a content pass that records its SHA-256.
+  - Then run `./gradlew :core:test`.
 - **Adding a region:**
   - a `Region` row with its Amazon domain, currency and search-term column;
   - a blank `LinkConfig.ASSOCIATE_TAG` entry (`LinkConfigTest` fails without one);
@@ -26,19 +74,20 @@ How to keep Gaia's catalog, buy links, models and release builds right between v
 - **Associate tags stay blank** unless docs/PROGRESS.md records Amazon's written approval (D-18, OQ-04).
 
 ## Adding a catalog item
-1. **The catalog row:** add it to `catalog.json` in its group's place, with every field the others have. Containers also carry `insetM` and `surfaceY`.
-2. **The model:**
-   - Write its factory in `tools/models/homestead_factories.py` (new items) or `tools/models/web_factories.py` (ports of `docs/ui/web-planner/farm.js`, which stays read-only), and add it to that file's `FACTORIES`.
-   - Run `tools/.venv/bin/python3 tools/gen_models.py --catalog app/src/main/assets/catalog/catalog.json --out app/src/main/assets`, then `--self-test`.
-   - Each model stays at or under 3,000 triangles (PERF-07).
-3. **Records and tests:**
-   - add the row to PRD §6.3, or record it in docs/PROGRESS.md;
-   - update `CatalogCodecTest`'s count;
-   - run the unit tests and `tools/check_catalog.py`.
+1. **In the catalog editor:** **+ Add item**, with a permanent id (3–16 lowercase letters). Upload its GLB in the Model tab, fill in every field, and Publish.
+2. **A procedural model instead** (rare now):
+   - Write its factory in `tools/models/homestead_factories.py` and add it to `FACTORIES`. `docs/ui/web-planner/farm.js` stays read-only.
+   - Give it a `{"source": "factory", "seed": …}` entry in `design/models/sources.json`. Any unused seed works, and it never changes afterwards.
+   - Run `tools/.venv/bin/python3 tools/gen_models.py`, then `--self-test`.
+3. **Records:** record the content pass (the editor does it), and run the unit tests and `tools/check_catalog.py`.
 4. **On the emulator:** check the new model's thumbnail, the 3D preview and the garden.
 
 ## Regenerating models and fixtures
-- **Models:** `gen_models.py` is deterministic. A re-run with no factory change leaves git clean, so a diff after a re-run means a factory or the catalog changed.
+- **Models:**
+  - `gen_models.py` is deterministic, and it writes only files whose content changed. So a re-run with no change to a factory, a GLB, `sources.json` or a `modelScale` leaves git clean, and a diff after a re-run means one of them changed.
+  - Factory seeds are pinned in `sources.json`, so reordering the catalog changes no model.
+  - `--only <ids>` rebuilds just those items.
+  - The import probe (`tools/models/probe_glb.py`) checks the importer and the app's textured materials end to end on the emulator: point an item at it in a scratch branch, publish, build, and look.
 - **Test fixtures:**
   - The plan fixtures in `core/src/test/resources/plan/` and the import files in `core/src/test/resources/import/` are written by hand from PRD §6.8.
   - `app/src/debug/assets/fixtures/mockup_homestead.json` must stay a byte-for-byte copy of `core/src/test/resources/plan/mockup_homestead.json`.

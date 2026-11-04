@@ -23,7 +23,7 @@ import org.junit.Test
 /** SP-14: a worst-case plan's overlays stay under 2.5 m, and its shadows within their length cap. */
 class OverlayLimitsTest {
     private val meta = GmeshCodec.parseMeta(File(System.getProperty("assetsDir"), "models/meta.json").readText())!!
-    private val types = TestFixtures.catalog.items
+    private val types = TestFixtures.liveCatalog.items
     private val corners =
         List(64) { i ->
             val a = 2 * Math.PI * i / 64

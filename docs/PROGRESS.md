@@ -1049,3 +1049,83 @@ Evidence is in docs/evidence/garden-volume/.
 - [ ] Go to garden and back: the volume leaves with the window and returns with it.
 - [ ] Close the volume with its own button: the switch goes off and the window widens.
 - [ ] Close the window: the volume closes too, and the next launch opens both.
+
+### 2026-11-04: the catalog editor and textured models
+On branch `claude/dazzling-lovelace-1a54bg`, at the human's request: "an internal content editor as a local web page so we can replace the catalog of 3D assets", with the scale and the assets' other details settable. Done in a cloud session with no Android SDK, emulator or PICO knowledge base. So the `:app` changes are type-checked only, and the emulator and headset steps are the human's (checklist below).
+
+- **The human's decisions (2026-11-04):**
+  - The replacement assets are GLBs with their own textures, not low-poly. So the app now draws a model with its own texture atlases; the palette stays for the procedural models.
+  - Files are GLB or glTF 2.0 only; other formats go through Blender.
+  - The editor manages the whole catalog: edit, add, remove and reorder items.
+  - Triangle counts are information only: no cap and no simplifier. PERF-07's 3,000 triangles per model is no longer enforced, by the tools or the tests.
+  - The original GLBs are committed under `design/models/<id>.glb`.
+- **What it adds:**
+  - **The catalog editor** (`tools/catalog_editor.py`, `tools/catalog_editor_web/`): a local web page on 127.0.0.1 (docs/maintenance.md, "The catalog editor").
+    - Item list, details form, model settings, a WebGL2 view of the built model inside the catalog box, checks, Publish, and "Record a content pass".
+    - The draft lives in the git-ignored `tools/out/editor/`.
+    - Python's stdlib, the existing Pillow, and hand-written JavaScript: no new dependency.
+  - **GLB import in `gen_models.py`** (`tools/models/gltf.py`, `atlas.py`, `imported.py`), driven by `design/models/sources.json`. That file records each item's source: a factory with its pinned seed, or a GLB with its scale, rotation, atlas size, materials and credits.
+    - Each imported part's materials are packed into one atlas, so an item still draws with at most three parts: opaque, Gaia's glass, and see-through.
+    - Repeating textures are drawn into the atlas, so UVs stay in [0, 1] whatever the SDK's sampler does.
+    - Thumbnails are rendered with their textures.
+  - **The models tool**: it now builds into a temporary stage, checks every model, self-tests the whole result, and only then syncs into the assets, writing only files whose content changed. Before, it wrote first.
+    - A full rebuild of today's 20 models changes nothing but `meta.json`'s version (1 → 2).
+  - **The app**: `meta.json` v2 may name a model's `texture` and `alphaTexture` (and `roughness`, `metallic`), and `.gmesh` slot 2 holds see-through triangles.
+    - `MaterialSet` makes a textured material per atlas with the same SDK calls as the palette.
+    - Meshes parse and atlases decode when a type is first shown, not at start.
+    - A model whose mesh or atlas fails logs `model_failed` and shows its `PH_` box, where a bad mesh build used to be able to crash.
+    - A thumbnail that doesn't decode is skipped (`thumbnail_failed`) instead of crashing the app.
+    - New EVT fields and lines: `models_loaded textured`, `model_texture_ready type texture px ms`, `model_failed type reason`, `thumbnail_failed name`.
+  - **Content passes**: `tools/check_catalog.py` now does what this file and docs/maintenance.md always said, accepting a catalog whose SHA-256 a content pass records (the "Content passes" section below). `tools/release_checks.sh` reports it, and forwards NOTE lines about imported models' credits.
+  - **Tests**:
+    - `TestFixtures.catalog` is now a frozen copy of §6.3's catalog (`core/src/test/resources/catalog/catalog_6_3.json`), so the logic tests keep their numbers through content passes. `TestFixtures.liveCatalog` is the shipped one, for the asset tests.
+    - FR-01 cases in `core/src/test/resources/catalog/fr01_cases.json` run in both `CatalogCodecTest` and the editor's Python checks.
+    - A new stdlib `unittest` suite in `tools/tests/`.
+- **Deviations from the PRD** (the PRD stays unchanged):
+  - **D-16:** the shared palette is now for the procedural models only. Imported models carry their own atlases (`models/<id>.tex.jpg|png`, `<id>.alpha.png`).
+  - **DATA-02:** `meta.json` is version 2, with the optional `texture`, `alphaTexture`, `roughness` and `metallic`. `.gmesh` keeps its layout and adds material 2 (see-through).
+  - **§6.4:** models still come only from `gen_models.py`, now from factories or GLBs. Triangles are reported, not checked. The stage, check, self-test, sync order replaces writing in place.
+  - **TECH-11:** the seeds are pinned in `sources.json` (still 1337 + Phase 5's index), so reordering never changes a model.
+  - **PERF-07:** no per-model triangle cap, by the human's choice. The preview's 250,000-triangle budget and the garden's 25 m box distance still apply at runtime.
+  - **FR-29:** a third model part, mesh and atlas loading on first use, and the `PH_` fallback on failure.
+  - **D-40:** imported thumbnails are rendered with their textures.
+  - **DATA-08 ("no network code"):** applies to the app. The editor is a development tool on 127.0.0.1 that never ships in the APK, and the release checks' source greps still cover `app/src/main` and `core/src/main`.
+- **Files beyond the plan's list:** `tools/models/glb_builder.py`, a GLB writer for the tests and the probe.
+
+#### Verification (cloud session, no emulator)
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Tools' tests (Python 3.13, Pillow 12.3) | 74 pass | `python3 -m unittest discover -s tools/tests -t tools` |
+| Rebuild every model | 0 files changed but `meta.json`'s version (berry, bed and shed differ by ~1e-15 in normals here, within the sync tolerance) | `tools/gen_models.py`, `--self-test` 0 problems |
+| `check_catalog.py` | 20 items, 0 differences | |
+| `:core` unit tests | 597 pass, through a scratch Gradle build of `:core` alone with the same versions: the full build needs AGP from dl.google.com, which this session couldn't reach | |
+| `:app` | The changed files compile against stubs of the Android, Compose and PICO classes they use. **Not built for real** | |
+| Import probe, full and `--dense` (140,000 triangles, 32-bit indices) | Builds, atlases and thumbnail right; 3 s for the dense one | `tools/models/probe_glb.py` |
+| Editor, end to end in headless Chromium | Import the probe as the shed, fit its size, publish, record a content pass; `check_catalog.py` accepts it and the self-test passes | docs/evidence/content-editor/ |
+
+#### Known risks and their fallbacks (need the emulator or the headset)
+- **Texture alpha** in a `TRANSPARENT` PBR material isn't confirmed. If see-through parts draw solid, set their materials to Solid, Glass or Hidden in the editor.
+- **Sorting of see-through foliage** may show artifacts. Fallback: Solid; transparent texels are filled with nearby color, so cut-outs still look leafy.
+- **Face culling:** double-sided materials get reversed copies of their faces. If the SDK doesn't cull, they z-fight; untick "Both sides".
+- **Memory** against PERF-08's +20%:
+  - each 1024² atlas is about 5 MB of texture memory, in the garden and the preview each;
+  - its Bitmap is kept alongside (`KEEP_TEXTURE_BITMAPS`, a probe answer).
+  - Fallbacks: a smaller atlas per model, then `KEEP_TEXTURE_BITMAPS = false` once the headset shows textures survive a recycle.
+- **Frame rate** with heavy models (PERF-04; PXRC wants 72 FPS): the editor shows each model's numbers. Fallbacks: simplify in Blender, or shorten the LOD distance.
+- **`UNLIT_BAKED`** draws imported models unshaded. It's only a fallback mode.
+
+#### Human checklist (open)
+- [ ] On the Mac: `./gradlew :app:assembleDebug testDebugUnitTest :core:test` and `:app:lintDebug`. This session couldn't build `:app`.
+- [ ] Run `tools/.venv/bin/python3 -m unittest discover -s tools/tests -t tools` with the venv's Pillow.
+- [ ] Open the editor (`tools/.venv/bin/python3 tools/catalog_editor.py --open`) and look around without publishing.
+- [ ] Emulator probe of the textured path:
+  1. On a scratch branch, write `tools/models/probe_glb.py --out tools/out/probe.glb`.
+  2. Import it as one item in the editor and publish.
+  3. Build and install, then place it in the garden and in the 3D preview.
+  4. Check the EVT lines: `models_loaded … textured=1`, `model_texture_ready`, no `model_failed`. Expect FRONT on +Z and UP on top, the 3 × 3 checker, the window's alpha gradient, the leaf cut-out from both sides, and the pane as Gaia's glass.
+  5. `dumpsys meminfo` against the 135 MB baseline. Then drop the branch.
+- [ ] Headset: the same probe in daylight, for texture alpha, culling, colors, memory and FPS.
+- [ ] Before shipping imported models: their credits in `docs/store/attribution.md` and the About text, then a content pass recorded for the final catalog.
+
+## Content passes
+Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).

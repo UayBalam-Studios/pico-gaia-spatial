@@ -15,6 +15,7 @@ import com.pico.spatial.core.math.Vector3
 import com.uaybalam.gaia.config.FadeMode
 import com.uaybalam.gaia.config.LightMode
 import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.config.GardenConfig
@@ -31,9 +32,14 @@ import com.uaybalam.gaia.data.models.ItemModel
 import com.uaybalam.gaia.data.models.ModelLibrary
 import com.uaybalam.gaia.domain.PlanSession
 import com.uaybalam.gaia.log.GaiaLog
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /** What the items show (FR-08, FR-29, FR-33). */
 data class ItemsInput(
@@ -53,10 +59,12 @@ data class ItemsInput(
 
 /**
  * One entity per item at life size (SP-03, SP-04, FR-29). A root holds the collider and sits at the item's base and yaw. Under
- * it are the generated model, a second mesh for any glass (the SDK's MeshModel has one triangle list per mesh), the `PH_` box
- * that LOD or a missing model shows, and the outline that `FADE_MODE = OUTLINES` shows, so a faded item can still be pinched.
- * Meshes and materials are shared per type, and build off the main thread the first time their type needs them. The SDK
- * releases a resource with its last user, so these caches are persistent until [dispose]. Main thread.
+ * it are the generated model, a second mesh for any glass and a third for an imported model's see-through parts (the SDK's
+ * MeshModel has one triangle list per mesh), the `PH_` box that LOD or a missing model shows, and the outline that
+ * `FADE_MODE = OUTLINES` shows, so a faded item can still be pinched. Meshes, atlases and materials are shared per type, and
+ * build off the main thread the first time their type needs them; a model whose mesh or atlas fails shows its `PH_` box. The
+ * SDK releases a resource with its last user, so these caches are persistent until [dispose]. [textureSample] decodes
+ * atlases at a fraction of their size. Main thread.
  */
 class ItemAssembler(
     private val root: Entity,
@@ -64,10 +72,12 @@ class ItemAssembler(
     private val plans: PlanSession,
     private val clock: Clock,
     private val scope: CoroutineScope,
+    private val textureSample: Int = 1,
 ) {
     private class ItemEntity(val uid: String, val root: Entity, val type: CatalogItem) {
         var model: Entity? = null
         var glass: Entity? = null
+        var transparent: Entity? = null
         var box: Entity? = null
         var outline: Entity? = null
         var opacity: OpacityControllerComponent? = null
@@ -75,7 +85,7 @@ class ItemAssembler(
         var hasCollider = false
     }
 
-    private class ModelMeshes(val opaque: MeshResource?, val glass: MeshResource?)
+    private class ModelMeshes(val opaque: MeshResource?, val glass: MeshResource?, val transparent: MeshResource?)
 
     private val entities = LinkedHashMap<String, ItemEntity>()
     private val uids = HashMap<Entity, String>()
@@ -85,6 +95,8 @@ class ItemAssembler(
     private val shapes = HashMap<String, ShapeResource>()
     private val building = HashSet<String>()
     private val reportedMissing = HashSet<String>()
+    private val failed = HashSet<String>()
+    private val textureGate = Semaphore(VisualConfig.MODEL_TEXTURE_PARALLEL)
     private val physics by lazy { PhysicsMaterialResource().also { it.toGlobal() } }
 
     private var input: ItemsInput? = null
@@ -113,7 +125,7 @@ class ItemAssembler(
     /** The generated model an item of [type] shows, or null for the `PH_` box. */
     fun modelOf(type: CatalogItem): ItemModel? {
         val current = input ?: return null
-        return if (type.id in current.missing) null else current.library?.models?.get(type.id)
+        return if (type.id in current.missing || type.id in failed) null else current.library?.models?.get(type.id)
     }
 
     /** Makes the entities match [next]. While a drag runs, that item shows at `dragAt` without touching the plan. */
@@ -215,6 +227,7 @@ class ItemAssembler(
         if (outlined) outlineOf(entity)
         entity.model?.enabled = wantsModel && !outlined
         entity.glass?.enabled = wantsModel && !outlined
+        entity.transparent?.enabled = wantsModel && !outlined
         entity.box?.enabled = wantsBox && !outlined
         entity.outline?.enabled = outlined
         if (PlatformConfig.FADE_MODE == FadeMode.OPACITY && entity.faded != faded) {
@@ -232,12 +245,27 @@ class ItemAssembler(
     }
 
     private fun ensureModel(entity: ItemEntity, model: ItemModel): Boolean {
-        if (entity.model != null || entity.glass != null) return true
+        if (entity.model != null || entity.glass != null || entity.transparent != null) return true
         val mesh = modelMeshesFor(entity.type, model) ?: return false
-        val palette = paletteMaterial() ?: return false
         val mode = input?.lightMode ?: return false
-        mesh.opaque?.let { entity.model = child(entity, it, palette) }
+        // An imported model draws with its own atlases; a generated one with the shared palette (FR-29).
+        val texture = model.meta.texture
+        val alphaTexture = model.meta.alphaTexture
+        if (mesh.transparent != null && alphaTexture == null) {
+            fail(model.id, "texture")
+            scope.launch { rebuild() }
+            return false
+        }
+        val opaque =
+            when {
+                mesh.opaque == null -> null
+                texture != null -> texturedMaterial(model, texture, transparent = false) ?: return false
+                else -> paletteMaterial() ?: return false
+            }
+        val seeThrough = if (alphaTexture != null && mesh.transparent != null) texturedMaterial(model, alphaTexture, true) ?: return false else null
+        mesh.opaque?.let { entity.model = child(entity, it, opaque!!) }
         mesh.glass?.let { entity.glass = child(entity, it, materials.glass(mode)) }
+        mesh.transparent?.let { entity.transparent = child(entity, it, seeThrough!!) }
         return true
     }
 
@@ -262,6 +290,8 @@ class ItemAssembler(
             entity.model = null
             entity.glass?.destroy()
             entity.glass = null
+            entity.transparent?.destroy()
+            entity.transparent = null
             entity.box?.destroy()
             entity.box = null
         }
@@ -269,21 +299,82 @@ class ItemAssembler(
 
     private fun modelMeshesFor(type: CatalogItem, model: ItemModel): ModelMeshes? {
         modelMeshes[type.id]?.let { return it }
+        val library = input?.library ?: return null
         if (building.add(type.id)) {
             scope.launch {
-                modelMeshes[type.id] =
+                var reason = "gmesh"
+                attempt {
+                    val parts = withContext(Dispatchers.IO) { library.parts(model.id) } ?: error("${model.id}.gmesh doesn't read")
+                    reason = "mesh"
                     MeshFactory.offMain {
                         ModelMeshes(
-                            model.opaque?.let { MeshFactory.resource(MeshFactory.model(it), type.id).also(MeshResource::toGlobal) },
-                            model.glass?.let { MeshFactory.resource(MeshFactory.model(it), "${type.id}_glass").also(MeshResource::toGlobal) },
+                            parts.opaque?.let { MeshFactory.resource(MeshFactory.model(it), type.id).also(MeshResource::toGlobal) },
+                            parts.glass?.let { MeshFactory.resource(MeshFactory.model(it), "${type.id}_glass").also(MeshResource::toGlobal) },
+                            parts.transparent?.let {
+                                MeshFactory.resource(MeshFactory.model(it), "${type.id}_alpha").also(MeshResource::toGlobal)
+                            },
                         )
                     }
+                }.onSuccess { modelMeshes[type.id] = it }.onFailure { fail(type.id, reason) }
                 building.remove(type.id)
                 rebuild()
             }
         }
         return null
     }
+
+    /**
+     * An imported model's material for its atlas [name], once the atlas has decoded and uploaded: a few at a time, decoding at
+     * 1/[textureSample] of its size. Null meanwhile; a failure shows the model's `PH_` box.
+     */
+    private fun texturedMaterial(model: ItemModel, name: String, transparent: Boolean): Material? {
+        val current = input ?: return null
+        materials.textured(name, current.lightMode, transparent, model.meta.roughness, model.meta.metallic)?.let { return it }
+        if (materials.hasModelTexture(name)) return null
+        val library = current.library ?: return null
+        val key = "texture_$name"
+        if (building.add(key)) {
+            scope.launch {
+                val started = clock.elapsedMs()
+                textureGate.withPermit {
+                    attempt {
+                        val bitmap = withContext(Dispatchers.IO) { library.texture(name, textureSample) } ?: error("$name doesn't decode")
+                        bitmap to MeshFactory.offMain { TextureResource.create(bitmap) }
+                    }
+                }.onSuccess { (bitmap, texture) ->
+                    val px = bitmap.width
+                    materials.setModelTexture(name, texture, bitmap)
+                    GaiaLog.evt("model_texture_ready", "type" to model.id, "texture" to name, "px" to px, "ms" to clock.elapsedMs() - started)
+                }.onFailure { fail(model.id, "texture") }
+                building.remove(key)
+                rebuild()
+            }
+        }
+        return null
+    }
+
+    /** A model whose mesh or atlas failed: its items show the `PH_` box and its box's shadow from now on (FR-29). */
+    private fun fail(typeId: String, reason: String) {
+        if (failed.add(typeId)) GaiaLog.evt("model_failed", "type" to typeId, "reason" to reason)
+        entities.values.filter { it.type.id == typeId }.forEach { entity ->
+            listOfNotNull(entity.model, entity.glass, entity.transparent).forEach(Entity::destroy)
+            entity.model = null
+            entity.glass = null
+            entity.transparent = null
+        }
+    }
+
+    /** [block]'s result, or its failure; a cancellation still cancels, and running out of memory on a huge model only fails it. */
+    private inline fun <T> attempt(block: () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        } catch (e: OutOfMemoryError) {
+            Result.failure(e)
+        }
 
     private fun boxMeshFor(type: CatalogItem): MeshResource? {
         boxMeshes[type.id]?.let { return it }
@@ -355,6 +446,7 @@ class ItemAssembler(
         modelMeshes.values.forEach {
             it.opaque?.close()
             it.glass?.close()
+            it.transparent?.close()
         }
         modelMeshes.clear()
         boxMeshes.values.forEach { it.close() }
