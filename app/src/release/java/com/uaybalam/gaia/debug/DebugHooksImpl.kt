@@ -58,4 +58,10 @@ class DebugHooksImpl : DebugHooks {
 
     @Composable
     override fun PlannerProbe(modifier: Modifier) = Unit
+
+    @Composable
+    override fun volumeProbeShowing(): Boolean = false
+
+    @Composable
+    override fun VolumeProbe(modifier: Modifier) = Unit
 }

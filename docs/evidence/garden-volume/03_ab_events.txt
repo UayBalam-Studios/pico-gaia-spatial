@@ -1,0 +1,63 @@
+# Switch off, A/B: main's build (1a4a78e) then this branch's, the same plan; then the narrow header with the mockup plan (35_narrow_header_chip.png). Sorted by time; lines within the same millisecond are in alphabetical order, not logging order.
+11-03 16:09:04.378 EVT app_started
+11-03 16:09:04.412 EVT catalog_loaded count=20 ms=22
+11-03 16:09:04.484 EVT models_loaded count=20 tris=13402 ms=94
+11-03 16:09:04.586 EVT cost_total region=US amount=309 count=5
+11-03 16:09:04.586 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=64
+11-03 16:09:04.586 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+11-03 16:09:04.731 EVT lifecycle container=planner state=foreground
+11-03 16:09:04.810 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:09:04.812 EVT launch_window_shown elapsed_ms=508
+11-03 16:09:04.832 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:09:05.033 EVT preview_built ms=16 tris=5760 models=5 ph=0
+11-03 16:09:14.005 EVT app_started
+11-03 16:09:14.038 EVT catalog_loaded count=20 ms=21
+11-03 16:09:14.106 EVT models_loaded count=20 tris=13402 ms=90
+11-03 16:09:14.177 EVT cost_total region=US amount=309 count=5
+11-03 16:09:14.177 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+11-03 16:09:14.178 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=53
+11-03 16:09:14.178 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:09:14.343 EVT lifecycle container=planner state=foreground
+11-03 16:09:14.437 EVT launch_window_shown elapsed_ms=502
+11-03 16:09:14.450 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:09:14.609 EVT preview_built ms=96 tris=5760 models=5 ph=0
+11-03 16:09:42.825 EVT debug_cmd cmd=fixture_plan arg=mockup
+11-03 16:09:42.846 EVT cost_total region=US amount=1625 count=33
+11-03 16:09:42.850 EVT sun_updated mode=CHOSEN az=293.5 el=3.9 minute=1080
+11-03 16:09:42.858 EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=10.07 tz=6.41
+11-03 16:09:42.872 EVT rules_evaluated items=33 warnings=0 outside=0 ms=14
+11-03 16:09:43.414 EVT plan_created id=p_4abafdb2510b
+11-03 16:09:43.414 EVT plan_opened id=p_4abafdb2510b
+11-03 16:09:44.051 EVT preview_built ms=91 tris=13036 models=33 ph=0
+11-03 16:09:46.858 EVT debug_cmd cmd=garden_volume arg=on
+11-03 16:09:46.859 EVT settings_changed key=garden_volume value=true
+11-03 16:09:46.868 EVT volume_placement side=left planner=true containers=1
+11-03 16:09:48.104 EVT volume_opened ms=1244
+11-03 16:09:48.108 EVT lifecycle container=garden_volume state=foreground
+11-03 16:09:48.182 EVT lifecycle container=planner state=background
+11-03 16:09:48.335 EVT volume_viewpoint side=front yaw=0.00
+11-03 16:09:48.641 EVT lifecycle container=planner state=foreground
+11-03 16:09:49.389 EVT lifecycle container=garden_volume state=background
+11-03 16:09:49.460 EVT volume_closed reason=planner
+11-03 16:09:49.460 EVT volume_placement side=left planner=true containers=2
+11-03 16:09:49.679 EVT volume_opened ms=218
+11-03 16:09:49.680 EVT lifecycle container=garden_volume state=foreground
+11-03 16:09:50.426 EVT preview_built ms=492 tris=13000 models=33 ph=0
+11-03 16:09:57.660 EVT debug_cmd cmd=garden_volume arg=off
+11-03 16:09:57.660 EVT settings_changed key=garden_volume value=false
+11-03 16:09:57.810 EVT preview_surface x=0.05 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:09:57.829 EVT lifecycle container=planner state=background
+11-03 16:09:57.901 EVT lifecycle container=planner state=foreground
+11-03 16:09:57.973 EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-03 16:09:58.035 EVT lifecycle container=garden_volume state=background
+11-03 16:09:58.098 EVT volume_closed reason=setting
+11-03 16:09:58.259 EVT preview_built ms=235 tris=13036 models=33 ph=0
+11-03 16:09:58.695 EVT debug_cmd cmd=plan_open arg=p_763f0c1c3bc6
+11-03 16:09:58.698 EVT cost_total region=US amount=309 count=5
+11-03 16:09:58.698 EVT plan_loaded id=p_763f0c1c3bc6 items=5 ms=3
+11-03 16:09:58.698 EVT plan_opened id=p_763f0c1c3bc6
+11-03 16:09:58.698 EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+11-03 16:09:58.699 EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=3.50 tz=-2.63
+11-03 16:09:58.810 EVT preview_built ms=51 tris=5760 models=5 ph=0
+11-03 16:09:59.096 EVT debug_cmd cmd=plan_delete arg=p_4abafdb2510b
+11-03 16:09:59.100 EVT plan_deleted id=p_4abafdb2510b

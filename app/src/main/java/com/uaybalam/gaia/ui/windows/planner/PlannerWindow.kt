@@ -1,5 +1,8 @@
 package com.uaybalam.gaia.ui.windows.planner
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.foundation.background
@@ -23,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -35,6 +39,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -124,12 +129,18 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     val exportOutcome by viewModel.exportOutcome.collectAsStateWithLifecycle()
     val boundaryFailed by viewModel.boundaryImportFailed.collectAsStateWithLifecycle()
     val planImportFailed by viewModel.planImportFailed.collectAsStateWithLifecycle()
+    val inVolume by viewModel.inVolume.collectAsStateWithLifecycle()
+    val importing by viewModel.boundaryPreview.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
 
+    // Narrowing or widening the window relaunches its Activity (a configuration change): that isn't the window closing.
+    val activity = LocalContext.current.findActivity()
     ContainerLifecycle(
         container = ContainerIds.PLANNER,
+        onShown = app.gardenVolume::onPlannerShown,
+        onGone = { if (activity?.isChangingConfigurations != true) app.gardenVolume.onPlannerGone() },
         onForeground = viewModel::onPlannerForeground,
         onBackground = viewModel::onPlannerBackground,
     )
@@ -158,33 +169,69 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 .focusable()
                 .padding(UiConfig.WINDOW_PADDING)
     ) {
-        Header(
-            planName = state.plan.name,
-            plotChip = plotChipText(state.plan.plot, state.plan.units),
-            canUndo = state.canUndo,
-            canRedo = state.canRedo,
-            pane = viewModel.shownPane(itemShown(state)),
-            onUndo = viewModel::onUndo,
-            onRedo = viewModel::onRedo,
-            onOpenPlans = viewModel::onOpenPlans,
-            onOpenPlot = viewModel::onOpenPlot,
-            onToggleAdd = viewModel::onToggleAdd,
-            onToggleShopping = viewModel::onToggleShopping,
-            onTogglePlans = viewModel::onTogglePlans,
-            onToggleSettings = viewModel::onToggleSettings,
-            onGoToGarden = viewModel::onGoToGarden,
-        )
-        Spacer(Modifier.height(UiConfig.SECTION_GAP))
-        Row(Modifier.fillMaxWidth().height(UiConfig.BODY_HEIGHT)) {
-            val mainArea = Modifier.width(UiConfig.MAIN_WIDTH).fillMaxHeight()
-            if (app.debugHooks.plannerProbeShowing()) {
-                app.debugHooks.PlannerProbe(mainArea)
-            } else {
-                MainArea(state, viewModel, mainArea)
+        val plotChip = plotChipText(state.plan.plot, state.plan.units)
+        val pane = viewModel.shownPane(itemShown(state))
+        val files = PlanFilesState(viewModel.canExport(), viewModel.canImport(), includeLocation, exporting)
+        if (inVolume) {
+            // Beside the Garden volume (the mockup "PlannerWindow + Garden volume"): no main area, the Inspector at full width.
+            CompactHeader(
+                planName = state.plan.name,
+                plotChip = plotChip,
+                canUndo = state.canUndo,
+                canRedo = state.canRedo,
+                pane = pane,
+                onUndo = viewModel::onUndo,
+                onRedo = viewModel::onRedo,
+                onOpenPlans = viewModel::onOpenPlans,
+                onOpenPlot = viewModel::onOpenPlot,
+                onToggleAdd = viewModel::onToggleAdd,
+                onToggleShopping = viewModel::onToggleShopping,
+                onTogglePlans = viewModel::onTogglePlans,
+                onToggleSettings = viewModel::onToggleSettings,
+                onGoToGarden = viewModel::onGoToGarden,
+            )
+            Spacer(Modifier.height(UiConfig.SECTION_GAP))
+            Box(Modifier.fillMaxWidth().height(UiConfig.NARROW_BODY_HEIGHT)) {
+                Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.fillMaxSize())
+                // An imported boundary's card (FR-37) at the body's bottom; its outline shows on the volume's slab.
+                importing?.let { preview ->
+                    ImportCard(
+                        preview = preview,
+                        units = state.plan.units,
+                        onApply = viewModel::onApplyImport,
+                        onCancel = viewModel::onCancelImport,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = UiConfig.MAIN_INSET),
+                    )
+                }
             }
-            Spacer(Modifier.width(UiConfig.BODY_GAP))
-            val files = PlanFilesState(viewModel.canExport(), viewModel.canImport(), includeLocation, exporting)
-            Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+        } else {
+            Header(
+                planName = state.plan.name,
+                plotChip = plotChip,
+                canUndo = state.canUndo,
+                canRedo = state.canRedo,
+                pane = pane,
+                onUndo = viewModel::onUndo,
+                onRedo = viewModel::onRedo,
+                onOpenPlans = viewModel::onOpenPlans,
+                onOpenPlot = viewModel::onOpenPlot,
+                onToggleAdd = viewModel::onToggleAdd,
+                onToggleShopping = viewModel::onToggleShopping,
+                onTogglePlans = viewModel::onTogglePlans,
+                onToggleSettings = viewModel::onToggleSettings,
+                onGoToGarden = viewModel::onGoToGarden,
+            )
+            Spacer(Modifier.height(UiConfig.SECTION_GAP))
+            Row(Modifier.fillMaxWidth().height(UiConfig.BODY_HEIGHT)) {
+                val mainArea = Modifier.width(UiConfig.MAIN_WIDTH).fillMaxHeight()
+                if (app.debugHooks.plannerProbeShowing()) {
+                    app.debugHooks.PlannerProbe(mainArea)
+                } else {
+                    MainArea(state, viewModel, mainArea)
+                }
+                Spacer(Modifier.width(UiConfig.BODY_GAP))
+                Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+            }
         }
         Spacer(Modifier.height(UiConfig.SECTION_GAP))
         Footer(
@@ -211,6 +258,13 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     val importError = boundaryFailed ?: ImportError.UNREADABLE.takeIf { planImportFailed }
     WindowMessages(state, library.saveFailed, plotError, refused, exportOutcome, importError, viewModel, linksCopied)
 }
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
 
 /** True while the Inspector shows the Item pane's item. */
 private fun itemShown(state: PlannerUiState): Boolean {

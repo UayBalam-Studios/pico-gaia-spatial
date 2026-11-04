@@ -8,6 +8,7 @@ import com.uaybalam.gaia.core.geom.Bounds
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.geom.PolygonOps
 import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.geom.edgeEnd
 import com.uaybalam.gaia.core.mesh.BoxMeshBuilder
 import com.uaybalam.gaia.core.mesh.MeshData
@@ -67,6 +68,11 @@ class PreviewScene(
                 .sumOf { it.triangleCount } + pins.values.sumOf { it.triangleCount }
 }
 
+/** What the preview stands on: the window's lawn disc (UI-11), or the Garden volume's [Slab]. */
+sealed interface PreviewGround {
+    data object Lawn : PreviewGround
+}
+
 /** What the preview scene is built from. [trianglesOf] gives a type's model triangles, or null when it has none. */
 class PreviewSceneInput(
     val plan: Plan,
@@ -81,6 +87,7 @@ class PreviewSceneInput(
     val maxLawnRadiusM: Double = Double.POSITIVE_INFINITY,
     /** The lawn's radius over the fit box's diagonal: UI-11's, or wider to the horizon through a portal. */
     val lawnRadiusFactor: Double = PreviewConfig.LAWN_RADIUS_FACTOR,
+    val ground: PreviewGround = PreviewGround.Lawn,
 )
 
 /** The preview's scene (FR-43, UI-11), pure, built off Main: no measurements, tapes, clearances, grid or sun shadows. */
@@ -93,9 +100,11 @@ object PreviewSceneBuilder {
         val edging = edgingBoards(soilRing)
         val rows = if (plan.plot.hasBoundary) tilledRows(plan.plot.vertices, psi0) else emptyList()
         val items = itemsOf(input, soilRing)
+        val soilBed = PolygonMeshBuilder.prism(soilRing, 0.0, PreviewConfig.SOIL_TOP_M)
+        val slab = input.ground as? Slab
         return PreviewScene(
-            lawn = lawn(box, psi0, input.solidLawn, lawnRadius(box, input)),
-            soil = PolygonMeshBuilder.prism(soilRing, 0.0, PreviewConfig.SOIL_TOP_M),
+            lawn = if (slab != null) slabTop(slab, psi0) else lawn(box, psi0, input.solidLawn, lawnRadius(box, input)),
+            soil = if (slab != null) MeshData.concat(listOf(soilBed, slabSides(slab, psi0))) else soilBed,
             edging = edging,
             edgingMesh = BoxMeshBuilder.merged(edging),
             rows = rows,
@@ -113,8 +122,53 @@ object PreviewSceneBuilder {
                 },
             items = items,
             labels = labels(input, soilRing),
-            lawnBounds = lawnBounds(box, psi0, lawnRadius(box, input)),
+            lawnBounds = if (slab != null) slabBounds(slab, psi0) else lawnBounds(box, psi0, lawnRadius(box, input)),
         )
+    }
+
+    /** The slab's corners in plan meters, in the site frame's order (minX, minZ), (maxX, minZ), (maxX, maxZ), (minX, maxZ). */
+    private fun slabCorners(slab: Slab, psi0Deg: Double): List<Vec2> {
+        val b = slab.box
+        return listOf(Vec2(b.minX, b.minZ), Vec2(b.maxX, b.minZ), Vec2(b.maxX, b.maxZ), Vec2(b.minX, b.maxZ)).map { SiteFrame.toPlan(it, psi0Deg) }
+    }
+
+    /** The slab's top, level with the lawn; u 0 everywhere, so the lawn's fade never shows on it. */
+    private fun slabTop(slab: Slab, psi0Deg: Double): MeshData {
+        val writer = MeshWriter(QUAD, 2)
+        face(writer, slabCorners(slab, psi0Deg).map { Vec3(it.x, 0.0, it.z) }, Vec3.UP)
+        return writer.build()
+    }
+
+    /** The slab's four sides and underside, [Slab.depthM] deep. */
+    private fun slabSides(slab: Slab, psi0Deg: Double): MeshData {
+        val corners = slabCorners(slab, psi0Deg)
+        val center = SiteFrame.toPlan(slab.box.center, psi0Deg)
+        val top = corners.map { Vec3(it.x, 0.0, it.z) }
+        val bottom = corners.map { Vec3(it.x, -slab.depthM, it.z) }
+        val writer = MeshWriter(QUAD * (QUAD + 1), 2 * (QUAD + 1))
+        for (i in corners.indices) {
+            val j = (i + 1) % corners.size
+            val out = (corners[i] + corners[j]) * HALF - center
+            val length = out.length()
+            face(writer, listOf(top[i], top[j], bottom[j], bottom[i]), Vec3(out.x / length, 0.0, out.z / length))
+        }
+        face(writer, bottom, Vec3(0.0, -1.0, 0.0))
+        return writer.build()
+    }
+
+    /** The slab's square in plan meters, around its turned rectangle: the ground's collider covers it. */
+    private fun slabBounds(slab: Slab, psi0Deg: Double): Bounds {
+        val corners = slabCorners(slab, psi0Deg)
+        return Bounds(corners.minOf { it.x }, corners.minOf { it.z }, corners.maxOf { it.x }, corners.maxOf { it.z })
+    }
+
+    /** A flat quad, its [corners] in order around it, wound so its front faces [normal]. */
+    private fun face(writer: MeshWriter, corners: List<Vec3>, normal: Vec3) {
+        val wound = (corners[1] - corners[0]) cross (corners[2] - corners[0])
+        val ordered = if ((wound dot normal) >= 0.0) corners else corners.reversed()
+        val index = ordered.map { writer.vertex(it.x, it.y, it.z, normal.x, normal.y, normal.z, 0.0, HALF) }
+        writer.triangle(index[0], index[1], index[2])
+        writer.triangle(index[0], index[2], index[3])
     }
 
     /** The boundary, or with none the fit box's rectangle grown by 1 m, in plan meters and positive orientation. */
@@ -389,5 +443,6 @@ object PreviewSceneBuilder {
     private fun liftedSoil(): Double = PreviewConfig.SOIL_TOP_M + PreviewConfig.OUTLINE_LIFT_M
 
     private const val HALF = 0.5
+    private const val QUAD = 4
     private const val JOIN = " · "
 }

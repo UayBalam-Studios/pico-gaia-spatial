@@ -15,12 +15,14 @@ import kotlinx.coroutines.launch
 
 /**
  * The real garden: the Stage `garden` in the Mixed style (SP-02), through the Context-based container API, so debug
- * commands work without a Composable. GardenStage's composition reports the Stage shown and gone. Main thread.
+ * commands work without a Composable. GardenStage's composition reports the Stage shown and gone. The Garden volume, when
+ * it's open, minimizes and comes back with PlannerWindow. Main thread.
  */
 class StageGardenHost(
     private val app: Application,
     private val activities: ActivityTracker,
     private val scope: CoroutineScope,
+    private val volume: () -> GardenVolumeHost,
 ) : GardenHost {
     override val kind = "stage"
 
@@ -48,11 +50,16 @@ class StageGardenHost(
         scope.launch { closeStage() }
     }
 
-    override fun minimizeWindow(): Boolean =
-        runCatching { context().minimizeWindowContainer(ContainerIds.PLANNER, null) }.getOrDefault(false)
+    override fun minimizeWindow(): Boolean {
+        val ok = runCatching { context().minimizeWindowContainer(ContainerIds.PLANNER, null) }.getOrDefault(false)
+        volume().onGardenOpened()
+        return ok
+    }
 
-    override fun restoreWindow(): Boolean =
-        runCatching { context().restoreWindowContainer(ContainerIds.PLANNER, null) }.getOrDefault(false)
+    override fun restoreWindow(): Boolean {
+        volume().onGardenClosing()
+        return runCatching { context().restoreWindowContainer(ContainerIds.PLANNER, null) }.getOrDefault(false)
+    }
 
     private fun context() = activities.contextOr(app)
 }

@@ -50,6 +50,7 @@ class SettingsActions(
     val onGridStep: (Double) -> Unit,
     val onLabelScale: (LabelScale) -> Unit,
     val onRegion: (Region) -> Unit,
+    val onGardenVolume: (Boolean) -> Unit,
 )
 
 /** The Settings pane (UI-08, mockup 20), in the PRD's order. */
@@ -119,6 +120,11 @@ fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modi
                     StoreRow(region, region == settings.region) { actions.onRegion(region) }
                 }
             }
+        }
+        CapsLabel(R.string.indoors_caps)
+        Column {
+            SwitchRow(R.string.garden_volume, settings.gardenVolume, actions.onGardenVolume)
+            AboutLine(stringResource(R.string.garden_volume_caption))
         }
         About()
     }

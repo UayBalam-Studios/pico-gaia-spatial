@@ -28,6 +28,9 @@ enum class PreviewClip { PORTAL, NONE }
 
 enum class BuyFromStage { DIRECT, LEAVE }
 
+/** Which side of PlannerWindow the Garden volume opens on; SYSTEM leaves it to the system. */
+enum class VolumeSide { LEFT, RIGHT, TOP, BOTTOM, SYSTEM }
+
 /** Where exports go (FR-36): MediaStore's `Pictures/Gaia` and `Documents/Gaia`, the app's external files, or nowhere. */
 enum class ExportMode { MEDIASTORE, APP_EXTERNAL, NONE }
 
@@ -112,4 +115,16 @@ object PlatformConfig {
      * through `input keyevent`. A keyboard paired with the headset confirms.
      */
     const val KEY_EVENTS = true
+
+    /**
+     * The mockup opens the Garden volume to PlannerWindow's left. On the emulator the fixed camera can't see that side, so DBG
+     * `volume_side` tries the others; the headset confirms the left suits.
+     */
+    val VOLUME_SIDE = VolumeSide.LEFT
+
+    /**
+     * Which way the Garden volume's viewpoints turn: +1 if `ViewPoint.Right` (value 1) means the viewer stands at the volume's +X.
+     * The emulator's fixed camera only reports Front, so the headset settles it.
+     */
+    const val VIEWPOINT_YAW_SIGN = 1.0
 }

@@ -50,6 +50,9 @@ class SettingsSession(private val store: SettingsStore, private val country: () 
 
     fun setFadeWalking(on: Boolean) = change("fade_walking", on) { it.copy(fadeWalking = on) }
 
+    /** "Garden in its own volume": on opens the Garden volume beside a narrow PlannerWindow; off closes it. */
+    fun setGardenVolume(on: Boolean) = change("garden_volume", on) { it.copy(gardenVolume = on) }
+
     /** "I'm ready", or DBG `checklist reset` with null (FR-33). Not a setting the user sees, so it doesn't log. */
     fun setChecklistDay(day: LocalDate?) {
         val next = _state.value.copy(checklistLastDay = day)

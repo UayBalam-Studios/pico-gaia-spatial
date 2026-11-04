@@ -59,6 +59,8 @@ import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SettingsSession
 import com.uaybalam.gaia.domain.SiteAnchors
 import com.uaybalam.gaia.domain.StageGardenHost
+import com.uaybalam.gaia.domain.GardenVolumeHost
+import com.uaybalam.gaia.domain.VolumeView
 import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenGestures
@@ -71,6 +73,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** App-scoped dependencies, created in [GaiaApp.onCreate] (§5.3, constructor injection). */
@@ -139,7 +142,7 @@ class AppContainer(val app: Application) {
             context = { activities.contextOr(app) },
         )
     val permissionGate: PermissionGate = SystemPermissionGate(app)
-    private val stageHost = StageGardenHost(app, activities, appScope)
+    private val stageHost = StageGardenHost(app, activities, appScope) { gardenVolume }
 
     val planRules = PlanRules(planSession, catalogRepository, clock, appScope)
     val sunSession = SunSession(planSession, clock, appScope) { debugHooks.sunZone() ?: ZoneId.systemDefault() }
@@ -179,6 +182,10 @@ class AppContainer(val app: Application) {
 
     /** Which main area PlannerWindow shows, and how deep the 3D preview may be (D-47, R-16). */
     val indoorDisplay = IndoorDisplay()
+
+    /** Opens and closes the Garden volume after the Settings switch "Garden in its own volume" (after Phase 8). */
+    val gardenVolume =
+        GardenVolumeHost(app, activities, settings, indoorDisplay, clock, gardenSession.state.map { it.stageOpen }, appScope)
 
     /** The system picker. Probes use it whatever `PICKER_AVAILABLE` says. */
     val systemPicker = SystemDocumentPicker(app, activities, ImportConfig.MAX_BYTES)
@@ -254,6 +261,9 @@ class AppContainer(val app: Application) {
             showItemPane = inspectorPanes::showItem,
             scope = appScope,
         )
+
+    /** The Garden volume's turn, viewer and pinches, through the same intents as the main area's (after Phase 8). */
+    val volumeView = VolumeView(planSession, sessionCoordinator, catalogRepository, indoorView, appScope)
 
     /** The opener link probes use: the real browser, ignoring DBG `link_opener`. */
     val linkOpener: LinkOpener get() = externalLinks

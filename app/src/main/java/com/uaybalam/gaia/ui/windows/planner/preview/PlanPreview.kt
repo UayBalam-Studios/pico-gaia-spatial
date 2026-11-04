@@ -32,15 +32,12 @@ import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.foundation.layout.offset
-import com.uaybalam.gaia.config.FadeMode
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.PreviewBg
 import com.uaybalam.gaia.config.PreviewClip
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.PreviewConfig
-import com.uaybalam.gaia.core.editor.EditorMode
-import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
@@ -48,12 +45,9 @@ import com.uaybalam.gaia.core.plan.MapView
 import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.preview.PreviewCamera
-import com.uaybalam.gaia.core.preview.PreviewSceneBuilder
-import com.uaybalam.gaia.core.preview.PreviewSceneInput
-import com.uaybalam.gaia.ecs.ItemsInput
 import com.uaybalam.gaia.ecs.PortalSpec
 import com.uaybalam.gaia.ecs.PreviewAssembler
-import com.uaybalam.gaia.ecs.PreviewInput
+import com.uaybalam.gaia.ecs.previewInput
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.windows.planner.PlannerUiState
@@ -115,39 +109,17 @@ private fun PreviewContent(
     val input =
         remember(plan, catalog, state.rules, state.editor, library, garden.lightMode, garden.modelsMissing, candidate) {
             catalog?.let {
-                val missing = garden.modelsMissing
-                val scene =
-                    PreviewSceneInput(
-                        plan = plan,
-                        catalog = it,
-                        rules = state.rules.result,
-                        selectedUid = state.editor.selectedUid,
-                        candidate = candidate,
-                        trianglesOf = { id -> if (id in missing) null else library?.models?.get(id)?.meta?.triangles },
-                        solidLawn = PlatformConfig.FADE_MODE == FadeMode.OUTLINES,
-                        maxLawnRadiusM = viewModel.maxLawnRadiusM(),
-                        lawnRadiusFactor = viewModel.lawnRadiusFactor(),
-                    )
-                val split = PreviewSceneBuilder.itemsOf(scene).associateBy { item -> item.uid }
-                val drag = state.editor.mode as? EditorMode.Dragging
-                PreviewInput(
-                    scene = scene,
-                    items =
-                        ItemsInput(
-                            items = plan.items,
-                            catalog = it,
-                            dragUid = drag?.uid,
-                            dragAt = drag?.let { d -> Vec2(d.startX + d.dx, d.startZ + d.dz) },
-                            faded = emptySet(),
-                            rules = state.rules.result,
-                            autoDy = plan.items.associate { item -> item.uid to ((split[item.uid]?.baseY ?: 0.0) - state.rules.result.baseM(item)) },
-                            lod = split.mapValues { (_, item) -> if (item.model) LodState.NEAR else LodState.PH },
-                            library = library,
-                            forcePh = false,
-                            missing = missing,
-                            lightMode = garden.lightMode,
-                        ),
+                previewInput(
+                    plan = plan,
+                    catalog = it,
+                    rules = state.rules.result,
+                    editor = state.editor,
+                    library = library,
+                    missing = garden.modelsMissing,
                     lightMode = garden.lightMode,
+                    candidate = candidate,
+                    maxLawnRadiusM = viewModel.maxLawnRadiusM(),
+                    lawnRadiusFactor = viewModel.lawnRadiusFactor(),
                 )
             }
         }
