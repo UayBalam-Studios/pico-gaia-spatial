@@ -2,25 +2,396 @@
   "schema": "gaia.modelsources",
   "version": 1,
   "models": {
-    "tomato": {"source": "factory", "seed": 1337},
-    "lettuce": {"source": "factory", "seed": 1338},
-    "grape": {"source": "factory", "seed": 1339},
-    "corn": {"source": "factory", "seed": 1340},
-    "pumpkin": {"source": "factory", "seed": 1341},
-    "herbspiral": {"source": "factory", "seed": 1342},
-    "fruittree": {"source": "factory", "seed": 1343},
-    "berry": {"source": "factory", "seed": 1344},
-    "compost": {"source": "factory", "seed": 1345},
-    "coop": {"source": "factory", "seed": 1346},
-    "bed": {"source": "factory", "seed": 1347},
-    "greenhouse": {"source": "factory", "seed": 1348},
-    "shed": {"source": "factory", "seed": 1349},
-    "barrel": {"source": "factory", "seed": 1350},
-    "beehive": {"source": "factory", "seed": 1351},
-    "fence": {"source": "factory", "seed": 1352},
-    "tank": {"source": "factory", "seed": 1353},
-    "solar": {"source": "factory", "seed": 1354},
-    "path": {"source": "factory", "seed": 1355},
-    "hutch": {"source": "factory", "seed": 1356}
+    "tomato": {
+      "source": "glb",
+      "file": "tomato.glb",
+      "scale": 1.100215,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Leaves", "render": "opaque", "doubleSided": false},
+        {"name": "Tomato", "render": "opaque", "doubleSided": false},
+        {"name": "Stems", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "lettuce": {
+      "source": "glb",
+      "file": "lettuce.glb",
+      "scale": 0.238185,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Lettuce", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "grape": {
+      "source": "glb",
+      "file": "grape.glb",
+      "scale": 1.641932,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "GrapeVine", "render": "opaque", "doubleSided": true},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "corn": {
+      "source": "glb",
+      "file": "corn.glb",
+      "scale": 1.849127,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "LeavesLower", "render": "opaque", "doubleSided": false},
+        {"name": "LeavesUpper", "render": "opaque", "doubleSided": false},
+        {"name": "Stalk", "render": "opaque", "doubleSided": false},
+        {"name": "Ears", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "pumpkin": {
+      "source": "glb",
+      "file": "pumpkin.glb",
+      "scale": 1.092588,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "PumpkinPatch", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "herbspiral": {
+      "source": "glb",
+      "file": "herbspiral.glb",
+      "scale": 1.040108,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Masonry", "render": "opaque", "doubleSided": false},
+        {"name": "Herbs", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "fruittree": {
+      "source": "glb",
+      "file": "fruittree.glb",
+      "scale": 3.163193,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Bark", "render": "opaque", "doubleSided": false},
+        {"name": "Leaves", "render": "opaque", "doubleSided": true},
+        {"name": "Apples", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "berry": {
+      "source": "glb",
+      "file": "berry.glb",
+      "scale": 1.198839,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "LeavesA", "render": "opaque", "doubleSided": false},
+        {"name": "LeavesB", "render": "opaque", "doubleSided": false},
+        {"name": "BerriesBark", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "compost": {
+      "source": "glb",
+      "file": "compost.glb",
+      "scale": 0.934354,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Compost", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "coop": {
+      "source": "glb",
+      "file": "coop.glb",
+      "scale": 1.861762,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Roof", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "Misc", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "bed": {
+      "source": "glb",
+      "file": "bed.glb",
+      "scale": 2.000699,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "StoneSoil", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "greenhouse": {
+      "source": "glb",
+      "file": "greenhouse.glb",
+      "scale": 2.447737,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Wood", "render": "opaque", "doubleSided": false},
+        {"name": "Stone", "render": "opaque", "doubleSided": false},
+        {"name": "Glass", "render": "transparent", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "shed": {
+      "source": "glb",
+      "file": "shed.glb",
+      "scale": 2.021829,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Roof", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "barrel": {
+      "source": "glb",
+      "file": "barrel.glb",
+      "scale": 0.96738,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Barrel", "render": "opaque", "doubleSided": false},
+        {"name": "Lid", "render": "opaque", "doubleSided": false},
+        {"name": "Stand", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "beehive": {
+      "source": "glb",
+      "file": "beehive.glb",
+      "scale": 1.169719,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Roof", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "fencepanel": {
+      "source": "glb",
+      "file": "fencepanel.glb",
+      "scale": 1.838578,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Pickets", "render": "opaque", "doubleSided": false},
+        {"name": "Frame", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "fence": {
+      "source": "glb",
+      "file": "fence.glb",
+      "scale": 1.227325,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Pickets", "render": "opaque", "doubleSided": false},
+        {"name": "Frame", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "tank": {
+      "source": "glb",
+      "file": "tank.glb",
+      "scale": 1.45,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Tank", "render": "opaque", "doubleSided": false},
+        {"name": "Top", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "solar": {
+      "source": "glb",
+      "file": "solar.glb",
+      "scale": 1.424595,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "SolarCells", "render": "opaque", "doubleSided": false},
+        {"name": "SolarFrame", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "path": {
+      "source": "glb",
+      "file": "path.glb",
+      "scale": 0.761074,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "StoneTops", "render": "opaque", "doubleSided": false},
+        {"name": "Ground", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    },
+    "hutch": {
+      "source": "glb",
+      "file": "hutch.glb",
+      "scale": 1.355266,
+      "rotationDeg": [0, 0, 0],
+      "textureSize": 1024,
+      "jpegQuality": 88,
+      "roughness": null,
+      "metallic": null,
+      "materials": [
+        {"name": "Roof", "render": "opaque", "doubleSided": false},
+        {"name": "WoodA", "render": "opaque", "doubleSided": false},
+        {"name": "WoodB", "render": "opaque", "doubleSided": false},
+        {"name": "Misc", "render": "opaque", "doubleSided": false},
+        {"name": "Rabbits", "render": "opaque", "doubleSided": false},
+        {"name": "(no material)", "render": "opaque", "doubleSided": false}
+      ],
+      "credit": "",
+      "license": "",
+      "sourceUrl": ""
+    }
   }
 }
