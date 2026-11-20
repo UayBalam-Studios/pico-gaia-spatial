@@ -1127,6 +1127,70 @@ On branch `claude/dazzling-lovelace-1a54bg`, at the human's request: "an interna
 - [ ] Headset: the same probe in daylight, for texture alpha, culling, colors, memory and FPS.
 - [ ] Before shipping imported models: their credits in `docs/store/attribution.md` and the About text, then a content pass recorded for the final catalog.
 
+### 2026-11-20: the first-time tours
+The human asked for a first-time user experience that walks through everything the app does, step by step, and shows the controls. Not a PRD phase; Phase 7 is still next. PRD v1.2.1 records it (F1 step 2 and Appendix B). Done on the emulator; the headset settles how it feels.
+
+#### Done
+- **Two tours.** `:core`'s `core/tour` holds them, pure, with 25 tests (`TourReducerTest`, `CalloutPlacementTest`):
+  - `Tours.WINDOW`, 17 steps (16 apply at a time): welcome; the controls guide; the plan name; the plot chip; Undo and Redo; Add items; the 3D preview and its toolbar (or, with the Garden volume on, a card about the volume); Summary; editing an item; Shopping list; Plans; Settings; the footer; Go to garden; done.
+  - `Tours.GARDEN`, 17 steps: welcome; the garden's controls; the dock and Pin dock; Leave garden; the alignment chip; Undo and Redo; the mini-map; setting up the site (only while the plan isn't aligned); Add, Select, Measure, Boundary, Pins, Sun and Site on the rail; safety; done.
+  - `TourReducer`: Next, Back, Skip, a step's own signal, and a recheck when the conditions change. Steps whose conditions don't hold are passed over and not counted ("STEP 7 OF 16").
+  - `CalloutPlacement`: the card goes on its target's preferred side (below the header's and top bar's buttons, above the footer, beside the Inspector, the main area, the rail and the mini-map), else any side with room, else the middle.
+- **On screen** (`ui/tour/`): a scrim with a lit, ringed cut-out around the step's control, and a dark card beside it. The card has:
+  - "STEP n OF m" and Skip tour;
+  - the title and the words;
+  - HOW TO DO IT: one line per way of acting, each with its icon (look and pinch; pinch and drag; a controller's ray and trigger; the step's keyboard shortcuts; buttons that work from where you stand);
+  - TRY IT for steps that wait for the user: the step moves on by itself when the user opens that pane, picks that tool, or the plan aligns;
+  - Back and Next ("Not now" and "Start the tour" on the first card, Done on the last).
+
+  The scrim takes no input, so everything under it, the lit control included, still works. The controls steps show the full guide: hands, controller and keyboard in the window; hands, controller and walking in the garden.
+- **When they run.** `domain/TourSession`:
+  - the window tour starts by itself about 0.9 s after the window first shows (`TourConfig.AUTO_START_DELAY_MS`), once Settings are read, until it's finished or skipped;
+  - the garden's starts when the dock is first placed on a visit, until it's finished or skipped. Leaving the garden halfway ends it without marking it done, so it starts again next visit;
+  - opening the garden ends the window tour and counts it as seen;
+  - `AppSettings.tourWindowDone` and `tourGardenDone`, saved as `tour_window_done` and `tour_garden_done`.
+- **Taking them again.** Settings → HELP: Take the tour, Controls (a dialog with both guides) and the switch "Garden tour on my next visit". The dock's Site panel gets a Garden tour button.
+- **EVT lines:** `tour_started tour auto`, `tour_step tour step n of how=start|next|back|done|auto`, `tour_ended tour how=finished|skipped|replaced step`, `controls_shown`.
+- **DBG `tour`:** `window|garden|next|back|skip|reset|done|controls|state` (CLAUDE.md).
+- **Targets.** `Modifier.tourTarget` tags the header's and the compact header's controls, the main area, the 3D view's toolbar, the Inspector, the footer, and the dock's chip, Undo and Redo, Pin dock, Leave garden, rail buttons, content and mini-map. A step whose control isn't on screen shows its card in the middle.
+- **Garden events for the tour:** `GardenSession.toolChosen` (a rail pick or DBG `dock_tool`, not a tool a selection or the end of set-up opens) and `dockShown`.
+- **New icons:** `ic_gaia_hand`, `ic_gaia_controller`, `ic_gaia_keyboard`, `ic_gaia_help`.
+
+#### Verification (emulator-5554, Windows PC)
+Evidence is in docs/evidence/tour/. The emulator's window was covered for most of the pass, so it rendered at 2–3/60 and each step waited 15–25 s before its capture; a few captures were torn frames and were taken again.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Builds | `assembleDebug` | — |
+| Unit tests | 652 `:core`, 0 failed (25 new: 14 `TourReducerTest`, 11 `CalloutPlacementTest`). 25 app, 5 new (`TourTextsTest`), all pass; the 3 `FilePlanStoreTest` failures expect `/` and get Windows' `\` (pre-existing, Windows only) | — |
+| Lint | 0 errors, 36 warnings, the same as before; none in the changed files | — |
+| First launch | `tour_started tour=window auto=true` about 0.9 s after `launch_window_shown` | `00_first_launch_welcome.png`, `01_w_welcome.png` |
+| The window tour | All 16 steps through DBG `tour next`, each card beside its control, then `tour_ended how=finished` and `window_done=true` | `01`–`16_w_*.png`, `01_window_tour_events.txt` |
+| The garden tour | Started by itself when the dock appeared (`auto=true`, 17 steps); `align_identity` finished set-up and moved on by itself (`how=done`, now 16 steps); `dock_tool add` and `dock_tool select` finished their "try it" steps (`how=done`); `how=finished`, `garden_done=true`; leaving the garden after it changed nothing | `20`–`34_*.png`, `02_garden_tour_events.txt` |
+| Controls | The window's guide (hands, controller, keyboard), the garden's (hands, controller, walking), and Settings → Help → Controls | `02_w_controls.png`, `21_g_controls.png`, `17_controls_dialog.png` |
+| Found and fixed on the emulator | (1) The overlay lifted with `offset(z)` the window's size hid all the window's content behind it: only the card floats now. (2) PicoTheme's text is dark on the emulator's light glass, so the card's text was dark on dark: it uses its own light text. (3) Moving the dock's `backgroundMaterial` to a child made it a layer over the tour's overlay: it's back on the dock's root. (4) AlertDialog keeps to about 620 dp, so the Controls dialog's titles broke mid-word: icons sit above titles, and the dialog is 680 dp | the captures above |
+| Errors | One ANR, "failed to complete startup", on the freshly booted emulator at 2/60, 8 s before the tour started (the system's settings app had one at boot too); none after. No crash | — |
+
+#### Deviations
+- **Not a PRD phase.** It goes under "After Phase 8". PRD v1.2.1 changes F1 step 2, which said nothing opens by itself.
+- **Scripted passes:** after `pm clear`, send DBG `tour done` first, or the window tour covers the captures (CLAUDE.md).
+- **The design check wasn't run:** this Windows checkout has no `.claude/skills/` (`pico-cli setup` hasn't run here). The new colors are in `VisualConfig` with the `design-style` comment; add `tourScrim=#8C080A08` and `tourCard=#F5161C17` to the check's list when it next runs.
+- **`CatalogCodecTest`'s test name had quote marks,** which Windows can't put in a class file's name, so `:core`'s tests didn't compile on this PC. It's renamed, with the same test.
+- **The card's text and fill are fixed colors,** not PicoTheme's roles, because the card has to read on the scrim whatever the theme's glass is.
+- **Pinches on the cards, and on the lit controls under the scrim, ran through DBG only,** as every gesture so far.
+
+#### Known issues
+- **The main area isn't dimmed** while another step shows: the 3D preview is a portal in front of the window's surface, and the scrim stays on the surface.
+- **A dock card can scroll:** "Set up your site" is long for the 320 dp card, so its "try it" line sits under the fold until scrolled.
+- **The garden tour starts again on the next visit** if the user leaves the garden halfway through it.
+
+#### Human device checklist (PICO Space Pro)
+- [ ] First launch: the welcome card appears; Start the tour walks every step, and each lit control can be pinched through the scrim (Plot chip, Add items, Shopping list, Plans, Settings move the tour on by themselves).
+- [ ] The card floats above the 3D preview and reads well; the lifted card and the scrim don't stop pinches on the window.
+- [ ] Settings → HELP: Take the tour, Controls, and the garden switch.
+- [ ] In the garden, the tour starts when the dock appears; setting up the site moves it on; each rail tool's "try it" works with a real pinch, and the card never blocks Leave garden.
+- [ ] Judge the words outdoors: legible on the dock in daylight, and the controls guide matches what hands and controllers really do on the headset.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

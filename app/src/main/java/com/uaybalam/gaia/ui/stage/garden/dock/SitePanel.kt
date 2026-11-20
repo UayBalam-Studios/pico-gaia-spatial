@@ -30,6 +30,7 @@ class SiteActions(
     val onChangeMarkers: () -> Unit,
     val onGroundCheck: () -> Unit,
     val onDetectGround: (Boolean) -> Unit,
+    val onTour: () -> Unit,
 )
 
 /** How the plan's anchors stand (FR-07, UI-18). */
@@ -79,6 +80,7 @@ fun SitePanel(
             SiteButton(R.string.ground_check, actions.onGroundCheck, Modifier.weight(1f))
         }
         if (canDetect) SwitchRow(stringResource(R.string.detect_ground), detect, actions.onDetectGround)
+        SiteButton(R.string.site_tour, actions.onTour, Modifier.fillMaxWidth())
     }
 }
 

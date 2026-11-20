@@ -1,0 +1,77 @@
+﻿
+11-20 20:52:00.581  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=window
+11-20 20:52:00.583  8659  8659 I Gaia    : EVT tour_started tour=window auto=false
+11-20 20:52:00.583  8659  8659 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=16 how=start
+11-20 20:52:04.198  8659  8659 I Gaia    : EVT tour_step tour=window step=w_controls n=2 of=16 how=next
+11-20 20:52:19.905  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:52:19.906  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plan n=3 of=16 how=next
+11-20 20:52:39.476  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:52:39.476  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plot n=4 of=16 how=next
+11-20 20:52:57.827  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:52:57.828  8659  8659 I Gaia    : EVT tour_step tour=window step=w_undo n=5 of=16 how=next
+11-20 20:53:09.795  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:53:09.795  8659  8659 I Gaia    : EVT tour_step tour=window step=w_add n=6 of=16 how=next
+11-20 20:53:22.055  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:53:22.056  8659  8659 I Gaia    : EVT tour_step tour=window step=w_preview n=7 of=16 how=next
+11-20 20:53:40.497  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:53:40.498  8659  8659 I Gaia    : EVT tour_step tour=window step=w_toolbar n=8 of=16 how=next
+11-20 20:53:58.611  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:53:58.611  8659  8659 I Gaia    : EVT tour_step tour=window step=w_summary n=9 of=16 how=next
+11-20 20:54:10.623  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:54:10.623  8659  8659 I Gaia    : EVT tour_step tour=window step=w_item n=10 of=16 how=next
+11-20 20:54:28.821  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:54:28.822  8659  8659 I Gaia    : EVT tour_step tour=window step=w_shopping n=11 of=16 how=next
+11-20 20:54:46.673  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:54:46.673  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plans n=12 of=16 how=next
+11-20 20:54:59.080  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:54:59.081  8659  8659 I Gaia    : EVT tour_step tour=window step=w_settings n=13 of=16 how=next
+11-20 20:55:11.848  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:55:11.848  8659  8659 I Gaia    : EVT tour_step tour=window step=w_footer n=14 of=16 how=next
+11-20 20:55:24.288  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:55:24.289  8659  8659 I Gaia    : EVT tour_step tour=window step=w_garden n=15 of=16 how=next
+11-20 20:55:43.488  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:55:43.488  8659  8659 I Gaia    : EVT tour_step tour=window step=w_done n=16 of=16 how=next
+11-20 20:56:03.038  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:56:03.038  8659  8659 I Gaia    : EVT tour_ended tour=window how=finished step=w_done
+11-20 20:56:20.680  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 20:56:31.159  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=state
+11-20 20:56:31.159  8659  8659 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=false
+11-20 20:59:34.464  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=window
+11-20 20:59:34.465  8659  8659 I Gaia    : EVT tour_started tour=window auto=false
+11-20 20:59:34.465  8659  8659 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=16 how=start
+11-20 21:00:01.123  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:00:01.123  8659  8659 I Gaia    : EVT tour_step tour=window step=w_controls n=2 of=16 how=next
+11-20 21:00:27.936  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:00:27.936  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plan n=3 of=16 how=next
+11-20 21:00:54.477  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:00:54.478  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plot n=4 of=16 how=next
+11-20 21:01:23.389  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:01:23.389  8659  8659 I Gaia    : EVT tour_step tour=window step=w_undo n=5 of=16 how=next
+11-20 21:01:56.686  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:01:56.687  8659  8659 I Gaia    : EVT tour_step tour=window step=w_add n=6 of=16 how=next
+11-20 21:02:34.898  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:02:34.899  8659  8659 I Gaia    : EVT tour_step tour=window step=w_preview n=7 of=16 how=next
+11-20 21:03:10.850  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:03:10.859  8659  8659 I Gaia    : EVT tour_step tour=window step=w_toolbar n=8 of=16 how=next
+11-20 21:03:41.213  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:03:41.214  8659  8659 I Gaia    : EVT tour_step tour=window step=w_summary n=9 of=16 how=next
+11-20 21:04:17.161  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:04:17.163  8659  8659 I Gaia    : EVT tour_step tour=window step=w_item n=10 of=16 how=next
+11-20 21:04:47.962  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:04:47.962  8659  8659 I Gaia    : EVT tour_step tour=window step=w_shopping n=11 of=16 how=next
+11-20 21:05:17.968  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:05:17.968  8659  8659 I Gaia    : EVT tour_step tour=window step=w_plans n=12 of=16 how=next
+11-20 21:05:47.532  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:05:47.533  8659  8659 I Gaia    : EVT tour_step tour=window step=w_settings n=13 of=16 how=next
+11-20 21:06:17.058  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:06:17.059  8659  8659 I Gaia    : EVT tour_step tour=window step=w_footer n=14 of=16 how=next
+11-20 21:06:46.718  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:06:46.718  8659  8659 I Gaia    : EVT tour_step tour=window step=w_garden n=15 of=16 how=next
+11-20 21:07:15.883  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:07:15.883  8659  8659 I Gaia    : EVT tour_step tour=window step=w_done n=16 of=16 how=next
+11-20 21:07:45.153  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:07:45.153  8659  8659 I Gaia    : EVT tour_ended tour=window how=finished step=w_done
+11-20 21:07:55.680  8659  8659 I Gaia    : EVT debug_cmd cmd=tour arg=state
+11-20 21:07:55.682  8659  8659 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=false
+
+

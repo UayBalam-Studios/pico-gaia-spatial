@@ -40,7 +40,17 @@ fun GardenStage() {
     val scope = rememberCoroutineScope()
     val viewModel =
         remember {
-            GardenViewModel(session, app.planSession, app.catalogRepository, app.planRules, app.thumbnails, app.sunSession, app.groundSession, scope)
+            GardenViewModel(
+                session,
+                app.planSession,
+                app.catalogRepository,
+                app.planRules,
+                app.thumbnails,
+                app.sunSession,
+                app.groundSession,
+                app.tours,
+                scope,
+            )
         }
     val context = LocalContext.current
     val assembler =

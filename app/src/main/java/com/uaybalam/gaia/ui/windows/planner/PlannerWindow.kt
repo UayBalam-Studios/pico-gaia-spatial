@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,6 +61,8 @@ import com.uaybalam.gaia.core.money.MoneyFormat
 import com.uaybalam.gaia.core.importing.ImportError
 import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.plan.Snapshot
+import com.uaybalam.gaia.core.tour.TourId
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.domain.ExportOutcome
 import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.log.GaiaLog
@@ -68,6 +71,12 @@ import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.common.plotChipText
 import com.uaybalam.gaia.ui.theme.GaiaType
+import com.uaybalam.gaia.ui.tour.ControlsDialog
+import com.uaybalam.gaia.ui.tour.LocalTourTargets
+import com.uaybalam.gaia.ui.tour.TourMetrics
+import com.uaybalam.gaia.ui.tour.TourOverlay
+import com.uaybalam.gaia.ui.tour.TourTargets
+import com.uaybalam.gaia.ui.tour.tourTarget
 import com.uaybalam.gaia.ui.windows.planner.dialogs.BrowserFailureDialog
 import com.uaybalam.gaia.ui.windows.planner.dialogs.OutdoorChecklistDialog
 import com.uaybalam.gaia.ui.windows.planner.inspector.AddPane
@@ -113,6 +122,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.debugHooks::onMapDrawn,
                 app.inspectorPanes,
                 app.warningsAsked,
+                app.tours,
                 scope,
             )
         }
@@ -131,6 +141,10 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     val planImportFailed by viewModel.planImportFailed.collectAsStateWithLifecycle()
     val inVolume by viewModel.inVolume.collectAsStateWithLifecycle()
     val importing by viewModel.boundaryPreview.collectAsStateWithLifecycle()
+    val controlsShown by app.tours.controlsShown.collectAsStateWithLifecycle()
+    val tour by app.tours.state.collectAsStateWithLifecycle()
+    val tourContext by app.tours.context.collectAsStateWithLifecycle()
+    val tourTargets = remember { TourTargets() }
     val clipboard = LocalClipboardManager.current
     var linksCopied by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
@@ -147,101 +161,132 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         LaunchReport.once()
         focus.requestFocus()
+        app.tours.onWindowShown()
     }
 
     // The window takes focus so a keyboard's keys reach it (§5.5). The probe sees every key first; the shortcuts get only what a
-    // focused text field or button didn't use.
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown) {
-                        app.debugHooks.onWindowKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
-                    }
-                    false
-                }
-                .onKeyEvent { event ->
-                    event.type == KeyEventType.KeyDown &&
-                        viewModel.onKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
-                }
-                .focusRequester(focus)
-                .focusable()
-                .padding(UiConfig.WINDOW_PADDING)
-    ) {
-        val plotChip = plotChipText(state.plan.plot, state.plan.units)
-        val pane = viewModel.shownPane(itemShown(state))
-        val files = PlanFilesState(viewModel.canExport(), viewModel.canImport(), includeLocation, exporting)
-        if (inVolume) {
-            // Beside the Garden volume (the mockup "PlannerWindow + Garden volume"): no main area, the Inspector at full width.
-            CompactHeader(
-                planName = state.plan.name,
-                plotChip = plotChip,
-                canUndo = state.canUndo,
-                canRedo = state.canRedo,
-                pane = pane,
-                onUndo = viewModel::onUndo,
-                onRedo = viewModel::onRedo,
-                onOpenPlans = viewModel::onOpenPlans,
-                onOpenPlot = viewModel::onOpenPlot,
-                onToggleAdd = viewModel::onToggleAdd,
-                onToggleShopping = viewModel::onToggleShopping,
-                onTogglePlans = viewModel::onTogglePlans,
-                onToggleSettings = viewModel::onToggleSettings,
-                onGoToGarden = viewModel::onGoToGarden,
-            )
-            Spacer(Modifier.height(UiConfig.SECTION_GAP))
-            Box(Modifier.fillMaxWidth().height(UiConfig.NARROW_BODY_HEIGHT)) {
-                Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.fillMaxSize())
-                // An imported boundary's card (FR-37) at the body's bottom; its outline shows on the volume's slab.
-                importing?.let { preview ->
-                    ImportCard(
-                        preview = preview,
-                        units = state.plan.units,
-                        onApply = viewModel::onApplyImport,
-                        onCancel = viewModel::onCancelImport,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = UiConfig.MAIN_INSET),
+    // focused text field or button didn't use. The window tour's overlay sits over everything, above the main area's portal.
+    CompositionLocalProvider(LocalTourTargets provides tourTargets) {
+        Box(modifier.fillMaxSize()) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown) {
+                                app.debugHooks.onWindowKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
+                            }
+                            false
+                        }
+                        .onKeyEvent { event ->
+                            event.type == KeyEventType.KeyDown &&
+                                viewModel.onKey(event.nativeKeyEvent.keyCode, event.isCtrlPressed, event.isShiftPressed)
+                        }
+                        .focusRequester(focus)
+                        .focusable()
+                        .padding(UiConfig.WINDOW_PADDING)
+            ) {
+                val plotChip = plotChipText(state.plan.plot, state.plan.units)
+                val pane = viewModel.shownPane(itemShown(state))
+                val files = PlanFilesState(viewModel.canExport(), viewModel.canImport(), includeLocation, exporting)
+                if (inVolume) {
+                    // Beside the Garden volume (the mockup "PlannerWindow + Garden volume"): no main area, the Inspector at full width.
+                    CompactHeader(
+                        planName = state.plan.name,
+                        plotChip = plotChip,
+                        canUndo = state.canUndo,
+                        canRedo = state.canRedo,
+                        pane = pane,
+                        onUndo = viewModel::onUndo,
+                        onRedo = viewModel::onRedo,
+                        onOpenPlans = viewModel::onOpenPlans,
+                        onOpenPlot = viewModel::onOpenPlot,
+                        onToggleAdd = viewModel::onToggleAdd,
+                        onToggleShopping = viewModel::onToggleShopping,
+                        onTogglePlans = viewModel::onTogglePlans,
+                        onToggleSettings = viewModel::onToggleSettings,
+                        onGoToGarden = viewModel::onGoToGarden,
                     )
-                }
-            }
-        } else {
-            Header(
-                planName = state.plan.name,
-                plotChip = plotChip,
-                canUndo = state.canUndo,
-                canRedo = state.canRedo,
-                pane = pane,
-                onUndo = viewModel::onUndo,
-                onRedo = viewModel::onRedo,
-                onOpenPlans = viewModel::onOpenPlans,
-                onOpenPlot = viewModel::onOpenPlot,
-                onToggleAdd = viewModel::onToggleAdd,
-                onToggleShopping = viewModel::onToggleShopping,
-                onTogglePlans = viewModel::onTogglePlans,
-                onToggleSettings = viewModel::onToggleSettings,
-                onGoToGarden = viewModel::onGoToGarden,
-            )
-            Spacer(Modifier.height(UiConfig.SECTION_GAP))
-            Row(Modifier.fillMaxWidth().height(UiConfig.BODY_HEIGHT)) {
-                val mainArea = Modifier.width(UiConfig.MAIN_WIDTH).fillMaxHeight()
-                if (app.debugHooks.plannerProbeShowing()) {
-                    app.debugHooks.PlannerProbe(mainArea)
+                    Spacer(Modifier.height(UiConfig.SECTION_GAP))
+                    Box(Modifier.fillMaxWidth().height(UiConfig.NARROW_BODY_HEIGHT)) {
+                        Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.fillMaxSize().tourTarget(TourTarget.INSPECTOR))
+                        // An imported boundary's card (FR-37) at the body's bottom; its outline shows on the volume's slab.
+                        importing?.let { preview ->
+                            ImportCard(
+                                preview = preview,
+                                units = state.plan.units,
+                                onApply = viewModel::onApplyImport,
+                                onCancel = viewModel::onCancelImport,
+                                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = UiConfig.MAIN_INSET),
+                            )
+                        }
+                    }
                 } else {
-                    MainArea(state, viewModel, mainArea)
+                    Header(
+                        planName = state.plan.name,
+                        plotChip = plotChip,
+                        canUndo = state.canUndo,
+                        canRedo = state.canRedo,
+                        pane = pane,
+                        onUndo = viewModel::onUndo,
+                        onRedo = viewModel::onRedo,
+                        onOpenPlans = viewModel::onOpenPlans,
+                        onOpenPlot = viewModel::onOpenPlot,
+                        onToggleAdd = viewModel::onToggleAdd,
+                        onToggleShopping = viewModel::onToggleShopping,
+                        onTogglePlans = viewModel::onTogglePlans,
+                        onToggleSettings = viewModel::onToggleSettings,
+                        onGoToGarden = viewModel::onGoToGarden,
+                    )
+                    Spacer(Modifier.height(UiConfig.SECTION_GAP))
+                    Row(Modifier.fillMaxWidth().height(UiConfig.BODY_HEIGHT)) {
+                        val mainArea = Modifier.width(UiConfig.MAIN_WIDTH).fillMaxHeight().tourTarget(TourTarget.MAIN_AREA)
+                        if (app.debugHooks.plannerProbeShowing()) {
+                            app.debugHooks.PlannerProbe(mainArea)
+                        } else {
+                            MainArea(state, viewModel, mainArea)
+                        }
+                        Spacer(Modifier.width(UiConfig.BODY_GAP))
+                        Inspector(
+                            state,
+                            library,
+                            thumbs,
+                            planThumbs,
+                            snapshots,
+                            files,
+                            viewModel,
+                            warningsAsked,
+                            Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight().tourTarget(TourTarget.INSPECTOR),
+                        )
+                    }
                 }
-                Spacer(Modifier.width(UiConfig.BODY_GAP))
-                Inspector(state, library, thumbs, planThumbs, snapshots, files, viewModel, warningsAsked, Modifier.width(UiConfig.INSPECTOR_WIDTH).fillMaxHeight())
+                Spacer(Modifier.height(UiConfig.SECTION_GAP))
+                Footer(
+                    total = MoneyFormat.format(state.totals.total, state.plan.region),
+                    count = state.totals.count,
+                    warnings = state.rules.result.warnings,
+                    onWarnings = viewModel::onShowWarnings,
+                    modifier = Modifier.tourTarget(TourTarget.FOOTER),
+                )
+            }
+            tour?.takeIf { it.tour == TourId.WINDOW }?.let { running ->
+                TourOverlay(
+                    state = running,
+                    context = tourContext,
+                    targets = tourTargets,
+                    metrics = TourMetrics.WINDOW,
+                    onNext = app.tours::next,
+                    onBack = app.tours::back,
+                    onSkip = app.tours::skip,
+                    modifier = Modifier.matchParentSize(),
+                )
             }
         }
-        Spacer(Modifier.height(UiConfig.SECTION_GAP))
-        Footer(
-            total = MoneyFormat.format(state.totals.total, state.plan.region),
-            count = state.totals.count,
-            warnings = state.rules.result.warnings,
-            onWarnings = viewModel::onShowWarnings,
-        )
     }
 
+    if (controlsShown) {
+        ControlsDialog(onClose = app.tours::closeControls)
+    }
     if (state.checklistVisible) {
         OutdoorChecklistDialog(onReady = viewModel::onChecklistReady, onNotNow = viewModel::onChecklistNotNow)
     }

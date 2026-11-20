@@ -62,6 +62,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -196,6 +198,14 @@ class GardenSession(
     private var dragSeen = false
     private var pendingBuy: PendingBuy? = null
     private val plannerStarted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val _toolChosen = MutableSharedFlow<DockTool>(extraBufferCapacity = TOUR_EVENT_BUFFER)
+    private val _dockShown = MutableSharedFlow<Unit>(extraBufferCapacity = TOUR_EVENT_BUFFER)
+
+    /** A tool the user picked on the rail (or DBG `dock_tool`), for the garden tour's "try it" steps. */
+    val toolChosen: SharedFlow<DockTool> = _toolChosen.asSharedFlow()
+
+    /** The dock was first placed in front of the user on this visit. */
+    val dockShown: SharedFlow<Unit> = _dockShown.asSharedFlow()
 
     private class PendingBuy(val type: CatalogItem, val index: Int)
 
@@ -793,6 +803,7 @@ class GardenSession(
         if (ends) edit(EditorIntent.EndTool)
         setDockTool(next)
         startToolMode()
+        _toolChosen.tryEmit(next)
     }
 
     /** The Measure tool's panel means the Measure mode, once editing is open; it may have been picked before that. */
@@ -931,6 +942,7 @@ class GardenSession(
                 else -> return
             }
             dockPlaced = true
+            _dockShown.tryEmit(Unit)
             return
         }
         if (!hmd.valid) {
@@ -1025,6 +1037,7 @@ class GardenSession(
 
     private companion object {
         const val NOT_SET = Long.MIN_VALUE
+        const val TOUR_EVENT_BUFFER = 8
         const val HEAD_POSE_WAIT_MS = 2000L
         const val CLOSE_WAIT_MS = 3000L
         const val NO_POSE_EYE_M = 1.60

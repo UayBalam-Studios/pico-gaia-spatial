@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.domain.OpenSource
+import com.uaybalam.gaia.ui.tour.tourTarget
 
 /**
  * The header of the narrow PlannerWindow beside the Garden volume (the mockup "PlannerWindow + Garden volume"): [Header]'s parts
@@ -45,11 +46,10 @@ fun CompactHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppMark()
-            NameButton(planName, onOpenPlans)
+            NameButton(planName, onOpenPlans, Modifier.tourTarget(TourTarget.PLAN_NAME))
             Spacer(Modifier.weight(1f))
-            HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
-            HeaderIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
-            GoToGardenButton(onGoToGarden)
+            UndoRedo(canUndo, canRedo, onUndo, onRedo, UiConfig.HEADER_GAP)
+            GoToGardenButton(onGoToGarden, Modifier.tourTarget(TourTarget.GO_TO_GARDEN))
         }
         Row(
             modifier = Modifier.fillMaxWidth().height(UiConfig.BUTTON_DP),
@@ -57,11 +57,8 @@ fun CompactHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The chip takes what the buttons leave, and its text ends in "…" only past that.
-            Box(Modifier.weight(1f)) { PlotChip(plotChip, onOpenPlot) }
-            HeaderIcon(R.drawable.ic_gaia_add_items, R.string.add_items, true, onToggleAdd, pane == InspectorPane.ADD)
-            HeaderIcon(R.drawable.ic_gaia_cart, R.string.shopping_title, true, onToggleShopping, pane == InspectorPane.SHOPPING)
-            HeaderIcon(R.drawable.ic_gaia_plans, R.string.plans_title, true, onTogglePlans, pane == InspectorPane.PLANS)
-            HeaderIcon(R.drawable.ic_gaia_settings, R.string.settings_title, true, onToggleSettings, pane == InspectorPane.SETTINGS)
+            Box(Modifier.weight(1f)) { PlotChip(plotChip, onOpenPlot, Modifier.tourTarget(TourTarget.PLOT_CHIP)) }
+            PaneButtons(pane, onToggleAdd, onToggleShopping, onTogglePlans, onToggleSettings)
         }
     }
 }

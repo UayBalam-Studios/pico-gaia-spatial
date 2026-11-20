@@ -1,0 +1,59 @@
+﻿
+11-20 21:29:09.303 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=reset
+11-20 21:29:13.623 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=state
+11-20 21:29:13.623 13126 13126 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=false garden_done=false
+11-20 21:29:17.830 13126 13126 I Gaia    : EVT debug_cmd cmd=hmd arg=fake
+11-20 21:29:22.035 13126 13126 I Gaia    : EVT debug_cmd cmd=hmd_eye arg=1.95
+11-20 21:29:26.235 13126 13126 I Gaia    : EVT debug_cmd cmd=hmd_jump arg="0 -0.3 315"
+11-20 21:29:30.449 13126 13126 I Gaia    : EVT debug_cmd cmd=garden_open arg=""
+11-20 21:29:31.202 13126 13126 I Gaia    : EVT stage_opened style=mixed ms=752
+11-20 21:29:31.213 13126 13126 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+11-20 21:29:32.173 13126 13126 I Gaia    : EVT garden_ready ms=1723 tris=157924 items=6
+11-20 21:29:32.696 13126 13126 I Gaia    : EVT tour_started tour=garden auto=true
+11-20 21:29:32.696 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_welcome n=1 of=17 how=start
+11-20 21:30:34.745 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:30:34.746 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_controls n=2 of=17 how=next
+11-20 21:31:05.276 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:31:05.276 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_dock n=3 of=17 how=next
+11-20 21:31:37.571 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:31:37.572 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_leave n=4 of=17 how=next
+11-20 21:32:08.891 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:32:08.892 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_chip n=5 of=17 how=next
+11-20 21:32:13.556 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:32:13.557 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_undo n=6 of=17 how=next
+11-20 21:32:45.396 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:32:45.396 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_map n=7 of=17 how=next
+11-20 21:33:17.838 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:33:17.838 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_align n=8 of=17 how=next
+11-20 21:33:49.307 13126 13126 I Gaia    : EVT debug_cmd cmd=align_identity arg=""
+11-20 21:33:49.311 13126 13126 I Gaia    : EVT align_done source=MARKERS psi=0.00 tx=0.00 tz=0.00 residual=0.00
+11-20 21:33:49.311 13126 13126 I Gaia    : EVT align_step step=ALIGNED purpose=-
+11-20 21:33:49.321 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_add n=8 of=16 how=done
+11-20 21:34:21.829 13126 13126 I Gaia    : EVT debug_cmd cmd=dock_tool arg=add
+11-20 21:34:21.830 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_select n=9 of=16 how=done
+11-20 21:34:54.494 13126 13126 I Gaia    : EVT debug_cmd cmd=dock_tool arg=select
+11-20 21:34:54.495 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_measure n=10 of=16 how=done
+11-20 21:35:24.792 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:35:24.793 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_boundary n=11 of=16 how=next
+11-20 21:35:28.803 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:35:28.804 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_pins n=12 of=16 how=next
+11-20 21:35:32.756 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:35:32.756 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_sun n=13 of=16 how=next
+11-20 21:36:01.590 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:36:01.591 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_site n=14 of=16 how=next
+11-20 21:36:30.756 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:36:30.756 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_safety n=15 of=16 how=next
+11-20 21:37:01.810 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:37:01.810 13126 13126 I Gaia    : EVT tour_step tour=garden step=g_done n=16 of=16 how=next
+11-20 21:37:33.513 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=next
+11-20 21:37:33.513 13126 13126 I Gaia    : EVT tour_ended tour=garden how=finished step=g_done
+11-20 21:37:57.563 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=state
+11-20 21:37:57.563 13126 13126 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=false garden_done=true
+11-20 21:38:02.203 13126 13126 I Gaia    : EVT debug_cmd cmd=dock_tool arg=site
+11-20 21:38:33.964 13126 13126 I Gaia    : EVT debug_cmd cmd=garden_close arg=""
+11-20 21:38:34.710 13126 13126 I Gaia    : EVT stage_closed reason=debug
+11-20 21:38:58.680 13126 13126 I Gaia    : EVT debug_cmd cmd=hmd arg=provider
+11-20 21:39:03.135 13126 13126 I Gaia    : EVT debug_cmd cmd=tour arg=state
+11-20 21:39:03.135 13126 13126 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=false garden_done=true
+
+

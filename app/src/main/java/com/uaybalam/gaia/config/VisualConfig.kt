@@ -88,6 +88,15 @@ object VisualConfig {
     val planMapBoundaryFill = Color(0x408CC154) // design-style: fixed-figma-color mockup 2D map boundary, #8cc154 at 25%
     val edging = Color(0xFFA9764A) // design-style: fixed-figma-color mockup soil bed edging
 
+    // The first-time tours (TourOverlay): a scrim like the checklist's, the dock's panel color for the card, the selection ring.
+    val tourScrim = Color(0x8C080A08) // design-style: fixed-figma-color tour scrim, #080a08 at 55%
+    val tourCard = Color(0xF5161C17) // design-style: fixed-figma-color tour card, the dock's #161c17 at 96%
+    val tourRing = selection
+    val tourTryFill = accent.copy(alpha = 0.12f)
+    val tourControlDisc = white.copy(alpha = 0.10f)
+    val tourText = white
+    val tourTextSecondary = white.copy(alpha = 0.72f)
+
     /** Overlap and too-close warnings (FR-20). */
     val caution = staleDot
 

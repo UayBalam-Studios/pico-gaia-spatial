@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,9 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonDefaults
+import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.Option
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.SegmentControl
@@ -33,6 +38,7 @@ import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.ui.stage.garden.dock.GaiaSwitch
+import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.abs
 
@@ -51,6 +57,9 @@ class SettingsActions(
     val onLabelScale: (LabelScale) -> Unit,
     val onRegion: (Region) -> Unit,
     val onGardenVolume: (Boolean) -> Unit,
+    val onTakeTour: () -> Unit,
+    val onControls: () -> Unit,
+    val onGardenTour: (Boolean) -> Unit,
 )
 
 /** The Settings pane (UI-08, mockup 20), in the PRD's order. */
@@ -126,6 +135,7 @@ fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modi
             SwitchRow(R.string.garden_volume, settings.gardenVolume, actions.onGardenVolume)
             AboutLine(stringResource(R.string.garden_volume_caption))
         }
+        Help(gardenTourDue = !settings.tourGardenDone, actions)
         About()
     }
 }
@@ -216,6 +226,36 @@ private fun StoreRow(region: Region, selected: Boolean, onSelect: () -> Unit) {
         modifier = Modifier.fillMaxWidth().height(UiConfig.SETTINGS_STORE_ROW),
     ) {
         Text(text = stringResource(storeLabel(region)))
+    }
+}
+
+/** "HELP": the window tour, the controls guide, and whether the garden's tour starts on the next visit. */
+@Composable
+private fun Help(gardenTourDue: Boolean, actions: SettingsActions) {
+    CapsLabel(R.string.help_caps)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
+        HelpButton(R.drawable.ic_gaia_help, R.string.help_tour, primary = true, actions.onTakeTour, Modifier.weight(1f))
+        HelpButton(R.drawable.ic_gaia_hand, R.string.help_controls, primary = false, actions.onControls, Modifier.weight(1f))
+    }
+    Column {
+        SwitchRow(R.string.help_garden_tour, gardenTourDue, actions.onGardenTour)
+        AboutLine(stringResource(R.string.help_caption))
+    }
+}
+
+@Composable
+private fun HelpButton(icon: Int, text: Int, primary: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
+        shape = GaiaButtons.pill,
+        colors = if (primary) GaiaButtons.primary() else GaiaButtons.secondary(),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.BUTTON_ICON_GAP), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(UiConfig.BUTTON_ICON))
+            Text(text = stringResource(text), maxLines = 1)
+        }
     }
 }
 
