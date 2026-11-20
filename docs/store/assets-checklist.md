@@ -17,7 +17,12 @@ PICO OS 6 shows a layered icon on its spatial desktop: a background and one or t
 | `icon_fg2.png`, the main content | Yes | 1024 × 1024 px | PNG, ≤ 4 MB | Inside the inscribed circle. Not fully transparent. **Clear, sharp edges:** no semi-transparent transitions, shadows, reflections or highlights |
 | `icon_fg3.png`, a third layer | No | 1024 × 1024 px | PNG, ≤ 4 MB | As the second layer |
 
-- **Placeholders, for approval:** `design/icon/PH_icon_bg.png` and `design/icon/PH_icon_fg2.png`, from `tools/gen_icon.py`, whose `--self-test` checks the rules above. The design is a sprout over a plot outline, in the accent `#B9E27F` and the app-mark green `#5F9A3C`, on dark green.
+- **The icon (2026-11-20), for approval:** `design/icon/icon_bg.png`, `icon_fg2.png` and `icon_fg3.png`, from `tools/gen_icon.py`, whose `--self-test` checks the rules above. It replaces Phase 8's placeholder (a sprout over a plot outline).
+  - **Background:** a dawn sky, the sun with its glow, two clouds and two birds.
+  - **Second layer:** a small green world ("Gaia" is the Earth). On its rim stand pines, an apple tree, a fence, a red barn, a water tank and sunflowers. Its face has raised beds, a path, contour crop rows, a pond and a forest.
+  - **Third layer:** two broad veined leaves cradling the world, and a seedling in the accent `#B9E27F`.
+  - Foreground pixels are fully opaque or fully transparent and stay within 440 px of the center. Nothing has a shadow or highlight effect.
+  - Previews, including launcher sizes and a stand-in for the hover lift: `docs/evidence/app-icon/`.
 - **Into the APK:**
   - App Identity Configurator (Android Studio → PICO → Tools → App Identity Configurator → Manual) writes the layers, the SDF files and the flat compatibility icon into `app/src/main/res`. Those are `drawable/icon_3d_*`, `mipmap-xxxhdpi/ic_spatial_launcher.png` and the `icon.3d.list` / `icon.sdf.list` meta-data.
   - Until someone applies them, the APK keeps PICO's template sample icon, and `tools/release_checks.sh` says so.
@@ -36,7 +41,7 @@ PICO OS 6 shows a layered icon on its spatial desktop: a background and one or t
 | Detail images | Yes | 4–7 | 16:9, at least 1680 px wide | JPG/PNG, ≤ 2 MB each |
 | Videos (with poster) | Yes | Up to 3 | 16:9, 1080p or 1440p | MP4, ≤ 100 MB each |
 
-- **Icon placeholder:** `design/icon/PH_icon_store.png`, 1024 × 1024, about 7 KB. It's the layers composited.
+- **Icon:** `design/icon/icon_store.png`, 1024 × 1024 PNG, about 125 KB. It's the three layers composited, from their antialiased versions, so its edges are smooth.
 - **Screenshots:** the review guidelines ask for **at least four different screenshots**, uploaded at the right orientation.
 
 **Which capture fills which slot** (shots from `capture-plan.md`):

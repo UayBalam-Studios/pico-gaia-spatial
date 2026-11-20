@@ -122,7 +122,7 @@ icon_sha=$(shasum -a 256 app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png
 if [ "$icon_sha" = "$TEMPLATE_ICON_SHA" ]; then
   note "the launcher icon is still PICO's template sample (ic_spatial_launcher, icon_3d_*): apply design/icon/ with App Identity Configurator"
 else
-  note "the launcher icon isn't the template's any more: check it's the approved art, or the PH_ placeholder from design/icon/"
+  note "the launcher icon isn't the template's any more: check it's the approved art from design/icon/"
 fi
 for file in design/icon/PH_*; do [ -e "$file" ] && note "placeholder art: $file"; done
 note "store art (the console icon, both covers, the detail images, the video) isn't captured yet: docs/store/capture-plan.md"

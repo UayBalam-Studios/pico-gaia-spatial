@@ -92,9 +92,10 @@ A local web page for the catalog and its 3D models: names, notes, descriptions, 
   - The plan fixtures in `core/src/test/resources/plan/` and the import files in `core/src/test/resources/import/` are written by hand from PRD §6.8.
   - `app/src/debug/assets/fixtures/mockup_homestead.json` must stay a byte-for-byte copy of `core/src/test/resources/plan/mockup_homestead.json`.
   - After a plan-format change, update the fixtures, the debug copy and `docs/schema/gaia-plan-v1.schema.json` together.
-- **The placeholder icon:**
-  - `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon`, and `--self-test`.
-  - The studio's art replaces it. App Identity Configurator (Android Studio → PICO → Tools) writes the layers, the SDF files and the flat icon into `app/src/main/res`.
+- **The app icon:**
+  - `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --previews docs/evidence/app-icon`, and `--self-test`. Every shape, color and position is a constant at the top of the script, and the output is byte-identical on a rerun.
+  - App Identity Configurator (Android Studio → PICO → Tools → Manual) writes the layers (`icon_bg.png`, `icon_fg2.png`, `icon_fg3.png`), the SDF files and the flat icon into `app/src/main/res`. Rerun it after any change to the icon.
+  - Upload the same three layers to the console by hand, and `icon_store.png` as the store icon.
 
 ## When the PICO Spatial SDK version changes
 - **Probes:**

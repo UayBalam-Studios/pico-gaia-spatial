@@ -1,0 +1,1 @@
+self-test: 4 files, foreground pixels 264886 and 50110, darkest background channel 108, 0 problems
