@@ -102,8 +102,9 @@
                 android:value="1"/>
         </activity>
 
-        <meta-data android:name="icon.3d.list" android:resource="@array/icon_3d_list" />
-        <meta-data android:name="icon.sdf.list" android:resource="@array/icon_sdf_list" />
+        <!-- The launcher icon is the flat android:icon PNG that tools/gen_icon.py writes from design/icon/, with no
+             layered icon (icon.3d.list, icon.sdf.list): the template's layers showed PICO's sample art, the SDF
+             format isn't documented, and the headset's icon service gives up without a network. -->
 
         <!-- com.pico.spatial.ui:design 6.1.9 adds this flag, and the PICO Store's review rejects any app that has it
              (spatial-sdk_notes-for-using-experimental-apis.md). Gaia calls no experimental API. -->

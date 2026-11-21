@@ -240,6 +240,8 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 
   App Identity Configurator (Android Studio → PICO → Tools) writes them from a background and one or two foreground layers. The SDF files' format isn't documented, so don't hand-make them.
 
+  **Since 2026-11-21 Gaia ships only the flat PNG** (`gen_icon.py --launcher`), with no `icon.3d.list`, `icon.sdf.list` or `icon_3d_*`. The template's layered files showed PICO's sample art, and the human doesn't want the icon to depend on the headset's icon service, which needs a network (Headset facts).
+
 **SDK facts from the Garden volume (after Phase 8, 6.1.9; docs/evidence/garden-volume/01_probe.md):**
 - `WindowContainer(id, form = Form.Volumetric, defaultSize = WindowContainerSize(w, h, d, LengthUnit.Meters), resizeType, enableMaterialBackground, volumeAlignment, defaultVolumeBasePanelType, defaultCaptionBarType, placement, worldScale = WorldScale.Fixed) { … }` declares it, and `Context.openWindowContainer(id, tag, null)` opens it from the app's latest Activity in 38–50 ms. With a tag a second open brings the same one forward. Each opening runs in a new `SpatialStubActivity` task, on the main thread all containers share, so meshes in a volume are made off Main, as everywhere (the probe's first version made five on Main and caused an ANR at 2/60).
 - The volume's `SpatialView` fills it: origin at its center, ±W/2, ±H/2, ±D/2 in meters; view-local z 0 is the back face and z = the depth in px the front. Its converter gives 1250 dp/m, as windows do. A volume **clips** what crosses its bounds, at a rendering cost (knowledge base pitfall `avoid-leaving-objects-partially-outside-volumetric-windowcontainer-bounds.md`), so the slab's diagonal fits the floor at every turn (`VolumeLayout`).
@@ -264,6 +266,7 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
 - Pointer events' `position3D` and `inputDevicePose` are view pixels (convert like taps); a drag's `SpatialDragValue.inputDevicePose` is Stage meters, pointing along local −Z.
 - `ControllerTrackingProvider` gives A/B/X/Y, triggers, grips and thumbsticks, in Full Space only (the garden).
 - PICO OS 6 passes input from one active device: hand gestures arrive only with the controllers set down. Gaia ignores them (controller-only, the tester's call).
+- At each install PICO OS starts `com.picovr.iconservice`'s `IconGenerateService` for the package. With no network it waits 10 s for a "Tea" device id and drops the job (`icon_generate_failed ... stage=device_id`, 2026-11-21). Logs: `logcat -d | grep IconService`.
 
 **PICO Store facts.** Read on 2026-11-02 at developer.picoxr.com/document/distribute/ (`upload-a-build`, `sign-your-app`, `app-information-review`, `edit-app-information`, `app-review-overview`). The docs are a JavaScript app, so WebFetch sees only the navigation: read them in the built-in browser with `get_page_text`. The rules are summarized in docs/store/.
 - **The package:**
@@ -325,9 +328,9 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - It checks the package, the manifest, the dex classes, the signature, the source greps, the placeholders and the catalog.
   - It exits 1 on a FAIL. NOTE lines are for a person.
 - Catalog against PRD §6.3: `python3 -I tools/check_catalog.py`, Python's stdlib only. It also accepts a catalog whose SHA-256 a content pass in docs/PROGRESS.md records, and prints NOTE lines for imported models with no credit or license.
-- App icon (2026-11-20, replacing Phase 8's placeholder): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --previews docs/evidence/app-icon` · `--self-test`.
+- App icon (2026-11-20, replacing Phase 8's placeholder): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --launcher app/src/main/res --previews docs/evidence/app-icon` · `--self-test --launcher app/src/main/res`.
   - It draws three layers to PICO OS 6's layered-icon rules: `icon_bg.png` (the dawn sky), `icon_fg2.png` (a small green world with a homestead on its rim) and `icon_fg3.png` (leaves in front). It also writes `icon_store.png`, the console's flat icon, composited from the antialiased layers.
-  - App Identity Configurator (Android Studio → PICO → Tools → Manual) applies the layers to `res`, and makes the SDF files. Until then the APK keeps the template's icon.
+  - `--launcher` (2026-11-21) copies `icon_store.png` to `mipmap-xxxhdpi/ic_spatial_launcher.png`, the APK's only launcher icon, and the self-test checks they match. Rerun it after any change to the icon.
 - Maintenance (prices, links, new items, SDK bumps, release keys): docs/maintenance.md.
 
 **Emulator.** Other projects share it, and their windows may be open on it. Don't stop the emulator or another project's app unless the human asks.

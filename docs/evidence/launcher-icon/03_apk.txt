@@ -1,0 +1,7 @@
+APK: app-debug.apk from branch mauricio/launcher_icon (based on main 7c97220)
+package: name='com.uaybalam.gaia' versionCode='1' versionName='1.1.5' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+application: label='Gaia' icon='res/mipmap-xxxhdpi-v4/ic_spatial_launcher.png'
+icon.3d.list / icon.sdf.list in the manifest: 0
+icon_3d_* in the APK: 0
+launcher PNG sha256: 088b84cb9718ddc2d2db69bf4d07c1e3d01b09e2e12efd0e5b95ea59ca94555e
+design/icon/icon_store.png sha256: 088b84cb9718ddc2d2db69bf4d07c1e3d01b09e2e12efd0e5b95ea59ca94555e

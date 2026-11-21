@@ -941,7 +941,7 @@ None, in debug and in release. Phase 8 removed androidx.core's `DYNAMIC_RECEIVER
 ### Human checklist (open)
 - [ ] Create the app in the PICO Developer Console and record its App ID in CLAUDE.md.
 - [ ] Make the release key (`docs/maintenance.md`), set the four `GAIA_*` variables, rebuild, and run `tools/release_checks.sh`: no debug-key note this time. Then uninstall the debug build (exporting any plan worth keeping first), install the signed build, and run F1–F12 end to end, including a garden visit.
-- [ ] Apply `design/icon/icon_bg.png`, `icon_fg2.png` and `icon_fg3.png` with App Identity Configurator (Android Studio → PICO → Tools → Manual). These are the custom icon from 2026-11-20 (below), which replaced the PH_ placeholder. Approve or replace it.
+- [ ] Approve the custom icon from 2026-11-20 (below), or replace it. Since 2026-11-21 the APK's launcher icon is its flat composite, written by `tools/gen_icon.py --launcher app/src/main/res`, with no layered icon (below). The console still takes the three layers by hand.
 - [ ] Review `docs/store/listing.md`, `privacy.md`, `attribution.md` and the outdoor and Amazon lines. Run the store-name and trademark check for "Gaia" (OQ-07).
 - [ ] Ask PICO: outbound shopping links and naming Amazon (OQ-05); apps meant for outdoor use (OQ-01); an English-only app in other-language regions (PXRC-R9007); and whether the design library's experimental-API flag needs anything beyond removing it.
 - [ ] Host `docs/store/privacy.md` at a public URL and fill in its contact line.
@@ -1355,8 +1355,34 @@ The human asked for a custom icon, inspired by the app's theme and homesteading 
 | Build, tests, emulator | **Not run:** no app code or resource changed. The APK still carries the template's launcher icon until the configurator step | — |
 
 #### Not done
-- **The icon isn't in the APK.** As in Phase 8, the SDF files' format isn't documented, so App Identity Configurator has to write `drawable/icon_3d_*`, the SDF files and `mipmap-xxxhdpi/ic_spatial_launcher.png` (human checklist in Phase 8).
+- **The icon isn't in the APK.** As in Phase 8, the SDF files' format isn't documented, so App Identity Configurator has to write `drawable/icon_3d_*`, the SDF files and `mipmap-xxxhdpi/ic_spatial_launcher.png` (human checklist in Phase 8). Superseded on 2026-11-21 (next section).
 - **The header's in-app mark (UI-02)** is still Phase 8's PH_ square.
+
+### 2026-11-21: the launcher icon is a PNG in the APK
+The human installed main (7c97220) on the headset and saw no Gaia icon. Not a PRD phase. Made on the Windows PC.
+
+#### What was wrong
+- **The APK still had PICO's template icon.** Its blue and purple panels were in `mipmap-xxxhdpi/ic_spatial_launcher.png`, and the template's two layers and SDF files were in `drawable/icon_3d_*`, untouched since Phase 0. The 2026-11-20 icon was only in `design/icon/`, waiting for App Identity Configurator.
+- **The headset's icon service gives up offline.** At install PICO OS starts `com.picovr.iconservice`'s `IconGenerateService` for the package. It waited 10 s for a "Tea" device id, then logged `icon_generate_failed {"stage":"device_id","reason":"StageException:Tea device id is unavailable after timeout"}`. The headset had Wi-Fi on but no network (`Active default network: none`). That device id is presumably server-issued; this is inferred from the log, not documented. The human doesn't want the icon to depend on the Internet.
+
+#### Done
+- **`tools/gen_icon.py --launcher <res>`** also writes the flat icon as `<res>/mipmap-xxxhdpi/ic_spatial_launcher.png`, byte for byte the same as `design/icon/icon_store.png`. With `--self-test`, the same flag checks the two match. The manifest's `android:icon` and `android:roundIcon` already point at it.
+- **No layered icon.** The `icon.3d.list` and `icon.sdf.list` meta-data, `values/drawables_3d.xml` and `drawable/icon_3d_layer_0/1` and `icon_3d_sdf_0/1` are gone. They showed the template's art, and the SDF files can't be made here (their format isn't documented). The launcher's hover lift is lost until App Identity Configurator writes a layered icon, if that's ever wanted.
+- **`tools/release_checks.sh`** notes whether the launcher icon is `icon_store.png`.
+- **Docs:** CLAUDE.md (Tools, Phase 8's icon fact, Headset facts), `docs/maintenance.md`, and this file's human checklist.
+- **Left as they were:** the template's unused adaptive icon (`mipmap-anydpi/ic_launcher*.xml` and `drawable/ic_launcher_foreground.png`). The manifest never names it.
+
+#### Verification
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `gen_icon.py --self-test --launcher app/src/main/res` | 0 problems; the launcher icon is the flat icon. `design/icon/` reran byte-identical on Windows | `docs/evidence/launcher-icon/01_self_test.txt` |
+| The APK | `application: icon='res/mipmap-xxxhdpi-v4/ic_spatial_launcher.png'`, with the same SHA-256 as `icon_store.png`. No `icon.3d.list` or `icon.sdf.list`, and no `icon_3d_*` | `03_apk.txt` |
+| Headset install (B3110, offline) | Installed over the earlier build. The launcher logs `No icon.3d.list resource in meta-data`, then `getRedirectedIcon [2131558402]` (0x7f0d0002, `@mipmap/ic_spatial_launcher`) and `LaunchpadIcon, sdf is null`. The icon service still logs `icon_generate_failed ... stage=device_id`, but the launcher no longer needs it | `02_headset_install_log.txt` |
+| Unit tests (Windows) | `:core` 682/682. `:app` 21/24: three `FilePlanStoreTest` cases expect `plans/p_a/plan.json` and get `plans\p_a\plan.json`. That's Windows' path separator, and fails on main too; it doesn't involve the icon | — |
+| Looking at the launcher | **Not done:** the headset was asleep, so no one has seen the icon in the launcher yet | — |
+
+#### Human checklist
+- [ ] On the headset, offline, find Gaia in the launcher: it shows the small green world at sunrise, not the template's blue and purple panels.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
