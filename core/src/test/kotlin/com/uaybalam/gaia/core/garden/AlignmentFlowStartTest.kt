@@ -127,11 +127,10 @@ class AlignmentFlowStartTest {
     }
 
     @Test
-    fun `a pinch too far from the user asks them to walk closer`() {
+    fun `a spot a few meters away needs no walking`() {
         startToNewMarkers()
         pinch(0.0, -2.5, 0.0, 0.0)
-        assertEquals(listOf(AlignNotice.WALK_CLOSER), last.notices)
-        assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
+        assertEquals(AlignStep.PinchB(PinchPurpose.NEW_MARKERS), state.step)
     }
 
     @Test
@@ -230,7 +229,7 @@ class AlignmentFlowStartTest {
     }
 
     private fun aim(x: Double, z: Double, userX: Double = 0.0, userZ: Double = 0.0) =
-        send(AlignEvent.Pinch(Vec2(x, z), Vec2(userX, userZ), PinchInput.RAY))
+        send(AlignEvent.Pinch(Vec2(x, z), Vec2(userX, userZ)))
 
     @Test
     fun `a controller ray sets both new markers without walking`() {
@@ -256,14 +255,6 @@ class AlignmentFlowStartTest {
         assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
         aim(0.0, -AlignConfig.RAY_PINCH_MAX_M)
         assertEquals(AlignStep.PinchB(PinchPurpose.NEW_MARKERS), state.step)
-    }
-
-    @Test
-    fun `a hand pinch still has to be beside the spot`() {
-        startToNewMarkers()
-        send(AlignEvent.Pinch(Vec2(0.0, -5.0), Vec2.ZERO, PinchInput.HAND))
-        assertEquals(listOf(AlignNotice.WALK_CLOSER), last.notices)
-        assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
     }
 
     @Test

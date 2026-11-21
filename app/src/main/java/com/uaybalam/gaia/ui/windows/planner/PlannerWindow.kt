@@ -68,6 +68,7 @@ import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
+import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.common.plotChipText
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -149,6 +150,10 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     var linksCopied by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
 
+    // B and Y arrive as Back on PICO OS 6: Back closes an open pane, and never the window.
+    ConsumeBack(ContainerIds.PLANNER) {
+        if (app.inspectorPanes.pane.value != InspectorPane.SUMMARY) app.inspectorPanes.backToSummary()
+    }
     // Narrowing or widening the window relaunches its Activity (a configuration change): that isn't the window closing.
     val activity = LocalContext.current.findActivity()
     ContainerLifecycle(

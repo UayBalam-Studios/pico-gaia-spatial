@@ -236,7 +236,7 @@ private fun Help(gardenTourDue: Boolean, actions: SettingsActions) {
     CapsLabel(R.string.help_caps)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
         HelpButton(R.drawable.ic_gaia_help, R.string.help_tour, primary = true, actions.onTakeTour, Modifier.weight(1f))
-        HelpButton(R.drawable.ic_gaia_hand, R.string.help_controls, primary = false, actions.onControls, Modifier.weight(1f))
+        HelpButton(R.drawable.ic_gaia_controller, R.string.help_controls, primary = false, actions.onControls, Modifier.weight(1f))
     }
     Column {
         SwitchRow(R.string.help_garden_tour, gardenTourDue, actions.onGardenTour)
@@ -269,7 +269,6 @@ private fun About() {
         Column(verticalArrangement = Arrangement.spacedBy(UiConfig.ROW_GAP)) {
             AboutLine(stringResource(R.string.about_version, version))
             AboutLine(stringResource(R.string.about_studio))
-            AboutLine(stringResource(R.string.about_models))
             AboutLine(stringResource(R.string.about_prices))
             AboutLine(stringResource(R.string.about_amazon))
             AboutLine(stringResource(R.string.about_links))

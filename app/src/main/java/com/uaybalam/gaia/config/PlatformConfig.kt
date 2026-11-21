@@ -56,6 +56,21 @@ object PlatformConfig {
      * controller tapped, so either one works. `align_pinch kind` shows what the headset reports.
      */
     val RAY_KINDS: Set<InteractionKind> = setOf(InteractionKind.RayBasedPinch, InteractionKind.Pointer)
+
+    /**
+     * Hand gestures, which Gaia ignores in its 3D views: it's controller-only (the tester's call, 2026-11-21). On the headset hand
+     * pinches arrived only with the controllers set down, and never felt reliable.
+     */
+    val HAND_KINDS: Set<InteractionKind> = setOf(InteractionKind.GazePinch, InteractionKind.DirectPinch, InteractionKind.Poke)
+
+    /** A trigger counts as down from this far in, for the left trigger's role as a modifier (`ProviderPadSource`). */
+    const val TRIGGER_DOWN = 0.6f
+
+    /**
+     * The right thumbstick's y pushed up, as `ControllerMap` wants it (+y up). The knowledge base says the direction may vary by
+     * device; on a headset where pushing up lowers the item (`pad_command cmd=lower`), set -1.
+     */
+    const val STICK_UP_SIGN = 1.0
     val LIGHT_MODE = LightMode.LIT_SHADOWS
 
     /**

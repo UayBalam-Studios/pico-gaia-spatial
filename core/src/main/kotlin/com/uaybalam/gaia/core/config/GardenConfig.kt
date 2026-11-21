@@ -10,10 +10,17 @@ object GardenConfig {
 
     /** A ray press and release this close together, with the controller this steady, count as a tap on the ground (`RayTap`). */
     const val RAY_TAP_MAX_MS = 700L
-    const val RAY_TAP_MAX_TURN_DEG = 6.0
+    /** 10° since the headset: a quick 99 ms trigger press turned the controller 7.6°; a real drag ran 733 ms and 10.2°. */
+    const val RAY_TAP_MAX_TURN_DEG = 10.0
 
     /** A ray's reported hit this close to the ground is taken as the ground point (`RayTap`). */
     const val RAY_GROUND_EPS_M = 0.05
+
+    /** A drag follows the ray's end only while the controller is at most this high above the ground (`RayTap.groundFromRay`). */
+    const val RAY_ORIGIN_MAX_M = 3.0
+
+    /** ...and while the ray comes down at least this much per meter. */
+    const val RAY_MIN_DROP = 0.02
 
     const val YAW_ROUND_DEG = 15.0
     const val QUARTER_TURN_DEG = 90.0
@@ -21,6 +28,7 @@ object GardenConfig {
     const val NUDGE_M = 0.10
     const val DY_STEP_M = 0.02
     const val DY_MAX_M = 0.50
+    /** A controller ray's drag follows the ray's hit, so it moves an item as reported. */
     val DRAG_MODE = DragMode.AS_REPORTED
     const val DRAG_REACH_M = 0.6
     const val DRAG_GAIN_MAX = 8.0

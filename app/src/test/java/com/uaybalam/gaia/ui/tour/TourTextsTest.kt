@@ -29,11 +29,6 @@ class TourTextsTest {
     }
 
     @Test
-    fun stepsWithAKeyboardLineHaveTheirShortcuts() {
-        steps.filter { ControlKind.KEYS in it.controls }.forEach { assertNotNull(it.id, TourTexts.of(it).keys) }
-    }
-
-    @Test
     fun theWordsAreAllDifferent() {
         val titles = steps.map { TourTexts.of(it).body }
         assertEquals(titles.size, titles.toSet().size)

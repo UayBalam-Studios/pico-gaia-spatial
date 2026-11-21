@@ -172,6 +172,7 @@ private fun PreviewContent(
                     .then(background)
                     .pointerInput(Unit) {
                         detectSpatialTapGesture(context, targets) { value ->
+                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialTapGesture
                             val p = value.position
                             val local =
                                 content?.let { c ->
@@ -191,6 +192,7 @@ private fun PreviewContent(
                             onDragEnd = { viewModel.onViewDragEnd(false) },
                             onDragCancel = { viewModel.onViewDragEnd(true) },
                         ) { value ->
+                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialDragGesture
                             if (!started) {
                                 viewModel.onViewDragStart(assembler.uidOf(value.targetEntity))
                                 started = true

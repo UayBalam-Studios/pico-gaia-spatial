@@ -221,10 +221,9 @@ private fun TourCard(
             if (step.layout == TourLayout.CONTROLS) {
                 ControlsGuide(metrics.guide, onDark = true)
             } else {
-                val lines = step.controls.filter { it != ControlKind.KEYS || texts.keys != null }
-                if (lines.isNotEmpty()) {
+                if (step.controls.isNotEmpty()) {
                     Text(text = stringResource(R.string.tour_controls_caps), color = VisualConfig.tourTextSecondary, style = GaiaType.label)
-                    lines.forEach { kind -> ControlLine(kind, texts.keys) }
+                    step.controls.forEach { kind -> ControlLine(kind) }
                 }
             }
             texts.tryIt?.let { TryLine(it) }
@@ -243,9 +242,9 @@ private fun TourCard(
     }
 }
 
-/** One way of doing the step: its icon in a disc, then the words (a keyboard line shows the step's shortcuts). */
+/** One way of doing the step: its icon in a disc, then the words. */
 @Composable
-private fun ControlLine(kind: ControlKind, keys: Int?) {
+private fun ControlLine(kind: ControlKind) {
     val (words, icon) = TourTexts.control(kind)
     Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.TOUR_CONTROL_GAP), verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -259,8 +258,7 @@ private fun ControlLine(kind: ControlKind, keys: Int?) {
                 modifier = Modifier.size(UiConfig.TOUR_CONTROL_ICON),
             )
         }
-        val text = if (kind == ControlKind.KEYS && keys != null) keys else words
-        Text(text = stringResource(text), color = VisualConfig.tourTextSecondary, style = GaiaType.body, modifier = Modifier.weight(1f))
+        Text(text = stringResource(words), color = VisualConfig.tourTextSecondary, style = GaiaType.body, modifier = Modifier.weight(1f))
     }
 }
 

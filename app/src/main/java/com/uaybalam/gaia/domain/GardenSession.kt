@@ -7,6 +7,7 @@ import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.AlignConfig
+import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.LinkConfig
@@ -24,6 +25,7 @@ import com.uaybalam.gaia.core.garden.AlignSource
 import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.AnchorRequest
+import com.uaybalam.gaia.core.garden.ControllerMap
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.DockOcclusion
@@ -34,6 +36,7 @@ import com.uaybalam.gaia.core.garden.LodPlanner
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.MotionState
+import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.RecenterDetector
 import com.uaybalam.gaia.core.garden.UserPose
@@ -52,6 +55,7 @@ import com.uaybalam.gaia.core.plan.SunSettings
 import com.uaybalam.gaia.core.safety.SafetySchedule
 import com.uaybalam.gaia.core.sun.SunClock
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.controller.PadSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.permissions.PermissionGate
 import com.uaybalam.gaia.ecs.DragSample
@@ -161,6 +165,7 @@ class GardenSession(
     private val catalogs: CatalogSource,
     private val hostFor: () -> GardenHost,
     private val hmdFor: () -> HmdPoseSource,
+    private val padFor: () -> PadSource,
 ) : GestureSink {
     private val _state = MutableStateFlow(GardenState())
     val state: StateFlow<GardenState> = _state.asStateFlow()
@@ -183,6 +188,8 @@ class GardenSession(
 
     private var host: GardenHost? = null
     private var hmdSource: HmdPoseSource? = null
+    private var padSource: PadSource? = null
+    private val pad = ControllerMap()
     private var pendingSource = OpenSource.BUTTON
     private var lastSource = OpenSource.BUTTON
     private var openRequestedAtMs = 0L
@@ -204,6 +211,8 @@ class GardenSession(
     private var reopenJob: Job? = null
     private var dragUid: String? = null
     private var dragSeen = false
+    private var dragGrab: Vec2? = null
+    private var dragFollowLogged = false
     private var pendingBuy: PendingBuy? = null
     private val plannerStarted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _toolChosen = MutableSharedFlow<DockTool>(extraBufferCapacity = TOUR_EVENT_BUFFER)
@@ -365,6 +374,7 @@ class GardenSession(
         fades.reset()
         lods.reset()
         startHmd(hmdFor())
+        startPad(padFor())
         dock.reset()
         _state.update {
             it.copy(
@@ -408,6 +418,8 @@ class GardenSession(
         if (plans.state.value.editor.mode != EditorMode.Idle) edit(EditorIntent.Cancel)
         hmdSource?.stop()
         hmdSource = null
+        padSource?.stop()
+        padSource = null
         loadJob?.cancel()
         anchors.stop()
         ground.stop()
@@ -565,7 +577,6 @@ class GardenSession(
 
     private fun noticeFor(notice: AlignNotice): NoticeKey =
         when (notice) {
-            AlignNotice.WALK_CLOSER -> NoticeKey.WALK_CLOSER
             AlignNotice.AIM_CLOSER -> NoticeKey.AIM_CLOSER
             AlignNotice.MARKERS_CLOSE -> NoticeKey.MARKERS_CLOSE
             AlignNotice.MARKERS_FAR -> NoticeKey.MARKERS_FAR
@@ -676,7 +687,15 @@ class GardenSession(
 
     private fun hasFreshPose(): Boolean = hmd.valid && lastFrameMs - hmd.tMs <= GardenConfig.HMD_STALE_MS
 
+    /** The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. */
+    private fun leftTriggerRay(): Boolean {
+        if (padSource?.leftTriggerLast() != true) return false
+        GaiaLog.evt("intent_ignored", "reason" to "left_trigger")
+        return true
+    }
+
     override fun onTap(sample: TapSample) {
+        if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay()) return
         when (val target = sample.target) {
             TapTarget.Ground -> onGroundHit(sample)
             is TapTarget.Item -> onItemHit(target.uid, sample.stage)
@@ -703,8 +722,8 @@ class GardenSession(
         when (align.step) {
             is AlignStep.PinchA, is AlignStep.PinchB -> {
                 val user = userGround()
-                GaiaLog.evt("align_pinch", "input" to sample.input.evt, "kind" to sample.kind, "dist" to user?.distanceTo(at))
-                runAlign(AlignEvent.Pinch(at, user, sample.input))
+                GaiaLog.evt("align_pinch", "kind" to sample.kind, "dist" to user?.distanceTo(at))
+                runAlign(AlignEvent.Pinch(at, user))
             }
             AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
             else -> GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
@@ -738,20 +757,52 @@ class GardenSession(
     override fun onDragStart() {
         dragUid = null
         dragSeen = false
+        dragGrab = null
+        dragFollowLogged = false
+    }
+
+    /** A press on an item selects it at once when no tool is active; elsewhere the release decides, as a pinch on the ground. */
+    override fun onItemPress(uid: String) {
+        if (_state.value.align.step != AlignStep.Aligned) return
+        if (plans.state.value.editor.mode != EditorMode.Idle) return
+        if (padSource?.leftTriggerLast() == true) return
+        edit(EditorIntent.ItemTap(uid, null))
     }
 
     override fun onDrag(sample: DragSample) {
         if (!dragSeen) {
             dragSeen = true
+            if (padSource?.leftTriggerLast() == true) return
             val uid = sample.itemUid ?: return
             edit(EditorIntent.DragStart(uid))
             if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
         }
         val uid = dragUid ?: return
         val transform = _state.value.align.transform ?: return
+        val ground = sample.ground
+        if (!dragFollowLogged) {
+            dragFollowLogged = true
+            GaiaLog.evt("drag_ray", "follow" to (ground != null))
+        }
+        if (ground != null) {
+            followRay(AlignMath.toPlan(transform, ground))
+            return
+        }
         val delta = AlignMath.rotate(-transform.psiDeg, Vec2(sample.dxM, sample.dzM))
         val gain = PlaceMath.dragGain(distanceToItem(uid))
         edit(EditorIntent.DragBy(delta.x * gain, delta.z * gain))
+    }
+
+    /**
+     * The dragged item follows the ray's end on the ground (the tester's ask, 2026-11-21): it keeps the offset from the ray's end
+     * it had when the drag began, so the spot that was grabbed stays under the dot.
+     */
+    private fun followRay(rayEnd: Vec2) {
+        val mode = plans.state.value.editor.mode as? EditorMode.Dragging ?: return
+        val current = mode.live()
+        val grab = dragGrab ?: (current - rayEnd).also { dragGrab = it }
+        val target = rayEnd + grab
+        edit(EditorIntent.DragBy(target.x - current.x, target.z - current.z))
     }
 
     private fun distanceToItem(uid: String): Double {
@@ -902,6 +953,68 @@ class GardenSession(
         if (_state.value.stageOpen) startHmd(hmdFor())
     }
 
+    /** The controllers' buttons (`ControllerMap`), with the Stage: they can only be read in Full Space. */
+    private fun startPad(source: PadSource) {
+        padSource?.stop()
+        pad.reset()
+        padSource = if (source.start()) source else null
+    }
+
+    private fun updatePad(nowMs: Long) {
+        val source = padSource ?: return
+        val commands = source.commands(pad, nowMs)
+        for (i in commands.indices) runPad(commands[i])
+    }
+
+    /**
+     * One controller command (the tester's mapping, 2026-11-21), also DBG `pad`. Undo and redo work anytime in the garden; B steps back
+     * in the site set-up and otherwise cancels or lets the item go; A places the armed item or starts moving the selected one; the
+     * rest need a selected item.
+     */
+    fun runPad(command: PadCommand) {
+        if (!_state.value.stageOpen) return
+        GaiaLog.evt("pad_command", "cmd" to command.evt)
+        val step = _state.value.align.step
+        val editor = plans.state.value.editor
+        when (command) {
+            PadCommand.UNDO -> undo()
+            PadCommand.REDO -> redo()
+            PadCommand.CANCEL ->
+                if (step is AlignStep.PinchA || step is AlignStep.PinchB || step is AlignStep.Labels) alignBack() else cancel()
+            PadCommand.PRIMARY ->
+                when {
+                    editor.mode is EditorMode.Armed -> edit(EditorIntent.PlaceHere)
+                    editor.selectedUid != null -> beginMove()
+                    else -> GaiaLog.evt("intent_ignored", "reason" to "no_selection")
+                }
+            else -> {
+                if (editor.selectedUid == null) {
+                    GaiaLog.evt("intent_ignored", "reason" to "no_selection")
+                    return
+                }
+                itemCommand(command)
+            }
+        }
+    }
+
+    private fun itemCommand(command: PadCommand) {
+        when (command) {
+            PadCommand.TURN_LEFT -> rotate(-EditorConfig.ROTATE_SMALL_DEG)
+            PadCommand.TURN_RIGHT -> rotate(EditorConfig.ROTATE_SMALL_DEG)
+            PadCommand.TURN_QUARTER -> rotate(EditorConfig.ROTATE_LARGE_DEG)
+            PadCommand.RAISE -> raise(true)
+            PadCommand.LOWER -> raise(false)
+            PadCommand.NUDGE_FORWARD -> nudge(NudgeDir.FORWARD)
+            PadCommand.NUDGE_BACK -> nudge(NudgeDir.BACK)
+            PadCommand.NUDGE_LEFT -> nudge(NudgeDir.LEFT)
+            PadCommand.NUDGE_RIGHT -> nudge(NudgeDir.RIGHT)
+            PadCommand.DUPLICATE -> duplicate()
+            PadCommand.DELETE -> delete()
+            PadCommand.BRING_HERE -> bringHere()
+            else -> Unit
+        }
+    }
+
     private fun startHmd(source: HmdPoseSource) {
         val previous = hmdSource
         val space = previous?.space
@@ -945,6 +1058,7 @@ class GardenSession(
             }
         }
         updateDock(nowMs)
+        updatePad(nowMs)
         expireNotice(nowMs)
         expireRevealedMarker(nowMs)
         updateFades(nowMs)

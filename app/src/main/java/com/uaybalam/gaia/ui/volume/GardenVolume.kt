@@ -27,6 +27,7 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.pico.spatial.ui.platform.LocalVolumeViewPointManager
+import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.PreviewConfig
 import com.uaybalam.gaia.core.config.VolumeConfig
@@ -40,6 +41,7 @@ import com.uaybalam.gaia.ecs.setPosition
 import com.uaybalam.gaia.ecs.setYaw
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
+import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import kotlin.math.PI
 import kotlin.math.cos
@@ -48,6 +50,8 @@ import kotlin.math.cos
 @Composable
 fun GardenVolume(modifier: Modifier = Modifier) {
     val app = LocalAppContainer.current
+    // B and Y arrive as Back on PICO OS 6; the volume closes with its own button only.
+    ConsumeBack(ContainerIds.GARDEN_VOLUME)
     ContainerLifecycle(
         container = ContainerIds.GARDEN_VOLUME,
         onShown = app.gardenVolume::onVolumeShown,
@@ -164,6 +168,7 @@ private fun VolumeContent(modifier: Modifier) {
             modifier
                 .pointerInput(Unit) {
                     detectSpatialTapGesture(context, targets) { value ->
+                        if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialTapGesture
                         val p = value.position
                         val hit =
                             content?.let { c ->
@@ -182,6 +187,7 @@ private fun VolumeContent(modifier: Modifier) {
                         onDragEnd = { volume.dragEnd(false) },
                         onDragCancel = { volume.dragEnd(true) },
                     ) { value ->
+                        if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialDragGesture
                         if (!started) {
                             volume.dragStart(assembler.uidOf(value.targetEntity))
                             started = true

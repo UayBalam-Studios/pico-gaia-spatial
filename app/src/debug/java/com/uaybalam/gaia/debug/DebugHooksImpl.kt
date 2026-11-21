@@ -32,6 +32,7 @@ import com.uaybalam.gaia.config.VolumeSide
 import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.data.anchors.AnchorStore
@@ -341,6 +342,7 @@ class DebugHooksImpl : DebugHooks {
             "anchor_shift" -> anchorShift(arg)
             "pause_resume" -> pauseResume()
             "background" -> background()
+            "pad" -> PadCommand.entries.firstOrNull { it.evt == arg }?.let(container.gardenSession::runPad)
             "tour" -> tour(arg)
             else -> planCommands.handle(command.cmd, arg)
         }

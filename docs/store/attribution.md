@@ -1,6 +1,6 @@
 # Gaia — Attribution
 
-For the store listing and the About screen (PRD Phase 8, UI-08).
+For the store listing (PRD Phase 8). The About screen has carried no model credit since 1.1.5 (the human's call).
 
 ## Credits
 - Item models adapted from Uay Balam Studios' Backyard Farm Planner prototype.
@@ -15,7 +15,6 @@ None yet: every item model is still procedural, adapted from the prototype above
 
 When the catalog editor imports a model (docs/maintenance.md), its credit, license and source URL go in `design/models/sources.json`, and `tools/check_catalog.py` flags any that are missing. Before a release that ships imported models:
 - list each one here, with its item, credit, license and source;
-- update the About text's models line (`about_models` in `strings.xml`), which credits the prototype for every model;
 - check that each license allows use in a commercial app, and add any attribution the license asks for to the listing.
 
 ## Libraries in the app

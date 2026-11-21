@@ -252,7 +252,7 @@ class GardenAssembler(
                     selectedUid = plan.editor.selectedUid,
                     moving = mode is EditorMode.Moving,
                     dragUid = dragging?.uid,
-                    dragAt = dragging?.candidate(plan.snap, psi0),
+                    dragAt = dragging?.live(),
                     faded = garden.faded,
                     dockBlockers = garden.dockBlockers,
                     showLabels = garden.showLabels,

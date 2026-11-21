@@ -6,6 +6,7 @@ import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
 import kotlin.math.abs
 import kotlin.math.acos
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -36,4 +37,24 @@ object RayTap {
      */
     fun groundPoint(hit: Vec3, groundY: Double): Vec2? =
         if (abs(hit.y - groundY) <= GardenConfig.RAY_GROUND_EPS_M) Vec2(hit.x, hit.z) else null
+
+    /**
+     * Where the controller's ray meets the ground at [groundY]: [origin] is the controller and [direction] the way it points, in
+     * Stage meters. A drag uses it so the item follows the ray's end. Null when the controller isn't plausibly in a hand above the
+     * ground (more than [GardenConfig.RAY_ORIGIN_MAX_M] up, or below it), when the ray doesn't come down at least
+     * [GardenConfig.RAY_MIN_DROP] per meter, or when it lands more than [GardenConfig.PLACE_MAX_DIST_M] away.
+     */
+    fun groundFromRay(origin: Vec3, direction: Vec3, groundY: Double): Vec2? {
+        val height = origin.y - groundY
+        if (height <= 0.0 || height > GardenConfig.RAY_ORIGIN_MAX_M) return null
+        val length = sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z)
+        if (length <= 0.0) return null
+        val down = -direction.y / length
+        if (down < GardenConfig.RAY_MIN_DROP) return null
+        val t = height / down
+        val dx = direction.x / length * t
+        val dz = direction.z / length * t
+        if (hypot(dx, dz) > GardenConfig.PLACE_MAX_DIST_M) return null
+        return Vec2(origin.x + dx, origin.z + dz)
+    }
 }

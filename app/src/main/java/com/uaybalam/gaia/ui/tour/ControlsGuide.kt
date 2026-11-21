@@ -64,7 +64,6 @@ fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Bool
         val card = Modifier.weight(1f).fillMaxHeight()
         when (place) {
             GuidePlace.WINDOW -> {
-                GuideCard(R.drawable.ic_gaia_hand, R.string.guide_hands, listOf(R.string.guide_hands_press, R.string.guide_hands_drag), colors, card)
                 GuideCard(
                     R.drawable.ic_gaia_controller,
                     R.string.guide_controller,
@@ -72,16 +71,8 @@ fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Bool
                     colors,
                     card,
                 )
-                GuideCard(R.drawable.ic_gaia_keyboard, R.string.guide_keyboard, listOf(R.string.guide_keyboard_type, R.string.guide_keyboard_keys), colors, card)
             }
             GuidePlace.GARDEN -> {
-                GuideCard(
-                    R.drawable.ic_gaia_hand,
-                    R.string.guide_hands,
-                    listOf(R.string.guide_garden_hands_press, R.string.guide_garden_hands_drag),
-                    colors,
-                    card,
-                )
                 GuideCard(
                     R.drawable.ic_gaia_controller,
                     R.string.guide_controller,
@@ -89,7 +80,13 @@ fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Bool
                     colors,
                     card,
                 )
-                GuideCard(R.drawable.ic_gaia_feet, R.string.guide_walking, listOf(R.string.guide_walking_body), colors, card)
+                GuideCard(
+                    R.drawable.ic_gaia_controller,
+                    R.string.guide_buttons,
+                    listOf(R.string.guide_buttons_plain, R.string.guide_buttons_trigger, R.string.guide_buttons_grip, R.string.guide_buttons_stick),
+                    colors,
+                    card,
+                )
             }
         }
     }

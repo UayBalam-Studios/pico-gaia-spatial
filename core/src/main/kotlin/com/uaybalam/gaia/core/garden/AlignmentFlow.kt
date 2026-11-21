@@ -74,10 +74,10 @@ sealed interface AlignEvent {
     data object GroundCheckAgain : AlignEvent
 
     /**
-     * A ground pinch. [user] is the user's ground point, or null without a head pose (no distance gate, FR-30). [input] is how it
-     * was aimed: a ray reaches [AlignConfig.RAY_PINCH_MAX_M], a hand pinch only [AlignConfig.PINCH_MAX_M].
+     * A controller's ray on the ground: the spot, up to [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground
+     * point, or null without a head pose (no distance gate, FR-30). Gaia is controller-only since 2026-11-21.
      */
-    data class Pinch(val at: Vec2, val user: Vec2?, val input: PinchInput = PinchInput.HAND) : AlignEvent
+    data class Pinch(val at: Vec2, val user: Vec2?) : AlignEvent
 
     /** "Here, at my feet": DBG `here` only; the dock has no button for it since the headset feedback. */
     data class Here(val user: Vec2) : AlignEvent
@@ -94,11 +94,8 @@ sealed interface AlignEvent {
     data object DebugSkip : AlignEvent
 }
 
-/** How a ground pinch was aimed: the controller's ray (or a hand's), or a hand pinch where the user looks. */
-enum class PinchInput(val evt: String) { HAND("hand"), RAY("ray") }
-
 /** A notice the flow asks for (UI-22). */
-enum class AlignNotice { WALK_CLOSER, AIM_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
+enum class AlignNotice { AIM_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
 
 /** What the flow asks the anchor store for (FR-07). The flow is pure, so `GardenSession` runs these. */
 sealed interface AnchorRequest {
@@ -156,8 +153,8 @@ object AlignmentFlow {
             AlignEvent.GroundDown -> ground(state, GroundModel.lowered(state.groundY))
             AlignEvent.GroundOk -> groundOk(state, plan, nowMs)
             AlignEvent.GroundCheckAgain -> groundCheckAgain(state)
-            is AlignEvent.Pinch -> pinch(state, event.at, event.user, event.input, plan, nowMs, cornerLabel)
-            is AlignEvent.Here -> pinch(state, event.user, null, PinchInput.HAND, plan, nowMs, cornerLabel)
+            is AlignEvent.Pinch -> pinch(state, event.at, event.user, plan, nowMs, cornerLabel)
+            is AlignEvent.Here -> pinch(state, event.user, null, plan, nowMs, cornerLabel)
             AlignEvent.Back -> back(state)
             is AlignEvent.Label -> label(state, event, plan)
             AlignEvent.ResidualTry -> residualTry(state)
@@ -371,22 +368,19 @@ object AlignmentFlow {
         return AlignResult(next, listOf(stepEvt(AlignStep.GroundCheck)))
     }
 
-    /** A ray reaches the spot from where the user stands; a hand pinch needs them beside it (F3, F6). */
+    /** The controller's ray reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M] (F3, F6). */
     private fun pinch(
         state: AlignState,
         at: Vec2,
         user: Vec2?,
-        input: PinchInput,
         plan: Plan,
         nowMs: Long,
         cornerLabel: (String) -> String,
     ): AlignResult {
         val step = state.step
         if (step !is AlignStep.PinchA && step !is AlignStep.PinchB) return AlignResult(state)
-        val reach = if (input == PinchInput.RAY) AlignConfig.RAY_PINCH_MAX_M else AlignConfig.PINCH_MAX_M
-        if (user != null && user.distanceTo(at) > reach) {
-            val notice = if (input == PinchInput.RAY) AlignNotice.AIM_CLOSER else AlignNotice.WALK_CLOSER
-            return AlignResult(state, notices = listOf(notice))
+        if (user != null && user.distanceTo(at) > AlignConfig.RAY_PINCH_MAX_M) {
+            return AlignResult(state, notices = listOf(AlignNotice.AIM_CLOSER))
         }
         return when (step) {
             is AlignStep.PinchA -> toStep(state.copy(a = at), AlignStep.PinchB(step.purpose))

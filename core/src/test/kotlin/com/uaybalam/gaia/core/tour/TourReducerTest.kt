@@ -45,7 +45,8 @@ class TourReducerTest {
     fun theGardenTourIncludesSettingUpOnlyWhileNotAligned() {
         assertTrue("g_align" in walk(TourId.GARDEN, aligning))
         assertTrue("g_align" !in walk(TourId.GARDEN, aligned))
-        assertEquals(17, walk(TourId.GARDEN, aligning).size)
+        // 18 since the Controller buttons card (2026-11-21).
+        assertEquals(18, walk(TourId.GARDEN, aligning).size)
     }
 
     @Test

@@ -18,6 +18,7 @@ import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.AssetCatalogRepository
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.controller.ProviderPadSource
 import com.uaybalam.gaia.data.export.AppExternalExporter
 import com.uaybalam.gaia.data.export.Exporter
 import com.uaybalam.gaia.data.export.MediaStoreExporter
@@ -171,6 +172,7 @@ class AppContainer(val app: Application) {
             catalogs = catalogRepository,
             hostFor = ::selectedHost,
             hmdFor = ::selectedHmd,
+            padFor = { ProviderPadSource() },
         )
 
     /** The Inspector's open pane, app-scoped so it outlives the window's composition and DBG `pane` can reach it. */

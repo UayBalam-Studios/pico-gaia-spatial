@@ -1239,6 +1239,92 @@ A tester's notes from the headset (PICO B3110, OS build 6.2.0): the headset's ca
 - [ ] Plot pane: type Width, Depth, latitude and longitude; Done on the keyboard and Apply both close the keyboard.
 - [ ] Place a tall item (shed, tree) between you and the dock: the dock's buttons still work with the controller's ray (`dock_blockers count=1`).
 
+### 2026-11-21: the tours, brought up to date
+The human asked for the first-time tours to match the app after the headset feedback. Not a PRD phase.
+
+**Superseded in part** by "controller-only" below: the cards no longer show pinch lines, and Gaia ignores hands.
+
+#### Done
+- **The garden is controller-first.** The trigger now works on the ground everywhere, so it leads every garden card's HOW TO DO IT (`Tours.GARDEN`): Add, Measure and Boundary show the trigger, a pinch and their from-where-you-stand button; Select shows the trigger and the two drags; Pins, Sun, Site, the dock, Leave garden and Undo show the trigger, then a pinch. Site loses its from-where-you-stand line, as setting up the site did.
+- **The words.** Add, Select, Measure, Pins and Site say to point at the ground or the item and pull the trigger; Boundary says to point at the ground beside you (its corners still need the user within 2 m); the garden's controls card says the controller places, measures and sets the markers from where you stand, with hands working up close; the controls guide's controller note says the ray reaches the ground up to 12 m away. The window's Summary card mentions the red button that clears every item and pin, and Undo.
+- **Already current from the headset feedback:** setting up the site (aim the controller, no walking, no "Here, at my feet"), Select (no Fade items), Stay safe (no fading), the Walking guide.
+- **Test:** `ToursTest` holds every garden card with controls to the trigger first, and setting up the site and Site to no from-where-you-stand line.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 670 `:core`, 0 failed (2 new, `ToursTest`). 25 app (`TourTextsTest` passes), the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Headset | Installed (MD5 matches); DBG `tour reset` and `tour window` started the window tour (`tour_started tour=window`, 16 steps). The cards themselves wait for the tester |
+
+#### Human device checklist
+- [ ] The window tour's Summary card mentions the red Clear all.
+- [ ] The garden tour: the controller line comes first on each tool's card, and the words match what the trigger does.
+
+### 2026-11-21: controller-only, with buttons for editing
+The tester asked for Gaia to work with the PICO controllers alone: every feature reachable from them, editing on combinations of A, B, X, Y and the triggers, no keyboard, no hands or pinch, and no "life-size beds". Not a PRD phase.
+
+#### Done
+- **Controller-only.** Hand gestures are ignored in the garden, the window's 3D preview and the Garden volume (`PlatformConfig.HAND_KINDS`: `GazePinch`, `DirectPinch`, `Poke`); only a controller's ray counts (`RAY_KINDS`). On the headset, hand pinches arrived only with the controllers set down, and never felt reliable. The alignment flow has one reach, the ray's 12 m (`AlignConfig.RAY_PINCH_MAX_M`): `PinchInput`, the 2 m hand gate (`PINCH_MAX_M`) and its "Walk closer" notice are gone. The boundary walk keeps its own 2 m (`BoundaryWalkConfig`), since walking the line is the point. DBG `ground_tap` is a ray's tap now (`ground_ray` is its alias).
+- **The right controller aims; the left one modifies.** The left trigger is a modifier, so a ray press it makes in the garden is no selection (`PadSource.leftTriggerLast()`, `intent_ignored reason=left_trigger`).
+- **Buttons in the garden** (`:core` `ControllerMap`, `ControllerConfig`; `data/controller/ProviderPadSource` over `ControllerTrackingProvider`, which works only in Full Space, so the garden; the window keeps the trigger and its ray):
+
+  | Button | Alone | Left trigger held | Left grip held |
+  | --- | --- | --- | --- |
+  | A | Move (or Place here with an item armed) | Duplicate | Raise |
+  | B | Let go / cancel the tool (Back in the site set-up) | Delete | Lower |
+  | X | Turn 15° left | Undo | Turn 90° |
+  | Y | Turn 15° right | Redo | Bring here |
+  | Right stick | Nudge in that direction | | |
+
+  Buttons act once per press; the trigger wins when both modifiers are held. The stick acts past 0.6 and lets go below 0.3, repeating after 450 ms, then every 220 ms. Undo and redo work anytime in the garden; the rest need a selected item. `pad_command cmd`, `pad_tracking start support`, DBG `pad <cmd>`. `PlatformConfig.STICK_UP_SIGN = 1` (the docs say the stick's direction can vary by device), `TRIGGER_DOWN = 0.6`.
+- **Ray presses.** A ray press on an item selects it at once when no tool is active (`GestureSink.onItemPress`). A dragged item follows freely (`EditorMode.Dragging.live()`) and lands on the grid when let go. A quick trigger press counts up to a 10° turn (`RAY_TAP_MAX_TURN_DEG`; a 99 ms press turned the controller 7.6°, a real drag ran 733 ms and 10.2°).
+- **Words.** No hands, pinch or keyboard anywhere a user reads: the Controls guide has the controller and its buttons (and Walking in the garden), the tour cards show only controller lines, every hint says to aim and pull the trigger or to select, and the welcome card says "life-size plants" instead of beds. `ControlKind.PINCH`, `PINCH_DRAG` and `KEYS`, and the hand and keyboard icons, are gone; Settings → Help → Controls shows the controller icon. PlannerWindow's key handling stays, unadvertised.
+- **Tours.** Every card shows the controller first. The words don't say "with a controller" (it's the only input): the cards say "Point the ray and pull the trigger", and the Controls guide's cards are Point and select, Buttons and Walking. The garden tour gains "Buttons" after Select (18 cards), and Select's card has a buttons line (`ControlKind.BUTTONS`). `ToursTest` holds both tours to the controller first and the garden to teaching the buttons.
+
+- **B and Y closed the garden.** No crash: PICO OS 6 sends B and Y to the app as `KEYCODE_BACK` (the window's `ViewRootImpl` logged it right after the press), and an activity finishes on Back, so the Stage closed (`wm_finish_activity … app-request`, `stage_closed reason=system`). `ui/common/ConsumeBack` registers an `OnBackPressedCallback` on the hosting activity (activity-compose's `BackHandler` isn't on the compile classpath): the garden and the Garden volume ignore Back, and PlannerWindow's Back closes an open pane and never the window (`back_pressed where`).
+- **A dragged item follows the ray's end.** A ray's drag deltas lagged behind the dot on the ground. Each drag event's controller pose (`SpatialDragValue.inputDevicePose`, in Stage meters, pointing along local −Z, as the headset's log showed) now gives the ray, and `RayTap.groundFromRay` its ground point; the item keeps the offset it had from that point when the drag began, so the grabbed spot stays under the dot (`drag_ray follow`). A pose that doesn't look hand-held (more than `GardenConfig.RAY_ORIGIN_MAX_M = 3` m up, a ray dropping less than `RAY_MIN_DROP = 0.02` per meter, or landing past 12 m) falls back to the deltas.
+- **Tour cards say "point and pull" once.** The controls cards teach it; every other card shows at most one how-to line of its own (`ToursTest`): dragging on the 3D preview and the volume (one line, one icon), the buttons on Select, and what works from where you stand on Add, Measure and Boundary. `ControlKind.TRIGGER` is gone, and the garden cards' words say "aim at" without repeating the trigger.
+- **The garden's controls card fits without scrolling:** a one-line body, two guide cards instead of three (the Walking card is gone from the garden guide), and short lines ("A: move · B: let go · X, Y: turn", "Left trigger + A, B, X, Y: duplicate, delete, undo, redo", …).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 682 `:core`, 0 failed (`ControllerMapTest` 9, `ToursTest` 3, `RayTapTest` 8; the hand tests are gone). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Headset | Installed (MD5 matches), launched, window tour restarted. The buttons and the new cards wait for the tester |
+
+#### Human device checklist
+- [ ] Select an item with the right trigger; A moves it, X and Y turn it, the right stick nudges it (if pushing up nudges it back, set `STICK_UP_SIGN = -1`).
+- [ ] Hold the left trigger: A duplicates, B deletes, X undoes, Y redoes. Hold the left grip: A raises, B lowers, X turns 90°, Y brings it to you. Holding the left trigger never selects or places anything with the left ray.
+- [ ] Hands do nothing in the garden, the 3D preview or the volume.
+- [ ] B and Y never close the garden; Back in the window only closes an open pane.
+- [ ] Drag an item with the ray: it follows the dot on the ground.
+- [ ] The garden tour's second card (Controls in the garden) fits without scrolling, and no card repeats "Point the ray and pull the trigger".
+- [ ] The tours and the Controls guide show only the controller, with no keyboard and no beds, and the garden tour's Buttons card matches the buttons.
+
+### 2026-11-21: tester's round 4 (version 1.1.5)
+Four requests from the tester. Not a PRD phase.
+
+#### Done
+- **The window tour's Add card** said "press + to put it at the nearest free spot", which read like a controller button. It now says the + button on a card adds the item at the nearest free spot (`tour_w_add_body`).
+- **About** no longer says "Item models adapted from the Backyard Farm Planner prototype." (`about_models` is gone; UI-08 and PRIV-05 follow it). `docs/store/attribution.md`, `docs/maintenance.md` and `tools/check_catalog.py`'s NOTE line no longer point at it.
+- **Version 1.1.5** (`versionName`; `versionCode` stays 1, since no build has gone to the store yet).
+- **The dock's tool rail never scrolls.** With the banner showing (the break reminder, or a marker-distance warning, which the headset's ray-set markers raise often), the seven 61 dp buttons and their gaps needed 475 dp of the rail's 464, so it scrolled. The buttons now share the rail's height (`weight(1f, fill = false)`), each at most 64 dp (61 with the banner): about 59 dp each with the banner, and 51 with Probes too.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 682 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Catalog check | `check_catalog.py` passes; the NOTE line reads "check docs/store/attribution.md" |
+| Headset | Installed (MD5 matches), reports `versionName=1.1.5`, launched with no crash |
+
+#### Human device checklist
+- [ ] Settings → About reads "Gaia 1.1.5" and has no Backyard Farm Planner line.
+- [ ] The window tour's Add card talks about the + button on a card.
+- [ ] In the garden, all the rail's tools show without scrolling, with and without the banner (a marker-distance warning or the break reminder).
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

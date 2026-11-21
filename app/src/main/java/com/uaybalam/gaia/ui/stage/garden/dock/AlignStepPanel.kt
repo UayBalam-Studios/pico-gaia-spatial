@@ -351,8 +351,8 @@ private fun SideOfferStep(align: AlignState, plan: Plan, actions: AlignActions, 
 
 /**
  * The way to set the spot: point the controller's ray at it and pull the trigger, from where the user stands (F3, F6, headset
- * feedback). It leads the step, with the controller's icon; a hand pinch beside the spot is the fallback. There's no "at my feet"
- * button: the tester was steered to it instead of the ray.
+ * feedback). It leads the step, with the controller's icon. Gaia is controller-only, and there's no "at my feet" button: the
+ * tester was steered to it instead of the ray.
  */
 @Composable
 private fun AimHint() {
@@ -371,15 +371,13 @@ private fun AimHint() {
             modifier = Modifier.size(UiConfig.DOCK_ICON),
             tint = VisualConfig.marker,
         )
-        Column {
-            Text(
-                text = stringResource(R.string.aim_hint),
-                color = PicoTheme.colorScheme.labelPrimary,
-                style = GaiaType.body,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(text = stringResource(R.string.aim_hint_hands), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
-        }
+        Text(
+            text = stringResource(R.string.aim_hint),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.body,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

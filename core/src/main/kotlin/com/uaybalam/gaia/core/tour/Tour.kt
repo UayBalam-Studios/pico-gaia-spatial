@@ -43,20 +43,11 @@ enum class TourTarget {
 
 /** The ways of acting a step's card shows, each with its own icon and words. */
 enum class ControlKind {
-    /** Look at it and pinch thumb and index finger. */
-    PINCH,
-
-    /** Pinch, hold and move the hand. */
-    PINCH_DRAG,
-
-    /** Point the controller's ray and pull the trigger. */
-    TRIGGER,
-
     /** Hold the trigger and move the controller. */
     TRIGGER_DRAG,
 
-    /** A paired keyboard: the step's shortcuts. */
-    KEYS,
+    /** The controller's buttons in the garden (`ControllerMap`): A moves, X and Y turn, left trigger + B deletes. */
+    BUTTONS,
 
     /** The step's buttons work from where the user stands ("Here, at my feet", "Place here"). */
     FEET,
