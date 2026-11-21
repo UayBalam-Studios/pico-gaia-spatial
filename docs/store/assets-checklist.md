@@ -24,8 +24,8 @@ PICO OS 6 shows a layered icon on its spatial desktop: a background and one or t
   - Foreground pixels are fully opaque or fully transparent and stay within 440 px of the center. Nothing has a shadow or highlight effect.
   - Previews, including launcher sizes and a stand-in for the hover lift: `docs/evidence/app-icon/`.
 - **Into the APK:**
-  - App Identity Configurator (Android Studio → PICO → Tools → App Identity Configurator → Manual) writes the layers, the SDF files and the flat compatibility icon into `app/src/main/res`. Those are `drawable/icon_3d_*`, `mipmap-xxxhdpi/ic_spatial_launcher.png` and the `icon.3d.list` / `icon.sdf.list` meta-data.
-  - Until someone applies them, the APK keeps PICO's template sample icon, and `tools/release_checks.sh` says so.
+  - Since 2026-11-21 the APK's launcher icon is the flat `icon_store.png`, written by `tools/gen_icon.py --launcher app/src/main/res` to `mipmap-xxxhdpi/ic_spatial_launcher.png`. It has no layered icon (`drawable/icon_3d_*` and the `icon.3d.list` / `icon.sdf.list` meta-data), so it doesn't depend on the headset's icon service, which needs a network. `tools/release_checks.sh` notes which icon it has.
+  - App Identity Configurator (Android Studio → PICO → Tools → App Identity Configurator → Manual) could add the layers and their SDF files later.
 - **For the console:** the docs say PICO takes layered icons in two ways, uploaded by hand or split from a 1:1 icon by AI ("quality not guaranteed"). Upload them by hand.
 - **The rest:**
   - No badges or banners over the top of the icon.

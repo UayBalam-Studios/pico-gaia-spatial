@@ -1,0 +1,13 @@
+10-16 20:45:01.631  5807 15158 I SpatialSystemUI: TaskCenterDataManager, invalidateTaskCacheByPackages start: packageList=[com.uaybalam.gaia], iconCacheSizeBefore=6, titleCacheSizeBefore=6, removedIconKeyCount=0, removedTitleKeyCount=0, removedIconKeys=[], removedTitleKeys=[], rebuildSpaceIds=[1, 2, 3, 4]
+10-16 20:45:01.639  5807 15158 I SpatialSystemUI: LaunchpadIconGeneration, start IconGenerateService, packageNames=[com.uaybalam.gaia]
+10-16 20:45:01.661  3686  4373 I AppRecordManagerService: setLauncherIconState pkg:com.uaybalam.gaia launcherIntent:Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.uaybalam.gaia cmp=com.uaybalam.gaia/.platform.LaunchActivity }
+10-16 20:45:01.692  5807 15158 W SpacePackageManager: No icon.3d.list resource in meta-data for com.uaybalam.gaia
+10-16 20:45:01.692  5807 15158 W SpacePackageManager: No 3D icon found in system path for com.uaybalam.gaia
+10-16 20:45:01.695  5807 15158 W PackageManager: getRedirectedIcon [2131558402], [2131558402] [com.uaybalam.gaia]
+10-16 20:45:01.696  3686  3738 W ResourcesRedirectionPolicy: getRedirectedIcon [com.uaybalam.gaia] null
+10-16 20:45:01.700 10249 10290 I IconService: [main]|IconService-InstallSource-->install source, pkg=com.uaybalam.gaia, initiating=com.android.shell, installing=null
+10-16 20:45:01.759  5807 16493 W SpacePackageManager: No icon.sdf.list resource in meta-data for com.uaybalam.gaia
+10-16 20:45:01.763  5807 16493 W SpacePackageManager: No SDF icon found in store path for com.uaybalam.gaia
+10-16 20:45:01.763  5807 16493 I SpatialSystemUI: LaunchpadIcon, sdf is null, pkg=com.uaybalam.gaia
+10-16 20:45:11.702 10249 26868 E IconService: [DefaultDispatcher-worker-11]|IconService-TaskMgr-->process failed, pkg=com.uaybalam.gaia, stage=device_id
+10-16 20:45:11.702 10249 26868 I IconService: [DefaultDispatcher-worker-11]|TeaReporter-->report, icon_generate_failed, {"package_name":"com.uaybalam.gaia","stage":"device_id","reason":"StageException:Tea device id is unavailable after timeout"}

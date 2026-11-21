@@ -93,8 +93,8 @@ A local web page for the catalog and its 3D models: names, notes, descriptions, 
   - `app/src/debug/assets/fixtures/mockup_homestead.json` must stay a byte-for-byte copy of `core/src/test/resources/plan/mockup_homestead.json`.
   - After a plan-format change, update the fixtures, the debug copy and `docs/schema/gaia-plan-v1.schema.json` together.
 - **The app icon:**
-  - `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --previews docs/evidence/app-icon`, and `--self-test`. Every shape, color and position is a constant at the top of the script, and the output is byte-identical on a rerun.
-  - App Identity Configurator (Android Studio → PICO → Tools → Manual) writes the layers (`icon_bg.png`, `icon_fg2.png`, `icon_fg3.png`), the SDF files and the flat icon into `app/src/main/res`. Rerun it after any change to the icon.
+  - `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --launcher app/src/main/res --previews docs/evidence/app-icon`, and `--self-test --launcher app/src/main/res`. Every shape, color and position is a constant at the top of the script, and the output is byte-identical on a rerun.
+  - `--launcher` writes the flat icon (`icon_store.png`) as the APK's launcher icon, `app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png`. The APK has no layered icon, so it doesn't depend on the headset's icon service, which needs a network. Rerun it after any change to the icon. App Identity Configurator (Android Studio → PICO → Tools → Manual) could add a layered icon later; it writes the SDF files too.
   - Upload the same three layers to the console by hand, and `icon_store.png` as the store icon.
 
 ## When the PICO Spatial SDK version changes

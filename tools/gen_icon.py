@@ -7,7 +7,12 @@ PICO OS 6 wants a layered icon (spatial-design_foundation_icon_app-icon-and-laye
 or two foreground layers, 1024 px each, which the launcher lifts apart along Z on hover, plus a flat 1:1 icon for the
 Developer Console. Here the sky and the sun are the background, the world is the second layer and the leaves are the
 third. Foreground layers keep hard outer edges (no semi-transparent pixels) and add no shadows or highlights, since the
-system adds its own. App Identity Configurator applies the layers to the project. The output is deterministic."""
+system adds its own. The output is deterministic.
+
+With --launcher <res>, the flat icon also becomes the app's launcher icon, <res>/mipmap-xxxhdpi/ic_spatial_launcher.png,
+byte for byte the same as icon_store.png. Gaia ships that flat PNG and no layered icon (2026-11-21): the layered one
+needs SDF files whose format isn't documented, and on the headset PICO's icon service, which builds launcher icons at
+install, gives up without a network."""
 import argparse
 import io
 import math
@@ -30,6 +35,7 @@ OPAQUE = 255
 CLEAR = (0, 0, 0, 0)
 
 FILES = ("icon_bg.png", "icon_fg2.png", "icon_fg3.png", "icon_store.png")
+LAUNCHER = os.path.join("mipmap-xxxhdpi", "ic_spatial_launcher.png")  # under the app's res, the manifest's android:icon
 MIN_FG_SHARE = {"icon_fg2.png": 0.12, "icon_fg3.png": 0.03}
 STORE_EDGE_TOL = 8  # the store icon's antialiased edges may differ from the hard layers' composite by more than this
 STORE_EDGE_SHARE = 0.02  # on at most this share of its pixels
@@ -477,15 +483,23 @@ def png_bytes(image):
     return out.getvalue()
 
 
-def generate(out, quiet=False):
+def generate(out, quiet=False, launcher_res=None):
     os.makedirs(out, exist_ok=True)
     bg, soft2, soft3 = background(), world(), leaves()
     fg2, fg3 = harden(soft2), harden(soft3)
-    for name, image in zip(FILES, (bg, fg2, fg3, store_icon(bg, soft2, soft3))):
+    data = {name: png_bytes(image) for name, image in zip(FILES, (bg, fg2, fg3, store_icon(bg, soft2, soft3)))}
+    for name, content in data.items():
         with open(os.path.join(out, name), "wb") as f:
-            f.write(png_bytes(image))
+            f.write(content)
     if not quiet:
         print(f"wrote {', '.join(FILES)} to {out}")
+    if launcher_res:
+        path = os.path.join(launcher_res, LAUNCHER)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(data[FILES[-1]])
+        if not quiet:
+            print(f"wrote the launcher icon {path}")
 
 
 def in_circle(image, backdrop, px):
@@ -560,8 +574,9 @@ def check_foreground(name, image, errors):
     return opaque_count
 
 
-def self_test(out):
-    """Checks the files in out against PICO's layered-icon and store-icon rules, and that a fresh run matches them."""
+def self_test(out, launcher_res=None):
+    """Checks the files in out against PICO's layered-icon and store-icon rules, that a fresh run matches them, and
+    with launcher_res that the app's launcher icon is the flat icon."""
     errors = []
     paths = [os.path.join(out, name) for name in FILES]
     if not all(os.path.exists(p) for p in paths):
@@ -602,8 +617,19 @@ def self_test(out):
             with open(os.path.join(fresh, name), "rb") as a, open(os.path.join(out, name), "rb") as b:
                 if a.read() != b.read():
                     errors.append(f"{name}: a fresh run differs (not deterministic, or out of date)")
+    launcher = "not checked"
+    if launcher_res:
+        path = os.path.join(launcher_res, LAUNCHER)
+        if not os.path.exists(path):
+            errors.append(f"launcher icon {path} is missing: run with --launcher")
+        else:
+            with open(path, "rb") as a, open(paths[-1], "rb") as b:
+                same = a.read() == b.read()
+            launcher = "same as the flat icon" if same else "differs"
+            if not same:
+                errors.append(f"launcher icon {path} isn't {FILES[-1]}: run with --launcher")
     print(f"self-test: {len(FILES)} files, foreground pixels {counts[0]} and {counts[1]}, "
-          f"darkest background channel {darkest}, {len(errors)} problems")
+          f"darkest background channel {darkest}, launcher icon {launcher}, {len(errors)} problems")
     return errors
 
 
@@ -612,12 +638,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", default=os.path.join(root, "design", "icon"))
     parser.add_argument("--previews", help="also write the evidence previews to this folder")
+    parser.add_argument("--launcher", metavar="RES", help="also write the flat icon as the app's launcher icon "
+                        f"(RES/{LAUNCHER.replace(os.sep, '/')}), or with --self-test check it, e.g. app/src/main/res")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
-        errors = self_test(args.out)
+        errors = self_test(args.out, args.launcher)
     else:
-        generate(args.out)
+        generate(args.out, launcher_res=args.launcher)
         errors = []
         if args.previews:
             previews(args.out, args.previews)

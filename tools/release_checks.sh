@@ -13,7 +13,7 @@ PERF_11_BYTES=$((60 * 1024 * 1024))
 PICO_MAX_BYTES=$((3 * 1024 * 1024 * 1024))
 # PICO's upload page rejects these package prefixes (developer.picoxr.com/document/distribute/upload-a-build/).
 BANNED_PREFIXES="com.epicgames. com.unity. com.test. com.defaultcompany. com.unity-technologies. com.vr. com.xr. com.unitytechnologies."
-# The template's sample launcher icon (mipmap-xxxhdpi/ic_spatial_launcher.png), until App Identity Configurator replaces it.
+# The template's sample launcher icon (mipmap-xxxhdpi/ic_spatial_launcher.png), which `gen_icon.py --launcher` replaced.
 TEMPLATE_ICON_SHA=3044d2ef10d9c2551a3956e71db9c56973ffb37a0ce83d001c6f3fa4af4f6cce
 fails=0
 
@@ -119,10 +119,13 @@ if grep -q 'PH_' app/src/main/java/com/uaybalam/gaia/ui/windows/planner/Header.k
   note "PlannerWindow's header app mark is the PH_ square with \"G\" (UI-02, Header.kt)"
 fi
 icon_sha=$(shasum -a 256 app/src/main/res/mipmap-xxxhdpi/ic_spatial_launcher.png | cut -d' ' -f1)
+store_sha=$(shasum -a 256 design/icon/icon_store.png | cut -d' ' -f1)
 if [ "$icon_sha" = "$TEMPLATE_ICON_SHA" ]; then
-  note "the launcher icon is still PICO's template sample (ic_spatial_launcher, icon_3d_*): apply design/icon/ with App Identity Configurator"
+  note "the launcher icon is still PICO's template sample (ic_spatial_launcher): run tools/gen_icon.py --launcher app/src/main/res"
+elif [ "$icon_sha" = "$store_sha" ]; then
+  note "the launcher icon is design/icon/icon_store.png, flat, with no layered icon (gen_icon.py --launcher)"
 else
-  note "the launcher icon isn't the template's any more: check it's the approved art from design/icon/"
+  note "the launcher icon isn't design/icon/icon_store.png: rerun tools/gen_icon.py --launcher app/src/main/res"
 fi
 for file in design/icon/PH_*; do [ -e "$file" ] && note "placeholder art: $file"; done
 note "store art (the console icon, both covers, the detail images, the video) isn't captured yet: docs/store/capture-plan.md"
