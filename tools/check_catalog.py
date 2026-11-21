@@ -111,13 +111,13 @@ def content_passes(progress_text):
 
 
 def notes(sources):
-    """What a person should check about the models' origins (docs/store/attribution.md, the About text)."""
+    """What a person should check about the models' origins (docs/store/attribution.md)."""
     models = (sources or {}).get("models") or {}
     imported = [i for i, entry in models.items() if isinstance(entry, dict) and entry.get("source") == "glb"]
     lines = [f"{i}: imported model with no credit or license in design/models/sources.json" for i in imported
              if not (models[i].get("credit") and models[i].get("license"))]
     if imported:
-        lines.append(f"{len(imported)} imported models: check docs/store/attribution.md and the About text (about_models)")
+        lines.append(f"{len(imported)} imported models: check docs/store/attribution.md")
     return lines
 
 

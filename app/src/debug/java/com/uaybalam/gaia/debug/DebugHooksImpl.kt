@@ -32,7 +32,9 @@ import com.uaybalam.gaia.config.VolumeSide
 import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.export.Exporter
@@ -182,8 +184,8 @@ class DebugHooksImpl : DebugHooks {
 
     override fun gestureSink(): GestureSink? = if (settings.probeContent) sink else null
 
-    /** DBG `probes_tool off` hides the dock's Probes button for store captures; the garden reads it when it opens. */
-    override val hasProbes get() = !::settings.isInitialized || settings.probesTool
+    /** DBG `probes_tool on` shows the dock's Probes button, hidden by default; the garden reads it when it opens. */
+    override val hasProbes get() = ::settings.isInitialized && settings.probesTool
 
     override fun frameObserver(): FrameDriver.Observer = frames
 
@@ -339,6 +341,9 @@ class DebugHooksImpl : DebugHooks {
             "recenter" -> recenter()
             "anchor_shift" -> anchorShift(arg)
             "pause_resume" -> pauseResume()
+            "background" -> background()
+            "pad" -> PadCommand.entries.firstOrNull { it.evt == arg }?.let(container.gardenSession::runPad)
+            "tour" -> tour(arg)
             else -> planCommands.handle(command.cmd, arg)
         }
     }
@@ -437,6 +442,40 @@ class DebugHooksImpl : DebugHooks {
     }
 
     /** DBG `recenter`: what a recenter looks like from here. The head and the fake anchors' Stage poses jump together. */
+    /**
+     * DBG `tour window|garden|next|back|skip|reset|done|controls|state`: starts a tour, presses its card's buttons, makes both start by
+     * themselves again (reset) or neither (done, for scripted passes after `pm clear`), opens Settings → Help → Controls, or logs
+     * `tour_state`.
+     */
+    private fun tour(arg: String?) {
+        val tours = container.tours
+        when (arg) {
+            "window" -> tours.start(TourId.WINDOW)
+            "garden" -> tours.start(TourId.GARDEN)
+            "next" -> tours.next()
+            "back" -> tours.back()
+            "skip" -> tours.skip()
+            "reset" -> tours.resetDone()
+            "done" -> tours.markAllDone()
+            "controls" -> tours.showControls()
+            "state" -> {
+                val running = tours.state.value
+                val (n, of) = running?.position(tours.context.value) ?: (0 to 0)
+                val settings = container.settings.state.value
+                GaiaLog.evt(
+                    "tour_state",
+                    "tour" to running?.tour?.key,
+                    "step" to running?.step?.id,
+                    "n" to n,
+                    "of" to of,
+                    "window_done" to settings.tourWindowDone,
+                    "garden_done" to settings.tourGardenDone,
+                )
+            }
+            else -> GaiaLog.evt("intent_ignored", "reason" to "tour_arg")
+        }
+    }
+
     private fun recenter() {
         val hmd = container.gardenSession.hmd
         val head = Vec2(hmd.x, hmd.z)
@@ -459,6 +498,12 @@ class DebugHooksImpl : DebugHooks {
         session.onBackground()
         GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "foreground")
         session.onForeground()
+    }
+
+    /** DBG `background`: Home with the garden open, and no way back but "Go to garden" (ON_STOP without ON_DESTROY). */
+    private fun background() {
+        GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "background")
+        container.gardenSession.onBackground()
     }
 
     private fun recordResult(arg: String?) {

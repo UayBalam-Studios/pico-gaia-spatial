@@ -32,8 +32,10 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.garden.AlignSource
 import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
+import com.uaybalam.gaia.ui.tour.tourTarget
 
 /** The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Pin dock and Leave garden. */
 @Composable
@@ -57,14 +59,17 @@ fun DockTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = planName, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title, maxLines = 1)
-        AlignmentChip(align, hasMarkers)
+        AlignmentChip(align, hasMarkers, Modifier.tourTarget(TourTarget.DOCK_ALIGN_CHIP))
         Spacer(Modifier.weight(1f))
         Text(text = stringResource(R.string.est_price, cost), color = VisualConfig.accent, style = GaiaType.title, maxLines = 1)
-        TopIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
-        TopIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
-        TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned)
+        Row(Modifier.tourTarget(TourTarget.DOCK_UNDO_REDO), horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_GAP)) {
+            TopIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
+            TopIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+        }
+        TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned, Modifier.tourTarget(TourTarget.DOCK_PIN))
         Button(
             onClick = onLeave,
+            modifier = Modifier.tourTarget(TourTarget.DOCK_LEAVE),
             size = ButtonDefaults.buttonSize(width = UiConfig.DOCK_LEAVE_WIDTH, height = UiConfig.DOCK_BUTTON_DP),
             shape = GaiaButtons.pill,
             colors = GaiaButtons.primary(),
@@ -85,9 +90,17 @@ fun DockTopBar(
 }
 
 @Composable
-private fun TopIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
+private fun TopIcon(
+    icon: Int,
+    description: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     IconButton(
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
         size = IconButtonDefaults.iconButtonSize(UiConfig.DOCK_BUTTON_DP),
         colors = GaiaButtons.roundIcon(selected = selected),
@@ -102,7 +115,7 @@ private fun TopIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -
 
 /** The alignment chip (UI-15): a dot and text for where the flow stands; statuses always come with text (UI-23). */
 @Composable
-private fun AlignmentChip(align: AlignState, hasMarkers: Boolean) {
+private fun AlignmentChip(align: AlignState, hasMarkers: Boolean, modifier: Modifier = Modifier) {
     val aligned = align.step == AlignStep.Aligned && hasMarkers
     val fill: Color
     val dot: Color
@@ -136,7 +149,7 @@ private fun AlignmentChip(align: AlignState, hasMarkers: Boolean) {
     }
     Row(
         modifier =
-            Modifier.height(UiConfig.DOCK_CHIP_HEIGHT)
+            modifier.height(UiConfig.DOCK_CHIP_HEIGHT)
                 .clip(RoundedCornerShape(UiConfig.DOCK_CHIP_HEIGHT))
                 .background(fill)
                 .padding(horizontal = UiConfig.DOCK_CHIP_PADDING),

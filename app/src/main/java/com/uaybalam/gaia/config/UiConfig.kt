@@ -296,4 +296,37 @@ object UiConfig {
     val SHOP_ROWS_GAP = 6.dp
     val SHOP_LINK_PADDING_H = 14.dp
     val SHOP_RULE = 1.dp
+
+    // The first-time tours' cards (TourOverlay) and the controls guide.
+    val TOUR_CARD_WIDTH = 440.dp
+    val TOUR_CARD_WIDE = 760.dp
+    val DOCK_TOUR_CARD_WIDTH = 320.dp
+    val DOCK_TOUR_CARD_WIDE = 720.dp
+    val TOUR_CARD_CORNER = 28.dp
+    val TOUR_CARD_PADDING = 22.dp
+    val DOCK_TOUR_CARD_PADDING = 18.dp
+    val TOUR_CARD_GAP = 10.dp
+    val TOUR_TARGET_GAP = 16.dp
+    val DOCK_TOUR_TARGET_GAP = 12.dp
+    val TOUR_MARGIN = 16.dp
+    val TOUR_SPOT_PADDING = 6.dp
+    val TOUR_SPOT_CORNER = 20.dp
+    val TOUR_RING = 3.dp
+    val TOUR_CONTROL_DISC = 36.dp
+    val TOUR_CONTROL_ICON = 20.dp
+    val TOUR_CONTROL_GAP = 12.dp
+    val TOUR_TRY_CORNER = 16.dp
+    val TOUR_TRY_PADDING = 12.dp
+    val TOUR_SKIP_PADDING = 14.dp
+
+    /** The window's tour floats above the main area's portal and its buttons (`OVERLAY_LIFT`). */
+    val TOUR_LIFT = 16.dp
+    val GUIDE_GAP = 12.dp
+    val GUIDE_CARD_CORNER = 22.dp
+    val GUIDE_CARD_PADDING = 16.dp
+    val GUIDE_ICON_DISC = 48.dp
+    val GUIDE_ICON = 26.dp
+    /** AlertDialog keeps to about the checklist's width (UI-12), whatever is asked. */
+    val CONTROLS_DIALOG_WIDTH = 680.dp
+    val CONTROLS_DIALOG_CORNER = 40.dp
 }

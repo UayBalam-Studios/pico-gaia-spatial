@@ -55,7 +55,7 @@ class CatalogCodecTest {
     }
 
     @Test
-    fun `the shipped catalog loads, plants first, with the fence "Fence this edge" uses`() {
+    fun `the shipped catalog loads, plants first, with the fence that Fence this edge uses`() {
         val catalog = ready(shipped())
         val groups = catalog.items.map { it.group }
         assertEquals(groups.sortedBy { it.ordinal }, groups)

@@ -2,7 +2,8 @@ package com.uaybalam.gaia.core.config
 
 /** Site marker and alignment tunables (FR-06, FR-07). */
 object AlignConfig {
-    const val PINCH_MAX_M = 2.0
+    /** The controller's ray reaches this far, so the user sets the markers and corners without walking (F3, F6). */
+    const val RAY_PINCH_MAX_M = 12.0
     const val MARKER_MIN_SEP_M = 3.0
     const val MARKER_GOOD_SEP_M = 10.0
     const val MARKER_MAX_SEP_M = 60.0

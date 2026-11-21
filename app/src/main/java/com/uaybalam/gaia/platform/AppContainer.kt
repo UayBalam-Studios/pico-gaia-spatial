@@ -18,6 +18,7 @@ import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.data.catalog.AssetCatalogRepository
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.catalog.CatalogSource
+import com.uaybalam.gaia.data.controller.ProviderPadSource
 import com.uaybalam.gaia.data.export.AppExternalExporter
 import com.uaybalam.gaia.data.export.Exporter
 import com.uaybalam.gaia.data.export.MediaStoreExporter
@@ -62,6 +63,7 @@ import com.uaybalam.gaia.domain.StageGardenHost
 import com.uaybalam.gaia.domain.GardenVolumeHost
 import com.uaybalam.gaia.domain.VolumeView
 import com.uaybalam.gaia.domain.SunSession
+import com.uaybalam.gaia.domain.TourSession
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenGestures
 import java.time.Instant
@@ -170,6 +172,7 @@ class AppContainer(val app: Application) {
             catalogs = catalogRepository,
             hostFor = ::selectedHost,
             hmdFor = ::selectedHmd,
+            padFor = { ProviderPadSource() },
         )
 
     /** The Inspector's open pane, app-scoped so it outlives the window's composition and DBG `pane` can reach it. */
@@ -182,6 +185,9 @@ class AppContainer(val app: Application) {
 
     /** Which main area PlannerWindow shows, and how deep the 3D preview may be (D-47, R-16). */
     val indoorDisplay = IndoorDisplay()
+
+    /** The first-time tours of PlannerWindow and the garden's dock. */
+    val tours = TourSession(settings, gardenSession, planSession, inspectorPanes, indoorDisplay, appScope)
 
     /** Opens and closes the Garden volume after the Settings switch "Garden in its own volume" (after Phase 8). */
     val gardenVolume =

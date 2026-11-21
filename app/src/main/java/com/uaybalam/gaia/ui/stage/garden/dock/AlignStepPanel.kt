@@ -55,6 +55,7 @@ import com.uaybalam.gaia.core.geom.edgeLength
 import com.uaybalam.gaia.core.plan.Corners
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlin.math.abs
@@ -64,7 +65,6 @@ class AlignActions(
     val onRaise: () -> Unit,
     val onLower: () -> Unit,
     val onLooksRight: () -> Unit,
-    val onHere: () -> Unit,
     val onBack: () -> Unit,
     val onLabel: (MarkerId, String) -> Unit,
     val onResidualTry: () -> Unit,
@@ -81,7 +81,6 @@ class AlignActions(
 fun AlignStepPanel(
     align: AlignState,
     plan: Plan,
-    canUseFeet: Boolean,
     actions: AlignActions,
     modifier: Modifier = Modifier,
 ) {
@@ -91,9 +90,9 @@ fun AlignStepPanel(
         is AlignStep.PinchA ->
             when (step.purpose) {
                 PinchPurpose.NEW_MARKERS ->
-                    NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, canUseFeet, align.fromAligned, actions, modifier)
-                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.A, plan, canUseFeet, align.fromAligned, actions, modifier)
-                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, true, align, plan, canUseFeet, actions, modifier)
+                    NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, align.fromAligned, actions, modifier)
+                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.A, plan, align.fromAligned, actions, modifier)
+                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, true, align, plan, actions, modifier)
             }
         is AlignStep.PinchB ->
             when (step.purpose) {
@@ -102,13 +101,12 @@ fun AlignStepPanel(
                         2,
                         stringResource(R.string.new_markers_second),
                         stringResource(R.string.notice_markers_short),
-                        canUseFeet,
                         false,
                         actions,
                         modifier,
                     )
-                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.B, plan, canUseFeet, false, actions, modifier)
-                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, false, align, plan, canUseFeet, actions, modifier)
+                PinchPurpose.MARKERS -> MarkerPinch(MarkerId.B, plan, false, actions, modifier)
+                PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, false, align, plan, actions, modifier)
             }
         is AlignStep.Labels -> LabelStep(step.marker, align, plan, actions, modifier)
         is AlignStep.ResidualCheck -> ResidualStep(align.residualM, step.purpose, plan, actions, modifier)
@@ -199,7 +197,7 @@ private fun StepButton(icon: Int, label: Int, onClick: () -> Unit) {
 
 /** Steps 1 and 2 of new markers. [hint] shows under the text on the second, which is where a short pair gets noticed. */
 @Composable
-private fun NewMarkerPinch(step: Int, text: String, hint: String?, canUseFeet: Boolean, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
+private fun NewMarkerPinch(step: Int, text: String, hint: String?, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
@@ -207,14 +205,15 @@ private fun NewMarkerPinch(step: Int, text: String, hint: String?, canUseFeet: B
         Text(text = stringResource(R.string.site_markers_step, step), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
         Text(text = text, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
         hint?.let { Text(text = it, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body) }
+        AimHint()
         Spacer(Modifier.weight(1f))
-        PinchControls(canUseFeet, cancels, actions)
+        PinchControls(cancels, actions)
     }
 }
 
-/** Returning to a plan: stand by each marker and pinch at it (F6). */
+/** Returning to a plan: aim at each marker, or stand by it and pinch (F6). */
 @Composable
-private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
+private fun MarkerPinch(id: MarkerId, plan: Plan, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     val label = plan.site.marker(id)?.label.orEmpty()
     Column(
         modifier = modifier.fillMaxHeight(),
@@ -225,8 +224,9 @@ private fun MarkerPinch(id: MarkerId, plan: Plan, canUseFeet: Boolean, cancels: 
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.title,
         )
+        AimHint()
         Spacer(Modifier.weight(1f))
-        PinchControls(canUseFeet, cancels, actions)
+        PinchControls(cancels, actions)
     }
 }
 
@@ -240,7 +240,6 @@ private fun CornerPinch(
     first: Boolean,
     align: AlignState,
     plan: Plan,
-    canUseFeet: Boolean,
     actions: AlignActions,
     modifier: Modifier,
 ) {
@@ -262,6 +261,7 @@ private fun CornerPinch(
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.title,
         )
+        AimHint()
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
@@ -279,7 +279,7 @@ private fun CornerPinch(
             }
         }
         Spacer(Modifier.weight(1f))
-        PinchControls(canUseFeet, first && align.fromAligned, actions)
+        PinchControls(first && align.fromAligned, actions)
     }
 }
 
@@ -349,21 +349,41 @@ private fun SideOfferStep(align: AlignState, plan: Plan, actions: AlignActions, 
     }
 }
 
+/**
+ * The way to set the spot: point the controller's ray at it and pull the trigger, from where the user stands (F3, F6, headset
+ * feedback). It leads the step, with the controller's icon. Gaia is controller-only, and there's no "at my feet" button: the
+ * tester was steered to it instead of the ray.
+ */
 @Composable
-private fun PinchControls(canUseFeet: Boolean, cancels: Boolean, actions: AlignActions) {
+private fun AimHint() {
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(UiConfig.DOCK_PANEL_CORNER))
+                .background(VisualConfig.rowFill)
+                .padding(UiConfig.DOCK_PANEL_PADDING),
+        horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_gaia_controller),
+            contentDescription = null,
+            modifier = Modifier.size(UiConfig.DOCK_ICON),
+            tint = VisualConfig.marker,
+        )
+        Text(
+            text = stringResource(R.string.aim_hint),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.body,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun PinchControls(cancels: Boolean, actions: AlignActions) {
     Column(verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP)) {
-        // Without a head pose, "at my feet" is hidden (FR-30).
-        if (canUseFeet) {
-            Button(
-                onClick = actions.onHere,
-                modifier = Modifier.fillMaxWidth(),
-                size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
-                shape = GaiaButtons.pill,
-                colors = GaiaButtons.primary(),
-            ) {
-                Text(text = stringResource(R.string.here_at_my_feet))
-            }
-        }
         // The first pinch of a step started from ALIGNED has nothing to go back to: it returns to the alignment.
         if (cancels) StepButton(R.string.cancel, actions.onCancel) else BackButton(actions.onBack)
     }
@@ -487,7 +507,11 @@ private fun LabelChip(text: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun OtherLabelField(fallback: String, onDone: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
-    fun finish() = onDone(text.trim().ifEmpty { fallback })
+    val dismiss = rememberDismissKeyboard()
+    fun finish() {
+        dismiss()
+        onDone(text.trim().ifEmpty { fallback })
+    }
     Row(
         horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
         verticalAlignment = Alignment.CenterVertically,

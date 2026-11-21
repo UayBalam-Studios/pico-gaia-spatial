@@ -45,12 +45,14 @@ import com.uaybalam.gaia.core.plan.MapView
 import com.uaybalam.gaia.core.plan.North
 import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.preview.PreviewCamera
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.ecs.PortalSpec
 import com.uaybalam.gaia.ecs.PreviewAssembler
 import com.uaybalam.gaia.ecs.previewInput
 import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.windows.planner.PlannerUiState
+import com.uaybalam.gaia.ui.tour.tourTarget
 import com.uaybalam.gaia.ui.windows.planner.PlannerViewModel
 import kotlin.math.cos
 import kotlin.math.PI
@@ -170,6 +172,7 @@ private fun PreviewContent(
                     .then(background)
                     .pointerInput(Unit) {
                         detectSpatialTapGesture(context, targets) { value ->
+                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialTapGesture
                             val p = value.position
                             val local =
                                 content?.let { c ->
@@ -189,6 +192,7 @@ private fun PreviewContent(
                             onDragEnd = { viewModel.onViewDragEnd(false) },
                             onDragCancel = { viewModel.onViewDragEnd(true) },
                         ) { value ->
+                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialDragGesture
                             if (!started) {
                                 viewModel.onViewDragStart(assembler.uidOf(value.targetEntity))
                                 started = true
@@ -210,7 +214,10 @@ private fun PreviewContent(
         )
         // Above a portal plane, which would otherwise hide them; flat on the surface without one.
         val lift = if (clip == PreviewClip.PORTAL) Modifier.offset(z = UiConfig.OVERLAY_LIFT) else Modifier
-        PreviewToolbar(viewModel.previewActions, Modifier.align(Alignment.TopStart).then(lift).padding(UiConfig.MAIN_INSET))
+        PreviewToolbar(
+            viewModel.previewActions,
+            Modifier.align(Alignment.TopStart).then(lift).padding(UiConfig.MAIN_INSET).tourTarget(TourTarget.VIEW_TOOLBAR),
+        )
         plan.plot.northBearingDeg?.let { bearing ->
             val north = SiteFrame.toSite(North.direction(bearing), SiteFrame.psi0(plan.plot))
             val angle = PreviewCamera.compassDeg(north, PreviewCamera.basis(view.azimuthDeg, view.elevationDeg))

@@ -6,6 +6,7 @@ import com.uaybalam.gaia.core.editor.SnapSettings
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.money.RegionDefaults
 import com.uaybalam.gaia.core.safety.ChecklistMode
+import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import java.time.LocalDate
@@ -47,8 +48,24 @@ data class AppSettings(
     val fadeWalking: Boolean = true,
     /** The 3D preview in its own volume beside a narrow PlannerWindow (after Phase 8); off is the full window. */
     val gardenVolume: Boolean = false,
+    /** The window tour ran to its end or was skipped, so it doesn't start by itself again. */
+    val tourWindowDone: Boolean = false,
+    /** The same for the garden's tour in the dock. */
+    val tourGardenDone: Boolean = false,
 ) {
     val snap: SnapSettings get() = SnapSettings(snapOn, gridStepM)
+
+    fun tourDone(tour: TourId): Boolean =
+        when (tour) {
+            TourId.WINDOW -> tourWindowDone
+            TourId.GARDEN -> tourGardenDone
+        }
+
+    fun withTourDone(tour: TourId, done: Boolean): AppSettings =
+        when (tour) {
+            TourId.WINDOW -> copy(tourWindowDone = done)
+            TourId.GARDEN -> copy(tourGardenDone = done)
+        }
 
     /** A units change starts from that system's default step, because the choices differ (FR-24). */
     fun withUnits(next: UnitSystem): AppSettings = if (next == units) this else copy(units = next, gridStepM = defaultStep(next))

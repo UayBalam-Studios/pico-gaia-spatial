@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonChip
 import com.pico.spatial.ui.design.ButtonDefaults
@@ -37,10 +38,12 @@ import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
+import com.uaybalam.gaia.ui.tour.tourTarget
 
 /**
  * The header (UI-02): the app mark, the name and plan, which opens Plans, the plot chip, which opens Plot, Undo, Redo, Add items,
@@ -70,36 +73,58 @@ fun Header(
     ) {
         AppMark()
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        NameButton(planName, onOpenPlans)
+        NameButton(planName, onOpenPlans, Modifier.tourTarget(TourTarget.PLAN_NAME))
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        PlotChip(plotChip, onOpenPlot)
+        PlotChip(plotChip, onOpenPlot, Modifier.tourTarget(TourTarget.PLOT_CHIP))
         Spacer(Modifier.weight(1f))
-        HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
-        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        HeaderIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+        UndoRedo(canUndo, canRedo, onUndo, onRedo, UiConfig.HEADER_ICON_GAP)
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
         Box(
             Modifier.size(UiConfig.HEADER_DIVIDER_W, UiConfig.HEADER_DIVIDER_H)
                 .background(VisualConfig.headerDivider),
         )
         Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        HeaderIcon(R.drawable.ic_gaia_add_items, R.string.add_items, true, onToggleAdd, pane == InspectorPane.ADD)
-        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        HeaderIcon(R.drawable.ic_gaia_cart, R.string.shopping_title, true, onToggleShopping, pane == InspectorPane.SHOPPING)
-        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        HeaderIcon(R.drawable.ic_gaia_plans, R.string.plans_title, true, onTogglePlans, pane == InspectorPane.PLANS)
-        Spacer(Modifier.width(UiConfig.HEADER_ICON_GAP))
-        HeaderIcon(R.drawable.ic_gaia_settings, R.string.settings_title, true, onToggleSettings, pane == InspectorPane.SETTINGS)
+        PaneButtons(pane, onToggleAdd, onToggleShopping, onTogglePlans, onToggleSettings)
         Spacer(Modifier.width(UiConfig.HEADER_GAP))
-        GoToGardenButton(onGoToGarden)
+        GoToGardenButton(onGoToGarden, Modifier.tourTarget(TourTarget.GO_TO_GARDEN))
+    }
+}
+
+/** Undo and Redo side by side, one tour target (UI-02). */
+@Composable
+internal fun UndoRedo(canUndo: Boolean, canRedo: Boolean, onUndo: () -> Unit, onRedo: () -> Unit, gap: Dp) {
+    Row(Modifier.tourTarget(TourTarget.UNDO_REDO), horizontalArrangement = Arrangement.spacedBy(gap)) {
+        HeaderIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
+        HeaderIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
+    }
+}
+
+/** Add items, Shopping list, Plans and Settings, each a tour target; the one whose pane is on screen shows selected (UI-02). */
+@Composable
+internal fun PaneButtons(
+    pane: InspectorPane,
+    onToggleAdd: () -> Unit,
+    onToggleShopping: () -> Unit,
+    onTogglePlans: () -> Unit,
+    onToggleSettings: () -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_ICON_GAP)) {
+        val add = Modifier.tourTarget(TourTarget.ADD_ITEMS)
+        HeaderIcon(R.drawable.ic_gaia_add_items, R.string.add_items, true, onToggleAdd, pane == InspectorPane.ADD, add)
+        val shopping = Modifier.tourTarget(TourTarget.SHOPPING)
+        HeaderIcon(R.drawable.ic_gaia_cart, R.string.shopping_title, true, onToggleShopping, pane == InspectorPane.SHOPPING, shopping)
+        HeaderIcon(R.drawable.ic_gaia_plans, R.string.plans_title, true, onTogglePlans, pane == InspectorPane.PLANS, Modifier.tourTarget(TourTarget.PLANS))
+        val settings = Modifier.tourTarget(TourTarget.SETTINGS)
+        HeaderIcon(R.drawable.ic_gaia_settings, R.string.settings_title, true, onToggleSettings, pane == InspectorPane.SETTINGS, settings)
     }
 }
 
 /** The header's primary pill (UI-02). */
 @Composable
-internal fun GoToGardenButton(onGoToGarden: (OpenSource) -> Unit) {
+internal fun GoToGardenButton(onGoToGarden: (OpenSource) -> Unit, modifier: Modifier = Modifier) {
     Button(
         onClick = { onGoToGarden(OpenSource.BUTTON) },
+        modifier = modifier,
         size = ButtonDefaults.buttonSize(width = UiConfig.GO_BUTTON_WIDTH, height = UiConfig.BUTTON_DP),
         shape = GaiaButtons.pill,
         colors = GaiaButtons.primary(),
@@ -120,11 +145,11 @@ internal fun GoToGardenButton(onGoToGarden: (OpenSource) -> Unit) {
 
 /** "Gaia" over the plan's name, which opens the Plans pane (UI-02). */
 @Composable
-internal fun NameButton(planName: String, onClick: () -> Unit) {
+internal fun NameButton(planName: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.open_plans)
     Column(
         modifier =
-            Modifier.height(UiConfig.BUTTON_DP)
+            modifier.height(UiConfig.BUTTON_DP)
                 .widthIn(max = UiConfig.HEADER_NAME_MAX)
                 .clip(RoundedCornerShape(UiConfig.HEADER_NAME_CORNER))
                 .spatialHoverEffect()
@@ -180,9 +205,17 @@ internal fun PlotChip(text: String, onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 @Composable
-internal fun HeaderIcon(icon: Int, description: Int, enabled: Boolean, onClick: () -> Unit, selected: Boolean = false) {
+internal fun HeaderIcon(
+    icon: Int,
+    description: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     IconButton(
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
         size = IconButtonDefaults.iconButtonSize(UiConfig.BUTTON_DP),
         colors = GaiaButtons.headerIcon(selected),

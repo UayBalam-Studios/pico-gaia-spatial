@@ -134,4 +134,23 @@ class PlanReducerTest {
         assertEquals(0, cleared.plan.items.size)
         assertEquals(1, cleared.events.single()["count"])
     }
+
+    @Test
+    fun `clearing takes the pins too, and keeps the site`() {
+        val placed = place(plan, 0.0, 0.0).plan
+        val pinned =
+            listOf(PinKind.WATER, PinKind.POWER, PinKind.TREE).fold(placed) { p, kind ->
+                PlanReducer.reduce(p, PlanAction.AddPin(kind, kind.defaultLabel, 1.0, 1.0), ctx).plan
+            }
+        assertEquals(3, pinned.pins.size)
+        val cleared = PlanReducer.reduce(pinned, PlanAction.ClearItems, ctx)
+        assertEquals(0, cleared.plan.items.size)
+        assertEquals(0, cleared.plan.pins.size)
+        assertEquals(pinned.site, cleared.plan.site)
+        assertEquals(pinned.plot, cleared.plan.plot)
+        assertEquals(3, cleared.events.single()["pins"])
+        // Pins alone are cleared too.
+        val onlyPins = PlanReducer.reduce(plan, PlanAction.AddPin(PinKind.GATE, "Gate", 2.0, 2.0), ctx).plan
+        assertEquals(0, PlanReducer.reduce(onlyPins, PlanAction.ClearItems, ctx).plan.pins.size)
+    }
 }

@@ -47,7 +47,7 @@ A local web page for the catalog and its 3D models: names, notes, descriptions, 
   - The tools' own tests: `tools/.venv/bin/python3 -m unittest discover -s tools/tests -t tools`.
 - **Credits.**
   - An imported model's credit, license and source URL live in `design/models/sources.json`; `check_catalog.py` notes any that are missing.
-  - Before a release with imported models, list them in `docs/store/attribution.md`, and update the About text (`about_models`), which credits the Backyard Farm Planner prototype for every model.
+  - Before a release with imported models, list them in `docs/store/attribution.md`. The About text names no model source (since 1.1.5).
 - **Big files.** GitHub refuses files over 100 MB and warns over 50 MB, so the editor caps uploads at 95 MB. Shrink textures in Blender if needed: the atlas is at most 2048 px anyway.
 
 ## Prices and search terms, per region

@@ -73,10 +73,13 @@ sealed interface AlignEvent {
     /** The Site panel's Ground check. */
     data object GroundCheckAgain : AlignEvent
 
-    /** A ground pinch. [user] is the user's ground point, or null without a head pose (no distance gate, FR-30). */
+    /**
+     * A controller's ray on the ground: the spot, up to [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground
+     * point, or null without a head pose (no distance gate, FR-30). Gaia is controller-only since 2026-11-21.
+     */
     data class Pinch(val at: Vec2, val user: Vec2?) : AlignEvent
 
-    /** "Here, at my feet". */
+    /** "Here, at my feet": DBG `here` only; the dock has no button for it since the headset feedback. */
     data class Here(val user: Vec2) : AlignEvent
 
     data object Back : AlignEvent
@@ -92,7 +95,7 @@ sealed interface AlignEvent {
 }
 
 /** A notice the flow asks for (UI-22). */
-enum class AlignNotice { WALK_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
+enum class AlignNotice { AIM_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
 
 /** What the flow asks the anchor store for (FR-07). The flow is pure, so `GardenSession` runs these. */
 sealed interface AnchorRequest {
@@ -365,11 +368,19 @@ object AlignmentFlow {
         return AlignResult(next, listOf(stepEvt(AlignStep.GroundCheck)))
     }
 
-    private fun pinch(state: AlignState, at: Vec2, user: Vec2?, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
+    /** The controller's ray reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M] (F3, F6). */
+    private fun pinch(
+        state: AlignState,
+        at: Vec2,
+        user: Vec2?,
+        plan: Plan,
+        nowMs: Long,
+        cornerLabel: (String) -> String,
+    ): AlignResult {
         val step = state.step
         if (step !is AlignStep.PinchA && step !is AlignStep.PinchB) return AlignResult(state)
-        if (user != null && user.distanceTo(at) > AlignConfig.PINCH_MAX_M) {
-            return AlignResult(state, notices = listOf(AlignNotice.WALK_CLOSER))
+        if (user != null && user.distanceTo(at) > AlignConfig.RAY_PINCH_MAX_M) {
+            return AlignResult(state, notices = listOf(AlignNotice.AIM_CLOSER))
         }
         return when (step) {
             is AlignStep.PinchA -> toStep(state.copy(a = at), AlignStep.PinchB(step.purpose))
