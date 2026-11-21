@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,14 +58,22 @@ import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PinchPurpose
 import com.uaybalam.gaia.core.money.MoneyFormat
+import com.uaybalam.gaia.core.tour.TourId
+import com.uaybalam.gaia.core.tour.TourTarget
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.clearanceText
 import com.uaybalam.gaia.ui.common.statusColor
 import com.uaybalam.gaia.ui.common.statusText
 import com.uaybalam.gaia.ui.stage.garden.GardenUiState
 import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
 import com.uaybalam.gaia.ui.theme.GaiaType
+import com.uaybalam.gaia.ui.tour.LocalTourTargets
+import com.uaybalam.gaia.ui.tour.TourMetrics
+import com.uaybalam.gaia.ui.tour.TourOverlay
+import com.uaybalam.gaia.ui.tour.TourTargets
+import com.uaybalam.gaia.ui.tour.tourTarget
 import kotlin.math.abs
 
 /**
@@ -82,12 +91,21 @@ fun GardenDock(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val user = viewModel.mapUser.collectAsStateWithLifecycle()
     val thumbs by viewModel.thumbs.collectAsStateWithLifecycle()
+    val tours = LocalAppContainer.current.tours
+    val tour by tours.state.collectAsStateWithLifecycle()
+    val tourContext by tours.context.collectAsStateWithLifecycle()
+    val tourTargets = remember { TourTargets() }
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val outer = LocalDensity.current
         val scale = maxWidth.value / DockConfig.W_DP
         viewModel.onDockMeasured(maxWidth.value)
-        CompositionLocalProvider(LocalDensity provides Density(outer.density * scale, outer.fontScale)) {
-            Column(
+        CompositionLocalProvider(
+            LocalDensity provides Density(outer.density * scale, outer.fontScale),
+            LocalTourTargets provides tourTargets,
+        ) {
+            // A pinch anywhere on the dock, the tour's card included, holds it still (FR-31). The material stays on this root: a
+            // material on a child becomes its own layer, drawn over its siblings, which hid the tour's overlay.
+            Box(
                 modifier =
                     Modifier.requiredSize(UiConfig.DOCK_WIDTH, UiConfig.DOCK_HEIGHT)
                         .clip(RoundedCornerShape(UiConfig.DOCK_CORNER))
@@ -101,50 +119,73 @@ fun GardenDock(
                                 } while (event.changes.any { it.pressed })
                                 viewModel.onDockPinched(false)
                             }
-                        }
-                        .padding(UiConfig.DOCK_PADDING),
+                        },
             ) {
-                DockTopBar(
-                    planName = state.plan.name,
-                    align = state.align,
-                    hasMarkers = state.plan.site.hasMarkers,
-                    cost = MoneyFormat.format(state.totals.total, state.plan.region),
-                    canUndo = state.canUndo,
-                    canRedo = state.canRedo,
-                    pinned = state.dockPinned,
-                    onUndo = viewModel::onUndo,
-                    onRedo = viewModel::onRedo,
-                    onTogglePin = viewModel::onTogglePin,
-                    onLeave = viewModel::onLeave,
-                )
-                val banner = bannerText(state)
-                if (banner != null) {
-                    Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
-                    DockBanner(banner, onLeave = viewModel::onLeave.takeIf { state.breakMinutes != null })
-                    Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
-                } else {
-                    Spacer(Modifier.height(UiConfig.DOCK_TOP_GAP))
-                }
-                Row(Modifier.fillMaxWidth().weight(1f)) {
-                    ToolRail(
-                        active = if (state.showsAlignStep) DockTool.SITE else state.tool,
-                        hasProbes = hasProbes,
-                        compact = banner != null,
-                        walking = state.editor.mode is EditorMode.Walking,
-                        onTool = viewModel::onTool,
-                        modifier = Modifier.width(UiConfig.DOCK_RAIL_WIDTH).fillMaxHeight(),
+                Column(
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .padding(UiConfig.DOCK_PADDING),
+                ) {
+                    DockTopBar(
+                        planName = state.plan.name,
+                        align = state.align,
+                        hasMarkers = state.plan.site.hasMarkers,
+                        cost = MoneyFormat.format(state.totals.total, state.plan.region),
+                        canUndo = state.canUndo,
+                        canRedo = state.canRedo,
+                        pinned = state.dockPinned,
+                        onUndo = viewModel::onUndo,
+                        onRedo = viewModel::onRedo,
+                        onTogglePin = viewModel::onTogglePin,
+                        onLeave = viewModel::onLeave,
                     )
-                    DockContent(state, thumbs, viewModel, probes, Modifier.width(UiConfig.DOCK_CONTENT_WIDTH).fillMaxHeight())
-                    MiniMap(
-                        plan = state.plan,
-                        catalog = state.catalog,
-                        selectedUid = state.editor.selectedUid,
-                        notice = state.notice,
-                        breakMinutes = state.breakMinutes,
-                        user = user,
-                        walk = (state.editor.mode as? EditorMode.Walking)?.points,
-                        highlight = highlightedCorners(state.align),
-                        modifier = Modifier.width(UiConfig.DOCK_MAP_COLUMN).fillMaxHeight(),
+                    val banner = bannerText(state)
+                    if (banner != null) {
+                        Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
+                        DockBanner(banner, onLeave = viewModel::onLeave.takeIf { state.breakMinutes != null })
+                        Spacer(Modifier.height(UiConfig.DOCK_BANNER_GAP))
+                    } else {
+                        Spacer(Modifier.height(UiConfig.DOCK_TOP_GAP))
+                    }
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        ToolRail(
+                            active = if (state.showsAlignStep) DockTool.SITE else state.tool,
+                            hasProbes = hasProbes,
+                            compact = banner != null,
+                            walking = state.editor.mode is EditorMode.Walking,
+                            onTool = viewModel::onTool,
+                            modifier = Modifier.width(UiConfig.DOCK_RAIL_WIDTH).fillMaxHeight(),
+                        )
+                        DockContent(
+                            state,
+                            thumbs,
+                            viewModel,
+                            probes,
+                            Modifier.width(UiConfig.DOCK_CONTENT_WIDTH).fillMaxHeight().tourTarget(TourTarget.DOCK_CONTENT),
+                        )
+                        MiniMap(
+                            plan = state.plan,
+                            catalog = state.catalog,
+                            selectedUid = state.editor.selectedUid,
+                            notice = state.notice,
+                            breakMinutes = state.breakMinutes,
+                            user = user,
+                            walk = (state.editor.mode as? EditorMode.Walking)?.points,
+                            highlight = highlightedCorners(state.align),
+                            modifier = Modifier.width(UiConfig.DOCK_MAP_COLUMN).fillMaxHeight().tourTarget(TourTarget.DOCK_MAP),
+                        )
+                    }
+                }
+                tour?.takeIf { it.tour == TourId.GARDEN }?.let { running ->
+                    TourOverlay(
+                        state = running,
+                        context = tourContext,
+                        targets = tourTargets,
+                        metrics = TourMetrics.DOCK,
+                        onNext = tours::next,
+                        onBack = tours::back,
+                        onSkip = tours::skip,
+                        modifier = Modifier.matchParentSize(),
                     )
                 }
             }
@@ -242,7 +283,7 @@ private fun DockContent(
         state.tool == DockTool.PROBES ->
             Column(modifier.verticalScroll(rememberScrollState())) { probes(Modifier.fillMaxWidth()) }
         state.showsAlignStep ->
-            AlignStepPanel(state.align, state.plan, state.hasHeadPose, viewModel.alignActions, modifier)
+            AlignStepPanel(state.align, state.plan, viewModel.alignActions, modifier)
         state.tool == DockTool.ADD ->
             AddPanel(
                 catalog = state.catalog,

@@ -12,6 +12,7 @@ import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanTotals
+import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
 import com.uaybalam.gaia.domain.CloseReason
@@ -27,6 +28,7 @@ import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.domain.SunState
+import com.uaybalam.gaia.domain.TourSession
 import com.uaybalam.gaia.ui.stage.garden.dock.AlignActions
 import com.uaybalam.gaia.ui.stage.garden.dock.BoundaryActions
 import com.uaybalam.gaia.ui.stage.garden.dock.ItemActions
@@ -79,6 +81,7 @@ class GardenViewModel(
     thumbnails: ThumbnailRepository,
     sun: SunSession,
     private val ground: GroundSession,
+    tours: TourSession,
     scope: CoroutineScope,
 ) {
     val state: StateFlow<GardenUiState> =
@@ -101,7 +104,6 @@ class GardenViewModel(
             onRaise = session::groundUp,
             onLower = session::groundDown,
             onLooksRight = session::groundOk,
-            onHere = session::here,
             onBack = session::alignBack,
             onLabel = { marker: MarkerId, label: String -> session.chooseLabel(marker, label) },
             onResidualTry = session::residualTry,
@@ -120,6 +122,7 @@ class GardenViewModel(
             onChangeMarkers = session::changeMarkers,
             onGroundCheck = session::groundCheckAgain,
             onDetectGround = ground::setDetect,
+            onTour = { tours.start(TourId.GARDEN) },
         )
 
     val itemActions =

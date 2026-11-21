@@ -55,6 +55,8 @@ data class ItemsInput(
     val forcePh: Boolean,
     val missing: Set<String>,
     val lightMode: LightMode,
+    /** Items between the user and the dock: no collider, so a controller's ray reaches the dock (`DockOcclusion`). */
+    val dockBlockers: Set<String> = emptySet(),
 )
 
 /**
@@ -133,6 +135,7 @@ class ItemAssembler(
         val previous = input
         input = next
         if (previous != null && (previous.lightMode != next.lightMode || previous.missing != next.missing)) dropLooks()
+        if (previous?.dockBlockers != next.dockBlockers) entities.values.forEach(::applyCollider)
         rebuild()
     }
 
@@ -143,9 +146,13 @@ class ItemAssembler(
         entities.values.forEach(::applyCollider)
     }
 
-    /** Anything pinchable that hides loses its collider too (Phase 4), and that includes an item past the render radius. */
+    /**
+     * Anything pinchable that hides loses its collider too (Phase 4), and that includes an item past the render radius. So does an
+     * item between the user and the dock, whose collider would catch a controller's ray meant for the dock's buttons.
+     */
     private fun applyCollider(entity: ItemEntity) {
-        val wanted = collidersOn && lodOf(entity) != LodState.HIDDEN
+        val blocking = input?.dockBlockers?.contains(entity.uid) == true
+        val wanted = collidersOn && lodOf(entity) != LodState.HIDDEN && !blocking
         if (wanted == entity.hasCollider) return
         entity.hasCollider = wanted
         if (wanted) {

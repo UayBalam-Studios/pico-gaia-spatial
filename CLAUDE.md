@@ -30,7 +30,7 @@ Log tag: Gaia
 | kotlinx-serialization-json | 1.8.1 with serialization plugin 2.1.20 (Phase 2), in `:core` only, as `implementation`. 1.8.1 builds on Kotlin 2.1.20's stdlib; 1.9.0 moves to 2.2 |
 | Emulator image | AVD `Pico_Emulator_6_1`, bundle 6.1.0 (arm64-v8a, API 36), in ~/.pico/avd. The adb id is `emulator-5554`. Other PICO projects on this Mac share it |
 | Spatial Editor | 6.1.7 |
-| Headset | PICO Space Pro, PICO OS 6. OS build and display refresh rate: <recorded by the human> |
+| Headset | PICO Space Pro, PICO OS 6. adb id `PB321XPGL6110024G`, model `B3110`, OS build 6.2.0 (API 36), read 2026-11-20. Display refresh rate: <recorded by the human> |
 | Controllers for testing | <recorded by the human> |
 | Headset power and carrying while walking | <recorded by the human> |
 | Python | 3.14.6 (Homebrew, PEP 668-managed) as `python3` |
@@ -82,7 +82,9 @@ Log tag: Gaia
 | HMD pose space | n/a | Not Stage space until converted. As `spatial-sdk_tracking_hmd-tracking.md` shows, `ProviderHmdPoseSource` converts with the root's `convertPositionFrom(pose.position, null)` and `convertRotationFrom`. The first sample after `start()` is all zeros and counts as no data | — |
 | Recenter event | n/a | None documented, so `RecenterDetector` is the only path. `hmd_jump` → `recenter_detected dpos=1.00 dyaw=30.00` | Whether a real recenter fires it |
 | `TAP_SPACE` | `VIEW_LOCAL` | The API reference says `SpatialTapValue.position` is px in view-local space. `GardenGestures` converts it with `content.convertPosition(p, ViewCoordinateSpace.Local, content.localSpatialCoordinateSpace)`. Only the synthetic path has run (err 0.000 on all 8 discs), never a real pinch | Ground pinch probe; the stop rule (R-02) rests on it |
-| `DRAG_MODE` | `AS_REPORTED` | No real drag has run | Drag probe |
+| `DRAG_MODE` | `AS_REPORTED` | Gaia is controller-only (2026-11-21), and a ray's drag follows its hit. Hand gestures (`HAND_KINDS`) are ignored | Ray drags feel 1:1 |
+| `STICK_UP_SIGN` | +1 | The knowledge base says the thumbstick's direction can vary by device (`spatial-sdk_tracking_controller-tracking.md`) | Pushing the right stick up nudges the item forward (`pad_command cmd=nudge_forward`) |
+| `RAY_KINDS` | `RayBasedPinch`, `Pointer` | 2026-11-20, headset feedback: the cable to the battery makes walking between markers awkward, so a ray tap sets markers and corners up to 12 m away (`AlignConfig.RAY_PINCH_MAX_M`). The knowledge base calls `RayBasedPinch` "Tap with ray", a controller's ray or a hand's. `SpatialTapValue` doesn't say which controller tapped, so either works | What a controller trigger on the ground logs as `align_pinch kind` |
 | Ground-pinch error by distance and input | n/a | No real pinch has run | Ground pinch probe [outdoor] |
 | `DOCK_DP_PER_M` | 1600 | This now means the dock's layout units per meter. `PhysicalLengthConverter`'s rule gives 1250 dp/m here, so the 0.64 m panel holds 800 dp; `GardenDock` scales its density so UI-15's 1024 × 640 layout still fills it (`probe_dock dp_per_m=1250 rule_dp_per_m=1250 panel_dp=800`). `W_DP` and `H_DP` stay 1024 and 640 | The 0.10 m bars match; the text stays readable |
 | `PREVIEW_MODE` | `SPATIAL_VIEW` (the human's choice, 2026-11-03; `MAP_2D` until then) | `probe_preview rendered=true attach=true`; `tap` and `drag` stay false until a real pinch | It stays only if it renders and takes pinches; otherwise back to `MAP_2D` |
@@ -104,7 +106,7 @@ Log tag: Gaia
 | `FLIP_V` | true | The runtime samples `uv0` from a bottom-left origin, which the knowledge base doesn't document. With false, the probe labels drew upside down and the palette's rows swapped; with true, the cube shows top blue, front red, right green as laid out. GlobeHop recorded the same | Swatches on the expected faces |
 | `WINDING_CCW` | true | Outside faces render | Same step |
 | `ITEM_HOVER` | false | `probe_hover ok=true`; no real pointer has hovered it | Subtle and pleasant? |
-| `FADE_MODE` | `OUTLINES` | `probe_opacity ok=true`; the cube renders at 50% (08_opacity.png) | See-through over passthrough |
+| `FADE_MODE` | `NONE` (2026-11-20, headset feedback; `OUTLINES` until then) | `probe_opacity ok=true`; the cube renders at 50% (08_opacity.png). On the headset, `OUTLINES` switched a near item's model off, so items vanished as the tester came close, and a gradual opacity fade (tried the same day) felt slow and cost frame time, so nothing fades: no evaluation, and the fade switches are hidden (`PlatformConfig.FADES_ON`). The 3D preview's lawn keeps its solid rim (`PREVIEW_SOLID_LAWN`) | Settled by the tester: no fade |
 | `BUY_FROM_STAGE` | `LEAVE` | `probe_browser_stage outcome=coexists`; the browser window draws over the dock (08_browser_stage.png) | `DIRECT` only if the browser is usable there |
 | `STAGE_FADE` | false | No Stage transition is documented. `OpacityControllerComponent` affects a node and all its children (`spatial-sdk_rendering_opacity-control.md`), so SP-08 allows a fade on GardenRoot | Decide with `FADE_MODE` |
 | Required permissions | none | The knowledge base lists none for anchors, planes, HMD or hands (`probe_permission required=false`, four times) | A provider reporting `WITHOUT_PERMISSION` |
@@ -249,6 +251,20 @@ No knowledge base page confirms Mixed Stages, world anchors, plane tracking or H
   - `Activity.isChangingConfigurations()` is true meanwhile, which is how PlannerWindow's `onGone` tells a resize from a close. Without that check the host closed and reopened the volume on every switch-on.
 - A dead process's "isn't responding" dialog can outlive it on the emulator, ignoring Back, Enter and `CLOSE_SYSTEM_DIALOGS`; only Wait or an emulator restart clears it.
 
+**SDK facts from the first-time tours (2026-11-20, 6.1.9, emulator):**
+- A composable lifted with `Modifier.offset(z = …)` the size of the whole window hides the window's own 2D content behind it: its see-through pixels show the glass, not the content. Lift only small, nearly opaque parts (the tour's card, the preview's toolbar); keep a full-window scrim on the surface.
+- `backgroundMaterial` on a child, not the root, makes that child a layer drawn over its siblings, so an overlay beside it disappears. Keep the dock's material on its root.
+- `AlertDialog` keeps to about 620–680 dp whatever `Modifier.width` asks for.
+- On the emulator PicoTheme's glass is light and `labelPrimary` is dark, so text on a fixed dark plate (the tour's card) needs its own light color.
+- A plain `Box` or `Canvas` without pointer input doesn't take pinches: what's under it still gets them, which is how the tour's scrim lets "try it" steps work.
+
+**Headset facts (PICO B3110, OS 6.2.0, 2026-11-20 and 21):**
+- The controllers' B and Y reach the focused activity as `KEYCODE_BACK`, and an activity finishes on Back, which closed the Stage. `ui/common/ConsumeBack` takes Back in the garden, the volume and PlannerWindow.
+- A trigger press on the ground a few meters away arrives as a drag (`TapEvent3D {INVALID}`, `DragEvent3D` valid), so ground taps come from `detectSpatialPointerEvent` (`GardenGestures.onPointer`, `RayTap`).
+- Pointer events' `position3D` and `inputDevicePose` are view pixels (convert like taps); a drag's `SpatialDragValue.inputDevicePose` is Stage meters, pointing along local −Z.
+- `ControllerTrackingProvider` gives A/B/X/Y, triggers, grips and thumbsticks, in Full Space only (the garden).
+- PICO OS 6 passes input from one active device: hand gestures arrive only with the controllers set down. Gaia ignores them (controller-only, the tester's call).
+
 **PICO Store facts.** Read on 2026-11-02 at developer.picoxr.com/document/distribute/ (`upload-a-build`, `sign-your-app`, `app-information-review`, `edit-app-information`, `app-review-overview`). The docs are a JavaScript app, so WebFetch sees only the navigation: read them in the built-in browser with `get_page_text`. The rules are summarized in docs/store/.
 - **The package:**
   - an APK of at most 3 GB, 64-bit only;
@@ -348,9 +364,12 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - From Phase 5: §5.7's rows, plus `models miss <id>` (acts as if that model had failed to load; `models real` brings them all back), `detect_ground on|off` (the Site panel's switch) and `dock_tool sun`. `sun_tz <zone>|off` overrides the zone for everything the sun does, and it persists like every `DebugSettings` value. Outside the garden DBG `deselect` is ignored (`intent_ignored reason=not_aligned`), so an item selected in the window stays selected into the garden.
   - **Timing `plan_visible` while the models are still building.** Closing the garden releases its meshes, so each visit rebuilds them, and a visit aligned 1 s after `garden_ready` finds them built. To align during the build, send `align_identity` from a loop on the device that waits for `stage_opened`: `T=$(date '+%m-%d %H:%M:%S.000')`, broadcast `garden_open`, poll `logcat -d -T "$T" -s Gaia:I | grep -q stage_opened` every 0.05 s, then broadcast. A wait run from the Mac polls only about once a second. DBG `align_identity` sent before `stage_opened` is lost, because opening resets the alignment.
   - **`hmd_jump` is a recenter now.** Inside the garden it fires `recenter_detected` and `Rebase`, which restarts the marker steps or marks the alignment stale. Between pinches, walk with `hmd_pose` and wait for `fake_pose_reached`. `recenter` needs frames under 50 ms apart, so it can't fire at 2–3/60.
-  - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. That also clears saved plans and Settings, and the region and units go back to the device locale's (DBG `region MX`, `units metric`).
+  - `DebugSettings` persists, so run `pm clear com.uaybalam.gaia` before a scripted pass. That also clears saved plans and Settings, and the region and units go back to the device locale's (DBG `region MX`, `units metric`). After `pm clear` the window tour starts by itself about 1 s after launch and the garden tour when the dock appears, so a scripted pass or capture that isn't about them sends DBG `tour done` first.
   - From Phase 6: §5.7's rows, plus `preview_mode spatial|map|off`, `preview_depth <m>|off` (0 = no limit), `preview_clip portal|none|off`, `probe_keys on|off`, `perf_map on|off` (logs `map_drawn ms shapes`) and `snap_delete n`. `import_file` and `import_plan_file` need `picker fake` first (else `intent_ignored reason=picker_not_fake`), and `debug_cmd` redacts their file names like `location` (PRIV-02). `select n` focuses the 3D preview like a Summary row. `pane add|shopping|plot|plans|settings` opens a pane the way its header button does, `pane summary` is a back button, and `pane item` shows the selected item's pane.
-  - From Phase 8: `probes_tool on|off` shows or hides the dock rail's debug Probes button, for store captures from a debug build. The garden reads it when it opens, and it persists like every `DebugSettings` value.
+  - From Phase 8: `probes_tool on|off` shows or hides the dock rail's debug Probes button. Since 2026-11-21 it's off by default, because testers get debug builds; send `probes_tool on` before a headset probe. Release builds never have it. The garden reads it when it opens, and it persists like every `DebugSettings` value.
+  - Controller buttons (2026-11-21; Gaia is controller-only, and `ground_tap` is a ray's tap with the 12 m reach): `pad <cmd>` runs one controller command as the buttons would: `turn_left`, `turn_right`, `turn_quarter`, `raise`, `lower`, `nudge_forward|back|left|right`, `primary`, `cancel`, `duplicate`, `delete`, `bring_here`, `undo`, `redo`.
+  - Headset feedback (2026-11-20): `ground_ray "x z"` is `ground_tap` as a controller's ray, which reaches `AlignConfig.RAY_PINCH_MAX_M` in the alignment steps. `background` is Home with the garden open and no way back (ON_STOP without ON_DESTROY); `garden_open` after it closes the stopped Stage and opens a new visit (`stage_reopen`).
+  - The first-time tours (2026-11-20): `tour window|garden` starts one from its first card, `tour next|back|skip` press its card's buttons, `tour reset` makes both start by themselves again, `tour done` marks both seen (and ends a running one), `tour controls` opens Settings → Help → Controls, and `tour state` logs `tour_state tour step n of window_done garden_done`. The rail tools' "try it" steps listen to `dock_tool`, and the window's to `pane`.
   - The Garden volume (after Phase 8):
     - `garden_volume on|off` is the Settings switch.
     - `volume_tap "x z"` pinches that plan point through the volume's hit path. `volume_drag "dx dz"` is one whole drag on empty ground and `volume_move "dx dz"` one on the selected item, both in volume meters across the floor, +Z its front.

@@ -14,6 +14,7 @@ import com.pico.spatial.ui.foundation.content.attachmentPanelComponent
 import com.pico.spatial.ui.foundation.content.panelSize
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
@@ -24,6 +25,7 @@ import com.uaybalam.gaia.ecs.NoticePlacer
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
+import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.stage.garden.dock.GardenDock
 import com.uaybalam.gaia.ui.stage.garden.notice.NoticePanel
@@ -40,7 +42,17 @@ fun GardenStage() {
     val scope = rememberCoroutineScope()
     val viewModel =
         remember {
-            GardenViewModel(session, app.planSession, app.catalogRepository, app.planRules, app.thumbnails, app.sunSession, app.groundSession, scope)
+            GardenViewModel(
+                session,
+                app.planSession,
+                app.catalogRepository,
+                app.planRules,
+                app.thumbnails,
+                app.sunSession,
+                app.groundSession,
+                app.tours,
+                scope,
+            )
         }
     val context = LocalContext.current
     val assembler =
@@ -61,6 +73,8 @@ fun GardenStage() {
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
 
+    // B and Y arrive as Back on PICO OS 6; in the garden they're editing buttons, so Back must not close the Stage.
+    ConsumeBack(ContainerIds.GARDEN)
     ContainerLifecycle(
         container = ContainerIds.GARDEN,
         onShown = {
@@ -79,7 +93,9 @@ fun GardenStage() {
             app.frameDriver.remove(dockPlacer)
             app.debugHooks.onGardenDisposed()
             app.gardenGestures.content = null
+            app.gardenGestures.space = null
             app.gardenGestures.resolve = { TapTarget.Ground }
+            app.gardenGestures.isGround = { false }
             session.setPoseSpace(null)
             assembler.dispose()
             session.onGardenGone()
@@ -119,6 +135,8 @@ fun GardenStage() {
         modifier =
             Modifier.fillMaxSize()
                 .pointerInput(Unit) { detectSpatialTapGesture(context, targets) { app.gardenGestures.onTap(it) } }
+                // A controller's press on the ground comes back as a drag on the headset, so the raw events stand in for its tap.
+                .pointerInput(Unit) { detectSpatialPointerEvent(context) { app.gardenGestures.onPointer(it) } }
                 .pointerInput(Unit) {
                     detectSpatialDragGesture(
                         context,
@@ -133,7 +151,10 @@ fun GardenStage() {
         initial = { content, _ ->
             assembler.attach(content, dock, notice)
             app.gardenGestures.content = content
+            app.gardenGestures.space = assembler.root
             app.gardenGestures.resolve = assembler::resolve
+            app.gardenGestures.isGround = assembler::isGround
+            app.gardenGestures.groundY = { session.state.value.groundOffsetM }
             session.setPoseSpace(assembler.root)
             app.debugHooks.onGardenAssembled(assembler)
             assembler.observe()

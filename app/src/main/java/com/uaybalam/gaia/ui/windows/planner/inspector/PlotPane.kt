@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
@@ -47,6 +49,7 @@ import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.ui.common.LocationFields
 import com.uaybalam.gaia.ui.common.edgeName
+import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.common.sourceLabel
 import com.uaybalam.gaia.ui.stage.garden.dock.LengthField
 import com.uaybalam.gaia.ui.theme.GaiaButtons
@@ -114,13 +117,17 @@ private fun LocationRows(plan: Plan, zoneOffsetSeconds: Int, onLocation: (GeoPoi
 private fun NorthRows(plan: Plan, onNorth: (Double?) -> Unit) {
     val north = plan.plot.northBearingDeg
     var text by remember(north) { mutableStateOf(North.text(north).orEmpty()) }
+    val dismiss = rememberDismissKeyboard()
     Row(
         horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP),
         verticalAlignment = Alignment.Bottom,
     ) {
-        SizeField(R.string.north_field, text, Modifier.weight(1f)) { text = it }
+        SizeField(R.string.north_field, text, Modifier.weight(1f), dismiss) { text = it }
         Button(
-            onClick = { text.trim().replace(',', '.').toDoubleOrNull()?.let(onNorth) },
+            onClick = {
+                dismiss()
+                text.trim().replace(',', '.').toDoubleOrNull()?.let(onNorth)
+            },
             size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
             shape = GaiaButtons.pill,
             colors = GaiaButtons.primary(),
@@ -129,7 +136,10 @@ private fun NorthRows(plan: Plan, onNorth: (Double?) -> Unit) {
         }
         if (north != null) {
             Button(
-                onClick = { onNorth(null) },
+                onClick = {
+                    dismiss()
+                    onNorth(null)
+                },
                 size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
                 shape = GaiaButtons.pill,
                 colors = GaiaButtons.row(),
@@ -186,12 +196,13 @@ private fun RectangleFields(plan: Plan, onRect: (Double, Double) -> Unit) {
     var width by remember(size.width, units) { mutableStateOf(startText(size.width, units)) }
     var depth by remember(size.depth, units) { mutableStateOf(startText(size.depth, units)) }
     var refused by remember { mutableStateOf(false) }
+    val dismiss = rememberDismissKeyboard()
     Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
-        SizeField(R.string.width, width, Modifier.weight(1f)) {
+        SizeField(R.string.width, width, Modifier.weight(1f), dismiss) {
             width = it
             refused = false
         }
-        SizeField(R.string.depth, depth, Modifier.weight(1f)) {
+        SizeField(R.string.depth, depth, Modifier.weight(1f), dismiss) {
             depth = it
             refused = false
         }
@@ -205,6 +216,7 @@ private fun RectangleFields(plan: Plan, onRect: (Double, Double) -> Unit) {
     }
     Button(
         onClick = {
+            dismiss()
             val w = Units.parseLength(width, units)
             val d = Units.parseLength(depth, units)
             if (w == null || d == null || !inRange(w) || !inRange(d)) refused = true else onRect(w, d)
@@ -223,7 +235,7 @@ private fun startText(meters: Double, units: UnitSystem): String = if (meters > 
 private fun inRange(meters: Double): Boolean = meters >= PlotConfig.MIN_SIDE_M && meters <= PlotConfig.MAX_SIDE_M
 
 @Composable
-private fun SizeField(label: Int, value: String, modifier: Modifier, onValue: (String) -> Unit) {
+private fun SizeField(label: Int, value: String, modifier: Modifier, onDone: () -> Unit, onValue: (String) -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(UiConfig.FIELD_LABEL_GAP)) {
         Text(text = stringResource(label), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
         TextField(
@@ -231,7 +243,8 @@ private fun SizeField(label: Int, value: String, modifier: Modifier, onValue: (S
             onValueChange = onValue,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
         )
     }
 }

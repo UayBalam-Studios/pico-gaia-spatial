@@ -61,6 +61,9 @@ object VisualConfig {
     val checklistDisc = checklistAmber.copy(alpha = 0.16f)
     val snackFill = Color(0xE00C0E0C) // design-style: fixed-figma-color mockup snackbar, #0c0e0c at 88%
     val noticeFill = Color(0xD10C0E0C) // design-style: fixed-figma-color mockup notice plate, #0c0e0c at 82%
+
+    /** The notice plate's text: fixed, like its plate, since PicoTheme's labels follow the system glass. */
+    val noticeText = white
     val mapDisc = Color(0xFF1F2A20) // design-style: fixed-figma-color mockup mini-map disc
     val anchorsSaved = Color(0xFF9BE0A9) // design-style: fixed-figma-color mockup anchors saved
     val bannerAmber = Color(0xFFF5C84C) // design-style: fixed-figma-color mockup dock banner
@@ -88,6 +91,15 @@ object VisualConfig {
     val planMapBoundaryFill = Color(0x408CC154) // design-style: fixed-figma-color mockup 2D map boundary, #8cc154 at 25%
     val edging = Color(0xFFA9764A) // design-style: fixed-figma-color mockup soil bed edging
 
+    // The first-time tours (TourOverlay): a scrim like the checklist's, the dock's panel color for the card, the selection ring.
+    val tourScrim = Color(0x8C080A08) // design-style: fixed-figma-color tour scrim, #080a08 at 55%
+    val tourCard = Color(0xF5161C17) // design-style: fixed-figma-color tour card, the dock's #161c17 at 96%
+    val tourRing = selection
+    val tourTryFill = accent.copy(alpha = 0.12f)
+    val tourControlDisc = white.copy(alpha = 0.10f)
+    val tourText = white
+    val tourTextSecondary = white.copy(alpha = 0.72f)
+
     /** Overlap and too-close warnings (FR-20). */
     val caution = staleDot
 
@@ -98,6 +110,10 @@ object VisualConfig {
     val measureRowFill = measure.copy(alpha = 0.16f)
     val mapBoundaryFill = Color(0x298CC154) // design-style: fixed-figma-color mockup map boundary fill, #8cc154 at 16%
     val invalid = Color(0xFFE2543A) // design-style: fixed-figma-color mockup outside the boundary
+
+    /** Clear all items and pins: solid red with white text, so it's easy to spot (tester feedback, 2026-11-21). */
+    val dangerFill = invalid
+    val onDangerFill = white
     val warningChipFill = staleDot.copy(alpha = 0.16f)
     val pinRowSelected = white.copy(alpha = 0.14f)
     val pinWater = Color(0xFF3F86B0) // design-style: fixed-figma-color mockup water pin

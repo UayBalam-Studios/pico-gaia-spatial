@@ -44,6 +44,8 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
                 dockFollow = read(defaults.dockFollow) { prefs.getBoolean(DOCK_FOLLOW, defaults.dockFollow) },
                 fadeWalking = read(defaults.fadeWalking) { prefs.getBoolean(FADE_WALKING, defaults.fadeWalking) },
                 gardenVolume = read(defaults.gardenVolume) { prefs.getBoolean(GARDEN_VOLUME, defaults.gardenVolume) },
+                tourWindowDone = read(defaults.tourWindowDone) { prefs.getBoolean(TOUR_WINDOW_DONE, defaults.tourWindowDone) },
+                tourGardenDone = read(defaults.tourGardenDone) { prefs.getBoolean(TOUR_GARDEN_DONE, defaults.tourGardenDone) },
             )
         // Stored as a float, so it's matched back to the unit system's list rather than trusted to the last digit.
         val step = read(AppSettings.defaultStep(units).toFloat()) { prefs.getFloat(GRID_STEP_M, AppSettings.defaultStep(units).toFloat()) }
@@ -66,6 +68,8 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
             putBoolean(DOCK_FOLLOW, settings.dockFollow)
             putBoolean(FADE_WALKING, settings.fadeWalking)
             putBoolean(GARDEN_VOLUME, settings.gardenVolume)
+            putBoolean(TOUR_WINDOW_DONE, settings.tourWindowDone)
+            putBoolean(TOUR_GARDEN_DONE, settings.tourGardenDone)
         }
     }
 
@@ -101,5 +105,7 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
         const val DOCK_FOLLOW = "dock_follow"
         const val FADE_WALKING = "fade_walking"
         const val GARDEN_VOLUME = "garden_volume"
+        const val TOUR_WINDOW_DONE = "tour_window_done"
+        const val TOUR_GARDEN_DONE = "tour_garden_done"
     }
 }

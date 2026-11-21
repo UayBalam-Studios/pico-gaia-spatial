@@ -51,6 +51,11 @@ object GaiaButtons {
             contentColor = PicoTheme.colorScheme.labelPrimary,
         )
 
+    /** Clear all items and pins: solid red with white text, to stand out. */
+    @Composable
+    fun danger(): ButtonColors =
+        ButtonDefaults.buttonColors(containerColor = VisualConfig.dangerFill, contentColor = VisualConfig.onDangerFill)
+
     /** The Plans pane's Delete: its error tint (UI-23). */
     @Composable
     fun dangerRow(): ButtonColors =

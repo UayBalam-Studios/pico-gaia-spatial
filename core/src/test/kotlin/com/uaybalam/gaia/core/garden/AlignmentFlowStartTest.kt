@@ -1,6 +1,7 @@
 package com.uaybalam.gaia.core.garden
 
 import com.uaybalam.gaia.core.TestFixtures
+import com.uaybalam.gaia.core.config.AlignConfig
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.plan.PlacedItem
 import com.uaybalam.gaia.core.plan.Plan
@@ -126,11 +127,10 @@ class AlignmentFlowStartTest {
     }
 
     @Test
-    fun `a pinch too far from the user asks them to walk closer`() {
+    fun `a spot a few meters away needs no walking`() {
         startToNewMarkers()
         pinch(0.0, -2.5, 0.0, 0.0)
-        assertEquals(listOf(AlignNotice.WALK_CLOSER), last.notices)
-        assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
+        assertEquals(AlignStep.PinchB(PinchPurpose.NEW_MARKERS), state.step)
     }
 
     @Test
@@ -226,6 +226,47 @@ class AlignmentFlowStartTest {
         assertEquals(0.04, state.transform!!.groundY, EPS)
         send(AlignEvent.GroundOk)
         assertEquals(AlignStep.Aligned, state.step)
+    }
+
+    private fun aim(x: Double, z: Double, userX: Double = 0.0, userZ: Double = 0.0) =
+        send(AlignEvent.Pinch(Vec2(x, z), Vec2(userX, userZ)))
+
+    @Test
+    fun `a controller ray sets both new markers without walking`() {
+        startToNewMarkers()
+        aim(0.0, -5.0)
+        assertEquals(AlignStep.PinchB(PinchPurpose.NEW_MARKERS), state.step)
+        aim(8.0, -5.0)
+        assertEquals(AlignStep.Labels(MarkerId.A), state.step)
+        assertEquals(listOf(AlignNotice.MARKERS_SHORT), last.notices)
+        send(AlignEvent.Label(MarkerId.A, "Gate"))
+        send(AlignEvent.Label(MarkerId.B, "Tree"))
+        assertEquals(AlignStep.Aligned, state.step)
+        assertEquals(8.0, plan.site.marker(MarkerId.B)!!.x, EPS)
+        assertTransform(0.0, 0.0, -5.0)
+        assertTrue(AlignmentFlow.canEdit(state, plan))
+    }
+
+    @Test
+    fun `a ray reaches as far as its limit and no farther`() {
+        startToNewMarkers()
+        aim(0.0, -(AlignConfig.RAY_PINCH_MAX_M + 0.5))
+        assertEquals(listOf(AlignNotice.AIM_CLOSER), last.notices)
+        assertEquals(AlignStep.PinchA(PinchPurpose.NEW_MARKERS), state.step)
+        aim(0.0, -AlignConfig.RAY_PINCH_MAX_M)
+        assertEquals(AlignStep.PinchB(PinchPurpose.NEW_MARKERS), state.step)
+    }
+
+    @Test
+    fun `a return visit can aim at both markers from one spot`() {
+        plan = markedPlan()
+        send(AlignEvent.Start())
+        send(AlignEvent.GroundOk)
+        aim(0.0, -1.0, 3.0, 4.0)
+        aim(6.0, -1.0, 3.0, 4.0)
+        assertEquals(AlignStep.Aligned, state.step)
+        assertEquals(AlignSource.MARKERS, state.source)
+        assertTransform(0.0, 0.0, -1.0)
     }
 
     @Test

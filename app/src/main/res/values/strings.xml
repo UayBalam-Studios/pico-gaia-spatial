@@ -31,8 +31,8 @@
     <string name="no_boundary">No boundary yet</string>
     <string name="markers_not_set">Not set</string>
     <string name="item_row">%1$s %2$d</string>
-    <string name="clear_items">Clear all items</string>
-    <string name="tap_again_clear">Tap again to clear</string>
+    <string name="clear_items">Clear all items and pins</string>
+    <string name="tap_again_clear">Tap again to clear everything</string>
     <string name="back_to_summary">Back to summary</string>
     <string name="close_item">Close item details</string>
     <string name="category_plant">PLANT</string>
@@ -97,15 +97,15 @@
     <string name="group_structures">STRUCTURES &amp; INFRASTRUCTURE</string>
     <string name="est_price_short">Est. %1$s</string>
     <string name="card_cd">%1$s, %2$s</string>
-    <string name="add_hint">Pinch the ground where it goes, or use Place here.</string>
-    <string name="empty_add">Pinch an item, then pinch the ground where it goes.</string>
+    <string name="add_hint">Aim at the ground where it goes and pull the trigger, or use Place here.</string>
+    <string name="empty_add">Pick an item, then aim at the ground where it goes and pull the trigger.</string>
     <string name="place_here">Place here</string>
     <string name="keep_placing">Keep placing</string>
     <string name="cancel">Cancel</string>
     <string name="catalog_failed">The catalog couldn\'t be loaded. Reinstall Gaia.</string>
     <string name="loading">Loading…</string>
 
-    <string name="tap_item_hint">Pinch an item to select it.</string>
+    <string name="tap_item_hint">Aim at an item and pull the trigger to select it.</string>
     <string name="items_cost">%1$s · %2$s</string>
     <string name="fade_items">Fade items</string>
     <string name="labels">Labels</string>
@@ -129,11 +129,11 @@
     <string name="size_fact">%1$s × %2$s · %3$s tall</string>
     <string name="you_are_from">You\'re %1$s from marker %2$s</string>
 
-    <string name="here_at_my_feet">Here, at my feet</string>
     <string name="back">Back</string>
     <string name="new_markers_title">Pick two spots you can find again, at least 3 m apart — like a fence post and the corner of your house.</string>
-    <string name="new_markers_second">Now walk to the second spot and pinch the ground right at it.</string>
-    <string name="pinch_marker">Stand by marker %1$s (%2$s) and pinch the ground right at it.</string>
+    <string name="new_markers_second">Now the second spot: aim at it and pull the trigger.</string>
+    <string name="aim_hint">Aim at the spot on the ground and pull the trigger. No need to walk there.</string>
+    <string name="pinch_marker">Find marker %1$s (%2$s), aim at it and pull the trigger.</string>
     <string name="site_markers_step">SITE MARKERS · STEP %1$d OF 3</string>
     <string name="what_is_marker">What is marker %1$s?</string>
     <string name="pick_a_name">Pick a name below</string>
@@ -145,15 +145,15 @@
     <string name="label_stake">Stake</string>
     <string name="label_other">Other</string>
     <string name="apply">Apply</string>
-    <string name="residual_far">Your markers are %1$s farther apart than last time. Check you pinched the right spots.</string>
-    <string name="residual_near">Your markers are %1$s closer together than last time. Check you pinched the right spots.</string>
+    <string name="residual_far">Your markers are %1$s farther apart than last time. Check you aimed at the right spots.</string>
+    <string name="residual_near">Your markers are %1$s closer together than last time. Check you aimed at the right spots.</string>
     <string name="use_anyway">Use anyway</string>
     <string name="site_markers_fact">%1$s · %2$s — %3$s · %4$s, %5$s apart</string>
-    <string name="residual_corners_far">These corners are %1$s farther apart than the plan says. Check you pinched the right spots.</string>
-    <string name="residual_corners_near">These corners are %1$s closer together than the plan says. Check you pinched the right spots.</string>
+    <string name="residual_corners_far">These corners are %1$s farther apart than the plan says. Check you aimed at the right spots.</string>
+    <string name="residual_corners_near">These corners are %1$s closer together than the plan says. Check you aimed at the right spots.</string>
     <string name="residual_fact">±%1$s</string>
     <string name="place_your_plot">Place your plot</string>
-    <string name="pinch_corner">Pinch the real spot of corner %1$s.</string>
+    <string name="pinch_corner">Aim at the real spot of corner %1$s and pull the trigger.</string>
     <string name="corner_label">Corner %1$s</string>
     <string name="side_offer">You measured %1$s; the plan says %2$s. Update the plan?</string>
     <string name="update_side">Update side</string>
@@ -172,6 +172,7 @@
 
     <string name="notice_too_far">Too far — walk closer or use Place here.</string>
     <string name="notice_walk_closer">Walk closer to the spot first.</string>
+    <string name="notice_aim_closer">Too far — aim at a spot closer to you.</string>
     <string name="notice_limit">That\'s as far as it goes.</string>
     <string name="notice_markers_close">Pick spots at least 3 m apart.</string>
     <string name="notice_markers_far">Pick spots within 60 m of each other.</string>
@@ -179,15 +180,15 @@
     <string name="notice_max_items">This plan has 200 items, the most it can hold.</string>
     <string name="notice_tracking">Tracking lost — stand still and look around.</string>
     <string name="notice_head_tracking">Some tools need head tracking.</string>
-    <string name="notice_controller">Use a controller to point and select.</string>
+    <string name="notice_controller">Point the ray and pull the trigger to select.</string>
     <string name="notice_dock_unpinned">Dock unpinned — it\'s back with you.</string>
 
     <string name="finding_garden">Finding your garden…</string>
-    <string name="pinch_markers_instead">Pinch my markers instead</string>
+    <string name="pinch_markers_instead">Set my markers instead</string>
     <string name="realign_markers">Re-align with markers</string>
     <string name="change_markers">Change markers</string>
     <string name="anchors_saved">Anchors saved on this headset</string>
-    <string name="anchors_unsaved">This headset couldn\'t save anchors — you\'ll pinch your markers each visit.</string>
+    <string name="anchors_unsaved">This headset couldn\'t save anchors — you\'ll set your markers each visit.</string>
     <string name="break_reminder">%1$d minutes outside — time for a break in the shade.</string>
 
     <string name="open_plans">Open plans</string>
@@ -218,7 +219,7 @@
     <string name="square_to_edge">Square to edge</string>
 
     <string name="walk_line">Walk your property line</string>
-    <string name="walk_hint">Stand at a corner and pinch the ground at it, or use Corner at my feet.</string>
+    <string name="walk_hint">Stand at a corner, aim at the ground there and pull the trigger, or use Corner at my feet.</string>
     <string name="walk_paused">Check alignment — re-align from the Site tool, then keep walking.</string>
     <string name="walk_header">WALK YOUR PROPERTY LINE</string>
     <string name="corner_at_feet">Corner at my feet</string>
@@ -239,7 +240,7 @@
     <string name="fit_boundary">Fit boundary to two corners</string>
     <string name="boundary_header">BOUNDARY · %1$s</string>
     <string name="area_perimeter">%1$s · %2$s around</string>
-    <string name="edge_type_hint">Pinch a side to type its measured length.</string>
+    <string name="edge_type_hint">Select a side to type its measured length.</string>
     <string name="range_hint">%1$s to %2$s</string>
     <string name="err_cross">That would make the boundary cross itself.</string>
     <string name="err_small">The plot can\'t be smaller than 1 m².</string>
@@ -247,8 +248,8 @@
     <string name="err_few">A boundary needs at least 3 corners.</string>
     <string name="err_many">A boundary can have up to 64 corners.</string>
 
-    <string name="measure_hint">Pinch two points on the ground.</string>
-    <string name="measure_empty">Pinch two points on the ground to measure between them.</string>
+    <string name="measure_hint">Aim at two points on the ground and pull the trigger.</string>
+    <string name="measure_empty">Aim at two points on the ground and pull the trigger to measure between them.</string>
     <string name="measure_max">Up to 20 measurements. Clear some first.</string>
     <string name="from_my_feet">From my feet</string>
     <string name="measure_row">%1$d · %2$s</string>
@@ -260,8 +261,8 @@
     <string name="pin_utility">Utility line</string>
     <string name="pin_gate">Gate</string>
     <string name="pin_other">Pin</string>
-    <string name="pin_hint">Pinch the ground where it goes.</string>
-    <string name="pin_empty">Pick a kind of pin, then pinch the ground where it goes.</string>
+    <string name="pin_hint">Aim at the ground where it goes and pull the trigger.</string>
+    <string name="pin_empty">Pick a kind of pin, then aim at the ground where it goes and pull the trigger.</string>
     <string name="pin_max">Up to 50 pins.</string>
     <string name="rename">Rename</string>
 
@@ -318,7 +319,6 @@
     <string name="about">About</string>
     <string name="about_version">Gaia %1$s</string>
     <string name="about_studio">Made by Uay Balam Studios</string>
-    <string name="about_models">Item models adapted from the Backyard Farm Planner prototype.</string>
     <string name="about_prices">Prices are estimates for planning. Amazon prices and availability vary.</string>
     <string name="about_amazon">Gaia isn\'t affiliated with Amazon. Amazon is a trademark of Amazon.com, Inc. or its affiliates.</string>
     <string name="about_links">Buy links open Amazon search results in your browser. Gaia doesn\'t see or store anything you do there.</string>
@@ -334,7 +334,7 @@
     <string name="map_toolbar">Map</string>
     <string name="preview_toolbar">3D view</string>
     <string name="compass_cd">Turn north up the screen</string>
-    <string name="preview_hint">Pinch and drag to turn the view · pinch an item to select it</string>
+    <string name="preview_hint">Hold the trigger and move to turn the view · aim at an item and pull the trigger to select it</string>
     <!-- Phase 6: editing indoors (UI-02, UI-05, UI-10) -->
     <string name="add_items">Add items</string>
     <string name="add_at_center">Add at center</string>
@@ -380,4 +380,123 @@
         <item quantity="one">%1$s · %2$d item</item>
         <item quantity="other">%1$s · %2$d items</item>
     </plurals>
+
+    <!-- The first-time tours (TourSession): the card's own words, then each step's under tour_<id>_*. -->
+    <string name="tour_count">STEP %1$d OF %2$d</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_start">Start the tour</string>
+    <string name="tour_finish">Done</string>
+    <string name="tour_skip">Skip tour</string>
+    <string name="tour_try_caps">TRY IT</string>
+    <string name="tour_controls_caps">HOW TO DO IT</string>
+    <string name="control_trigger_drag">Hold the trigger and move to drag</string>
+    <string name="control_feet">Its buttons work from where you stand — no aiming</string>
+
+    <string name="guide_controller">Point and select</string>
+    <string name="guide_controller_press">Point the ray at a button and pull the trigger to press it.</string>
+    <string name="guide_controller_drag">Hold the trigger and move to drag.</string>
+    <string name="guide_garden_controller_press">Aim at the ground, an item or a button and pull the trigger.</string>
+    <string name="guide_garden_controller_note">It reaches 12 m, so there\'s little walking.</string>
+
+    <string name="tour_w_welcome_title">Welcome to Gaia</string>
+    <string name="tour_w_welcome_body">Plan your homestead on the land itself: place life-size plants, coops, trees and fences on your real ground, then review your plan and shop for it here. This tour shows every part of the window in about two minutes. You can leave it anytime and take it again from Settings.</string>
+    <string name="tour_w_controls_title">How to use Gaia</string>
+    <string name="tour_w_controls_body">Point the ray at anything and pull the trigger to select it. Every step of this tour shows how.</string>
+    <string name="tour_w_plan_title">Your plan</string>
+    <string name="tour_w_plan_body">This is the plan you\'re working on. Select its name to open Plans: rename it, start a new plan, duplicate or delete it, or open another one.</string>
+    <string name="tour_w_plan_try">Select the plan\'s name.</string>
+    <string name="tour_w_plot_title">Your plot</string>
+    <string name="tour_w_plot_body">The size of your land. Select it to type a width and depth, fix the length of any side, or set your location and north so the sun and shadows are real. In the garden you can also walk your property line.</string>
+    <string name="tour_w_plot_try">Select the plot chip.</string>
+    <string name="tour_w_undo_title">Undo and redo</string>
+    <string name="tour_w_undo_body">Step back or forward through every change, whether you made it here or in the garden.</string>
+    <string name="tour_w_add_title">Add items</string>
+    <string name="tour_w_add_body">Opens the catalog of plants and structures, each with an estimated price. Select a card, then aim at the soil in the 3D view where it goes. The + button on a card adds it at the nearest free spot instead.</string>
+    <string name="tour_w_add_try">Select Add items.</string>
+    <string name="tour_w_preview_title">Your plan in 3D</string>
+    <string name="tour_w_preview_body">Every item at scale on your plot. Drag empty ground to turn and tilt the view, or select an item and drag it to move it.</string>
+    <string name="tour_w_toolbar_title">View controls</string>
+    <string name="tour_w_toolbar_body">Zoom in and out, turn the view left or right, and reset it to see the whole plan. Once north is set, a compass appears at the top right: select it to turn north up.</string>
+    <string name="tour_w_volume_title">Your plan in 3D</string>
+    <string name="tour_w_volume_body">With Garden in its own volume on, the 3D view sits in its own space beside this window. Walk around it, select an item, and use its buttons to turn or reset it.</string>
+    <string name="tour_w_summary_title">Summary</string>
+    <string name="tour_w_summary_body">Everything in your plan: the boundary, site markers and pins, then every kind of item with its count and estimated cost. Select a row to list its items, and one of them to select it. The red button at the top clears every item and pin after a second tap; Undo brings them back.</string>
+    <string name="tour_w_item_title">Editing an item</string>
+    <string name="tour_w_item_body">A selected item opens its own pane here: its size, position, clearances to its neighbors and links to search for it on Amazon. Under EDIT you can turn, duplicate, delete and nudge it.</string>
+    <string name="tour_w_shopping_title">Shopping list</string>
+    <string name="tour_w_shopping_body">Every kind of item with how many you need, the estimated subtotal and a link to search for it on Amazon. Prices are estimates, not Amazon\'s.</string>
+    <string name="tour_w_shopping_try">Select Shopping list.</string>
+    <string name="tour_w_plans_title">Plans, snapshots and export</string>
+    <string name="tour_w_plans_body">Save a snapshot before big changes and restore it later. Export a plan sheet (PNG) and a plan file (JSON) to share, or import a plan.</string>
+    <string name="tour_w_plans_try">Select Plans.</string>
+    <string name="tour_w_settings_title">Settings</string>
+    <string name="tour_w_settings_body">The outdoor checklist and break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
+    <string name="tour_w_settings_try">Select Settings.</string>
+    <string name="tour_w_footer_title">Cost and warnings</string>
+    <string name="tour_w_footer_body">The estimated cost of everything in your plan and how many items it holds. If an item overlaps another, is too close or sits outside your plot, a warnings chip appears here: select it to see why.</string>
+    <string name="tour_w_garden_title">Go to your garden</string>
+    <string name="tour_w_garden_body">When you\'re ready, take the headset outside. Gaia shows a short safety checklist, then your plan appears at life size on your real ground. The garden has its own short tour the first time.</string>
+    <string name="tour_w_done_title">You\'re ready</string>
+    <string name="tour_w_done_body">Start by adding a few items here, or go straight to your garden. You\'ll find this tour and the controls in Settings → Help.</string>
+
+    <string name="tour_g_welcome_title">Welcome to your garden</string>
+    <string name="tour_g_welcome_body">Your plan stands at life size on your real ground. Walk around it to judge the fit — nothing ever moves you. This short tour shows the dock and each of its tools.</string>
+    <string name="tour_g_controls_title">Controls in the garden</string>
+    <string name="tour_g_controls_body">Aim with the right controller. The buttons edit what you select.</string>
+    <string name="tour_g_dock_title">The dock</string>
+    <string name="tour_g_dock_body">This panel holds your tools. It stays put while you walk and glides back to your front-left once you stop. Pin dock keeps it where it is.</string>
+    <string name="tour_g_leave_title">Leave garden</string>
+    <string name="tour_g_leave_body">Always here. Leaving saves your plan and brings back the planner window. When the headset comes off, keep it face-down in the shade.</string>
+    <string name="tour_g_chip_title">Alignment</string>
+    <string name="tour_g_chip_body">Shows whether your plan is lined up with your yard. If it says Check alignment, use the Site tool to line it up again.</string>
+    <string name="tour_g_undo_title">Undo and redo</string>
+    <string name="tour_g_undo_body">Step back or forward through every change, including the ones you made indoors.</string>
+    <string name="tour_g_map_title">Mini-map</string>
+    <string name="tour_g_map_body">A map of 15 m around you that turns as you do: your boundary, items, pins and site markers, with you as the arrow in the middle. The line under it shows the latest message.</string>
+    <string name="tour_g_align_title">Set up your site</string>
+    <string name="tour_g_align_body">First, Gaia lines up your plan with your yard. Check the grid sits on the ground, then pick two spots you can find again, at least 3 m apart — like a fence post and a house corner. Aim at each one; there\'s no need to walk to them.</string>
+    <string name="tour_g_align_try">Follow the steps in the middle of the dock. The tour goes on once you\'re done.</string>
+    <string name="tour_g_add_title">Add</string>
+    <string name="tour_g_add_body">Pick an item, then aim at the ground where it goes, up to 12 m away. Place here puts it 1 m in front of you. Turn on Keep placing to add several.</string>
+    <string name="tour_g_add_try">Select Add.</string>
+    <string name="tour_g_select_title">Select</string>
+    <string name="tour_g_select_body">Select an item to move it, bring it to you, turn it, raise or lower it on a slope, nudge it, duplicate or delete it, or buy it on Amazon.</string>
+    <string name="tour_g_select_try">Select Select.</string>
+    <string name="control_buttons">Buttons: A moves it, X and Y turn it, left trigger + B deletes it</string>
+    <string name="guide_buttons">Buttons</string>
+    <string name="guide_buttons_plain">A: move · B: let go · X, Y: turn</string>
+    <string name="guide_buttons_trigger">Left trigger + A, B, X, Y: duplicate, delete, undo, redo</string>
+    <string name="guide_buttons_grip">Left grip + A, B, X, Y: raise, lower, turn 90°, bring here</string>
+    <string name="guide_buttons_stick">Right stick: nudge</string>
+    <string name="tour_g_buttons_title">Buttons</string>
+    <string name="tour_g_buttons_body">Edit a selected item with the buttons.\n• A: move it, or place the item you picked. B: let it go, or cancel.\n• X and Y: turn it 15° left or right.\n• Hold the left trigger: A duplicates, B deletes, X undoes, Y redoes.\n• Hold the left grip: A raises, B lowers, X turns 90°, Y brings it to you.\n• Right stick: nudge it.</string>
+    <string name="tour_g_measure_title">Measure</string>
+    <string name="tour_g_measure_body">Aim at two spots on the ground for a tape with its length, or start From my feet. A selected item also shows how far it is from its neighbors.</string>
+    <string name="tour_g_measure_try">Select Measure.</string>
+    <string name="tour_g_boundary_title">Boundary</string>
+    <string name="tour_g_boundary_body">Walk your property line: at each corner, aim at the ground beside you, or press Corner at my feet. Afterwards, type a side\'s measured length or line it with a fence.</string>
+    <string name="tour_g_boundary_try">Select Boundary.</string>
+    <string name="tour_g_pins_title">Pins</string>
+    <string name="tour_g_pins_body">Mark the real things that matter: water spigots, power outlets, trees, utility lines and gates. Pick a kind, then aim at the ground where it is.</string>
+    <string name="tour_g_pins_try">Select Pins.</string>
+    <string name="tour_g_sun_title">Sun</string>
+    <string name="tour_g_sun_body">See where your items\' shadows fall at any date and hour. Set your location and face north once, so the sun is where it really is.</string>
+    <string name="tour_g_sun_try">Select Sun.</string>
+    <string name="tour_g_site_title">Site</string>
+    <string name="tour_g_site_body">Line the plan up again by aiming at your markers, change them, or check the ground height. When it can, Gaia finds your markers by itself on your next visit.</string>
+    <string name="tour_g_site_try">Select Site.</string>
+    <string name="tour_g_safety_title">Stay safe</string>
+    <string name="tour_g_safety_body">Virtual items can hide real ones, so walk slowly and keep an eye on the ground. Gaia reminds you to take a break in the shade every 20 minutes.</string>
+    <string name="tour_g_done_title">Enjoy your garden</string>
+    <string name="tour_g_done_body">Take this tour again anytime from the Site tool, or from Settings → Help in the planner window.</string>
+
+    <string name="help_caps">HELP</string>
+    <string name="help_tour">Take the tour</string>
+    <string name="help_controls">Controls</string>
+    <string name="help_garden_tour">Garden tour on my next visit</string>
+    <string name="help_caption">The tour shows every part of this window, step by step. Controls lists how to point, select and use the buttons.</string>
+    <string name="controls_title">Controls</string>
+    <string name="controls_window_caps">IN THIS WINDOW</string>
+    <string name="controls_garden_caps">IN THE GARDEN</string>
+    <string name="site_tour">Garden tour</string>
 </resources>

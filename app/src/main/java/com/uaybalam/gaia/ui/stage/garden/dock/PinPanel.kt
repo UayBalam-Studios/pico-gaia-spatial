@@ -43,6 +43,7 @@ import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.editor.EditorState
 import com.uaybalam.gaia.core.plan.Pin
 import com.uaybalam.gaia.core.plan.PinKind
+import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
@@ -171,6 +172,11 @@ private fun RowButton(text: Int, onClick: () -> Unit) {
 @Composable
 private fun RenameField(start: String, onDone: (String) -> Unit) {
     var text by remember { mutableStateOf(start) }
+    val dismiss = rememberDismissKeyboard()
+    fun finish() {
+        dismiss()
+        onDone(text)
+    }
     Row(
         horizontalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
         verticalAlignment = Alignment.CenterVertically,
@@ -181,10 +187,10 @@ private fun RenameField(start: String, onDone: (String) -> Unit) {
             modifier = Modifier.weight(1f),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onDone(text) }),
+            keyboardActions = KeyboardActions(onDone = { finish() }),
         )
         Button(
-            onClick = { onDone(text) },
+            onClick = ::finish,
             size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
             shape = GaiaButtons.pill,
             colors = GaiaButtons.primary(),

@@ -60,6 +60,7 @@ class DebugPlanCommands(
     fun handle(cmd: String, arg: String?) {
         when (cmd) {
             "ground_tap" -> numbers(arg, 2)?.let { (x, z) -> groundTap(x, z) }
+            "ground_ray" -> numbers(arg, 2)?.let { (x, z) -> groundTap(x, z) }
             "tap_plan" -> numbers(arg, 2)?.let { (x, z) -> tapPlan(x, z) }
             "here" -> garden.here()
             "align_skip" -> garden.debugAlignSkip()
@@ -148,6 +149,7 @@ class DebugPlanCommands(
         }
     }
 
+    /** A controller ray's tap on the ground at a Stage point (`ground_tap`, or its older name `ground_ray`). */
     private fun groundTap(x: Double, z: Double) = gestures.onSyntheticHit(x, garden.state.value.groundOffsetM, z)
 
     private fun tapPlan(x: Double, z: Double) {

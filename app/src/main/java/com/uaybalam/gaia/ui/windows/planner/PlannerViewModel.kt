@@ -26,6 +26,7 @@ import com.uaybalam.gaia.core.importing.ImportError
 import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.plan.Snapshot
 import com.uaybalam.gaia.core.settings.AppSettings
+import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.data.catalog.CatalogSource
 import com.uaybalam.gaia.data.plans.PlanThumbnails
 import com.uaybalam.gaia.data.thumbs.ThumbnailRepository
@@ -47,6 +48,7 @@ import com.uaybalam.gaia.domain.RulesState
 import com.uaybalam.gaia.domain.SessionCoordinator
 import com.uaybalam.gaia.domain.SessionState
 import com.uaybalam.gaia.domain.SunSession
+import com.uaybalam.gaia.domain.TourSession
 import com.uaybalam.gaia.domain.SettingsSession
 import com.uaybalam.gaia.domain.SnapshotLibrary
 import com.uaybalam.gaia.domain.ExportOutcome
@@ -115,6 +117,7 @@ class PlannerViewModel(
     onMapDrawn: (Long, Int) -> Unit,
     private val panes: InspectorPanes,
     private val warningsRequest: MutableStateFlow<Boolean>,
+    private val tours: TourSession,
     private val scope: CoroutineScope,
 ) {
     private val _plotError = MutableStateFlow<Rejection?>(null)
@@ -317,7 +320,17 @@ class PlannerViewModel(
             onGridStep = settings::setGridStep,
             onLabelScale = settings::setLabelScale,
             onRegion = settings::setRegion,
+            onTakeTour = ::onTakeTour,
+            onControls = tours::showControls,
+            onGardenTour = tours::setGardenTourDue,
         )
+
+    /** Settings → Help → "Take the tour": the window tour from its first card, over the Summary pane. */
+    private fun onTakeTour() {
+        panes.backToSummary()
+        tours.start(TourId.WINDOW)
+    }
+
 
     val state: StateFlow<PlannerUiState> =
         combine(session.state, plans.state, catalogs.state, links.failedUrl, rules.state, ::uiState)

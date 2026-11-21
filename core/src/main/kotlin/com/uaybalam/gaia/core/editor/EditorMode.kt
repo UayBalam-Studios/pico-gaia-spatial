@@ -24,8 +24,11 @@ sealed interface EditorMode {
         EditorMode {
         override val name get() = "DRAGGING"
 
-        /** Where the item shows while the drag runs (FR-10), on the site frame's grid (FR-24). */
-        fun candidate(snap: SnapSettings, psi0Deg: Double = 0.0): Vec2 = Snap.point(Vec2(startX + dx, startZ + dz), snap, psi0Deg)
+        /** Where the item lands when the drag ends (FR-10), on the site frame's grid (FR-24). */
+        fun candidate(snap: SnapSettings, psi0Deg: Double = 0.0): Vec2 = Snap.point(live(), snap, psi0Deg)
+
+        /** Where the item shows while the drag runs: off the grid, so it follows the hand or ray smoothly (headset feedback). */
+        fun live(): Vec2 = Vec2(startX + dx, startZ + dz)
     }
 
     /** Walking the property line (FR-17): the corners so far, and when Cancel's first tap came, if it's waiting for a second. */

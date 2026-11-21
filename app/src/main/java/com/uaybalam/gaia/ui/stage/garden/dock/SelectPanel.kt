@@ -21,6 +21,7 @@ import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
+import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -57,7 +58,7 @@ fun SelectPanel(
             Text(text = stringResource(R.string.tap_item_hint), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
             Text(text = summary, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body)
         }
-        SwitchRow(stringResource(R.string.fade_items), fadeItems, onFadeItems)
+        if (PlatformConfig.FADES_ON) SwitchRow(stringResource(R.string.fade_items), fadeItems, onFadeItems)
         SwitchRow(stringResource(R.string.labels), showLabels, onShowLabels)
     }
 }

@@ -1,0 +1,1467 @@
+--------- beginning of main
+10-16 15:41:47.806 12797 12797 I Gaia    : EVT app_started
+10-16 15:41:47.854 12797 12816 I Gaia    : EVT catalog_loaded count=21 ms=29
+10-16 15:41:47.941 12797 12818 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=116
+10-16 15:41:48.037 12797 12818 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+10-16 15:41:48.037 12797 12797 I Gaia    : EVT cost_total region=UK amount=0 count=0
+10-16 15:41:48.281 12797 12797 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 15:41:48.396 12797 12797 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+10-16 15:41:48.411 12797 12797 I Gaia    : EVT launch_window_shown elapsed_ms=724
+10-16 15:41:48.501 12797 12797 I Gaia    : EVT plan_created id=p_53c95e28dce1
+10-16 15:41:48.509 12797 12797 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 15:41:48.754 12797 12797 I Gaia    : EVT preview_built ms=37 tris=108 models=0 ph=0
+10-16 15:41:49.655 12797 12797 I Gaia    : EVT checklist_shown
+10-16 15:41:51.100 12797 12797 I Gaia    : EVT checklist_accepted
+10-16 15:41:51.101 12797 12797 I Gaia    : EVT garden_host host=stage
+10-16 15:41:51.101 12797 12797 I Gaia    : EVT garden_open_requested source=card
+10-16 15:41:51.193 12797 12797 I Gaia    : EVT stage_opened style=mixed ms=92
+10-16 15:41:51.197 12797 12797 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 15:41:51.197 12797 12797 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 15:41:51.197 12797 12797 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 15:41:51.198 12797 12797 I Gaia    : EVT window_minimized ok=true
+10-16 15:41:51.198 12797 12797 I Gaia    : EVT ground_mode mode=flat
+10-16 15:41:51.200 12797 12797 I Gaia    : EVT align_started from=start
+10-16 15:41:51.200 12797 12797 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 15:41:51.201 12797 12797 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 15:41:51.244 12797 12797 I Gaia    : EVT light_dir source=fixed
+10-16 15:41:51.280 12797 12797 I Gaia    : EVT garden_ready ms=179 tris=68 items=0
+10-16 15:41:51.515 12797 12797 I Gaia    : EVT lifecycle container=planner state=background
+10-16 15:41:51.990 12797 12797 I Gaia    : EVT dock_moved reason=start
+10-16 15:41:55.424 12797 12797 I Gaia    : EVT ground_set y=-0.02 source=check
+10-16 15:41:56.867 12797 12797 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+10-16 15:41:56.867 12797 12797 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+10-16 15:41:56.874 12797 12797 I Gaia    : EVT plan_visible ms=0
+10-16 15:41:57.678 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=7 bytes=594
+10-16 15:41:57.689 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=12 bytes=887
+10-16 15:41:58.090 12797 12797 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+10-16 15:42:01.221 12797 12797 I Gaia    : EVT perf_frame p95_us=530 max_us=4839 ticks=873
+10-16 15:42:04.288 12797 12797 I Gaia    : EVT notice key=markers_close
+10-16 15:42:11.230 12797 12797 I Gaia    : EVT perf_frame p95_us=765 max_us=1679 ticks=892
+10-16 15:42:21.231 12797 12797 I Gaia    : EVT perf_frame p95_us=878 max_us=1640 ticks=900
+10-16 15:42:31.230 12797 12797 I Gaia    : EVT perf_frame p95_us=890 max_us=2769 ticks=900
+10-16 15:42:41.230 12797 12797 I Gaia    : EVT perf_frame p95_us=815 max_us=2073 ticks=900
+10-16 15:42:51.231 12797 12797 I Gaia    : EVT perf_frame p95_us=754 max_us=1996 ticks=900
+10-16 15:43:01.231 12797 12797 I Gaia    : EVT perf_frame p95_us=812 max_us=1367 ticks=900
+10-16 15:43:11.231 12797 12797 I Gaia    : EVT perf_frame p95_us=709 max_us=1289 ticks=900
+10-16 15:43:11.320 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:43:21.053 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:43:21.243 12797 12797 I Gaia    : EVT perf_frame p95_us=585 max_us=1324 ticks=900
+10-16 15:43:23.043 12797 12797 I Gaia    : EVT align_step step=LABELS purpose=A
+10-16 15:43:23.044 12797 12797 I Gaia    : EVT notice key=markers_short
+10-16 15:43:25.521 12797 12797 I Gaia    : EVT align_step step=LABELS purpose=B
+10-16 15:43:27.421 12797 12797 I Gaia    : EVT align_done source=START psi=52.55 tx=0.05 tz=-0.18 residual=0.00
+10-16 15:43:27.421 12797 12797 I Gaia    : EVT align_step step=ALIGNED purpose=-
+10-16 15:43:27.422 12797 12797 I Gaia    : EVT markers_set dist=3.25
+10-16 15:43:28.229 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=6 bytes=730
+10-16 15:43:28.238 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=9 bytes=887
+10-16 15:43:28.944 12797 12797 I Gaia    : EVT item_armed type=tomato keep=false
+10-16 15:43:28.944 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:43:30.212 12797 12797 I Gaia    : EVT item_placed uid=i_c325abaa type=tomato x=0.00 z=0.00 yaw=270.00 source=pinch dist=3.23
+10-16 15:43:30.214 12797 12856 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=1
+10-16 15:43:30.215 12797 12797 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 15:43:30.215 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:43:30.215 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:43:30.215 12797 12797 I Gaia    : EVT item_selected uid=i_c325abaa type=tomato
+10-16 15:43:30.451 12797 12797 I Gaia    : EVT lod_state near=1 ph=0 hidden=0
+10-16 15:43:30.455 12797 12856 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+10-16 15:43:30.456 12797 12856 I Gaia    : EVT clearance_shown uid=i_c325abaa n=0 min=-
+10-16 15:43:31.021 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=6 bytes=806
+10-16 15:43:31.042 12797 12797 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=1024 ms=98
+10-16 15:43:31.046 12797 12797 I Gaia    : EVT item_entity_ready uid=i_c325abaa ms=834
+10-16 15:43:31.244 12797 12797 I Gaia    : EVT perf_frame p95_us=492 max_us=1059 ticks=830
+10-16 15:43:33.876 12797 12797 I Gaia    : EVT items_faded count=1 reason=walking
+10-16 15:43:34.821 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:43:34.881 12797 12797 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 15:43:34.889 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:43:34.889 12797 12797 I Gaia    : EVT item_moved uid=i_c325abaa x=0.00 z=0.00 how=drag
+10-16 15:43:34.890 12797 12797 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 15:43:35.488 12797 12797 I Gaia    : EVT items_faded count=1 reason=walking
+10-16 15:43:35.722 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=33 bytes=806
+10-16 15:43:36.488 12797 12797 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 15:43:38.240 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=11 bytes=2445
+10-16 15:43:41.243 12797 12797 I Gaia    : EVT perf_frame p95_us=466 max_us=1165 ticks=865
+10-16 15:43:41.622 12797 12797 I Gaia    : EVT item_moved uid=i_c325abaa x=2.50 z=1.25 how=here
+10-16 15:43:41.624 12797 12856 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+10-16 15:43:41.624 12797 12856 I Gaia    : EVT clearance_shown uid=i_c325abaa n=0 min=-
+10-16 15:43:41.625 12797 12797 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 15:43:41.754 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:43:42.435 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=11 bytes=807
+10-16 15:43:47.888 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=MOVING
+10-16 15:43:48.245 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=16 bytes=2466
+10-16 15:43:49.988 12797 12797 I Gaia    : EVT mode_changed from=MOVING to=DRAGGING
+10-16 15:43:51.245 12797 12797 I Gaia    : EVT perf_frame p95_us=473 max_us=1255 ticks=886
+10-16 15:43:51.299 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:43:51.299 12797 12797 I Gaia    : EVT item_moved uid=i_c325abaa x=1.50 z=-0.50 how=drag
+10-16 15:43:51.299 12797 12797 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 15:43:51.309 12797 12819 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+10-16 15:43:51.309 12797 12819 I Gaia    : EVT clearance_shown uid=i_c325abaa n=0 min=-
+10-16 15:43:51.321 12797 12797 I Gaia    : EVT items_faded count=0 reason=near
+10-16 15:43:51.898 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:43:52.113 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=11 bytes=807
+10-16 15:43:52.643 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:43:52.643 12797 12797 I Gaia    : EVT item_moved uid=i_c325abaa x=1.25 z=-1.25 how=drag
+10-16 15:43:52.644 12797 12797 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 15:43:52.651 12797 12856 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+10-16 15:43:52.651 12797 12856 I Gaia    : EVT clearance_shown uid=i_c325abaa n=0 min=-
+10-16 15:43:53.449 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=5 bytes=809
+10-16 15:43:58.243 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=14 bytes=2341
+10-16 15:44:01.255 12797 12797 I Gaia    : EVT perf_frame p95_us=459 max_us=964 ticks=877
+10-16 15:44:01.990 12797 12797 I Gaia    : EVT item_deselected reason=mode
+10-16 15:44:01.990 12797 12797 I Gaia    : EVT item_armed type=lettuce keep=false
+10-16 15:44:01.990 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:44:07.910 12797 12797 I Gaia    : EVT item_placed uid=i_16d693b5 type=lettuce x=2.75 z=1.00 yaw=210.00 source=here dist=-
+10-16 15:44:07.911 12797 12817 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+10-16 15:44:07.912 12797 12797 I Gaia    : EVT cost_total region=UK amount=3 count=2
+10-16 15:44:07.912 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:44:07.912 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:44:07.912 12797 12797 I Gaia    : EVT item_selected uid=i_16d693b5 type=lettuce
+10-16 15:44:08.034 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:08.036 12797 12818 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+10-16 15:44:08.037 12797 12818 I Gaia    : EVT clearance_shown uid=i_16d693b5 n=1 min=2.07
+10-16 15:44:08.081 12797 12797 I Gaia    : EVT overlays_built ms=24 layers=1
+10-16 15:44:08.198 12797 12797 I Gaia    : EVT lod_state near=2 ph=0 hidden=0
+10-16 15:44:08.299 12797 12797 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=1024 ms=100
+10-16 15:44:08.311 12797 12797 I Gaia    : EVT item_entity_ready uid=i_16d693b5 ms=401
+10-16 15:44:08.716 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=4 bytes=888
+10-16 15:44:08.725 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=10 bytes=2547
+10-16 15:44:09.043 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:09.049 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:44:10.121 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:10.121 12797 12797 I Gaia    : EVT item_moved uid=i_16d693b5 x=1.50 z=0.00 how=drag
+10-16 15:44:10.121 12797 12797 I Gaia    : EVT cost_total region=UK amount=3 count=2
+10-16 15:44:10.130 12797 12818 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=1
+10-16 15:44:10.130 12797 12818 I Gaia    : EVT clearance_shown uid=i_16d693b5 n=1 min=0.70
+10-16 15:44:10.134 12797 12797 I Gaia    : EVT overlays_built ms=10 layers=1
+10-16 15:44:10.155 12797 12797 I Gaia    : EVT overlays_built ms=21 layers=1
+10-16 15:44:10.610 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:10.617 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:10.666 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:10.667 12797 12797 I Gaia    : EVT item_moved uid=i_16d693b5 x=1.50 z=0.00 how=drag
+10-16 15:44:10.667 12797 12797 I Gaia    : EVT cost_total region=UK amount=3 count=2
+10-16 15:44:10.688 12797 12797 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 15:44:10.689 12797 12797 I Gaia    : EVT items_faded count=0 reason=near
+10-16 15:44:11.266 12797 12797 I Gaia    : EVT perf_frame p95_us=435 max_us=1775 ticks=864
+10-16 15:44:11.477 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=10 bytes=887
+10-16 15:44:12.532 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:12.539 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:44:12.909 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:12.909 12797 12797 I Gaia    : EVT item_moved uid=i_16d693b5 x=1.50 z=0.25 how=drag
+10-16 15:44:12.910 12797 12797 I Gaia    : EVT cost_total region=UK amount=3 count=2
+10-16 15:44:12.917 12797 12856 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+10-16 15:44:12.917 12797 12856 I Gaia    : EVT clearance_shown uid=i_16d693b5 n=1 min=0.95
+10-16 15:44:12.932 12797 12797 I Gaia    : EVT overlays_built ms=20 layers=1
+10-16 15:44:12.943 12797 12797 I Gaia    : EVT overlays_built ms=11 layers=1
+10-16 15:44:13.715 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=5 bytes=888
+10-16 15:44:17.500 12797 12797 I Gaia    : EVT item_deselected reason=mode
+10-16 15:44:17.500 12797 12797 I Gaia    : EVT item_armed type=grape keep=false
+10-16 15:44:17.500 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:44:17.506 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:44:18.725 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=9 bytes=2859
+10-16 15:44:21.266 12797 12797 I Gaia    : EVT perf_frame p95_us=480 max_us=1045 ticks=865
+10-16 15:44:21.577 12797 12797 I Gaia    : EVT item_placed uid=i_27397289 type=grape x=2.50 z=1.50 yaw=195.00 source=here dist=-
+10-16 15:44:21.577 12797 12818 I Gaia    : EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+10-16 15:44:21.578 12797 12797 I Gaia    : EVT cost_total region=UK amount=17 count=3
+10-16 15:44:21.578 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:44:21.578 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:44:21.578 12797 12797 I Gaia    : EVT item_selected uid=i_27397289 type=grape
+10-16 15:44:21.588 12797 12820 I Gaia    : EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+10-16 15:44:21.594 12797 12820 I Gaia    : EVT clearance_shown uid=i_27397289 n=2 min=0.44
+10-16 15:44:21.757 12797 12797 I Gaia    : EVT overlays_built ms=7 layers=1
+10-16 15:44:21.820 12797 12797 I Gaia    : EVT lod_state near=3 ph=0 hidden=0
+10-16 15:44:22.388 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=8 bytes=964
+10-16 15:44:22.709 12797 12797 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=1024 ms=153
+10-16 15:44:22.712 12797 12797 I Gaia    : EVT item_entity_ready uid=i_27397289 ms=1135
+10-16 15:44:22.767 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:23.054 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:23.059 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:23.579 12797 12797 I Gaia    : EVT items_faded count=3 reason=walking
+10-16 15:44:24.402 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:24.621 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:24.621 12797 12797 I Gaia    : EVT item_moved uid=i_27397289 x=1.50 z=1.50 how=drag
+10-16 15:44:24.622 12797 12797 I Gaia    : EVT cost_total region=UK amount=17 count=3
+10-16 15:44:24.632 12797 12818 I Gaia    : EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+10-16 15:44:24.633 12797 12818 I Gaia    : EVT clearance_shown uid=i_27397289 n=2 min=0.48
+10-16 15:44:24.643 12797 12797 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 15:44:24.667 12797 12797 I Gaia    : EVT overlays_built ms=22 layers=1
+10-16 15:44:25.437 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=15 bytes=964
+10-16 15:44:27.634 12797 12797 I Gaia    : EVT items_faded count=3 reason=walking
+10-16 15:44:28.455 12797 12797 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 15:44:28.843 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=9 bytes=4322
+10-16 15:44:29.956 12797 12797 I Gaia    : EVT item_deselected reason=mode
+10-16 15:44:29.956 12797 12797 I Gaia    : EVT item_armed type=corn keep=false
+10-16 15:44:29.956 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:44:29.962 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:44:31.265 12797 12797 I Gaia    : EVT perf_frame p95_us=462 max_us=1174 ticks=855
+10-16 15:44:32.144 12797 12797 I Gaia    : EVT item_placed uid=i_1242d862 type=corn x=2.75 z=1.25 yaw=195.00 source=here dist=-
+10-16 15:44:32.146 12797 12819 I Gaia    : EVT rules_evaluated items=4 warnings=2 outside=0 ms=1
+10-16 15:44:32.146 12797 12797 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 15:44:32.147 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:44:32.147 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:44:32.147 12797 12797 I Gaia    : EVT item_selected uid=i_1242d862 type=corn
+10-16 15:44:32.155 12797 12856 I Gaia    : EVT rules_evaluated items=4 warnings=2 outside=0 ms=0
+10-16 15:44:32.156 12797 12856 I Gaia    : EVT clearance_shown uid=i_1242d862 n=2 min=0.00
+10-16 15:44:32.334 12797 12797 I Gaia    : EVT overlays_built ms=33 layers=2
+10-16 15:44:32.420 12797 12797 I Gaia    : EVT lod_state near=4 ph=0 hidden=0
+10-16 15:44:32.699 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:32.753 12797 12797 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=1024 ms=130
+10-16 15:44:32.755 12797 12797 I Gaia    : EVT item_entity_ready uid=i_1242d862 ms=611
+10-16 15:44:32.951 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=4 bytes=1041
+10-16 15:44:33.488 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:33.493 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:33.754 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:33.755 12797 12797 I Gaia    : EVT item_moved uid=i_1242d862 x=2.25 z=1.00 how=drag
+10-16 15:44:33.755 12797 12797 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 15:44:33.765 12797 12818 I Gaia    : EVT rules_evaluated items=4 warnings=2 outside=0 ms=1
+10-16 15:44:33.766 12797 12818 I Gaia    : EVT clearance_shown uid=i_1242d862 n=2 min=0.00
+10-16 15:44:33.777 12797 12797 I Gaia    : EVT overlays_built ms=19 layers=1
+10-16 15:44:33.801 12797 12797 I Gaia    : EVT overlays_built ms=22 layers=1
+10-16 15:44:33.922 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:44:34.188 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:34.194 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:34.572 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=3 bytes=1040
+10-16 15:44:35.266 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:35.267 12797 12797 I Gaia    : EVT item_moved uid=i_1242d862 x=1.25 z=-0.50 how=drag
+10-16 15:44:35.267 12797 12797 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 15:44:35.276 12797 12820 I Gaia    : EVT rules_evaluated items=4 warnings=0 outside=0 ms=0
+10-16 15:44:35.278 12797 12820 I Gaia    : EVT clearance_shown uid=i_1242d862 n=2 min=0.00
+10-16 15:44:35.288 12797 12797 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 15:44:35.315 12797 12797 I Gaia    : EVT overlays_built ms=24 layers=2
+10-16 15:44:35.342 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:35.810 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:35.816 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:36.073 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=3 bytes=1041
+10-16 15:44:36.400 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:36.400 12797 12797 I Gaia    : EVT item_moved uid=i_1242d862 x=0.75 z=-1.00 how=drag
+10-16 15:44:36.400 12797 12797 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 15:44:36.407 12797 12819 I Gaia    : EVT rules_evaluated items=4 warnings=2 outside=0 ms=0
+10-16 15:44:36.408 12797 12819 I Gaia    : EVT clearance_shown uid=i_1242d862 n=2 min=0.00
+10-16 15:44:36.412 12797 12797 I Gaia    : EVT overlays_built ms=8 layers=1
+10-16 15:44:36.437 12797 12797 I Gaia    : EVT overlays_built ms=26 layers=2
+10-16 15:44:37.209 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=9 bytes=1041
+10-16 15:44:37.320 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:37.327 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:44:38.848 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=10 bytes=4793
+10-16 15:44:39.856 12797 12797 I Gaia    : EVT items_faded count=4 reason=walking
+10-16 15:44:40.533 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:40.533 12797 12797 I Gaia    : EVT item_moved uid=i_1242d862 x=0.00 z=-1.00 how=drag
+10-16 15:44:40.534 12797 12797 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 15:44:40.544 12797 12819 I Gaia    : EVT rules_evaluated items=4 warnings=0 outside=0 ms=0
+10-16 15:44:40.545 12797 12819 I Gaia    : EVT clearance_shown uid=i_1242d862 n=2 min=0.41
+10-16 15:44:40.555 12797 12797 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 15:44:40.581 12797 12797 I Gaia    : EVT overlays_built ms=23 layers=2
+10-16 15:44:40.676 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:40.942 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:44:41.076 12797 12797 I Gaia    : EVT items_faded count=4 reason=walking
+10-16 15:44:41.266 12797 12797 I Gaia    : EVT perf_frame p95_us=431 max_us=1132 ticks=868
+10-16 15:44:41.343 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=8 bytes=1040
+10-16 15:44:41.888 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:42.899 12797 12797 I Gaia    : EVT items_faded count=0 reason=near
+10-16 15:44:48.854 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=16 bytes=4768
+10-16 15:44:49.931 12797 12797 I Gaia    : EVT item_deselected reason=mode
+10-16 15:44:49.931 12797 12797 I Gaia    : EVT item_armed type=herbspiral keep=false
+10-16 15:44:49.931 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:44:49.934 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:51.275 12797 12797 I Gaia    : EVT perf_frame p95_us=505 max_us=1046 ticks=879
+10-16 15:44:52.699 12797 12797 I Gaia    : EVT item_placed uid=i_3a98c492 type=herbspiral x=1.75 z=0.50 yaw=240.00 source=here dist=-
+10-16 15:44:52.701 12797 12797 I Gaia    : EVT cost_total region=UK amount=26 count=5
+10-16 15:44:52.701 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:44:52.701 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:44:52.701 12797 12797 I Gaia    : EVT item_selected uid=i_3a98c492 type=herbspiral
+10-16 15:44:52.701 12797 12820 I Gaia    : EVT rules_evaluated items=5 warnings=3 outside=0 ms=0
+10-16 15:44:52.711 12797 12856 I Gaia    : EVT rules_evaluated items=5 warnings=3 outside=0 ms=0
+10-16 15:44:52.713 12797 12856 I Gaia    : EVT clearance_shown uid=i_3a98c492 n=2 min=0.00
+10-16 15:44:52.831 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:52.878 12797 12797 I Gaia    : EVT overlays_built ms=31 layers=2
+10-16 15:44:53.087 12797 12797 I Gaia    : EVT lod_state near=5 ph=0 hidden=0
+10-16 15:44:53.376 12797 12797 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=1024 ms=85
+10-16 15:44:53.391 12797 12797 I Gaia    : EVT item_entity_ready uid=i_3a98c492 ms=692
+10-16 15:44:53.506 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=6 bytes=1122
+10-16 15:44:54.532 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:44:54.537 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:55.256 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:44:56.057 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:44:56.301 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:44:56.301 12797 12797 I Gaia    : EVT item_moved uid=i_3a98c492 x=2.25 z=-0.75 how=drag
+10-16 15:44:56.302 12797 12797 I Gaia    : EVT cost_total region=UK amount=26 count=5
+10-16 15:44:56.305 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:44:56.311 12797 12820 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 15:44:56.313 12797 12820 I Gaia    : EVT clearance_shown uid=i_3a98c492 n=2 min=0.03
+10-16 15:44:56.347 12797 12797 I Gaia    : EVT overlays_built ms=24 layers=2
+10-16 15:44:57.106 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=4 bytes=1124
+10-16 15:44:58.856 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=18 bytes=5650
+10-16 15:45:01.276 12797 12797 I Gaia    : EVT perf_frame p95_us=487 max_us=1576 ticks=867
+10-16 15:45:02.087 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:02.092 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:03.901 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:03.901 12797 12797 I Gaia    : EVT item_moved uid=i_3a98c492 x=3.25 z=-1.50 how=drag
+10-16 15:45:03.902 12797 12797 I Gaia    : EVT cost_total region=UK amount=26 count=5
+10-16 15:45:03.910 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:45:03.911 12797 12818 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 15:45:03.914 12797 12818 I Gaia    : EVT clearance_shown uid=i_3a98c492 n=2 min=1.03
+10-16 15:45:03.921 12797 12797 I Gaia    : EVT overlays_built ms=16 layers=1
+10-16 15:45:03.934 12797 12797 I Gaia    : EVT overlays_built ms=11 layers=1
+10-16 15:45:04.710 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=8 bytes=1123
+10-16 15:45:05.233 12797 12797 I Gaia    : EVT items_faded count=5 reason=walking
+10-16 15:45:05.833 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:07.634 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:45:08.455 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:08.854 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=15 bytes=5317
+10-16 15:45:10.177 12797 12797 I Gaia    : EVT item_deselected reason=mode
+10-16 15:45:10.177 12797 12797 I Gaia    : EVT item_armed type=fruittree keep=false
+10-16 15:45:10.177 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 15:45:10.184 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:45:11.286 12797 12797 I Gaia    : EVT perf_frame p95_us=469 max_us=1139 ticks=883
+10-16 15:45:13.187 12797 12797 I Gaia    : EVT item_placed uid=i_cbe76f32 type=fruittree x=1.00 z=-1.50 yaw=315.00 source=here dist=-
+10-16 15:45:13.188 12797 12817 I Gaia    : EVT rules_evaluated items=6 warnings=4 outside=0 ms=0
+10-16 15:45:13.188 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:13.189 12797 12797 I Gaia    : EVT item_disarmed reason=placed
+10-16 15:45:13.189 12797 12797 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 15:45:13.189 12797 12797 I Gaia    : EVT item_selected uid=i_cbe76f32 type=fruittree
+10-16 15:45:13.196 12797 12854 I Gaia    : EVT rules_evaluated items=6 warnings=4 outside=0 ms=1
+10-16 15:45:13.200 12797 12854 I Gaia    : EVT clearance_shown uid=i_cbe76f32 n=2 min=0.00
+10-16 15:45:13.332 12797 12797 I Gaia    : EVT lod_state near=6 ph=0 hidden=0
+10-16 15:45:13.377 12797 12797 I Gaia    : EVT overlays_built ms=33 layers=2
+10-16 15:45:13.999 12797 12797 I Gaia    : EVT model_texture_ready type=fruittree texture=fruittree.tex.jpg px=1024 ms=88
+10-16 15:45:14.001 12797 12797 I Gaia    : EVT item_entity_ready uid=i_cbe76f32 ms=814
+10-16 15:45:14.005 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=14 bytes=1204
+10-16 15:45:15.043 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:15.048 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:15.202 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:45:15.343 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:15.343 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=-1.25 how=drag
+10-16 15:45:15.344 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:15.350 12797 12817 I Gaia    : EVT rules_evaluated items=6 warnings=4 outside=0 ms=0
+10-16 15:45:15.350 12797 12797 I Gaia    : EVT overlays_built ms=5 layers=1
+10-16 15:45:15.351 12797 12817 I Gaia    : EVT clearance_shown uid=i_cbe76f32 n=2 min=0.00
+10-16 15:45:15.355 12797 12797 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 15:45:15.409 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:16.148 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=5 bytes=1206
+10-16 15:45:16.233 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:16.243 12797 12797 I Gaia    : EVT overlays_built ms=6 layers=1
+10-16 15:45:17.088 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:17.088 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:17.089 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:17.092 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:17.096 12797 12817 I Gaia    : EVT rules_evaluated items=6 warnings=5 outside=0 ms=0
+10-16 15:45:17.098 12797 12817 I Gaia    : EVT clearance_shown uid=i_cbe76f32 n=2 min=0.00
+10-16 15:45:17.120 12797 12797 I Gaia    : EVT overlays_built ms=21 layers=2
+10-16 15:45:17.243 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:17.499 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:17.504 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:17.755 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:17.755 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:17.756 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:17.760 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:17.976 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:45:18.562 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=5 bytes=1205
+10-16 15:45:18.858 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=20 bytes=5677
+10-16 15:45:19.899 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:20.499 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:20.926 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:45:21.110 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:21.288 12797 12797 I Gaia    : EVT perf_frame p95_us=520 max_us=992 ticks=874
+10-16 15:45:21.310 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:27.810 12797 12797 I Gaia    : EVT items_faded count=6 reason=walking
+10-16 15:45:28.621 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:30.443 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:30.449 12797 12797 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 15:45:30.566 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:30.566 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:30.567 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:30.571 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:31.287 12797 12797 I Gaia    : EVT perf_frame p95_us=493 max_us=942 ticks=888
+10-16 15:45:31.344 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:31.350 12797 12797 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 15:45:31.381 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=10 bytes=1205
+10-16 15:45:31.392 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=11 bytes=5677
+10-16 15:45:31.455 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:31.456 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:31.456 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:31.461 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:31.566 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:31.572 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:31.654 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:31.655 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:31.656 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:31.661 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:32.461 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=6 bytes=1205
+10-16 15:45:33.732 12797 12797 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 15:45:33.738 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:33.789 12797 12797 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 15:45:33.789 12797 12797 I Gaia    : EVT item_moved uid=i_cbe76f32 x=0.75 z=0.25 how=drag
+10-16 15:45:33.790 12797 12797 I Gaia    : EVT cost_total region=UK amount=44 count=6
+10-16 15:45:33.801 12797 12797 I Gaia    : EVT overlays_built ms=8 layers=1
+10-16 15:45:34.487 12797 12797 I Gaia    : EVT items_faded count=6 reason=walking
+10-16 15:45:34.599 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=9 bytes=1205
+10-16 15:45:35.288 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:35.690 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:45:37.332 12797 12797 I Gaia    : EVT items_faded count=6 reason=walking
+10-16 15:45:37.932 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:38.133 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:39.754 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:41.288 12797 12797 I Gaia    : EVT perf_frame p95_us=504 max_us=1084 ticks=881
+10-16 15:45:41.404 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=11 bytes=5677
+10-16 15:45:41.577 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:42.201 12797 12797 I Gaia    : EVT item_deleted uid=i_cbe76f32 type=fruittree
+10-16 15:45:42.203 12797 12817 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 15:45:42.203 12797 12817 I Gaia    : EVT clearance_shown uid=i_cbe76f32 n=0 min=-
+10-16 15:45:42.203 12797 12797 I Gaia    : EVT cost_total region=UK amount=26 count=5
+10-16 15:45:42.204 12797 12797 I Gaia    : EVT item_deselected reason=deleted
+10-16 15:45:42.214 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:42.259 12797 12797 I Gaia    : EVT items_faded count=1 reason=near
+10-16 15:45:42.262 12797 12820 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 15:45:42.277 12797 12797 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 15:45:42.608 12797 12797 I Gaia    : EVT lod_state near=5 ph=0 hidden=0
+10-16 15:45:43.010 12797 12797 I Gaia    : EVT plan_saved id=p_53c95e28dce1 ms=6 bytes=1123
+10-16 15:45:43.286 12797 12797 I Gaia    : EVT items_faded count=2 reason=near
+10-16 15:45:44.087 12797 12797 I Gaia    : EVT items_faded count=5 reason=walking
+10-16 15:45:45.742 12797 12797 I Gaia    : EVT recenter_detected dpos=0.02 dyaw=53.54
+10-16 15:45:45.742 12797 12797 I Gaia    : EVT align_stale reason=recenter
+10-16 15:45:50.175 12797 12797 I Gaia    : EVT items_faded count=3 reason=near
+10-16 15:45:50.519 12797 12797 I Gaia    : EVT dock_moved reason=follow
+10-16 15:45:51.297 12797 12797 I Gaia    : EVT perf_frame p95_us=632 max_us=1512 ticks=881
+10-16 15:45:51.414 12797 12797 I Gaia    : EVT thumb_saved id=p_53c95e28dce1 ms=21 bytes=5317
+10-16 15:45:58.369 12797 12797 I Gaia    : EVT lifecycle container=garden state=background
+10-16 16:12:07.862 15432 15432 I Gaia    : EVT app_started
+10-16 16:12:07.905 15432 15451 I Gaia    : EVT catalog_loaded count=21 ms=25
+10-16 16:12:07.994 15432 15453 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=113
+10-16 16:12:08.088 15432 15451 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 16:12:08.089 15432 15432 I Gaia    : EVT cost_total region=UK amount=26 count=5
+10-16 16:12:08.089 15432 15432 I Gaia    : EVT plan_loaded id=p_53c95e28dce1 items=5 ms=51
+10-16 16:12:08.090 15432 15432 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=1.69 tz=0.03
+10-16 16:12:08.355 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:12:08.461 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:12:08.499 15432 15432 I Gaia    : EVT launch_window_shown elapsed_ms=748
+10-16 16:12:08.540 15432 15432 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:12:09.203 15432 15432 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=512 ms=76
+10-16 16:12:09.314 15432 15432 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=512 ms=73
+10-16 16:12:09.369 15432 15432 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=512 ms=43
+10-16 16:12:09.401 15432 15432 I Gaia    : EVT tour_started tour=window auto=true
+10-16 16:12:09.401 15432 15432 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=16 how=start
+10-16 16:12:09.491 15432 15432 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=512 ms=21
+10-16 16:12:09.591 15432 15432 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=512 ms=31
+10-16 16:12:09.593 15432 15432 I Gaia    : EVT preview_built ms=990 tris=151636 models=5 ph=0
+10-16 16:12:12.914 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:12:13.094 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:13:12.042 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:13:12.598 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:16:30.232 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:17:28.891 15432 15432 I Gaia    : EVT tour_ended tour=window how=skipped step=w_welcome
+10-16 16:17:31.291 15432 15432 I Gaia    : EVT garden_host host=stage
+10-16 16:17:31.291 15432 15432 I Gaia    : EVT garden_open_requested source=card
+10-16 16:17:31.382 15432 15432 I Gaia    : EVT stage_opened style=mixed ms=91
+10-16 16:17:31.386 15432 15432 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 16:17:31.387 15432 15432 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 16:17:31.387 15432 15432 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 16:17:31.388 15432 15432 I Gaia    : EVT window_minimized ok=true
+10-16 16:17:31.388 15432 15432 I Gaia    : EVT ground_mode mode=flat
+10-16 16:17:31.390 15432 15432 I Gaia    : EVT align_started from=markers
+10-16 16:17:31.390 15432 15432 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:17:31.390 15432 15432 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 16:17:31.443 15432 15432 I Gaia    : EVT light_dir source=fixed
+10-16 16:17:31.663 15432 15432 I Gaia    : EVT garden_ready ms=372 tris=151498 items=5
+10-16 16:17:31.785 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:17:32.189 15432 15432 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=1024 ms=218
+10-16 16:17:32.368 15432 15432 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=1024 ms=86
+10-16 16:17:32.393 15432 15432 I Gaia    : EVT dock_moved reason=start
+10-16 16:17:32.668 15432 15432 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=1024 ms=117
+10-16 16:17:32.679 15432 15432 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=1024 ms=152
+10-16 16:17:33.169 15432 15432 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=1024 ms=132
+10-16 16:17:33.190 15432 15432 I Gaia    : EVT dock_moved reason=follow
+10-16 16:17:33.295 15432 15432 I Gaia    : EVT tour_started tour=garden auto=true
+10-16 16:17:33.295 15432 15432 I Gaia    : EVT tour_step tour=garden step=g_welcome n=1 of=17 how=start
+10-16 16:17:41.413 15432 15432 I Gaia    : EVT perf_frame p95_us=829 max_us=5044 ticks=856
+10-16 16:17:49.803 15432 15432 I Gaia    : EVT tour_ended tour=garden how=skipped step=g_welcome
+10-16 16:17:51.416 15432 15432 I Gaia    : EVT perf_frame p95_us=917 max_us=2044 ticks=898
+10-16 16:17:51.825 15432 15432 I Gaia    : EVT align_step step=PINCH_A purpose=MARKERS
+10-16 16:17:54.715 15432 15432 I Gaia    : EVT align_step step=PINCH_B purpose=MARKERS
+10-16 16:17:56.536 15432 15432 I Gaia    : EVT align_residual_high residual=-3.24
+10-16 16:17:56.536 15432 15432 I Gaia    : EVT align_step step=RESIDUAL_CHECK purpose=MARKERS
+10-16 16:17:58.114 15432 15432 I Gaia    : EVT window_restored ok=true when=before_close
+10-16 16:17:58.131 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:17:58.664 15432 15432 I Gaia    : EVT lifecycle container=garden state=background
+10-16 16:17:58.703 15432 15432 I Gaia    : EVT garden_disposed
+10-16 16:17:58.755 15432 15432 I Gaia    : EVT stage_closed reason=user
+10-16 16:18:02.380 15432 15432 I Gaia    : EVT garden_host host=stage
+10-16 16:18:02.381 15432 15432 I Gaia    : EVT garden_open_requested source=card
+10-16 16:18:02.443 15432 15432 I Gaia    : EVT stage_opened style=mixed ms=63
+10-16 16:18:02.443 15432 15432 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 16:18:02.443 15432 15432 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 16:18:02.444 15432 15432 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 16:18:02.445 15432 15432 I Gaia    : EVT window_minimized ok=true
+10-16 16:18:02.445 15432 15432 I Gaia    : EVT ground_mode mode=flat
+10-16 16:18:02.446 15432 15432 I Gaia    : EVT align_started from=markers
+10-16 16:18:02.446 15432 15432 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:18:02.447 15432 15432 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 16:18:02.457 15432 15432 I Gaia    : EVT perf_frame p95_us=448 max_us=1720 ticks=626
+10-16 16:18:02.487 15432 15432 I Gaia    : EVT light_dir source=fixed
+10-16 16:18:02.675 15432 15432 I Gaia    : EVT garden_ready ms=295 tris=151498 items=5
+10-16 16:18:02.943 15432 15432 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=1024 ms=222
+10-16 16:18:03.048 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:18:03.176 15432 15432 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=1024 ms=228
+10-16 16:18:03.313 15432 15432 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=1024 ms=182
+10-16 16:18:03.512 15432 15432 I Gaia    : EVT dock_moved reason=start
+10-16 16:18:03.534 15432 15432 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=1024 ms=153
+10-16 16:18:04.101 15432 15432 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=1024 ms=156
+10-16 16:18:06.269 15432 15432 I Gaia    : EVT align_step step=PINCH_A purpose=MARKERS
+10-16 16:18:07.371 15432 15432 I Gaia    : EVT align_step step=PINCH_B purpose=MARKERS
+10-16 16:18:08.248 15432 15432 I Gaia    : EVT align_residual_high residual=-3.25
+10-16 16:18:08.248 15432 15432 I Gaia    : EVT align_step step=RESIDUAL_CHECK purpose=MARKERS
+10-16 16:18:10.435 15432 15432 I Gaia    : EVT align_step step=PINCH_A purpose=MARKERS
+10-16 16:18:12.457 15432 15432 I Gaia    : EVT perf_frame p95_us=445 max_us=1983 ticks=855
+10-16 16:18:13.657 15432 15432 I Gaia    : EVT dock_moved reason=follow
+10-16 16:18:22.467 15432 15432 I Gaia    : EVT perf_frame p95_us=877 max_us=2691 ticks=900
+10-16 16:18:32.468 15432 15432 I Gaia    : EVT perf_frame p95_us=864 max_us=2917 ticks=900
+10-16 16:18:34.799 15432 15432 I Gaia    : EVT window_restored ok=true when=before_close
+10-16 16:18:34.821 15432 15432 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:18:35.324 15432 15432 I Gaia    : EVT lifecycle container=garden state=background
+10-16 16:18:35.355 15432 15432 I Gaia    : EVT garden_disposed
+10-16 16:18:35.385 15432 15432 I Gaia    : EVT stage_closed reason=user
+10-16 16:18:37.176 15432 15432 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:21:41.884 18738 18738 I Gaia    : EVT app_started
+10-16 16:21:41.928 18738 18760 I Gaia    : EVT catalog_loaded count=21 ms=25
+10-16 16:21:42.023 18738 18762 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=120
+10-16 16:21:42.116 18738 18762 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=1
+10-16 16:21:42.116 18738 18738 I Gaia    : EVT cost_total region=UK amount=0 count=0
+10-16 16:21:42.338 18738 18738 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:21:42.455 18738 18738 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+10-16 16:21:42.456 18738 18738 I Gaia    : EVT plan_created id=p_40629607c133
+10-16 16:21:42.471 18738 18738 I Gaia    : EVT launch_window_shown elapsed_ms=711
+10-16 16:21:42.559 18738 18738 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:21:42.908 18738 18738 I Gaia    : EVT preview_built ms=27 tris=108 models=0 ph=0
+10-16 16:21:43.375 18738 18738 I Gaia    : EVT tour_started tour=window auto=true
+10-16 16:21:43.375 18738 18738 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=16 how=start
+10-16 16:21:47.074 18738 18738 I Gaia    : EVT debug_cmd cmd=tour arg=state
+10-16 16:21:47.075 18738 18738 I Gaia    : EVT tour_state tour=window step=w_welcome n=1 of=16 window_done=false garden_done=false
+10-16 16:21:58.231 18738 18738 I Gaia    : EVT tour_ended tour=window how=skipped step=w_welcome
+10-16 16:28:03.345 20180 20180 I Gaia    : EVT app_started
+10-16 16:28:03.407 20180 20202 I Gaia    : EVT catalog_loaded count=21 ms=42
+10-16 16:28:03.491 20180 20204 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=125
+10-16 16:28:03.585 20180 20204 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+10-16 16:28:03.586 20180 20180 I Gaia    : EVT cost_total region=UK amount=0 count=0
+10-16 16:28:03.834 20180 20180 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:28:03.960 20180 20180 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+10-16 16:28:03.971 20180 20180 I Gaia    : EVT launch_window_shown elapsed_ms=751
+10-16 16:28:03.982 20180 20180 I Gaia    : EVT plan_created id=p_5a0b2a7ecb83
+10-16 16:28:04.042 20180 20180 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:28:04.222 20180 20180 I Gaia    : EVT preview_built ms=26 tris=108 models=0 ph=0
+10-16 16:28:04.874 20180 20180 I Gaia    : EVT tour_started tour=window auto=true
+10-16 16:28:04.874 20180 20180 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=16 how=start
+10-16 16:28:06.218 20180 20180 I Gaia    : EVT tour_ended tour=window how=skipped step=w_welcome
+10-16 16:28:07.086 20180 20180 I Gaia    : EVT checklist_shown
+10-16 16:28:11.417 20180 20180 I Gaia    : EVT checklist_accepted
+10-16 16:28:11.418 20180 20180 I Gaia    : EVT garden_host host=stage
+10-16 16:28:11.418 20180 20180 I Gaia    : EVT garden_open_requested source=card
+10-16 16:28:11.513 20180 20180 I Gaia    : EVT stage_opened style=mixed ms=95
+10-16 16:28:11.516 20180 20180 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 16:28:11.517 20180 20180 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 16:28:11.518 20180 20180 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 16:28:11.518 20180 20180 I Gaia    : EVT window_minimized ok=true
+10-16 16:28:11.518 20180 20180 I Gaia    : EVT ground_mode mode=flat
+10-16 16:28:11.520 20180 20180 I Gaia    : EVT align_started from=start
+10-16 16:28:11.520 20180 20180 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:28:11.520 20180 20180 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 16:28:11.562 20180 20180 I Gaia    : EVT light_dir source=fixed
+10-16 16:28:11.721 20180 20180 I Gaia    : EVT garden_ready ms=303 tris=68 items=0
+10-16 16:28:11.835 20180 20180 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:28:12.511 20180 20180 I Gaia    : EVT dock_moved reason=start
+10-16 16:28:13.412 20180 20180 I Gaia    : EVT tour_started tour=garden auto=true
+10-16 16:28:13.412 20180 20180 I Gaia    : EVT tour_step tour=garden step=g_welcome n=1 of=17 how=start
+10-16 16:28:15.185 20180 20180 I Gaia    : EVT tour_ended tour=garden how=skipped step=g_welcome
+10-16 16:28:19.363 20180 20180 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+10-16 16:28:19.363 20180 20180 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+10-16 16:28:19.371 20180 20180 I Gaia    : EVT plan_visible ms=0
+10-16 16:28:20.177 20180 20180 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=9 bytes=594
+10-16 16:28:20.189 20180 20180 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=12 bytes=887
+10-16 16:28:21.539 20180 20180 I Gaia    : EVT perf_frame p95_us=483 max_us=6990 ticks=868
+10-16 16:28:22.140 20180 20180 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+10-16 16:28:25.594 20180 20180 I Gaia    : EVT dock_moved reason=follow
+10-16 16:28:26.017 20180 20180 I Gaia    : EVT dock_moved reason=follow
+10-16 16:28:31.540 20180 20180 I Gaia    : EVT perf_frame p95_us=647 max_us=1547 ticks=891
+10-16 16:28:33.193 20180 20180 I Gaia    : EVT dock_moved reason=follow
+10-16 16:28:41.548 20180 20180 I Gaia    : EVT perf_frame p95_us=963 max_us=2079 ticks=896
+10-16 16:28:44.401 20180 20180 I Gaia    : EVT lifecycle container=garden state=background
+10-16 16:42:13.172 21393 21393 I Gaia    : EVT app_started
+10-16 16:42:13.258 21393 21413 I Gaia    : EVT catalog_loaded count=21 ms=56
+10-16 16:42:13.386 21393 21414 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=183
+10-16 16:42:13.523 21393 21413 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+10-16 16:42:13.524 21393 21393 I Gaia    : EVT cost_total region=UK amount=0 count=0
+10-16 16:42:13.524 21393 21393 I Gaia    : EVT plan_loaded id=p_5a0b2a7ecb83 items=0 ms=63
+10-16 16:42:13.525 21393 21393 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+10-16 16:42:13.907 21393 21393 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:42:14.028 21393 21393 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:42:14.089 21393 21393 I Gaia    : EVT launch_window_shown elapsed_ms=1101
+10-16 16:42:14.148 21393 21393 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:42:16.655 21393 21393 I Gaia    : EVT preview_built ms=1566 tris=108 models=0 ph=0
+10-16 16:42:18.555 21393 21393 I Gaia    : EVT debug_cmd cmd=tour arg=state
+10-16 16:42:18.555 21393 21393 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=true
+10-16 16:44:33.362 21393 21393 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:44:47.497 21393 21393 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:44:47.641 21393 21393 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:44:47.763 21393 21393 I Gaia    : EVT preview_built ms=59 tris=108 models=0 ph=0
+10-16 16:44:51.068 21393 21393 I Gaia    : EVT garden_host host=stage
+10-16 16:44:51.068 21393 21393 I Gaia    : EVT garden_open_requested source=card
+10-16 16:44:51.150 21393 21393 I Gaia    : EVT stage_opened style=mixed ms=82
+10-16 16:44:51.154 21393 21393 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 16:44:51.154 21393 21393 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 16:44:51.155 21393 21393 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 16:44:51.155 21393 21393 I Gaia    : EVT window_minimized ok=true
+10-16 16:44:51.155 21393 21393 I Gaia    : EVT ground_mode mode=flat
+10-16 16:44:51.157 21393 21393 I Gaia    : EVT align_started from=start
+10-16 16:44:51.157 21393 21393 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:44:51.157 21393 21393 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 16:44:51.211 21393 21393 I Gaia    : EVT light_dir source=fixed
+10-16 16:44:51.243 21393 21393 I Gaia    : EVT garden_ready ms=175 tris=68 items=0
+10-16 16:44:51.487 21393 21393 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:44:51.493 21393 21393 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:44:51.934 21393 21393 I Gaia    : EVT dock_moved reason=start
+10-16 16:44:54.068 21393 21393 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+10-16 16:44:54.068 21393 21393 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+10-16 16:44:54.076 21393 21393 I Gaia    : EVT plan_visible ms=0
+10-16 16:44:54.883 21393 21393 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=11 bytes=594
+10-16 16:44:54.893 21393 21393 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=10 bytes=887
+10-16 16:44:56.365 21393 21393 I Gaia    : EVT dock_moved reason=follow
+10-16 16:44:56.668 21393 21393 I Gaia    : EVT ray_press tap=true ms=100 turn=2.13 on_ground=true
+10-16 16:44:56.669 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.47
+10-16 16:44:56.669 21393 21393 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+10-16 16:44:57.788 21393 21393 I Gaia    : EVT dock_moved reason=follow
+10-16 16:44:58.924 21393 21393 I Gaia    : EVT ray_press tap=false ms=733 turn=10.18 on_ground=true
+10-16 16:45:01.180 21393 21393 I Gaia    : EVT perf_frame p95_us=623 max_us=3949 ticks=871
+10-16 16:45:01.346 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=0.91 on_ground=true
+10-16 16:45:01.347 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.85
+10-16 16:45:01.347 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT ray_press tap=true ms=245 turn=4.01 on_ground=true
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.56
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT ray_press tap=true ms=111 turn=2.66 on_ground=true
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.95
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.568 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=3.13 on_ground=true
+10-16 16:45:05.569 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.06
+10-16 16:45:05.569 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT ray_press tap=true ms=99 turn=4.09 on_ground=true
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.27
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT ray_press tap=true ms=111 turn=1.00 on_ground=true
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.25
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:08.911 21393 21393 I Gaia    : EVT dock_moved reason=follow
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=0.07 on_ground=true
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.65
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT align_step step=LABELS purpose=A
+10-16 16:45:09.380 21393 21393 I Gaia    : EVT notice key=markers_short
+10-16 16:45:11.188 21393 21393 I Gaia    : EVT perf_frame p95_us=667 max_us=1101 ticks=887
+10-16 16:45:12.911 21393 21393 I Gaia    : EVT dock_moved reason=follow
+10-16 16:45:21.198 21393 21393 I Gaia    : EVT perf_frame p95_us=824 max_us=1541 ticks=898
+10-16 16:45:31.198 21393 21393 I Gaia    : EVT perf_frame p95_us=951 max_us=1888 ticks=900
+10-16 16:45:41.198 21393 21393 I Gaia    : EVT perf_frame p95_us=955 max_us=2635 ticks=900
+10-16 16:45:51.198 21393 21393 I Gaia    : EVT perf_frame p95_us=1013 max_us=1693 ticks=900
+10-16 16:45:52.153 21393 21393 I Gaia    : EVT dock_moved reason=follow
+10-16 16:46:01.199 21393 21393 I Gaia    : EVT perf_frame p95_us=842 max_us=2486 ticks=900
+10-16 16:46:02.299 21393 21393 I Gaia    : EVT lifecycle container=garden state=background
+10-16 16:48:07.786 22389 22389 I Gaia    : EVT app_started
+10-16 16:48:07.875 22389 22408 I Gaia    : EVT catalog_loaded count=21 ms=57
+10-16 16:48:08.001 22389 22410 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=183
+10-16 16:48:08.525 22389 22389 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:48:08.656 22389 22410 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+10-16 16:48:08.658 22389 22389 I Gaia    : EVT cost_total region=UK amount=0 count=0
+10-16 16:48:08.658 22389 22389 I Gaia    : EVT plan_loaded id=p_5a0b2a7ecb83 items=0 ms=583
+10-16 16:48:08.664 22389 22389 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:48:08.717 22389 22389 I Gaia    : EVT launch_window_shown elapsed_ms=1118
+10-16 16:48:08.775 22389 22389 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 16:48:09.527 22389 22389 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+10-16 16:48:11.074 22389 22389 I Gaia    : EVT preview_built ms=1490 tris=108 models=0 ph=0
+10-16 16:49:27.230 22389 22389 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 16:49:27.443 22389 22389 I Gaia    : EVT preview_built ms=57 tris=108 models=0 ph=0
+10-16 16:49:34.594 22389 22389 I Gaia    : EVT garden_host host=stage
+10-16 16:49:34.594 22389 22389 I Gaia    : EVT garden_open_requested source=card
+10-16 16:49:34.670 22389 22389 I Gaia    : EVT stage_opened style=mixed ms=76
+10-16 16:49:34.673 22389 22389 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 16:49:34.674 22389 22389 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 16:49:34.674 22389 22389 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 16:49:34.675 22389 22389 I Gaia    : EVT window_minimized ok=true
+10-16 16:49:34.675 22389 22389 I Gaia    : EVT ground_mode mode=flat
+10-16 16:49:34.676 22389 22389 I Gaia    : EVT align_started from=start
+10-16 16:49:34.676 22389 22389 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:49:34.677 22389 22389 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 16:49:34.731 22389 22389 I Gaia    : EVT light_dir source=fixed
+10-16 16:49:34.928 22389 22389 I Gaia    : EVT garden_ready ms=333 tris=68 items=0
+10-16 16:49:34.990 22389 22389 I Gaia    : EVT lifecycle container=planner state=background
+10-16 16:49:35.461 22389 22389 I Gaia    : EVT dock_moved reason=start
+10-16 16:49:39.804 22389 22389 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+10-16 16:49:39.804 22389 22389 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+10-16 16:49:39.812 22389 22389 I Gaia    : EVT plan_visible ms=0
+10-16 16:49:40.624 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=16 bytes=594
+10-16 16:49:40.632 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=9 bytes=887
+10-16 16:49:41.736 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=0.78 on_ground=true
+10-16 16:49:41.737 22389 22389 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.26
+10-16 16:49:41.737 22389 22389 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+10-16 16:49:42.661 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:49:43.736 22389 22389 I Gaia    : EVT ray_press tap=true ms=222 turn=0.01 on_ground=true
+10-16 16:49:43.736 22389 22389 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=3.12
+10-16 16:49:43.737 22389 22389 I Gaia    : EVT align_step step=LABELS purpose=A
+10-16 16:49:43.738 22389 22389 I Gaia    : EVT notice key=markers_short
+10-16 16:49:44.691 22389 22389 I Gaia    : EVT perf_frame p95_us=541 max_us=5512 ticks=849
+10-16 16:49:54.701 22389 22389 I Gaia    : EVT perf_frame p95_us=689 max_us=2335 ticks=898
+10-16 16:50:00.781 22389 22389 I Gaia    : EVT align_step step=LABELS purpose=B
+10-16 16:50:03.837 22389 22389 I Gaia    : EVT align_done source=START psi=34.13 tx=0.38 tz=-2.51 residual=0.00
+10-16 16:50:03.837 22389 22389 I Gaia    : EVT align_step step=ALIGNED purpose=-
+10-16 16:50:03.837 22389 22389 I Gaia    : EVT markers_set dist=3.40
+10-16 16:50:04.644 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=730
+10-16 16:50:04.653 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=10 bytes=887
+10-16 16:50:04.702 22389 22389 I Gaia    : EVT perf_frame p95_us=588 max_us=1862 ticks=861
+10-16 16:50:07.183 22389 22389 I Gaia    : EVT item_armed type=tomato keep=false
+10-16 16:50:07.183 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:50:08.615 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=0.88 on_ground=true
+10-16 16:50:08.616 22389 22389 I Gaia    : EVT item_placed uid=i_605cad94 type=tomato x=1.25 z=-0.25 yaw=0.00 source=pinch dist=2.29
+10-16 16:50:08.617 22389 22412 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=1
+10-16 16:50:08.618 22389 22389 I Gaia    : EVT cost_total region=UK amount=2 count=1
+10-16 16:50:08.618 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:50:08.618 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:50:08.618 22389 22389 I Gaia    : EVT item_selected uid=i_605cad94 type=tomato
+10-16 16:50:08.792 22389 22389 I Gaia    : EVT lod_state near=1 ph=0 hidden=0
+10-16 16:50:08.795 22389 22412 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+10-16 16:50:08.795 22389 22412 I Gaia    : EVT clearance_shown uid=i_605cad94 n=0 min=-
+10-16 16:50:09.268 22389 22389 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=1024 ms=76
+10-16 16:50:09.270 22389 22389 I Gaia    : EVT item_entity_ready uid=i_605cad94 ms=655
+10-16 16:50:09.427 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=807
+10-16 16:50:13.981 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:50:13.981 22389 22389 I Gaia    : EVT item_armed type=lettuce keep=false
+10-16 16:50:13.981 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:50:14.658 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=14 bytes=2692
+10-16 16:50:14.702 22389 22389 I Gaia    : EVT perf_frame p95_us=525 max_us=1482 ticks=832
+10-16 16:50:15.646 22389 22389 I Gaia    : EVT ray_press tap=true ms=111 turn=1.03 on_ground=true
+10-16 16:50:15.646 22389 22389 I Gaia    : EVT item_placed uid=i_d0881cd9 type=lettuce x=4.00 z=-1.25 yaw=45.00 source=pinch dist=4.44
+10-16 16:50:15.647 22389 22412 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+10-16 16:50:15.648 22389 22389 I Gaia    : EVT cost_total region=UK amount=3 count=2
+10-16 16:50:15.648 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:50:15.648 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:50:15.648 22389 22389 I Gaia    : EVT item_selected uid=i_d0881cd9 type=lettuce
+10-16 16:50:15.786 22389 22409 I Gaia    : EVT rules_evaluated items=2 warnings=0 outside=0 ms=0
+10-16 16:50:15.787 22389 22409 I Gaia    : EVT clearance_shown uid=i_d0881cd9 n=1 min=2.31
+10-16 16:50:15.836 22389 22389 I Gaia    : EVT overlays_built ms=33 layers=1
+10-16 16:50:15.840 22389 22389 I Gaia    : EVT lod_state near=2 ph=0 hidden=0
+10-16 16:50:16.057 22389 22389 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=1024 ms=110
+10-16 16:50:16.059 22389 22389 I Gaia    : EVT item_entity_ready uid=i_d0881cd9 ms=413
+10-16 16:50:16.458 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=4 bytes=886
+10-16 16:50:18.892 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:50:18.892 22389 22389 I Gaia    : EVT item_armed type=grape keep=false
+10-16 16:50:18.892 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:50:18.901 22389 22389 I Gaia    : EVT overlays_built ms=3 layers=1
+10-16 16:50:20.102 22389 22389 I Gaia    : EVT ray_press tap=true ms=111 turn=0.04 on_ground=true
+10-16 16:50:20.102 22389 22389 I Gaia    : EVT item_placed uid=i_8af35070 type=grape x=2.75 z=-1.00 yaw=30.00 source=pinch dist=3.50
+10-16 16:50:20.103 22389 22412 I Gaia    : EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+10-16 16:50:20.104 22389 22389 I Gaia    : EVT cost_total region=UK amount=17 count=3
+10-16 16:50:20.105 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:50:20.105 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:50:20.105 22389 22389 I Gaia    : EVT item_selected uid=i_8af35070 type=grape
+10-16 16:50:20.107 22389 22412 I Gaia    : EVT rules_evaluated items=3 warnings=0 outside=0 ms=0
+10-16 16:50:20.108 22389 22412 I Gaia    : EVT clearance_shown uid=i_8af35070 n=2 min=0.17
+10-16 16:50:20.306 22389 22389 I Gaia    : EVT overlays_built ms=187 layers=1
+10-16 16:50:20.557 22389 22389 I Gaia    : EVT lod_state near=3 ph=0 hidden=0
+10-16 16:50:20.909 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=963
+10-16 16:50:21.268 22389 22389 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=1024 ms=150
+10-16 16:50:21.270 22389 22389 I Gaia    : EVT item_entity_ready uid=i_8af35070 ms=1168
+10-16 16:50:24.658 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=4128
+10-16 16:50:24.702 22389 22389 I Gaia    : EVT perf_frame p95_us=882 max_us=1440 ticks=808
+10-16 16:50:24.814 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:50:24.814 22389 22389 I Gaia    : EVT item_armed type=corn keep=false
+10-16 16:50:24.815 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:50:24.824 22389 22389 I Gaia    : EVT overlays_built ms=4 layers=1
+10-16 16:50:26.334 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:27.070 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=0.93 on_ground=true
+10-16 16:50:27.070 22389 22389 I Gaia    : EVT item_placed uid=i_2245871f type=corn x=4.00 z=1.50 yaw=75.00 source=pinch dist=2.95
+10-16 16:50:27.072 22389 22411 I Gaia    : EVT rules_evaluated items=4 warnings=0 outside=0 ms=1
+10-16 16:50:27.073 22389 22389 I Gaia    : EVT cost_total region=UK amount=19 count=4
+10-16 16:50:27.073 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:50:27.074 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:50:27.074 22389 22389 I Gaia    : EVT item_selected uid=i_2245871f type=corn
+10-16 16:50:27.076 22389 22411 I Gaia    : EVT rules_evaluated items=4 warnings=0 outside=0 ms=0
+10-16 16:50:27.078 22389 22411 I Gaia    : EVT clearance_shown uid=i_2245871f n=2 min=1.25
+10-16 16:50:27.242 22389 22389 I Gaia    : EVT lod_state near=4 ph=0 hidden=0
+10-16 16:50:27.263 22389 22389 I Gaia    : EVT overlays_built ms=7 layers=1
+10-16 16:50:27.713 22389 22389 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=1024 ms=130
+10-16 16:50:27.715 22389 22389 I Gaia    : EVT item_entity_ready uid=i_2245871f ms=645
+10-16 16:50:27.882 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=9 bytes=1037
+10-16 16:50:34.658 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=4377
+10-16 16:50:34.702 22389 22389 I Gaia    : EVT perf_frame p95_us=827 max_us=2454 ticks=858
+10-16 16:50:35.590 22389 22389 I Gaia    : EVT items_faded count=3 reason=walking
+10-16 16:50:36.591 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:50:36.935 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:37.346 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:37.757 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:37.825 22389 22389 I Gaia    : EVT items_faded count=3 reason=walking
+10-16 16:50:38.447 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:50:39.967 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:44.707 22389 22389 I Gaia    : EVT perf_frame p95_us=1124 max_us=2975 ticks=888
+10-16 16:50:44.989 22389 22389 I Gaia    : EVT recenter_detected dpos=0.00 dyaw=126.68
+10-16 16:50:44.990 22389 22389 I Gaia    : EVT align_stale reason=recenter
+10-16 16:50:44.991 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:45.512 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:45.923 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:46.345 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:50.467 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:50:54.714 22389 22389 I Gaia    : EVT perf_frame p95_us=1155 max_us=2230 ticks=884
+10-16 16:51:01.969 22389 22389 I Gaia    : EVT items_faded count=3 reason=walking
+10-16 16:51:02.781 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:51:04.714 22389 22389 I Gaia    : EVT perf_frame p95_us=1029 max_us=2302 ticks=874
+10-16 16:51:05.881 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:05.881 22389 22389 I Gaia    : EVT item_armed type=pumpkin keep=false
+10-16 16:51:05.881 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:05.887 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:51:07.747 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=3.92 on_ground=true
+10-16 16:51:07.748 22389 22389 I Gaia    : EVT item_placed uid=i_94313999 type=pumpkin x=2.25 z=1.00 yaw=45.00 source=pinch dist=1.60
+10-16 16:51:07.749 22389 22411 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 16:51:07.751 22389 22389 I Gaia    : EVT cost_total region=UK amount=21 count=5
+10-16 16:51:07.751 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:07.751 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:07.752 22389 22389 I Gaia    : EVT item_selected uid=i_94313999 type=pumpkin
+10-16 16:51:07.863 22389 22412 I Gaia    : EVT rules_evaluated items=5 warnings=0 outside=0 ms=0
+10-16 16:51:07.865 22389 22412 I Gaia    : EVT clearance_shown uid=i_94313999 n=2 min=0.58
+10-16 16:51:07.908 22389 22389 I Gaia    : EVT overlays_built ms=24 layers=1
+10-16 16:51:08.035 22389 22389 I Gaia    : EVT lod_state near=5 ph=0 hidden=0
+10-16 16:51:08.258 22389 22389 I Gaia    : EVT model_texture_ready type=pumpkin texture=pumpkin.tex.jpg px=1024 ms=143
+10-16 16:51:08.262 22389 22389 I Gaia    : EVT item_entity_ready uid=i_94313999 ms=513
+10-16 16:51:08.558 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=7 bytes=1115
+10-16 16:51:08.571 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=13 bytes=4814
+10-16 16:51:13.381 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:13.381 22389 22389 I Gaia    : EVT item_armed type=herbspiral keep=false
+10-16 16:51:13.381 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:13.388 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:51:14.123 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:14.658 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.22 on_ground=true
+10-16 16:51:14.658 22389 22389 I Gaia    : EVT item_placed uid=i_65b31b99 type=herbspiral x=3.50 z=3.00 yaw=105.00 source=pinch dist=2.64
+10-16 16:51:14.659 22389 22412 I Gaia    : EVT rules_evaluated items=6 warnings=0 outside=0 ms=0
+10-16 16:51:14.660 22389 22389 I Gaia    : EVT cost_total region=UK amount=28 count=6
+10-16 16:51:14.660 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:14.660 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:14.660 22389 22389 I Gaia    : EVT item_selected uid=i_65b31b99 type=herbspiral
+10-16 16:51:14.758 22389 22389 I Gaia    : EVT perf_frame p95_us=790 max_us=1673 ticks=854
+10-16 16:51:14.761 22389 22409 I Gaia    : EVT rules_evaluated items=6 warnings=0 outside=0 ms=0
+10-16 16:51:14.763 22389 22409 I Gaia    : EVT clearance_shown uid=i_65b31b99 n=2 min=0.47
+10-16 16:51:14.807 22389 22389 I Gaia    : EVT overlays_built ms=23 layers=1
+10-16 16:51:15.081 22389 22389 I Gaia    : EVT lod_state near=6 ph=0 hidden=0
+10-16 16:51:15.134 22389 22389 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=1024 ms=64
+10-16 16:51:15.137 22389 22389 I Gaia    : EVT item_entity_ready uid=i_65b31b99 ms=478
+10-16 16:51:15.464 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=1196
+10-16 16:51:18.573 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=14 bytes=5213
+10-16 16:51:19.203 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:19.203 22389 22389 I Gaia    : EVT item_armed type=fruittree keep=false
+10-16 16:51:19.203 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:19.260 22389 22389 I Gaia    : EVT overlays_built ms=50 layers=1
+10-16 16:51:20.291 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.67 on_ground=true
+10-16 16:51:20.292 22389 22389 I Gaia    : EVT item_placed uid=i_0b7ca229 type=fruittree x=-1.25 z=-0.50 yaw=315.00 source=pinch dist=3.29
+10-16 16:51:20.293 22389 22409 I Gaia    : EVT rules_evaluated items=7 warnings=0 outside=0 ms=0
+10-16 16:51:20.294 22389 22389 I Gaia    : EVT cost_total region=UK amount=46 count=7
+10-16 16:51:20.294 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:20.294 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:20.294 22389 22389 I Gaia    : EVT item_selected uid=i_0b7ca229 type=fruittree
+10-16 16:51:20.388 22389 22409 I Gaia    : EVT rules_evaluated items=7 warnings=0 outside=0 ms=0
+10-16 16:51:20.391 22389 22409 I Gaia    : EVT clearance_shown uid=i_0b7ca229 n=2 min=0.26
+10-16 16:51:20.424 22389 22389 I Gaia    : EVT overlays_built ms=21 layers=1
+10-16 16:51:20.635 22389 22389 I Gaia    : EVT lod_state near=7 ph=0 hidden=0
+10-16 16:51:20.846 22389 22389 I Gaia    : EVT model_texture_ready type=fruittree texture=fruittree.tex.jpg px=1024 ms=64
+10-16 16:51:20.849 22389 22389 I Gaia    : EVT item_entity_ready uid=i_0b7ca229 ms=556
+10-16 16:51:21.098 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=1279
+10-16 16:51:24.757 22389 22389 I Gaia    : EVT perf_frame p95_us=848 max_us=1675 ticks=867
+10-16 16:51:28.574 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=5100
+10-16 16:51:31.391 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:31.391 22389 22389 I Gaia    : EVT item_armed type=berry keep=false
+10-16 16:51:31.391 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:31.398 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:51:32.968 22389 22389 I Gaia    : EVT ray_press tap=true ms=133 turn=1.38 on_ground=true
+10-16 16:51:32.969 22389 22389 I Gaia    : EVT item_placed uid=i_e8b92ee4 type=berry x=4.50 z=0.25 yaw=60.00 source=pinch dist=3.90
+10-16 16:51:32.969 22389 22412 I Gaia    : EVT rules_evaluated items=8 warnings=0 outside=0 ms=0
+10-16 16:51:32.970 22389 22389 I Gaia    : EVT cost_total region=UK amount=56 count=8
+10-16 16:51:32.970 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:32.970 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:32.970 22389 22389 I Gaia    : EVT item_selected uid=i_e8b92ee4 type=berry
+10-16 16:51:32.971 22389 22412 I Gaia    : EVT rules_evaluated items=8 warnings=0 outside=0 ms=0
+10-16 16:51:32.976 22389 22412 I Gaia    : EVT clearance_shown uid=i_e8b92ee4 n=2 min=0.11
+10-16 16:51:33.073 22389 22389 I Gaia    : EVT overlays_built ms=92 layers=1
+10-16 16:51:33.323 22389 22389 I Gaia    : EVT lod_state near=8 ph=0 hidden=0
+10-16 16:51:33.480 22389 22389 I Gaia    : EVT model_texture_ready type=berry texture=berry.tex.jpg px=1024 ms=106
+10-16 16:51:33.483 22389 22389 I Gaia    : EVT item_entity_ready uid=i_e8b92ee4 ms=513
+10-16 16:51:33.791 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=17 bytes=1355
+10-16 16:51:34.758 22389 22389 I Gaia    : EVT perf_frame p95_us=788 max_us=1690 ticks=865
+10-16 16:51:37.936 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:37.936 22389 22389 I Gaia    : EVT item_armed type=compost keep=false
+10-16 16:51:37.936 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:37.942 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:51:38.572 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=12 bytes=5651
+10-16 16:51:40.646 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=1.88 on_ground=true
+10-16 16:51:40.647 22389 22389 I Gaia    : EVT item_placed uid=i_2cdcc5e9 type=compost x=2.50 z=4.25 yaw=150.00 source=pinch dist=2.52
+10-16 16:51:40.648 22389 22408 I Gaia    : EVT rules_evaluated items=9 warnings=0 outside=0 ms=0
+10-16 16:51:40.649 22389 22389 I Gaia    : EVT cost_total region=UK amount=105 count=9
+10-16 16:51:40.649 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:40.649 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:40.649 22389 22389 I Gaia    : EVT item_selected uid=i_2cdcc5e9 type=compost
+10-16 16:51:40.738 22389 22411 I Gaia    : EVT rules_evaluated items=9 warnings=0 outside=0 ms=0
+10-16 16:51:40.741 22389 22411 I Gaia    : EVT clearance_shown uid=i_2cdcc5e9 n=2 min=0.30
+10-16 16:51:40.777 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:51:40.890 22389 22389 I Gaia    : EVT lod_state near=9 ph=0 hidden=0
+10-16 16:51:41.046 22389 22389 I Gaia    : EVT model_texture_ready type=compost texture=compost.tex.jpg px=1024 ms=72
+10-16 16:51:41.048 22389 22389 I Gaia    : EVT item_entity_ready uid=i_2cdcc5e9 ms=401
+10-16 16:51:41.048 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:41.459 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=1434
+10-16 16:51:44.758 22389 22389 I Gaia    : EVT perf_frame p95_us=837 max_us=1416 ticks=852
+10-16 16:51:46.114 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:46.114 22389 22389 I Gaia    : EVT item_armed type=coop keep=false
+10-16 16:51:46.114 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:46.120 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:51:47.524 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.13 on_ground=true
+10-16 16:51:47.524 22389 22389 I Gaia    : EVT item_placed uid=i_c865ce78 type=coop x=4.50 z=4.75 yaw=120.00 source=pinch dist=4.26
+10-16 16:51:47.525 22389 22412 I Gaia    : EVT rules_evaluated items=10 warnings=0 outside=0 ms=0
+10-16 16:51:47.525 22389 22389 I Gaia    : EVT cost_total region=UK amount=219 count=10
+10-16 16:51:47.526 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:47.526 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:47.526 22389 22389 I Gaia    : EVT item_selected uid=i_c865ce78 type=coop
+10-16 16:51:47.617 22389 22413 I Gaia    : EVT rules_evaluated items=10 warnings=0 outside=0 ms=0
+10-16 16:51:47.621 22389 22413 I Gaia    : EVT clearance_shown uid=i_c865ce78 n=2 min=0.17
+10-16 16:51:47.661 22389 22389 I Gaia    : EVT overlays_built ms=23 layers=1
+10-16 16:51:47.935 22389 22389 I Gaia    : EVT lod_state near=10 ph=0 hidden=0
+10-16 16:51:48.013 22389 22389 I Gaia    : EVT model_texture_ready type=coop texture=coop.tex.jpg px=1024 ms=98
+10-16 16:51:48.015 22389 22389 I Gaia    : EVT item_entity_ready uid=i_c865ce78 ms=491
+10-16 16:51:48.332 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=7 bytes=1510
+10-16 16:51:48.571 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=12 bytes=5685
+10-16 16:51:53.782 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:51:53.782 22389 22389 I Gaia    : EVT item_armed type=bed keep=false
+10-16 16:51:53.782 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:51:53.838 22389 22389 I Gaia    : EVT overlays_built ms=49 layers=1
+10-16 16:51:54.768 22389 22389 I Gaia    : EVT perf_frame p95_us=761 max_us=1377 ticks=848
+10-16 16:51:54.968 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:56.823 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:57.657 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:58.246 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:51:59.058 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=3.34 on_ground=true
+10-16 16:51:59.058 22389 22389 I Gaia    : EVT item_placed uid=i_17d9ba91 type=bed x=0.50 z=5.25 yaw=195.00 source=pinch dist=2.99
+10-16 16:51:59.059 22389 22412 I Gaia    : EVT rules_evaluated items=11 warnings=0 outside=0 ms=0
+10-16 16:51:59.060 22389 22389 I Gaia    : EVT cost_total region=UK amount=264 count=11
+10-16 16:51:59.060 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:51:59.060 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:51:59.060 22389 22389 I Gaia    : EVT item_selected uid=i_17d9ba91 type=bed
+10-16 16:51:59.140 22389 22389 I Gaia    : EVT lod_state near=11 ph=0 hidden=0
+10-16 16:51:59.143 22389 22408 I Gaia    : EVT rules_evaluated items=11 warnings=0 outside=0 ms=1
+10-16 16:51:59.147 22389 22408 I Gaia    : EVT clearance_shown uid=i_17d9ba91 n=2 min=0.66
+10-16 16:51:59.174 22389 22389 I Gaia    : EVT overlays_built ms=16 layers=1
+10-16 16:51:59.356 22389 22389 I Gaia    : EVT model_texture_ready type=bed texture=bed.tex.jpg px=1024 ms=64
+10-16 16:51:59.359 22389 22389 I Gaia    : EVT item_entity_ready uid=i_17d9ba91 ms=301
+10-16 16:51:59.865 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=1585
+10-16 16:51:59.880 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=6467
+10-16 16:52:04.425 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:04.425 22389 22389 I Gaia    : EVT item_armed type=greenhouse keep=false
+10-16 16:52:04.425 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:04.431 22389 22389 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 16:52:04.767 22389 22389 I Gaia    : EVT perf_frame p95_us=790 max_us=1892 ticks=858
+10-16 16:52:04.935 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:06.029 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:07.058 22389 22389 I Gaia    : EVT ray_press tap=true ms=111 turn=1.97 on_ground=true
+10-16 16:52:07.059 22389 22389 I Gaia    : EVT item_placed uid=i_ec2138b4 type=greenhouse x=-1.50 z=3.75 yaw=240.00 source=pinch dist=2.88
+10-16 16:52:07.060 22389 22412 I Gaia    : EVT rules_evaluated items=12 warnings=0 outside=0 ms=1
+10-16 16:52:07.061 22389 22389 I Gaia    : EVT cost_total region=UK amount=407 count=12
+10-16 16:52:07.061 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:07.061 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:07.061 22389 22389 I Gaia    : EVT item_selected uid=i_ec2138b4 type=greenhouse
+10-16 16:52:07.142 22389 22413 I Gaia    : EVT rules_evaluated items=12 warnings=0 outside=0 ms=1
+10-16 16:52:07.146 22389 22413 I Gaia    : EVT clearance_shown uid=i_ec2138b4 n=2 min=0.25
+10-16 16:52:07.172 22389 22389 I Gaia    : EVT overlays_built ms=17 layers=1
+10-16 16:52:07.212 22389 22389 I Gaia    : EVT lod_state near=12 ph=0 hidden=0
+10-16 16:52:07.334 22389 22389 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.tex.jpg px=1024 ms=53
+10-16 16:52:07.447 22389 22389 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.alpha.png px=1024 ms=110
+10-16 16:52:07.451 22389 22389 I Gaia    : EVT item_entity_ready uid=i_ec2138b4 ms=393
+10-16 16:52:07.868 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=7 bytes=1668
+10-16 16:52:09.883 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=16 bytes=7499
+10-16 16:52:13.402 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:14.769 22389 22389 I Gaia    : EVT perf_frame p95_us=722 max_us=1371 ticks=868
+10-16 16:52:16.636 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:16.636 22389 22389 I Gaia    : EVT item_armed type=shed keep=false
+10-16 16:52:16.636 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:16.649 22389 22389 I Gaia    : EVT overlays_built ms=6 layers=1
+10-16 16:52:17.802 22389 22389 I Gaia    : EVT ray_press tap=true ms=156 turn=3.04 on_ground=true
+10-16 16:52:17.802 22389 22389 I Gaia    : EVT item_placed uid=i_a66a7be6 type=shed x=-1.75 z=1.75 yaw=270.00 source=pinch dist=2.65
+10-16 16:52:17.804 22389 22413 I Gaia    : EVT rules_evaluated items=13 warnings=3 outside=0 ms=1
+10-16 16:52:17.804 22389 22389 I Gaia    : EVT cost_total region=UK amount=897 count=13
+10-16 16:52:17.804 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:17.804 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:17.804 22389 22389 I Gaia    : EVT item_selected uid=i_a66a7be6 type=shed
+10-16 16:52:17.884 22389 22411 I Gaia    : EVT rules_evaluated items=13 warnings=3 outside=0 ms=1
+10-16 16:52:17.888 22389 22411 I Gaia    : EVT clearance_shown uid=i_a66a7be6 n=2 min=0.00
+10-16 16:52:17.917 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=2
+10-16 16:52:18.156 22389 22389 I Gaia    : EVT model_texture_ready type=shed texture=shed.tex.jpg px=1024 ms=86
+10-16 16:52:18.159 22389 22389 I Gaia    : EVT item_entity_ready uid=i_a66a7be6 ms=357
+10-16 16:52:18.268 22389 22389 I Gaia    : EVT lod_state near=13 ph=0 hidden=0
+10-16 16:52:18.614 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=11 bytes=1746
+10-16 16:52:19.893 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=24 bytes=8295
+10-16 16:52:19.934 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:52:19.942 22389 22389 I Gaia    : EVT overlays_built ms=2 layers=1
+10-16 16:52:20.581 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:52:20.581 22389 22389 I Gaia    : EVT item_moved uid=i_a66a7be6 x=-1.75 z=1.50 how=drag
+10-16 16:52:20.582 22389 22389 I Gaia    : EVT cost_total region=UK amount=897 count=13
+10-16 16:52:20.586 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:20.594 22389 22413 I Gaia    : EVT rules_evaluated items=13 warnings=3 outside=0 ms=1
+10-16 16:52:20.597 22389 22413 I Gaia    : EVT clearance_shown uid=i_a66a7be6 n=2 min=0.00
+10-16 16:52:20.606 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:21.391 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=1745
+10-16 16:52:24.779 22389 22389 I Gaia    : EVT perf_frame p95_us=630 max_us=1462 ticks=859
+10-16 16:52:25.913 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:25.913 22389 22389 I Gaia    : EVT item_armed type=barrel keep=false
+10-16 16:52:25.913 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:25.952 22389 22389 I Gaia    : EVT overlays_built ms=33 layers=2
+10-16 16:52:26.668 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:27.968 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.24 on_ground=true
+10-16 16:52:27.969 22389 22389 I Gaia    : EVT item_placed uid=i_80c71f89 type=barrel x=0.75 z=-1.25 yaw=0.00 source=pinch dist=3.26
+10-16 16:52:27.970 22389 22408 I Gaia    : EVT rules_evaluated items=14 warnings=4 outside=0 ms=1
+10-16 16:52:27.970 22389 22389 I Gaia    : EVT cost_total region=UK amount=954 count=14
+10-16 16:52:27.970 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:27.970 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:27.970 22389 22389 I Gaia    : EVT item_selected uid=i_80c71f89 type=barrel
+10-16 16:52:27.979 22389 22410 I Gaia    : EVT rules_evaluated items=14 warnings=4 outside=0 ms=3
+10-16 16:52:27.985 22389 22410 I Gaia    : EVT clearance_shown uid=i_80c71f89 n=2 min=0.00
+10-16 16:52:28.068 22389 22389 I Gaia    : EVT overlays_built ms=17 layers=1
+10-16 16:52:28.290 22389 22389 I Gaia    : EVT model_texture_ready type=barrel texture=barrel.tex.jpg px=1024 ms=74
+10-16 16:52:28.292 22389 22389 I Gaia    : EVT item_entity_ready uid=i_80c71f89 ms=324
+10-16 16:52:28.356 22389 22389 I Gaia    : EVT lod_state near=14 ph=0 hidden=0
+10-16 16:52:28.775 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=4 bytes=1823
+10-16 16:52:29.887 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=18 bytes=8595
+10-16 16:52:34.780 22389 22389 I Gaia    : EVT perf_frame p95_us=674 max_us=1331 ticks=866
+10-16 16:52:34.949 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:34.949 22389 22389 I Gaia    : EVT item_armed type=beehive keep=false
+10-16 16:52:34.949 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:34.992 22389 22389 I Gaia    : EVT overlays_built ms=37 layers=2
+10-16 16:52:35.656 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:36.690 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:52:37.481 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=2.97 on_ground=true
+10-16 16:52:37.481 22389 22389 I Gaia    : EVT item_placed uid=i_1461c6e9 type=beehive x=3.50 z=1.00 yaw=60.00 source=pinch dist=2.70
+10-16 16:52:37.484 22389 22389 I Gaia    : EVT cost_total region=UK amount=1044 count=15
+10-16 16:52:37.484 22389 22413 I Gaia    : EVT rules_evaluated items=15 warnings=6 outside=0 ms=2
+10-16 16:52:37.484 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:37.484 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:37.484 22389 22389 I Gaia    : EVT item_selected uid=i_1461c6e9 type=beehive
+10-16 16:52:37.588 22389 22408 I Gaia    : EVT rules_evaluated items=15 warnings=6 outside=0 ms=1
+10-16 16:52:37.593 22389 22408 I Gaia    : EVT clearance_shown uid=i_1461c6e9 n=2 min=0.00
+10-16 16:52:37.630 22389 22389 I Gaia    : EVT overlays_built ms=24 layers=2
+10-16 16:52:37.890 22389 22389 I Gaia    : EVT model_texture_ready type=beehive texture=beehive.tex.jpg px=1024 ms=108
+10-16 16:52:37.893 22389 22389 I Gaia    : EVT item_entity_ready uid=i_1461c6e9 ms=412
+10-16 16:52:37.924 22389 22389 I Gaia    : EVT lod_state near=15 ph=0 hidden=0
+10-16 16:52:38.293 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=9 bytes=1900
+10-16 16:52:39.883 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=14 bytes=8664
+10-16 16:52:41.935 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:41.935 22389 22389 I Gaia    : EVT item_armed type=fencepanel keep=false
+10-16 16:52:41.935 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:41.971 22389 22389 I Gaia    : EVT overlays_built ms=31 layers=2
+10-16 16:52:43.014 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.04 on_ground=true
+10-16 16:52:43.015 22389 22389 I Gaia    : EVT item_placed uid=i_dcbfe8c4 type=fencepanel x=0.50 z=0.50 yaw=345.00 source=pinch dist=1.66
+10-16 16:52:43.017 22389 22408 I Gaia    : EVT rules_evaluated items=16 warnings=6 outside=0 ms=2
+10-16 16:52:43.017 22389 22389 I Gaia    : EVT cost_total region=UK amount=1044 count=16
+10-16 16:52:43.017 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:43.017 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:43.017 22389 22389 I Gaia    : EVT item_selected uid=i_dcbfe8c4 type=fencepanel
+10-16 16:52:43.089 22389 22413 I Gaia    : EVT rules_evaluated items=16 warnings=6 outside=0 ms=0
+10-16 16:52:43.092 22389 22413 I Gaia    : EVT clearance_shown uid=i_dcbfe8c4 n=2 min=0.14
+10-16 16:52:43.115 22389 22389 I Gaia    : EVT overlays_built ms=16 layers=1
+10-16 16:52:43.223 22389 22389 I Gaia    : EVT model_texture_ready type=fencepanel texture=fencepanel.tex.jpg px=1024 ms=52
+10-16 16:52:43.226 22389 22389 I Gaia    : EVT item_entity_ready uid=i_dcbfe8c4 ms=211
+10-16 16:52:43.480 22389 22389 I Gaia    : EVT lod_state near=16 ph=0 hidden=0
+10-16 16:52:43.831 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=14 bytes=1981
+10-16 16:52:44.781 22389 22389 I Gaia    : EVT perf_frame p95_us=775 max_us=1599 ticks=862
+10-16 16:52:45.590 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:52:45.596 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:47.558 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:52:47.558 22389 22389 I Gaia    : EVT item_moved uid=i_dcbfe8c4 x=0.00 z=0.75 how=drag
+10-16 16:52:47.558 22389 22389 I Gaia    : EVT cost_total region=UK amount=1044 count=16
+10-16 16:52:47.569 22389 22410 I Gaia    : EVT rules_evaluated items=16 warnings=7 outside=0 ms=0
+10-16 16:52:47.573 22389 22410 I Gaia    : EVT clearance_shown uid=i_dcbfe8c4 n=2 min=0.00
+10-16 16:52:47.580 22389 22389 I Gaia    : EVT overlays_built ms=19 layers=1
+10-16 16:52:47.584 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:48.364 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=1982
+10-16 16:52:49.884 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=9324
+10-16 16:52:51.780 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:52:51.780 22389 22389 I Gaia    : EVT item_armed type=fence keep=false
+10-16 16:52:51.780 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:52:51.825 22389 22389 I Gaia    : EVT overlays_built ms=40 layers=2
+10-16 16:52:53.179 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=0.44 on_ground=true
+10-16 16:52:53.180 22389 22389 I Gaia    : EVT item_placed uid=i_f3241825 type=fence x=1.25 z=0.50 yaw=15.00 source=pinch dist=1.64
+10-16 16:52:53.181 22389 22389 I Gaia    : EVT cost_total region=UK amount=1068 count=17
+10-16 16:52:53.181 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:52:53.181 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:52:53.181 22389 22389 I Gaia    : EVT item_selected uid=i_f3241825 type=fence
+10-16 16:52:53.181 22389 22411 I Gaia    : EVT rules_evaluated items=17 warnings=9 outside=0 ms=1
+10-16 16:52:53.189 22389 22412 I Gaia    : EVT rules_evaluated items=17 warnings=9 outside=0 ms=1
+10-16 16:52:53.193 22389 22412 I Gaia    : EVT clearance_shown uid=i_f3241825 n=2 min=0.00
+10-16 16:52:53.302 22389 22389 I Gaia    : EVT overlays_built ms=17 layers=2
+10-16 16:52:53.513 22389 22389 I Gaia    : EVT model_texture_ready type=fence texture=fence.tex.jpg px=1024 ms=87
+10-16 16:52:53.517 22389 22389 I Gaia    : EVT item_entity_ready uid=i_f3241825 ms=337
+10-16 16:52:53.636 22389 22389 I Gaia    : EVT lod_state near=17 ph=0 hidden=0
+10-16 16:52:53.991 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2058
+10-16 16:52:54.313 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:52:54.320 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:54.785 22389 22389 I Gaia    : EVT perf_frame p95_us=637 max_us=1285 ticks=866
+10-16 16:52:55.991 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:52:55.992 22389 22389 I Gaia    : EVT item_moved uid=i_f3241825 x=1.50 z=0.75 how=drag
+10-16 16:52:55.992 22389 22389 I Gaia    : EVT cost_total region=UK amount=1068 count=17
+10-16 16:52:55.995 22389 22389 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 16:52:56.001 22389 22410 I Gaia    : EVT rules_evaluated items=17 warnings=9 outside=0 ms=0
+10-16 16:52:56.004 22389 22410 I Gaia    : EVT clearance_shown uid=i_f3241825 n=2 min=0.00
+10-16 16:52:56.016 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:52:56.802 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2058
+10-16 16:52:58.147 22389 22389 I Gaia    : EVT items_faded count=15 reason=walking
+10-16 16:52:58.957 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:52:59.158 22389 22389 I Gaia    : EVT items_faded count=14 reason=walking
+10-16 16:52:59.884 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=15 bytes=9542
+10-16 16:53:00.169 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:53:04.790 22389 22389 I Gaia    : EVT perf_frame p95_us=606 max_us=2001 ticks=867
+10-16 16:53:05.269 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:53:05.269 22389 22389 I Gaia    : EVT item_armed type=fence keep=false
+10-16 16:53:05.269 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:53:05.304 22389 22389 I Gaia    : EVT overlays_built ms=30 layers=2
+10-16 16:53:05.913 22389 22389 I Gaia    : EVT item_disarmed reason=mode
+10-16 16:53:05.913 22389 22389 I Gaia    : EVT item_armed type=tank keep=false
+10-16 16:53:05.913 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=ARMED
+10-16 16:53:07.002 22389 22389 I Gaia    : EVT ray_press tap=true ms=100 turn=1.26 on_ground=true
+10-16 16:53:07.002 22389 22389 I Gaia    : EVT item_placed uid=i_f0f0da58 type=tank x=2.75 z=2.00 yaw=90.00 source=pinch dist=1.72
+10-16 16:53:07.004 22389 22389 I Gaia    : EVT cost_total region=UK amount=1174 count=18
+10-16 16:53:07.004 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:53:07.004 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:53:07.004 22389 22411 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=1
+10-16 16:53:07.004 22389 22389 I Gaia    : EVT item_selected uid=i_f0f0da58 type=tank
+10-16 16:53:07.071 22389 22412 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=1
+10-16 16:53:07.074 22389 22412 I Gaia    : EVT clearance_shown uid=i_f0f0da58 n=2 min=0.00
+10-16 16:53:07.101 22389 22389 I Gaia    : EVT overlays_built ms=12 layers=2
+10-16 16:53:07.257 22389 22389 I Gaia    : EVT model_texture_ready type=tank texture=tank.tex.jpg px=1024 ms=65
+10-16 16:53:07.260 22389 22389 I Gaia    : EVT item_entity_ready uid=i_f0f0da58 ms=257
+10-16 16:53:07.379 22389 22389 I Gaia    : EVT lod_state near=18 ph=0 hidden=0
+10-16 16:53:07.814 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=11 bytes=2133
+10-16 16:53:09.887 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=18 bytes=9663
+10-16 16:53:11.991 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:11.996 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:13.157 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:13.158 22389 22389 I Gaia    : EVT item_moved uid=i_f0f0da58 x=2.50 z=3.00 how=drag
+10-16 16:53:13.158 22389 22389 I Gaia    : EVT cost_total region=UK amount=1174 count=18
+10-16 16:53:13.168 22389 22410 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=0
+10-16 16:53:13.168 22389 22389 I Gaia    : EVT overlays_built ms=7 layers=1
+10-16 16:53:13.172 22389 22410 I Gaia    : EVT clearance_shown uid=i_f0f0da58 n=2 min=0.00
+10-16 16:53:13.201 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:53:13.234 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:53:13.969 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=11 bytes=2132
+10-16 16:53:14.791 22389 22389 I Gaia    : EVT perf_frame p95_us=739 max_us=1212 ticks=879
+10-16 16:53:14.913 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:14.920 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:15.847 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:15.847 22389 22389 I Gaia    : EVT item_moved uid=i_f0f0da58 x=2.50 z=2.25 how=drag
+10-16 16:53:15.848 22389 22389 I Gaia    : EVT cost_total region=UK amount=1174 count=18
+10-16 16:53:15.857 22389 22413 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=1
+10-16 16:53:15.859 22389 22413 I Gaia    : EVT clearance_shown uid=i_f0f0da58 n=2 min=0.00
+10-16 16:53:15.869 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:53:15.875 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:16.524 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:16.531 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:16.662 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2133
+10-16 16:53:17.591 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:17.591 22389 22389 I Gaia    : EVT item_moved uid=i_f0f0da58 x=3.00 z=2.25 how=drag
+10-16 16:53:17.592 22389 22389 I Gaia    : EVT cost_total region=UK amount=1174 count=18
+10-16 16:53:17.595 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:17.600 22389 22410 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=0
+10-16 16:53:17.603 22389 22410 I Gaia    : EVT clearance_shown uid=i_f0f0da58 n=2 min=0.00
+10-16 16:53:17.606 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:18.113 22389 22389 I Gaia    : EVT items_faded count=0 reason=near
+10-16 16:53:18.168 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:18.174 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:18.407 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=12 bytes=2133
+10-16 16:53:18.702 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:18.702 22389 22389 I Gaia    : EVT item_moved uid=i_f0f0da58 x=3.25 z=2.25 how=drag
+10-16 16:53:18.702 22389 22389 I Gaia    : EVT cost_total region=UK amount=1174 count=18
+10-16 16:53:18.706 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:18.712 22389 22412 I Gaia    : EVT rules_evaluated items=18 warnings=11 outside=0 ms=1
+10-16 16:53:18.715 22389 22412 I Gaia    : EVT clearance_shown uid=i_f0f0da58 n=2 min=0.00
+10-16 16:53:18.717 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:19.514 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=12 bytes=2134
+10-16 16:53:19.886 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=16 bytes=9806
+10-16 16:53:22.469 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:53:22.469 22389 22389 I Gaia    : EVT item_armed type=solar keep=false
+10-16 16:53:22.469 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:53:22.504 22389 22389 I Gaia    : EVT overlays_built ms=30 layers=2
+10-16 16:53:23.768 22389 22389 I Gaia    : EVT ray_press tap=true ms=122 turn=2.33 on_ground=true
+10-16 16:53:23.769 22389 22389 I Gaia    : EVT item_placed uid=i_2ef71d92 type=solar x=2.00 z=3.25 yaw=135.00 source=pinch dist=1.39
+10-16 16:53:23.770 22389 22389 I Gaia    : EVT cost_total region=UK amount=1345 count=19
+10-16 16:53:23.771 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:53:23.771 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:53:23.771 22389 22412 I Gaia    : EVT rules_evaluated items=19 warnings=13 outside=0 ms=0
+10-16 16:53:23.771 22389 22389 I Gaia    : EVT item_selected uid=i_2ef71d92 type=solar
+10-16 16:53:23.835 22389 22411 I Gaia    : EVT rules_evaluated items=19 warnings=13 outside=0 ms=0
+10-16 16:53:23.838 22389 22411 I Gaia    : EVT clearance_shown uid=i_2ef71d92 n=2 min=0.00
+10-16 16:53:23.841 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:53:23.859 22389 22389 I Gaia    : EVT overlays_built ms=15 layers=2
+10-16 16:53:23.946 22389 22389 I Gaia    : EVT model_texture_ready type=solar texture=solar.tex.jpg px=1024 ms=63
+10-16 16:53:23.959 22389 22389 I Gaia    : EVT item_entity_ready uid=i_2ef71d92 ms=190
+10-16 16:53:24.001 22389 22389 I Gaia    : EVT lod_state near=19 ph=0 hidden=0
+10-16 16:53:24.581 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=11 bytes=2211
+10-16 16:53:24.790 22389 22389 I Gaia    : EVT perf_frame p95_us=600 max_us=2329 ticks=866
+10-16 16:53:25.923 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:25.929 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:27.213 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:27.214 22389 22389 I Gaia    : EVT item_moved uid=i_2ef71d92 x=2.25 z=3.50 how=drag
+10-16 16:53:27.214 22389 22389 I Gaia    : EVT cost_total region=UK amount=1345 count=19
+10-16 16:53:27.218 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:27.223 22389 22411 I Gaia    : EVT rules_evaluated items=19 warnings=13 outside=0 ms=0
+10-16 16:53:27.226 22389 22411 I Gaia    : EVT clearance_shown uid=i_2ef71d92 n=2 min=0.00
+10-16 16:53:27.238 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:27.717 22389 22389 I Gaia    : EVT items_faded count=0 reason=near
+10-16 16:53:27.734 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:27.745 22389 22389 I Gaia    : EVT overlays_built ms=7 layers=1
+10-16 16:53:28.029 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=12 bytes=2211
+10-16 16:53:28.868 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:28.869 22389 22389 I Gaia    : EVT item_moved uid=i_2ef71d92 x=2.50 z=3.25 how=drag
+10-16 16:53:28.869 22389 22389 I Gaia    : EVT cost_total region=UK amount=1345 count=19
+10-16 16:53:28.872 22389 22389 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 16:53:28.878 22389 22408 I Gaia    : EVT rules_evaluated items=19 warnings=13 outside=0 ms=0
+10-16 16:53:28.881 22389 22408 I Gaia    : EVT clearance_shown uid=i_2ef71d92 n=2 min=0.00
+10-16 16:53:28.884 22389 22389 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 16:53:29.677 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=6 bytes=2211
+10-16 16:53:29.887 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=16 bytes=10067
+10-16 16:53:31.946 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:53:31.946 22389 22389 I Gaia    : EVT item_armed type=path keep=false
+10-16 16:53:31.947 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:53:31.979 22389 22389 I Gaia    : EVT overlays_built ms=29 layers=2
+10-16 16:53:32.557 22389 22389 I Gaia    : EVT ray_press tap=true ms=111 turn=1.15 on_ground=true
+10-16 16:53:32.558 22389 22389 I Gaia    : EVT item_placed uid=i_853d10dc type=path x=1.50 z=1.75 yaw=60.00 source=pinch dist=0.65
+10-16 16:53:32.559 22389 22389 I Gaia    : EVT cost_total region=UK amount=1352 count=20
+10-16 16:53:32.559 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:53:32.559 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:53:32.559 22389 22389 I Gaia    : EVT item_selected uid=i_853d10dc type=path
+10-16 16:53:32.559 22389 22411 I Gaia    : EVT rules_evaluated items=20 warnings=13 outside=0 ms=1
+10-16 16:53:32.566 22389 22412 I Gaia    : EVT rules_evaluated items=20 warnings=13 outside=0 ms=0
+10-16 16:53:32.570 22389 22412 I Gaia    : EVT clearance_shown uid=i_853d10dc n=2 min=0.18
+10-16 16:53:32.621 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:53:32.622 22389 22389 I Gaia    : EVT lod_state near=20 ph=0 hidden=0
+10-16 16:53:32.648 22389 22389 I Gaia    : EVT overlays_built ms=17 layers=1
+10-16 16:53:32.868 22389 22389 I Gaia    : EVT model_texture_ready type=path texture=path.tex.jpg px=1024 ms=53
+10-16 16:53:32.882 22389 22389 I Gaia    : EVT item_entity_ready uid=i_853d10dc ms=324
+10-16 16:53:33.336 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:33.341 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:33.373 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2286
+10-16 16:53:33.881 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:33.881 22389 22389 I Gaia    : EVT item_moved uid=i_853d10dc x=2.00 z=2.25 how=drag
+10-16 16:53:33.881 22389 22389 I Gaia    : EVT cost_total region=UK amount=1352 count=20
+10-16 16:53:33.891 22389 22408 I Gaia    : EVT rules_evaluated items=20 warnings=13 outside=0 ms=0
+10-16 16:53:33.893 22389 22408 I Gaia    : EVT clearance_shown uid=i_853d10dc n=2 min=0.14
+10-16 16:53:33.902 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:53:33.923 22389 22389 I Gaia    : EVT overlays_built ms=19 layers=1
+10-16 16:53:34.687 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=2286
+10-16 16:53:34.791 22389 22389 I Gaia    : EVT perf_frame p95_us=595 max_us=2467 ticks=867
+10-16 16:53:36.691 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:36.696 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:37.469 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:37.469 22389 22389 I Gaia    : EVT item_moved uid=i_853d10dc x=2.25 z=1.75 how=drag
+10-16 16:53:37.470 22389 22389 I Gaia    : EVT cost_total region=UK amount=1352 count=20
+10-16 16:53:37.479 22389 22413 I Gaia    : EVT rules_evaluated items=20 warnings=14 outside=0 ms=0
+10-16 16:53:37.482 22389 22413 I Gaia    : EVT clearance_shown uid=i_853d10dc n=2 min=0.00
+10-16 16:53:37.491 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:53:37.495 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:38.275 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=5 bytes=2287
+10-16 16:53:38.358 22389 22389 I Gaia    : EVT ray_press tap=false ms=377 turn=34.63 on_ground=true
+10-16 16:53:38.746 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:38.751 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:39.887 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=14 bytes=10070
+10-16 16:53:40.150 22389 22389 I Gaia    : EVT items_faded count=0 reason=near
+10-16 16:53:40.769 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:40.769 22389 22389 I Gaia    : EVT item_moved uid=i_853d10dc x=0.75 z=0.75 how=drag
+10-16 16:53:40.769 22389 22389 I Gaia    : EVT cost_total region=UK amount=1352 count=20
+10-16 16:53:40.779 22389 22389 I Gaia    : EVT overlays_built ms=6 layers=1
+10-16 16:53:40.779 22389 22408 I Gaia    : EVT rules_evaluated items=20 warnings=14 outside=0 ms=0
+10-16 16:53:40.782 22389 22408 I Gaia    : EVT clearance_shown uid=i_853d10dc n=2 min=0.00
+10-16 16:53:40.793 22389 22389 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 16:53:40.968 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:53:41.580 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2287
+10-16 16:53:42.312 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:42.317 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:42.691 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:42.691 22389 22389 I Gaia    : EVT item_moved uid=i_853d10dc x=0.25 z=0.75 how=drag
+10-16 16:53:42.691 22389 22389 I Gaia    : EVT cost_total region=UK amount=1352 count=20
+10-16 16:53:42.695 22389 22389 I Gaia    : EVT overlays_built ms=0 layers=1
+10-16 16:53:42.700 22389 22413 I Gaia    : EVT rules_evaluated items=20 warnings=14 outside=0 ms=1
+10-16 16:53:42.702 22389 22413 I Gaia    : EVT clearance_shown uid=i_853d10dc n=2 min=0.00
+10-16 16:53:42.722 22389 22389 I Gaia    : EVT overlays_built ms=18 layers=1
+10-16 16:53:43.213 22389 22389 I Gaia    : EVT items_faded count=0 reason=near
+10-16 16:53:43.497 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=6 bytes=2287
+10-16 16:53:44.790 22389 22389 I Gaia    : EVT perf_frame p95_us=571 max_us=1526 ticks=871
+10-16 16:53:45.536 22389 22389 I Gaia    : EVT item_deselected reason=mode
+10-16 16:53:45.536 22389 22389 I Gaia    : EVT item_armed type=hutch keep=false
+10-16 16:53:45.536 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+10-16 16:53:45.569 22389 22389 I Gaia    : EVT overlays_built ms=29 layers=2
+10-16 16:53:48.427 22389 22389 I Gaia    : EVT ray_press tap=true ms=145 turn=3.07 on_ground=true
+10-16 16:53:48.428 22389 22389 I Gaia    : EVT item_placed uid=i_b302730d type=hutch x=3.75 z=-0.50 yaw=45.00 source=pinch dist=3.87
+10-16 16:53:48.429 22389 22389 I Gaia    : EVT cost_total region=UK amount=1450 count=21
+10-16 16:53:48.430 22389 22389 I Gaia    : EVT item_disarmed reason=placed
+10-16 16:53:48.430 22389 22389 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+10-16 16:53:48.430 22389 22389 I Gaia    : EVT item_selected uid=i_b302730d type=hutch
+10-16 16:53:48.430 22389 22411 I Gaia    : EVT rules_evaluated items=21 warnings=18 outside=0 ms=1
+10-16 16:53:48.436 22389 22413 I Gaia    : EVT rules_evaluated items=21 warnings=18 outside=0 ms=1
+10-16 16:53:48.438 22389 22413 I Gaia    : EVT clearance_shown uid=i_b302730d n=2 min=0.00
+10-16 16:53:48.520 22389 22389 I Gaia    : EVT overlays_built ms=15 layers=2
+10-16 16:53:48.735 22389 22389 I Gaia    : EVT item_selected uid=i_8af35070 type=grape
+10-16 16:53:48.737 22389 22408 I Gaia    : EVT clearance_shown uid=i_8af35070 n=2 min=0.00
+10-16 16:53:48.749 22389 22389 I Gaia    : EVT lod_state near=21 ph=0 hidden=0
+10-16 16:53:48.752 22389 22389 I Gaia    : EVT overlays_built ms=15 layers=2
+10-16 16:53:48.770 22389 22389 I Gaia    : EVT overlays_built ms=16 layers=1
+10-16 16:53:48.923 22389 22389 I Gaia    : EVT model_texture_ready type=hutch texture=hutch.tex.jpg px=1024 ms=65
+10-16 16:53:48.925 22389 22389 I Gaia    : EVT item_entity_ready uid=i_b302730d ms=497
+10-16 16:53:49.236 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=6 bytes=2364
+10-16 16:53:49.824 22389 22389 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 16:53:49.824 22389 22389 I Gaia    : EVT item_selected uid=i_b302730d type=hutch
+10-16 16:53:49.828 22389 22411 I Gaia    : EVT clearance_shown uid=i_b302730d n=2 min=0.00
+10-16 16:53:49.858 22389 22389 I Gaia    : EVT overlays_built ms=28 layers=2
+10-16 16:53:49.898 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=14 bytes=10391
+10-16 16:53:50.235 22389 22389 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 16:53:50.235 22389 22389 I Gaia    : EVT item_moved uid=i_b302730d x=3.75 z=-0.50 how=drag
+10-16 16:53:50.236 22389 22389 I Gaia    : EVT cost_total region=UK amount=1450 count=21
+10-16 16:53:50.239 22389 22389 I Gaia    : EVT overlays_built ms=1 layers=1
+10-16 16:53:51.042 22389 22389 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=6 bytes=2364
+10-16 16:53:51.068 22389 22389 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 16:53:51.669 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:53:51.869 22389 22389 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 16:53:52.491 22389 22389 I Gaia    : EVT items_faded count=18 reason=walking
+10-16 16:53:52.891 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:53:53.268 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:53:54.791 22389 22389 I Gaia    : EVT perf_frame p95_us=682 max_us=2044 ticks=882
+10-16 16:53:55.158 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:53:55.591 22389 22389 I Gaia    : EVT dock_moved reason=follow
+10-16 16:53:59.190 22389 22389 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 16:53:59.790 22389 22389 I Gaia    : EVT items_faded count=1 reason=near
+10-16 16:53:59.906 22389 22389 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=20 bytes=10391
+10-16 16:54:00.390 22389 22389 I Gaia    : EVT items_faded count=0 reason=near
+10-16 16:54:00.790 22389 22389 I Gaia    : EVT items_faded count=18 reason=walking
+10-16 16:54:01.590 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:54:01.790 22389 22389 I Gaia    : EVT items_faded count=17 reason=walking
+10-16 16:54:02.591 22389 22389 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 16:54:02.790 22389 22389 I Gaia    : EVT items_faded count=17 reason=walking
+10-16 16:54:03.613 22389 22389 I Gaia    : EVT items_faded count=16 reason=near
+10-16 16:54:03.813 22389 22389 I Gaia    : EVT items_faded count=3 reason=near
+10-16 16:54:04.801 22389 22389 I Gaia    : EVT perf_frame p95_us=976 max_us=2832 ticks=886
+10-16 16:54:14.824 22389 22389 I Gaia    : EVT perf_frame p95_us=1178 max_us=2088 ticks=857
+10-16 16:54:14.834 22389 22389 I Gaia    : EVT lifecycle container=garden state=background
+10-16 17:03:51.696 24358 24358 I Gaia    : EVT app_started
+10-16 17:03:51.783 24358 24377 I Gaia    : EVT catalog_loaded count=21 ms=56
+10-16 17:03:51.915 24358 24379 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=188
+10-16 17:03:52.060 24358 24358 I Gaia    : EVT cost_total region=UK amount=1450 count=21
+10-16 17:03:52.061 24358 24358 I Gaia    : EVT plan_loaded id=p_5a0b2a7ecb83 items=21 ms=72
+10-16 17:03:52.063 24358 24377 I Gaia    : EVT rules_evaluated items=21 warnings=18 outside=0 ms=4
+10-16 17:03:52.064 24358 24358 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=1.26 tz=1.77
+10-16 17:03:52.710 24358 24358 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 17:03:53.158 24358 24358 I Gaia    : EVT lifecycle container=planner state=background
+10-16 17:03:53.255 24358 24358 I Gaia    : EVT launch_window_shown elapsed_ms=1742
+10-16 17:03:53.348 24358 24358 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+10-16 17:03:57.051 24358 24358 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=512 ms=1527
+10-16 17:03:57.058 24358 24358 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=512 ms=1534
+10-16 17:03:57.563 24358 24358 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=512 ms=1536
+10-16 17:03:57.569 24358 24358 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=512 ms=1032
+10-16 17:03:58.073 24358 24358 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=512 ms=1015
+10-16 17:03:58.080 24358 24358 I Gaia    : EVT model_texture_ready type=berry texture=berry.tex.jpg px=512 ms=1029
+10-16 17:03:58.618 24358 24358 I Gaia    : EVT model_texture_ready type=fruittree texture=fruittree.tex.jpg px=512 ms=545
+10-16 17:03:58.623 24358 24358 I Gaia    : EVT model_texture_ready type=pumpkin texture=pumpkin.tex.jpg px=512 ms=1055
+10-16 17:03:58.627 24358 24358 I Gaia    : EVT preview_built ms=4556 tris=249976 models=8 ph=13
+10-16 17:09:15.823 24358 24358 I Gaia    : EVT lifecycle container=planner state=foreground
+10-16 17:09:24.803 24358 24358 I Gaia    : EVT garden_host host=stage
+10-16 17:09:24.803 24358 24358 I Gaia    : EVT garden_open_requested source=card
+10-16 17:09:24.890 24358 24358 I Gaia    : EVT stage_opened style=mixed ms=87
+10-16 17:09:24.894 24358 24358 I Gaia    : EVT hmd_tracking start=SUCCESS support=SUPPORTED
+10-16 17:09:24.895 24358 24358 I Gaia    : EVT hmd_pose_source source=provider ok=true
+10-16 17:09:24.895 24358 24358 I Gaia    : EVT ground_set y=0.00 source=system
+10-16 17:09:24.896 24358 24358 I Gaia    : EVT window_minimized ok=true
+10-16 17:09:24.896 24358 24358 I Gaia    : EVT ground_mode mode=flat
+10-16 17:09:24.897 24358 24358 I Gaia    : EVT align_started from=markers
+10-16 17:09:24.897 24358 24358 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 17:09:24.898 24358 24358 I Gaia    : EVT lifecycle container=garden state=foreground
+10-16 17:09:24.962 24358 24358 I Gaia    : EVT light_dir source=fixed
+10-16 17:09:25.174 24358 24358 I Gaia    : EVT overlays_built ms=207 layers=1
+10-16 17:09:25.225 24358 24358 I Gaia    : EVT garden_ready ms=422 tris=468794 items=21
+10-16 17:09:25.271 24358 24358 I Gaia    : EVT lifecycle container=planner state=background
+10-16 17:09:25.837 24358 24358 I Gaia    : EVT dock_moved reason=start
+10-16 17:09:27.061 24358 24358 I Gaia    : EVT model_texture_ready type=solar texture=solar.tex.jpg px=1024 ms=1629
+10-16 17:09:27.085 24358 24358 I Gaia    : EVT model_texture_ready type=lettuce texture=lettuce.tex.jpg px=1024 ms=1748
+10-16 17:09:27.180 24358 24358 I Gaia    : EVT model_texture_ready type=fence texture=fence.tex.jpg px=1024 ms=1539
+10-16 17:09:27.184 24358 24358 I Gaia    : EVT model_texture_ready type=beehive texture=beehive.tex.jpg px=1024 ms=1630
+10-16 17:09:27.260 24358 24358 I Gaia    : EVT model_texture_ready type=fencepanel texture=fencepanel.tex.jpg px=1024 ms=1490
+10-16 17:09:27.280 24358 24358 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.tex.jpg px=1024 ms=1617
+10-16 17:09:27.335 24358 24358 I Gaia    : EVT model_texture_ready type=tank texture=tank.tex.jpg px=1024 ms=1460
+10-16 17:09:27.425 24358 24358 I Gaia    : EVT model_texture_ready type=pumpkin texture=pumpkin.tex.jpg px=1024 ms=1527
+10-16 17:09:27.469 24358 24358 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=1024 ms=1441
+10-16 17:09:27.547 24358 24358 I Gaia    : EVT model_texture_ready type=coop texture=coop.tex.jpg px=1024 ms=1417
+10-16 17:09:27.558 24358 24358 I Gaia    : EVT model_texture_ready type=bed texture=bed.tex.jpg px=1024 ms=1354
+10-16 17:09:27.646 24358 24358 I Gaia    : EVT model_texture_ready type=tomato texture=tomato.tex.jpg px=1024 ms=1041
+10-16 17:09:27.650 24358 24358 I Gaia    : EVT model_texture_ready type=shed texture=shed.tex.jpg px=1024 ms=1178
+10-16 17:09:27.713 24358 24358 I Gaia    : EVT model_texture_ready type=path texture=path.tex.jpg px=1024 ms=879
+10-16 17:09:27.735 24358 24358 I Gaia    : EVT model_texture_ready type=compost texture=compost.tex.jpg px=1024 ms=806
+10-16 17:09:27.802 24358 24358 I Gaia    : EVT model_texture_ready type=berry texture=berry.tex.jpg px=1024 ms=869
+10-16 17:09:27.824 24358 24358 I Gaia    : EVT model_texture_ready type=barrel texture=barrel.tex.jpg px=1024 ms=854
+10-16 17:09:27.891 24358 24358 I Gaia    : EVT model_texture_ready type=fruittree texture=fruittree.tex.jpg px=1024 ms=738
+10-16 17:09:27.924 24358 24358 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=1024 ms=919
+10-16 17:09:27.959 24358 24358 I Gaia    : EVT align_step step=PINCH_A purpose=MARKERS
+10-16 17:09:28.029 24358 24358 I Gaia    : EVT model_texture_ready type=herbspiral texture=herbspiral.tex.jpg px=1024 ms=744
+10-16 17:09:28.033 24358 24358 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.alpha.png px=1024 ms=748
+10-16 17:09:28.102 24358 24358 I Gaia    : EVT model_texture_ready type=hutch texture=hutch.tex.jpg px=1024 ms=760
+10-16 17:09:30.168 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:32.147 24358 24358 I Gaia    : EVT ray_press tap=true ms=122 turn=1.01 on_ground=true
+10-16 17:09:32.148 24358 24358 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.54
+10-16 17:09:32.148 24358 24358 I Gaia    : EVT align_step step=PINCH_B purpose=MARKERS
+10-16 17:09:32.903 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:33.324 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:33.737 24358 24358 I Gaia    : EVT ray_press tap=true ms=100 turn=1.92 on_ground=true
+10-16 17:09:33.737 24358 24358 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=3.71
+10-16 17:09:33.737 24358 24358 I Gaia    : EVT align_residual_high residual=2.08
+10-16 17:09:33.737 24358 24358 I Gaia    : EVT align_step step=RESIDUAL_CHECK purpose=MARKERS
+10-16 17:09:34.913 24358 24358 I Gaia    : EVT perf_frame p95_us=475 max_us=4052 ticks=855
+10-16 17:09:38.903 24358 24358 I Gaia    : EVT align_done source=MARKERS psi=99.17 tx=1.72 tz=-0.95 residual=2.08
+10-16 17:09:38.903 24358 24358 I Gaia    : EVT align_step step=ALIGNED purpose=-
+10-16 17:09:38.923 24358 24358 I Gaia    : EVT plan_visible ms=11
+10-16 17:09:39.268 24358 24358 I Gaia    : EVT items_faded count=2 reason=near
+10-16 17:09:39.274 24358 24358 I Gaia    : EVT lod_state near=21 ph=0 hidden=0
+10-16 17:09:39.716 24358 24358 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=9 bytes=2364
+10-16 17:09:39.733 24358 24358 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=18 bytes=10391
+10-16 17:09:41.092 24358 24358 I Gaia    : EVT items_faded count=3 reason=near
+10-16 17:09:41.291 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:09:41.702 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:42.525 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:09:42.890 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:43.126 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:44.146 24358 24358 I Gaia    : EVT items_faded count=2 reason=near
+10-16 17:09:44.346 24358 24358 I Gaia    : EVT items_faded count=1 reason=near
+10-16 17:09:44.546 24358 24358 I Gaia    : EVT items_faded count=0 reason=near
+10-16 17:09:44.912 24358 24358 I Gaia    : EVT perf_frame p95_us=600 max_us=8240 ticks=824
+10-16 17:09:45.146 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:46.379 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:09:49.391 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:49.607 24358 24358 I Gaia    : EVT dock_blockers count=1
+10-16 17:09:50.236 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:51.247 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:09:51.847 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:52.458 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:09:53.059 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:54.069 24358 24358 I Gaia    : EVT items_faded count=1 reason=near
+10-16 17:09:54.920 24358 24358 I Gaia    : EVT perf_frame p95_us=2553 max_us=7219 ticks=843
+10-16 17:09:54.925 24358 24358 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+10-16 17:09:54.925 24358 24358 I Gaia    : EVT item_selected uid=i_b302730d type=hutch
+10-16 17:09:54.934 24358 25058 I Gaia    : EVT clearance_shown uid=i_b302730d n=2 min=0.00
+10-16 17:09:55.064 24358 24358 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+10-16 17:09:55.064 24358 24358 I Gaia    : EVT item_moved uid=i_b302730d x=3.75 z=-0.50 how=drag
+10-16 17:09:55.064 24358 24358 I Gaia    : EVT cost_total region=UK amount=1450 count=21
+10-16 17:09:55.075 24358 24358 I Gaia    : EVT overlays_built ms=143 layers=1
+10-16 17:09:55.103 24358 24358 I Gaia    : EVT items_faded count=2 reason=near
+10-16 17:09:55.142 24358 24358 I Gaia    : EVT overlays_built ms=26 layers=1
+10-16 17:09:55.447 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:09:55.716 24358 24358 I Gaia    : EVT dock_blockers count=0
+10-16 17:09:55.875 24358 24358 I Gaia    : EVT plan_saved id=p_5a0b2a7ecb83 ms=10 bytes=2364
+10-16 17:09:55.892 24358 24358 I Gaia    : EVT thumb_saved id=p_5a0b2a7ecb83 ms=18 bytes=10391
+10-16 17:09:58.370 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:09:58.970 24358 24358 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 17:09:59.269 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:10:01.814 24358 24358 I Gaia    : EVT items_faded count=17 reason=walking
+10-16 17:10:02.636 24358 24358 I Gaia    : EVT items_faded count=0 reason=walking
+10-16 17:10:02.935 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:10:04.923 24358 24358 I Gaia    : EVT perf_frame p95_us=1536 max_us=5560 ticks=841
+10-16 17:10:13.179 24358 24358 I Gaia    : EVT recenter_detected dpos=0.92 dyaw=36.37
+10-16 17:10:13.180 24358 24358 I Gaia    : EVT align_stale reason=recenter
+10-16 17:10:13.302 24358 24358 I Gaia    : EVT items_faded count=19 reason=walking
+10-16 17:10:13.902 24358 24358 I Gaia    : EVT items_faded count=4 reason=near
+10-16 17:10:14.279 24358 24358 I Gaia    : EVT dock_moved reason=follow
+10-16 17:10:14.924 24358 24358 I Gaia    : EVT perf_frame p95_us=1124 max_us=6171 ticks=895
+10-16 17:10:16.091 24358 24358 I Gaia    : EVT lifecycle container=garden state=background

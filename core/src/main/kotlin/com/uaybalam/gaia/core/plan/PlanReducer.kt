@@ -135,10 +135,14 @@ object PlanReducer {
         return PlanResult(plan.copy(items = plan.items + copy).touched(ctx), listOf(event), newUid = copy.uid)
     }
 
+    /**
+     * Clear all (FR-11): every item and every pin (water spigots, power outlets, trees…), which the tester expected it to take too.
+     * The site markers, the boundary and the tapes stay.
+     */
     private fun clear(plan: Plan, ctx: ReducerContext): PlanResult {
-        if (plan.items.isEmpty()) return PlanResult(plan)
-        val event = Evt("items_cleared", "count" to plan.items.size)
-        return PlanResult(plan.copy(items = emptyList()).touched(ctx), listOf(event))
+        if (plan.items.isEmpty() && plan.pins.isEmpty()) return PlanResult(plan)
+        val event = Evt("items_cleared", "count" to plan.items.size, "pins" to plan.pins.size)
+        return PlanResult(plan.copy(items = emptyList(), pins = emptyList()).touched(ctx), listOf(event))
     }
 
     /** A boundary edit: refused with its reason (FR-16), or the new plot with what that logs. */
