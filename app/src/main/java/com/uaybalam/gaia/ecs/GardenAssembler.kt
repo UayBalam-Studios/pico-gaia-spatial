@@ -107,7 +107,7 @@ class GardenAssembler(
     private val overlays = OverlayAssembler(overlayRoot, materials, session, scope)
     private val labels = LabelAssembler(overlayRoot, guideRoot, session, scope, setOf(context.getString(R.string.clear_overlaps)))
     private val mapping = MappingOverlays(overlayRoot, materials, session, clock, scope, labels::setLiveLabels)
-    private val guides = GuideAssembler(guideRoot, materials, session, context, scope, labels::setGuideLabels)
+    private val guides = GuideAssembler(guideRoot, materials, context, scope, labels::setGuideLabels)
 
     private var gridMesh: MeshResource? = null
     private var gridJob: Job? = null
@@ -156,6 +156,13 @@ class GardenAssembler(
     }
 
     /** What a pinch landed on (SP-06). */
+    /**
+     * Whether a pointer event's entity can be the ground: its collider or grid, or anything that answers as the ground, but never the
+     * dock or the notice, whose presses are their own.
+     */
+    fun isGround(entity: Entity): Boolean =
+        entity == groundCollider || entity == groundGrid || (entity != dockEntity && entity != noticeEntity && resolve(entity) == TapTarget.Ground)
+
     fun resolve(entity: Entity): TapTarget {
         items.uidOf(entity)?.let { return TapTarget.Item(it) }
         overlays.markerOf(entity)?.let { return TapTarget.Marker(it) }
@@ -166,7 +173,7 @@ class GardenAssembler(
     }
 
     /** The tickers this scene adds to [FrameDriver]. */
-    val tickers: List<FrameDriver.Ticker> get() = listOf(this, overlays, mapping, guides, labels)
+    val tickers: List<FrameDriver.Ticker> get() = listOf(this, overlays, mapping, labels)
 
     /** Everything the entities show, from the plan, the editor and the alignment. */
     private data class SceneInput(
@@ -179,6 +186,7 @@ class GardenAssembler(
         val dragUid: String?,
         val dragAt: Vec2?,
         val faded: Set<String>,
+        val dockBlockers: Set<String>,
         val showLabels: Boolean,
         val labelScale: Double,
         val revealedMarker: MarkerId?,
@@ -246,6 +254,7 @@ class GardenAssembler(
                     dragUid = dragging?.uid,
                     dragAt = dragging?.candidate(plan.snap, psi0),
                     faded = garden.faded,
+                    dockBlockers = garden.dockBlockers,
                     showLabels = garden.showLabels,
                     labelScale = garden.labelScale,
                     revealedMarker = garden.revealedMarker,
@@ -297,6 +306,7 @@ class GardenAssembler(
                 next.forcePh,
                 next.modelsMissing,
                 next.lightMode,
+                next.dockBlockers,
             ),
         )
         light.update(next.sun, next.align.transform, next.lightMode)

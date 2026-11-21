@@ -14,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
@@ -24,7 +23,10 @@ import com.uaybalam.gaia.domain.NoticeKey
 import com.uaybalam.gaia.ui.stage.garden.GardenViewModel
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** The notice plate (UI-22): bold body text on a dark plate. NoticePlacer positions and hides its entity. */
+/**
+ * The notice plate (UI-22): bold white text on a dark plate. PicoTheme's `labelPrimary` follows the system glass, which is light
+ * on PICO OS 6, so it came out dark on this fixed plate. NoticePlacer positions and hides its entity.
+ */
 @Composable
 fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -41,7 +43,7 @@ fun NoticePanel(viewModel: GardenViewModel, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = noticeString(key, state.breakMinutes),
-            color = PicoTheme.colorScheme.labelPrimary,
+            color = VisualConfig.noticeText,
             style = GaiaType.body,
             fontWeight = FontWeight.Bold,
         )
@@ -63,6 +65,7 @@ private fun noticeText(key: NoticeKey): Int =
         NoticeKey.BREAK -> R.string.break_reminder
         NoticeKey.TOO_FAR -> R.string.notice_too_far
         NoticeKey.WALK_CLOSER -> R.string.notice_walk_closer
+        NoticeKey.AIM_CLOSER -> R.string.notice_aim_closer
         NoticeKey.TRACKING -> R.string.notice_tracking
         NoticeKey.LIMIT -> R.string.notice_limit
         NoticeKey.MARKERS_CLOSE -> R.string.notice_markers_close

@@ -55,6 +55,7 @@ import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanIndexEntry
 import com.uaybalam.gaia.core.plan.Snapshot
 import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.stage.garden.dock.GaiaSwitch
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -148,6 +149,7 @@ fun PlansPane(
 @Composable
 private fun NameField(name: String, onRename: (String) -> Unit) {
     var text by remember(name) { mutableStateOf(name) }
+    val dismiss = rememberDismissKeyboard()
     Column(verticalArrangement = Arrangement.spacedBy(UiConfig.FIELD_LABEL_GAP)) {
         Text(text = stringResource(R.string.plan_name_label), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
         TextField(
@@ -159,6 +161,7 @@ private fun NameField(name: String, onRename: (String) -> Unit) {
             keyboardActions =
                 KeyboardActions(
                     onDone = {
+                        dismiss()
                         onRename(text)
                         if (text.isBlank()) text = name
                     },

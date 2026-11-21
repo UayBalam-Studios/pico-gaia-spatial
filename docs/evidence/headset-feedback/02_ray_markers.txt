@@ -1,0 +1,29 @@
+﻿10-16 16:44:51.157 21393 21393 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+10-16 16:44:54.068 21393 21393 I Gaia    : EVT align_done source=START psi=0.00 tx=0.00 tz=0.00 residual=0.00
+10-16 16:44:54.068 21393 21393 I Gaia    : EVT align_step step=PINCH_A purpose=NEW_MARKERS
+10-16 16:44:56.668 21393 21393 I Gaia    : EVT ray_press tap=true ms=100 turn=2.13 on_ground=true
+10-16 16:44:56.669 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.47
+10-16 16:44:56.669 21393 21393 I Gaia    : EVT align_step step=PINCH_B purpose=NEW_MARKERS
+10-16 16:44:58.924 21393 21393 I Gaia    : EVT ray_press tap=false ms=733 turn=10.18 on_ground=true
+10-16 16:45:01.346 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=0.91 on_ground=true
+10-16 16:45:01.347 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.85
+10-16 16:45:01.347 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT ray_press tap=true ms=245 turn=4.01 on_ground=true
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.56
+10-16 16:45:02.535 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT ray_press tap=true ms=111 turn=2.66 on_ground=true
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=1.95
+10-16 16:45:05.223 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.568 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=3.13 on_ground=true
+10-16 16:45:05.569 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.06
+10-16 16:45:05.569 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT ray_press tap=true ms=99 turn=4.09 on_ground=true
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.27
+10-16 16:45:05.780 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT ray_press tap=true ms=111 turn=1.00 on_ground=true
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.25
+10-16 16:45:06.002 21393 21393 I Gaia    : EVT notice key=markers_close
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT ray_press tap=true ms=122 turn=0.07 on_ground=true
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT align_pinch input=ray kind=RayBasedPinch dist=2.65
+10-16 16:45:09.378 21393 21393 I Gaia    : EVT align_step step=LABELS purpose=A
+10-16 16:45:09.380 21393 21393 I Gaia    : EVT notice key=markers_short

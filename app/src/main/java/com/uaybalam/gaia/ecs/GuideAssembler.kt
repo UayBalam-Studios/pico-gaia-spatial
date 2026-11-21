@@ -26,25 +26,23 @@ import com.uaybalam.gaia.core.mesh.BoxMeshBuilder
 import com.uaybalam.gaia.core.mesh.OverlayMeshBuilder
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
-import com.uaybalam.gaia.domain.GardenSession
 import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * The alignment guides in Stage coordinates (SP-03): each pinched point as a cyan disc, a dashed line from A to the user's
- * feet during PINCH_B with its live length, and for new markers the flags A and B until they're saved. A [FrameDriver]
- * ticker. Main thread.
+ * The alignment guides in Stage coordinates (SP-03): each pinched point as a cyan disc, a dashed line between A and B with its
+ * length once both are pinched, and for new markers the flags A and B until they're saved. Nothing runs from A to the user while
+ * B is still to come: the line is only ever between the two markers (headset feedback). Main thread.
  */
 class GuideAssembler(
     private val root: Entity,
     private val materials: MaterialSet,
-    private val session: GardenSession,
     private val context: Context,
     private val scope: CoroutineScope,
     private val onLabels: (List<LabelSpec>) -> Unit,
-) : FrameDriver.Ticker {
+) {
     private class Guide(val root: Entity, val flag: Entity)
 
     private var disc: MeshResource? = null
@@ -60,11 +58,6 @@ class GuideAssembler(
     private val line = Entity().also { it.enabled = false; root.addChild(it) }
     private var lineMesh: MeshResource? = null
     private var lineJob: Job? = null
-    private var lineEndX = Double.NaN
-    private var lineEndZ = Double.NaN
-    private var lastLineMs = 0L
-    private var lastLabelMs = 0L
-    private var liveText = ""
 
     /** Follows the alignment flow: what's pinched so far decides what shows. */
     fun update(align: AlignState, units: UnitSystem) {
@@ -77,7 +70,7 @@ class GuideAssembler(
         val flags = isNewMarkers(align.step)
         showPoint(MarkerId.A, align.a, flags, align.groundY)
         showPoint(MarkerId.B, align.b, flags, align.groundY)
-        updateLine(force = true)
+        updateLine()
         publishLabels()
     }
 
@@ -173,33 +166,15 @@ class GuideAssembler(
         return UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColorTexture(texture) }
     }
 
-    /** The live line ends at the user's feet at up to 10 Hz, or at B once it's pinched. */
-    override fun tick(nowMs: Long) {
-        if (align.step !is AlignStep.PinchB || align.a == null) return
-        if (nowMs - lastLineMs >= MS_PER_S / OverlayConfig.GUIDE_REFRESH_HZ) {
-            lastLineMs = nowMs
-            updateLine(force = false)
-        }
-        if (nowMs - lastLabelMs >= MS_PER_S / OverlayConfig.LIVE_LABEL_HZ) {
-            lastLabelMs = nowMs
-            publishLabels()
-        }
-    }
-
-    private fun lineEnd(): Vec2? = align.b ?: if (align.step is AlignStep.PinchB) session.userGround() else null
-
-    private fun updateLine(force: Boolean) {
+    /** The line runs from A to B, and only once both are pinched. */
+    private fun updateLine() {
         val a = align.a
-        val end = lineEnd()
+        val end = align.b
         if (a == null || end == null) {
             lineJob?.cancel()
             line.enabled = false
-            lineEndX = Double.NaN
             return
         }
-        if (!force && !lineEndX.isNaN() && end.distanceTo(Vec2(lineEndX, lineEndZ)) < OverlayConfig.GUIDE_REFRESH_MOVE_M) return
-        lineEndX = end.x
-        lineEndZ = end.z
         val y = align.groundY + OverlayConfig.GUIDE_LIFT_M
         lineJob?.cancel()
         lineJob =
@@ -231,7 +206,7 @@ class GuideAssembler(
             }
     }
 
-    /** "Marker A" above each flag until it's named, then its name; the line's length at its midpoint (SP-05). */
+    /** "Marker A" above each flag until it's named, then its name; the A–B line's length at its midpoint (SP-05). */
     private fun publishLabels() {
         val labels = ArrayList<LabelSpec>()
         val y = align.groundY
@@ -240,13 +215,12 @@ class GuideAssembler(
             align.b?.let { labels += flagLabel(it, MarkerId.B, align.labelB, y) }
         }
         val a = align.a
-        val end = lineEnd()
+        val end = align.b
         if (a != null && end != null) {
             val rounded = (a.distanceTo(end) / OverlayConfig.LIVE_LENGTH_ROUND_M).roundToLong() * OverlayConfig.LIVE_LENGTH_ROUND_M
             val text = Units.length(rounded, units)
             val at = Vec3((a.x + end.x) / 2, y + OverlayConfig.GUIDE_LABEL_UP_M, (a.z + end.z) / 2)
             labels += LabelSpec(text, LabelConfig.TEXT_M) { at }
-            liveText = text
         }
         onLabels(labels)
     }
@@ -273,7 +247,6 @@ class GuideAssembler(
     }
 
     private companion object {
-        const val MS_PER_S = 1000L
         const val FLAG_PX_W = 128
         const val FLAG_PX_H = 90
         const val FLAG_TEXT = 0.7f

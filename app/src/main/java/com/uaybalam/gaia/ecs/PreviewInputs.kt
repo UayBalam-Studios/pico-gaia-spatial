@@ -1,6 +1,5 @@
 package com.uaybalam.gaia.ecs
 
-import com.uaybalam.gaia.config.FadeMode
 import com.uaybalam.gaia.config.LightMode
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.Catalog
@@ -41,7 +40,7 @@ fun previewInput(
             selectedUid = editor.selectedUid,
             candidate = candidate,
             trianglesOf = { id -> if (id in missing) null else library?.models?.get(id)?.meta?.triangles },
-            solidLawn = PlatformConfig.FADE_MODE == FadeMode.OUTLINES,
+            solidLawn = PlatformConfig.PREVIEW_SOLID_LAWN,
             maxLawnRadiusM = maxLawnRadiusM,
             lawnRadiusFactor = lawnRadiusFactor,
             ground = ground,

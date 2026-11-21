@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.config
 
+import com.pico.spatial.ui.foundation.gesture.data.InteractionKind
 import com.pico.spatial.ui.platform.ability.UpperLimbRenderMode
 
 /** Where `SpatialTapValue.position` arrives and how it reaches Stage space. */
@@ -7,7 +8,8 @@ enum class TapSpace { STAGE, VIEW_LOCAL }
 
 enum class LightMode { LIT_SHADOWS, LIT, UNLIT_BAKED }
 
-enum class FadeMode { OPACITY, OUTLINES }
+/** How items near the user fade (FR-33): see-through, as outlines, or not at all. */
+enum class FadeMode { OPACITY, OUTLINES, NONE }
 
 enum class AnchorPersist { NONE, SESSION, RESTART, REBOOT }
 
@@ -47,6 +49,13 @@ object PlatformConfig {
 
     /** The API reference says tap positions are px in view-local space; GardenGestures converts them to Stage meters. */
     val TAP_SPACE = TapSpace.VIEW_LOCAL
+
+    /**
+     * The tap kinds that count as a ray for the alignment steps' reach (F3, F6). The knowledge base calls `RayBasedPinch` "Tap with
+     * ray", which is what a controller's ray gives (and a hand's ray); `Pointer` is a mouse's. `SpatialTapValue` doesn't say which
+     * controller tapped, so either one works. `align_pinch kind` shows what the headset reports.
+     */
+    val RAY_KINDS: Set<InteractionKind> = setOf(InteractionKind.RayBasedPinch, InteractionKind.Pointer)
     val LIGHT_MODE = LightMode.LIT_SHADOWS
 
     /**
@@ -63,7 +72,18 @@ object PlatformConfig {
      */
     const val KEEP_TEXTURE_BITMAPS = true
     const val ITEM_HOVER = false
-    val FADE_MODE = FadeMode.OUTLINES
+    /**
+     * NONE since the headset feedback (2026-11-20): items always show in full. With OUTLINES a near item's model was switched
+     * off, so items vanished as the tester came close, and a gradual OPACITY fade felt slow and cost frame time. NONE skips the
+     * fade evaluation and hides the fade switches; OPACITY and OUTLINES still work for a later probe.
+     */
+    val FADE_MODE = FadeMode.NONE
+
+    /** Whether anything fades (FR-33): the evaluation runs, and the dock and Settings show their fade switches. */
+    val FADES_ON: Boolean get() = FADE_MODE != FadeMode.NONE
+
+    /** The 3D preview's lawn has a solid rim. It followed `FADE_MODE = OUTLINES` until the garden's fade changed. */
+    const val PREVIEW_SOLID_LAWN = true
     const val ANCHORS_AVAILABLE = false
     val ANCHOR_PERSIST = AnchorPersist.NONE
     const val ANCHOR_TRANSFORM_LIVE = false

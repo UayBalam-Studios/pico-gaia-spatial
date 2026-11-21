@@ -32,6 +32,7 @@ import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
+import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import kotlinx.coroutines.delay
@@ -105,7 +106,9 @@ internal fun DockTwoTapButton(text: String, armedText: String, onConfirm: () -> 
 internal fun LengthField(start: Double, units: UnitSystem, buttonHeight: Dp = UiConfig.DOCK_BUTTON_DP, onLength: (Double) -> Unit) {
     var text by remember(start, units) { mutableStateOf(Units.lengthInput(start, units)) }
     var refused by remember { mutableStateOf(false) }
+    val dismiss = rememberDismissKeyboard()
     fun apply() {
+        dismiss()
         val meters = Units.parseLength(text, units)
         if (meters == null || meters < PlotConfig.MIN_EDGE_M || meters > PlotConfig.MAX_EDGE_M) {
             refused = true

@@ -22,6 +22,12 @@ object DockConfig {
     const val MINIMAP_HZ = 5
     const val MINIMAP_MARGIN_DP = 8.0
 
+    /** Items in the way of the dock lose their colliders (`DockOcclusion`): their boxes grow by this much. */
+    const val BLOCK_PAD_M = 0.10
+
+    /** How far below the eye a controller is held, for the second set of sight lines to the dock. */
+    const val HAND_DROP_M = 0.50
+
     const val NOTICE_W_M = 0.40
     const val NOTICE_H_M = 0.08
     const val NOTICE_DIST_M = 1.2

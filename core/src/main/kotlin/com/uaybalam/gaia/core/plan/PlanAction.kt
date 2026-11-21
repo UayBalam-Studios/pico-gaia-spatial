@@ -55,6 +55,7 @@ sealed interface PlanAction {
         override val undoName get() = "duplicate_item"
     }
 
+    /** Clear all: every item and every pin, one undo step. */
     data object ClearItems : PlanAction {
         override val undoName get() = "clear_items"
     }

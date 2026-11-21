@@ -21,10 +21,12 @@ import com.uaybalam.gaia.core.garden.AlignNotice
 import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.AlignSource
+import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.AnchorRequest
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
+import com.uaybalam.gaia.core.garden.DockOcclusion
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
@@ -58,6 +60,8 @@ import com.uaybalam.gaia.ecs.TapSample
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
 import java.time.LocalDate
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -77,12 +81,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class OpenSource(val evt: String) { BUTTON("button"), CARD("card"), DEBUG("debug") }
 
 /** Why the garden closed (`stage_closed reason`). */
-enum class CloseReason(val evt: String) { USER("user"), SYSTEM("system"), BUY("buy"), PLAN("plan"), DEBUG("debug") }
+enum class CloseReason(val evt: String) { USER("user"), SYSTEM("system"), BUY("buy"), PLAN("plan"), REOPEN("reopen"), DEBUG("debug") }
 
 /** The notices the garden can show (UI-22): [key] is the `notice key` keyword. */
 enum class NoticeKey(val key: String) {
     TOO_FAR("too_far"),
     WALK_CLOSER("walk_closer"),
+    AIM_CLOSER("aim_closer"),
     TRACKING("tracking"),
     LIMIT("limit"),
     MARKERS_CLOSE("markers_close"),
@@ -119,6 +124,8 @@ data class GardenState(
     val align: AlignState = AlignState(),
     val hasHeadPose: Boolean = false,
     val faded: Set<String> = emptySet(),
+    /** Items standing between the user and the dock, which lose their colliders (`DockOcclusion`). */
+    val dockBlockers: Set<String> = emptySet(),
     val fadeManual: Boolean = false,
     val showLabels: Boolean = true,
     val labelScale: Double = 1.0,
@@ -194,6 +201,7 @@ class GardenSession(
     private var lastRefreshMs = NOT_SET
     private var breaksShown = 0
     private var loadJob: Job? = null
+    private var reopenJob: Job? = null
     private var dragUid: String? = null
     private var dragSeen = false
     private var pendingBuy: PendingBuy? = null
@@ -234,7 +242,10 @@ class GardenSession(
 
     /** "Go to garden": the checklist when it's due, then permissions, then the Stage (F2). */
     fun goToGarden(source: OpenSource) {
-        if (_state.value.stageOpen) return
+        if (_state.value.stageOpen) {
+            reopenBackgrounded(source)
+            return
+        }
         pendingSource = source
         val current = settings.state.value
         if (SafetySchedule.checklistDue(current.checklistMode, current.checklistLastDay, clock.today())) {
@@ -264,7 +275,10 @@ class GardenSession(
 
     /** Opens the garden without the checklist. */
     fun openGarden(source: OpenSource) {
-        if (_state.value.stageOpen) return
+        if (_state.value.stageOpen) {
+            reopenBackgrounded(source)
+            return
+        }
         lastSource = source
         val chosen = hostFor()
         host = chosen
@@ -280,6 +294,35 @@ class GardenSession(
                 _state.update { it.copy(openFailed = true) }
             }
         }
+    }
+
+    /**
+     * Home sends the Stage to the background (ON_PAUSE, ON_STOP) without closing it, so its content stays composed, `stageOpen`
+     * stays true, and "Go to garden" used to do nothing until the process died. Pressed while the Stage is stopped, it closes that
+     * Stage and starts a new visit. If the close doesn't come back in time, it asks the host to open the garden again, which brings
+     * the stopped Stage back to the front.
+     */
+    private fun reopenBackgrounded(source: OpenSource) {
+        if (!paused) {
+            GaiaLog.evt("intent_ignored", "reason" to "stage_open")
+            return
+        }
+        if (reopenJob?.isActive == true) return
+        GaiaLog.evt("stage_reopen", "from" to "background")
+        reopenJob =
+            scope.launch {
+                leaveGarden(CloseReason.REOPEN)
+                withTimeoutOrNull(CLOSE_WAIT_MS) { _state.first { !it.stageOpen } }
+                if (!_state.value.stageOpen) {
+                    goToGarden(source)
+                    return@launch
+                }
+                GaiaLog.evt("stage_reopen_failed", "reason" to "close_timeout")
+                host?.open(this@GardenSession) { reason ->
+                    GaiaLog.evt("stage_open_failed", "reason" to reason)
+                    _state.update { it.copy(openFailed = true) }
+                }
+            }
     }
 
     /** The snackbar's Try again. */
@@ -331,6 +374,7 @@ class GardenSession(
                 notice = null,
                 align = AlignState(loadToken = it.align.loadToken),
                 faded = emptySet(),
+                dockBlockers = emptySet(),
                 revealedMarker = null,
                 anchorsUnsaved = !anchors.available,
                 breakMinutes = null,
@@ -369,7 +413,7 @@ class GardenSession(
         ground.stop()
         GaiaLog.evt("stage_closed", "reason" to reason.evt)
         if (minimized && !restored) restoreWindow("after_close")
-        _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true, faded = emptySet()) }
+        _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true, faded = emptySet(), dockBlockers = emptySet()) }
         noticeShownAtMs = NOT_SET
         scope.launch { saver.flush() }
         openPendingBuy()
@@ -410,7 +454,7 @@ class GardenSession(
     /** The Site panel's Ground check. */
     fun groundCheckAgain() = runAlign(AlignEvent.GroundCheckAgain)
 
-    /** "Here, at my feet" in a marker step, or Place here with an item armed. */
+    /** Place here with an item armed. In a marker step it's DBG `here` only: the dock's "at my feet" button is gone (headset feedback). */
     fun here() {
         val step = _state.value.align.step
         if (step is AlignStep.PinchA || step is AlignStep.PinchB) {
@@ -522,6 +566,7 @@ class GardenSession(
     private fun noticeFor(notice: AlignNotice): NoticeKey =
         when (notice) {
             AlignNotice.WALK_CLOSER -> NoticeKey.WALK_CLOSER
+            AlignNotice.AIM_CLOSER -> NoticeKey.AIM_CLOSER
             AlignNotice.MARKERS_CLOSE -> NoticeKey.MARKERS_CLOSE
             AlignNotice.MARKERS_FAR -> NoticeKey.MARKERS_FAR
             AlignNotice.MARKERS_SHORT -> NoticeKey.MARKERS_SHORT
@@ -633,7 +678,7 @@ class GardenSession(
 
     override fun onTap(sample: TapSample) {
         when (val target = sample.target) {
-            TapTarget.Ground -> onGroundHit(sample.stage)
+            TapTarget.Ground -> onGroundHit(sample)
             is TapTarget.Item -> onItemHit(target.uid, sample.stage)
             is TapTarget.Marker -> onMarkerHit(target.id)
             is TapTarget.Corner -> onAligned { edit(EditorIntent.CornerTap(target.index)) }
@@ -647,7 +692,8 @@ class GardenSession(
         if (_state.value.align.step == AlignStep.Aligned) action() else GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
     }
 
-    private fun onGroundHit(stage: Vec3?) {
+    private fun onGroundHit(sample: TapSample) {
+        val stage = sample.stage
         if (stage == null) {
             GaiaLog.evt("intent_ignored", "reason" to "no_hit")
             return
@@ -655,7 +701,11 @@ class GardenSession(
         val at = Vec2(stage.x, stage.z)
         val align = _state.value.align
         when (align.step) {
-            is AlignStep.PinchA, is AlignStep.PinchB -> runAlign(AlignEvent.Pinch(at, userGround()))
+            is AlignStep.PinchA, is AlignStep.PinchB -> {
+                val user = userGround()
+                GaiaLog.evt("align_pinch", "input" to sample.input.evt, "kind" to sample.kind, "dist" to user?.distanceTo(at))
+                runAlign(AlignEvent.Pinch(at, user, sample.input))
+            }
             AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
             else -> GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
         }
@@ -984,7 +1034,7 @@ class GardenSession(
         }
     }
 
-    /** FR-33, at [GardenConfig.FADE_EVAL_HZ]; without a head pose only the manual switch applies. */
+    /** FR-33, at [GardenConfig.FADE_EVAL_HZ]; without a head pose only the manual switch applies. The dock blockers ride along. */
     private fun updateFades(nowMs: Long) {
         if (lastFadeMs != NOT_SET && nowMs - lastFadeMs < MS_PER_S / GardenConfig.FADE_EVAL_HZ) return
         lastFadeMs = nowMs
@@ -1002,6 +1052,9 @@ class GardenSession(
                 val base = ruled.baseM(item) + (ground.state.value.autoDy[item.uid] ?: 0.0)
                 FadeItem(item.uid, item.footprint(type), base, base + type.heightM)
             }
+        updateDockBlockers(items, transform)
+        // With FADE_MODE = NONE nothing fades: no evaluation, and the faded set stays empty (headset feedback).
+        if (!PlatformConfig.FADES_ON) return
         val user = userPose()
         val result =
             if (user != null) {
@@ -1011,6 +1064,29 @@ class GardenSession(
             }
         if (result.changed) GaiaLog.emit(Evt("items_faded", "count" to result.faded.size, "reason" to result.reason.evt))
         if (result.faded != garden.faded) _state.update { it.copy(faded = result.faded) }
+    }
+
+    /**
+     * Items between the user and the dock give up their colliders, so a controller's ray reaches the dock's buttons through them
+     * (FR-31). Evaluated with the fades; without a head pose or a placed dock nothing is in the way.
+     */
+    private fun updateDockBlockers(items: List<FadeItem>, transform: AlignTransform) {
+        val user = userPose()
+        val blockers =
+            if (user == null || !dockPlaced) {
+                emptySet()
+            } else {
+                val eye = Vec3(user.position.x, hmd.y - transform.groundY, user.position.z)
+                val center = AlignMath.toPlan(transform, Vec2(dock.x, dock.z))
+                val yaw = Math.toRadians(dock.yawDeg)
+                val axis = AlignMath.toPlan(transform, Vec2(dock.x + cos(yaw), dock.z + sin(yaw))) - center
+                val dockAt = Vec3(center.x, dock.y - transform.groundY, center.z)
+                DockOcclusion.blockers(items, eye, dockAt, axis, DockConfig.W_M / 2, DockConfig.H_M / 2)
+            }
+        val previous = _state.value.dockBlockers
+        if (blockers == previous) return
+        if (blockers.size != previous.size) GaiaLog.evt("dock_blockers", "count" to blockers.size)
+        _state.update { it.copy(dockBlockers = blockers) }
     }
 
     /** FR-29, at [GardenConfig.LOD_EVAL_HZ]; without a head pose items stay as they are. */

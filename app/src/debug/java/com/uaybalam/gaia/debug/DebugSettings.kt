@@ -19,9 +19,12 @@ class DebugSettings(context: Context) {
         get() = prefs.getBoolean(PROBE_CONTENT, false)
         set(value) = prefs.edit { putBoolean(PROBE_CONTENT, value) }
 
-    /** DBG `probes_tool`: whether the dock's rail shows the Probes button; off for store captures. */
+    /**
+     * DBG `probes_tool`: whether the dock's rail shows the Probes button. Off unless asked for (2026-11-21): testers get debug
+     * builds, and the Probes tool isn't theirs. Release builds never have it.
+     */
     var probesTool: Boolean
-        get() = prefs.getBoolean(PROBES_TOOL, true)
+        get() = prefs.getBoolean(PROBES_TOOL, false)
         set(value) = prefs.edit { putBoolean(PROBES_TOOL, value) }
 
     /** DBG `link_opener`: real, fake or fail. */

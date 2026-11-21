@@ -14,6 +14,7 @@ import com.pico.spatial.ui.foundation.content.attachmentPanelComponent
 import com.pico.spatial.ui.foundation.content.panelSize
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
@@ -90,6 +91,7 @@ fun GardenStage() {
             app.debugHooks.onGardenDisposed()
             app.gardenGestures.content = null
             app.gardenGestures.resolve = { TapTarget.Ground }
+            app.gardenGestures.isGround = { false }
             session.setPoseSpace(null)
             assembler.dispose()
             session.onGardenGone()
@@ -129,6 +131,8 @@ fun GardenStage() {
         modifier =
             Modifier.fillMaxSize()
                 .pointerInput(Unit) { detectSpatialTapGesture(context, targets) { app.gardenGestures.onTap(it) } }
+                // A controller's press on the ground comes back as a drag on the headset, so the raw events stand in for its tap.
+                .pointerInput(Unit) { detectSpatialPointerEvent(context) { app.gardenGestures.onPointer(it) } }
                 .pointerInput(Unit) {
                     detectSpatialDragGesture(
                         context,
@@ -144,6 +148,8 @@ fun GardenStage() {
             assembler.attach(content, dock, notice)
             app.gardenGestures.content = content
             app.gardenGestures.resolve = assembler::resolve
+            app.gardenGestures.isGround = assembler::isGround
+            app.gardenGestures.groundY = { session.state.value.groundOffsetM }
             session.setPoseSpace(assembler.root)
             app.debugHooks.onGardenAssembled(assembler)
             assembler.observe()
