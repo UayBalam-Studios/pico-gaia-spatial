@@ -27,12 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
+import com.pico.spatial.ui.design.Icon
 import com.pico.spatial.ui.design.ListItem
 import com.pico.spatial.ui.design.ListItemDefaults
 import com.pico.spatial.ui.design.PicoTheme
@@ -92,6 +94,8 @@ fun SummaryPane(
             )
             CountChip(pluralStringResource(R.plurals.items_count, totals.count, totals.count))
         }
+        // Near the top, where it's easy to find (tester feedback); it shows whenever there are items or pins to clear.
+        if (!loading && (plan.items.isNotEmpty() || plan.pins.isNotEmpty())) ClearItemsButton(onClearItems)
         FactTiles(plan)
         when {
             loading ->
@@ -103,7 +107,6 @@ fun SummaryPane(
                     totals.rows.forEach { row -> TypeRow(row, plan, onSelect) }
                 }
                 if (catalog != null) Warnings(plan, catalog, rules, scrollToWarnings, onWarningsShown, onSelect)
-                ClearItemsButton(onClearItems)
             }
         }
     }
@@ -283,7 +286,7 @@ private fun CountPill(count: Int) {
     }
 }
 
-/** Two taps (SP-13): the first arms it for `CONFIRM_ARM_MS`, and the second clears. */
+/** Clear all items and pins, in red. Two taps (SP-13): the first arms it for `CONFIRM_ARM_MS`, and the second clears. */
 @Composable
 private fun ClearItemsButton(onClear: () -> Unit) {
     var armed by remember { mutableStateOf(false) }
@@ -293,7 +296,6 @@ private fun ClearItemsButton(onClear: () -> Unit) {
             armed = false
         }
     }
-    Spacer(Modifier.height(UiConfig.ROW_GAP))
     Button(
         onClick = {
             if (armed) {
@@ -306,8 +308,14 @@ private fun ClearItemsButton(onClear: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         size = ButtonDefaults.buttonSize(height = UiConfig.BUTTON_DP),
         shape = GaiaButtons.pill,
-        colors = GaiaButtons.secondary(),
+        colors = GaiaButtons.danger(),
     ) {
-        Text(text = stringResource(if (armed) R.string.tap_again_clear else R.string.clear_items))
+        Icon(
+            painter = painterResource(R.drawable.ic_gaia_delete),
+            contentDescription = null,
+            modifier = Modifier.size(UiConfig.BUTTON_ICON),
+        )
+        Spacer(Modifier.width(UiConfig.BUTTON_ICON_GAP))
+        Text(text = stringResource(if (armed) R.string.tap_again_clear else R.string.clear_items), fontWeight = FontWeight.Bold)
     }
 }

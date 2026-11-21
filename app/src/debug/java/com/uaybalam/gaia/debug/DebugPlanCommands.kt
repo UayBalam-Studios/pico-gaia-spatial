@@ -9,6 +9,7 @@ import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.garden.AlignMath
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PinchInput
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.Measurement
@@ -60,6 +61,7 @@ class DebugPlanCommands(
     fun handle(cmd: String, arg: String?) {
         when (cmd) {
             "ground_tap" -> numbers(arg, 2)?.let { (x, z) -> groundTap(x, z) }
+            "ground_ray" -> numbers(arg, 2)?.let { (x, z) -> groundTap(x, z, PinchInput.RAY) }
             "tap_plan" -> numbers(arg, 2)?.let { (x, z) -> tapPlan(x, z) }
             "here" -> garden.here()
             "align_skip" -> garden.debugAlignSkip()
@@ -148,7 +150,9 @@ class DebugPlanCommands(
         }
     }
 
-    private fun groundTap(x: Double, z: Double) = gestures.onSyntheticHit(x, garden.state.value.groundOffsetM, z)
+    /** A ground pinch at a Stage point: a hand's by default, or a controller ray's (`ground_ray`), which reaches farther (F3). */
+    private fun groundTap(x: Double, z: Double, input: PinchInput = PinchInput.HAND) =
+        gestures.onSyntheticHit(x, garden.state.value.groundOffsetM, z, input)
 
     private fun tapPlan(x: Double, z: Double) {
         val transform = garden.state.value.align.transform ?: return

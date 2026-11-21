@@ -31,8 +31,8 @@
     <string name="no_boundary">No boundary yet</string>
     <string name="markers_not_set">Not set</string>
     <string name="item_row">%1$s %2$d</string>
-    <string name="clear_items">Clear all items</string>
-    <string name="tap_again_clear">Tap again to clear</string>
+    <string name="clear_items">Clear all items and pins</string>
+    <string name="tap_again_clear">Tap again to clear everything</string>
     <string name="back_to_summary">Back to summary</string>
     <string name="close_item">Close item details</string>
     <string name="category_plant">PLANT</string>
@@ -129,11 +129,12 @@
     <string name="size_fact">%1$s × %2$s · %3$s tall</string>
     <string name="you_are_from">You\'re %1$s from marker %2$s</string>
 
-    <string name="here_at_my_feet">Here, at my feet</string>
     <string name="back">Back</string>
     <string name="new_markers_title">Pick two spots you can find again, at least 3 m apart — like a fence post and the corner of your house.</string>
-    <string name="new_markers_second">Now walk to the second spot and pinch the ground right at it.</string>
-    <string name="pinch_marker">Stand by marker %1$s (%2$s) and pinch the ground right at it.</string>
+    <string name="new_markers_second">Now the second spot: aim at it and pull the trigger.</string>
+    <string name="aim_hint">Point your controller at the spot on the ground and pull the trigger. No need to walk there.</string>
+    <string name="aim_hint_hands">With your hands: stand beside it and pinch the ground.</string>
+    <string name="pinch_marker">Find marker %1$s (%2$s), aim at it and pull the trigger.</string>
     <string name="site_markers_step">SITE MARKERS · STEP %1$d OF 3</string>
     <string name="what_is_marker">What is marker %1$s?</string>
     <string name="pick_a_name">Pick a name below</string>
@@ -153,7 +154,7 @@
     <string name="residual_corners_near">These corners are %1$s closer together than the plan says. Check you pinched the right spots.</string>
     <string name="residual_fact">±%1$s</string>
     <string name="place_your_plot">Place your plot</string>
-    <string name="pinch_corner">Pinch the real spot of corner %1$s.</string>
+    <string name="pinch_corner">Aim at the real spot of corner %1$s and pull the trigger.</string>
     <string name="corner_label">Corner %1$s</string>
     <string name="side_offer">You measured %1$s; the plan says %2$s. Update the plan?</string>
     <string name="update_side">Update side</string>
@@ -171,7 +172,8 @@
     <string name="label_item">%1$s · %2$s × %3$s</string>
 
     <string name="notice_too_far">Too far — walk closer or use Place here.</string>
-    <string name="notice_walk_closer">Walk closer to the spot first.</string>
+    <string name="notice_walk_closer">Walk closer, or aim at the spot with a controller.</string>
+    <string name="notice_aim_closer">Too far — aim at a spot closer to you.</string>
     <string name="notice_limit">That\'s as far as it goes.</string>
     <string name="notice_markers_close">Pick spots at least 3 m apart.</string>
     <string name="notice_markers_far">Pick spots within 60 m of each other.</string>
@@ -407,9 +409,9 @@
     <string name="guide_keyboard_keys">Ctrl+Z undo · Ctrl+Shift+Z redo · Arrows nudge · R and Shift+R turn · Ctrl+D duplicate · Delete removes · Esc deselects</string>
     <string name="guide_garden_hands_press">Look at the ground or an item and pinch to place or select it. Buttons work the same way.</string>
     <string name="guide_garden_hands_drag">Pinch an item, hold and move your hand to drag it a short way.</string>
-    <string name="guide_garden_controller_press">Point the ray at the ground, an item or a button and pull the trigger.</string>
+    <string name="guide_garden_controller_press">Point the ray at the ground, an item or a button and pull the trigger. The ray sets the site markers from where you stand.</string>
     <string name="guide_garden_controller_note">In bright light, a controller works more reliably than hands.</string>
-    <string name="guide_walking_body">Walk to get around — nothing ever moves you. Place here, Here, at my feet and Corner at my feet work from where you stand.</string>
+    <string name="guide_walking_body">Walk to get around — nothing ever moves you. Place here and Corner at my feet work from where you stand, and the controller sets the site markers from there too.</string>
 
     <string name="tour_w_welcome_title">Welcome to Gaia</string>
     <string name="tour_w_welcome_body">Plan your homestead on the land itself: place life-size beds, coops, trees and fences on your real ground, then review your plan and shop for it here. This tour shows every part of the window in about two minutes. You can leave it anytime and take it again from Settings.</string>
@@ -470,13 +472,13 @@
     <string name="tour_g_map_title">Mini-map</string>
     <string name="tour_g_map_body">A map of 15 m around you that turns as you do: your boundary, items, pins and site markers, with you as the arrow in the middle. The line under it shows the latest message.</string>
     <string name="tour_g_align_title">Set up your site</string>
-    <string name="tour_g_align_body">First, Gaia lines up your plan with your yard. Check the grid sits on the ground, then pick two spots you can find again, at least 3 m apart — like a fence post and a house corner. Stand by each one and pinch the ground right at it.</string>
+    <string name="tour_g_align_body">First, Gaia lines up your plan with your yard. Check the grid sits on the ground, then pick two spots you can find again, at least 3 m apart — like a fence post and a house corner. Point your controller at each one and pull the trigger — no need to walk to them.</string>
     <string name="tour_g_align_try">Follow the steps in the middle of the dock. The tour goes on once you\'re done.</string>
     <string name="tour_g_add_title">Add</string>
     <string name="tour_g_add_body">Pinch a card to pick an item, then pinch the ground where it goes, up to 12 m away. Place here puts it 1 m in front of you. Turn on Keep placing to add several.</string>
     <string name="tour_g_add_try">Pinch Add.</string>
     <string name="tour_g_select_title">Select</string>
-    <string name="tour_g_select_body">Pinch an item to select it: move it, bring it to you, turn it, raise or lower it on a slope, nudge it, duplicate or delete it, or buy it on Amazon. Fade items lets you see through them.</string>
+    <string name="tour_g_select_body">Pinch an item to select it: move it, bring it to you, turn it, raise or lower it on a slope, nudge it, duplicate or delete it, or buy it on Amazon.</string>
     <string name="tour_g_select_try">Pinch Select.</string>
     <string name="tour_g_measure_title">Measure</string>
     <string name="tour_g_measure_body">Pinch two spots on the ground for a tape with its length, or start From my feet. A selected item also shows how far it is from its neighbors.</string>
@@ -494,7 +496,7 @@
     <string name="tour_g_site_body">Line the plan up again, change your markers or check the ground height. When it can, Gaia finds your markers by itself on your next visit.</string>
     <string name="tour_g_site_try">Pinch Site.</string>
     <string name="tour_g_safety_title">Stay safe</string>
-    <string name="tour_g_safety_body">Virtual items can hide real ones, so walk slowly. Items near you fade while you walk, and Gaia reminds you to take a break in the shade every 20 minutes.</string>
+    <string name="tour_g_safety_body">Virtual items can hide real ones, so walk slowly and keep an eye on the ground. Gaia reminds you to take a break in the shade every 20 minutes.</string>
     <string name="tour_g_done_title">Enjoy your garden</string>
     <string name="tour_g_done_body">Take this tour again anytime from the Site tool, or from Settings → Help in the planner window.</string>
 

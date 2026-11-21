@@ -283,7 +283,7 @@ private fun DockContent(
         state.tool == DockTool.PROBES ->
             Column(modifier.verticalScroll(rememberScrollState())) { probes(Modifier.fillMaxWidth()) }
         state.showsAlignStep ->
-            AlignStepPanel(state.align, state.plan, state.hasHeadPose, viewModel.alignActions, modifier)
+            AlignStepPanel(state.align, state.plan, viewModel.alignActions, modifier)
         state.tool == DockTool.ADD ->
             AddPanel(
                 catalog = state.catalog,

@@ -7,6 +7,14 @@ enum class DragMode { AS_REPORTED, HAND_SCALED }
 object GardenConfig {
     const val PLACE_GAP_M = 1.0
     const val PLACE_MAX_DIST_M = 12.0
+
+    /** A ray press and release this close together, with the controller this steady, count as a tap on the ground (`RayTap`). */
+    const val RAY_TAP_MAX_MS = 700L
+    const val RAY_TAP_MAX_TURN_DEG = 6.0
+
+    /** A ray's reported hit this close to the ground is taken as the ground point (`RayTap`). */
+    const val RAY_GROUND_EPS_M = 0.05
+
     const val YAW_ROUND_DEG = 15.0
     const val QUARTER_TURN_DEG = 90.0
     const val FACE_MIN_DIST_M = 0.30

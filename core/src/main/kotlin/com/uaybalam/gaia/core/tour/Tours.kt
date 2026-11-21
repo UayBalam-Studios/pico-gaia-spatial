@@ -46,7 +46,7 @@ object Tours {
             TourStep(
                 "g_align",
                 TourTarget.DOCK_CONTENT,
-                listOf(PINCH, TRIGGER, FEET),
+                listOf(TRIGGER, PINCH),
                 await = TourSignal.ALIGNED,
                 requires = setOf(TourCondition.NOT_ALIGNED),
             ),

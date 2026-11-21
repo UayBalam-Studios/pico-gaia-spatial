@@ -183,8 +183,8 @@ class DebugHooksImpl : DebugHooks {
 
     override fun gestureSink(): GestureSink? = if (settings.probeContent) sink else null
 
-    /** DBG `probes_tool off` hides the dock's Probes button for store captures; the garden reads it when it opens. */
-    override val hasProbes get() = !::settings.isInitialized || settings.probesTool
+    /** DBG `probes_tool on` shows the dock's Probes button, hidden by default; the garden reads it when it opens. */
+    override val hasProbes get() = ::settings.isInitialized && settings.probesTool
 
     override fun frameObserver(): FrameDriver.Observer = frames
 
@@ -340,6 +340,7 @@ class DebugHooksImpl : DebugHooks {
             "recenter" -> recenter()
             "anchor_shift" -> anchorShift(arg)
             "pause_resume" -> pauseResume()
+            "background" -> background()
             "tour" -> tour(arg)
             else -> planCommands.handle(command.cmd, arg)
         }
@@ -495,6 +496,12 @@ class DebugHooksImpl : DebugHooks {
         session.onBackground()
         GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "foreground")
         session.onForeground()
+    }
+
+    /** DBG `background`: Home with the garden open, and no way back but "Go to garden" (ON_STOP without ON_DESTROY). */
+    private fun background() {
+        GaiaLog.evt("lifecycle", "container" to ContainerIds.GARDEN, "state" to "background")
+        container.gardenSession.onBackground()
     }
 
     private fun recordResult(arg: String?) {

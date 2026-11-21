@@ -57,7 +57,6 @@ object OverlayConfig {
     const val GUIDE_LIFT_M = 0.004
     const val GUIDE_LINE_WIDTH_M = 0.06
     const val GUIDE_LABEL_UP_M = 0.40
-    const val GUIDE_REFRESH_HZ = 10
     const val GUIDE_REFRESH_MOVE_M = 0.05
     const val LIVE_LENGTH_ROUND_M = 0.1
     const val LIVE_LABEL_HZ = 2

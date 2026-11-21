@@ -28,6 +28,7 @@ import com.pico.spatial.ui.design.SegmentControlDefaults
 import com.pico.spatial.ui.design.SegmentItem
 import com.pico.spatial.ui.design.Text
 import com.uaybalam.gaia.R
+import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
@@ -93,7 +94,7 @@ fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modi
         }
         Column {
             SwitchRow(R.string.dock_follows, settings.dockFollow, actions.onDockFollow)
-            SwitchRow(R.string.fade_walking, settings.fadeWalking, actions.onFadeWalking)
+            if (PlatformConfig.FADES_ON) SwitchRow(R.string.fade_walking, settings.fadeWalking, actions.onFadeWalking)
             SwitchRow(R.string.labels_in_garden, settings.showLabels, actions.onShowLabels)
             SwitchRow(R.string.snap_to_grid, settings.snapOn, actions.onSnapOn)
             SwitchRow(R.string.reduce_motion, settings.reduceMotion, actions.onReduceMotion)

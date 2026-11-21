@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,12 +37,13 @@ fun LocationFields(location: GeoPoint?, buttonHeight: Dp, onLocation: (GeoPoint)
     var lat by remember(location) { mutableStateOf(location?.lat?.toString().orEmpty()) }
     var lon by remember(location) { mutableStateOf(location?.lon?.toString().orEmpty()) }
     var refused by remember { mutableStateOf(false) }
+    val dismiss = rememberDismissKeyboard()
     Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
-        Field(R.string.latitude, lat, Modifier.weight(1f)) {
+        Field(R.string.latitude, lat, Modifier.weight(1f), dismiss) {
             lat = it
             refused = false
         }
-        Field(R.string.longitude, lon, Modifier.weight(1f)) {
+        Field(R.string.longitude, lon, Modifier.weight(1f), dismiss) {
             lon = it
             refused = false
         }
@@ -52,6 +54,7 @@ fun LocationFields(location: GeoPoint?, buttonHeight: Dp, onLocation: (GeoPoint)
     Row(horizontalArrangement = Arrangement.spacedBy(UiConfig.TILE_GAP)) {
         Button(
             onClick = {
+                dismiss()
                 val point = GeoPoint.parse(lat, lon)
                 if (point == null) refused = true else onLocation(point)
             },
@@ -64,7 +67,10 @@ fun LocationFields(location: GeoPoint?, buttonHeight: Dp, onLocation: (GeoPoint)
         }
         if (onClear != null && location != null) {
             Button(
-                onClick = onClear,
+                onClick = {
+                    dismiss()
+                    onClear()
+                },
                 modifier = Modifier.weight(1f),
                 size = ButtonDefaults.buttonSize(height = buttonHeight),
                 shape = GaiaButtons.pill,
@@ -77,7 +83,7 @@ fun LocationFields(location: GeoPoint?, buttonHeight: Dp, onLocation: (GeoPoint)
 }
 
 @Composable
-private fun Field(label: Int, value: String, modifier: Modifier, onValue: (String) -> Unit) {
+private fun Field(label: Int, value: String, modifier: Modifier, onDone: () -> Unit, onValue: (String) -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(UiConfig.FIELD_LABEL_GAP)) {
         Text(text = stringResource(label), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
         TextField(
@@ -86,6 +92,7 @@ private fun Field(label: Int, value: String, modifier: Modifier, onValue: (Strin
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
         )
     }
 }

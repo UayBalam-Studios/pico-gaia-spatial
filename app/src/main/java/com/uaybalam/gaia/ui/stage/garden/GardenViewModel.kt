@@ -104,7 +104,6 @@ class GardenViewModel(
             onRaise = session::groundUp,
             onLower = session::groundDown,
             onLooksRight = session::groundOk,
-            onHere = session::here,
             onBack = session::alignBack,
             onLabel = { marker: MarkerId, label: String -> session.chooseLabel(marker, label) },
             onResidualTry = session::residualTry,
