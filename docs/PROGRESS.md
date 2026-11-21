@@ -941,7 +941,7 @@ None, in debug and in release. Phase 8 removed androidx.core's `DYNAMIC_RECEIVER
 ### Human checklist (open)
 - [ ] Create the app in the PICO Developer Console and record its App ID in CLAUDE.md.
 - [ ] Make the release key (`docs/maintenance.md`), set the four `GAIA_*` variables, rebuild, and run `tools/release_checks.sh`: no debug-key note this time. Then uninstall the debug build (exporting any plan worth keeping first), install the signed build, and run F1–F12 end to end, including a garden visit.
-- [ ] Apply `design/icon/PH_icon_bg.png` and `PH_icon_fg2.png` with App Identity Configurator (Android Studio → PICO → Tools → Manual), or the studio's art when it exists. Approve or replace the placeholder.
+- [ ] Apply `design/icon/icon_bg.png`, `icon_fg2.png` and `icon_fg3.png` with App Identity Configurator (Android Studio → PICO → Tools → Manual). These are the custom icon from 2026-11-20 (below), which replaced the PH_ placeholder. Approve or replace it.
 - [ ] Review `docs/store/listing.md`, `privacy.md`, `attribution.md` and the outdoor and Amazon lines. Run the store-name and trademark check for "Gaia" (OQ-07).
 - [ ] Ask PICO: outbound shopping links and naming Amazon (OQ-05); apps meant for outdoor use (OQ-01); an English-only app in other-language regions (PXRC-R9007); and whether the design library's experimental-API flag needs anything beyond removing it.
 - [ ] Host `docs/store/privacy.md` at a public URL and fill in its contact line.
@@ -1324,6 +1324,39 @@ Four requests from the tester. Not a PRD phase.
 - [ ] Settings → About reads "Gaia 1.1.5" and has no Backyard Farm Planner line.
 - [ ] The window tour's Add card talks about the + button on a card.
 - [ ] In the garden, all the rail's tools show without scrolling, with and without the banner (a marker-distance warning or the break reminder).
+
+### 2026-11-20: the app icon
+The human asked for a custom icon, inspired by the app's theme and homesteading and heavily nature-oriented. It replaces Phase 8's placeholder (a sprout over a plot outline). Not a PRD phase. Made on the Windows PC; nothing was installed or run on the emulator or the headset, at the human's request.
+
+#### Done
+- **The design: a small green world at sunrise** ("Gaia" is the Earth), using all three layers PICO OS 6 allows, so the launcher's hover lift separates sky, world and leaves.
+  - `icon_bg.png`: a dawn sky from blue to warm gold, the sun (`#FFD36B`) with a soft glow, two clouds and two birds. Opaque everywhere.
+  - `icon_fg2.png`: an orthographic globe seen from 20° above. On its rim stand pines, an apple tree, a fence, a red barn, a water tank and sunflowers. Its face has a meadow plateau with three raised beds and a path, contour crop rows behind a hedge, a pond, and a forest below the equator. The rim objects are drawn first and the globe over their feet, so they stand behind its curve.
+  - `icon_fg3.png`: two broad leaves with midribs and veins, cradling the world from below, and a seedling between them in the accent `#B9E27F`.
+  - Colors come from Gaia's palette where one fits: meadow `#6FB04A`, app mark `#5F9A3C`, edging `#A9764A`, water `#3F86B0`, gate wood `#B98A58`, apples `#E2543A`.
+- **`tools/gen_icon.py` rewritten.**
+  - It draws at 4× and box-filters down with premultiplied alpha. Then the foreground layers are hardened: each pixel is fully opaque or fully transparent, keeping the antialiased colors inside.
+  - It writes `design/icon/icon_bg.png`, `icon_fg2.png`, `icon_fg3.png` and `icon_store.png`, and with `--previews` four evidence images. The console icon is composited from the antialiased layers, so its edges are smooth.
+  - `--self-test` checks:
+    - sizes and file sizes;
+    - an opaque background, not near black;
+    - both foreground layers: no semi-transparent pixel, everything within the 440 px safe circle, and a minimum coverage;
+    - that the console icon matches the hard layers' composite except along edges (at most 2% of pixels);
+    - that a rerun is byte-identical.
+- **`design/icon/PH_icon_*.png` deleted.** The new files drop the PH_ prefix, because they're the app's own art (still for approval).
+- **Docs:** CLAUDE.md (Tools), `docs/maintenance.md`, `docs/store/assets-checklist.md`, and `tools/release_checks.sh`'s note for a replaced launcher icon.
+
+#### Verification
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `gen_icon.py --self-test` | 0 problems. Foreground pixels: 264,886 (fg2) and 50,110 (fg3). Darkest background channel: 108. A rerun is byte-identical | `docs/evidence/app-icon/self_test.txt` |
+| Safe circle | Farthest opaque pixel: 419 px from the center (fg2) and 423 px (fg3), within 440 | — |
+| Looks | The layers side by side, the console icon in its circle, the icon at 256, 128 and 64 px on a dark backdrop, and a stand-in for the hover lift. At 64 px the world, the barn, the tree and the leaves still read | `01_icon_layers.png`, `02_icon_circle.png`, `03_icon_sizes.png`, `04_icon_hover.png` |
+| Build, tests, emulator | **Not run:** no app code or resource changed. The APK still carries the template's launcher icon until the configurator step | — |
+
+#### Not done
+- **The icon isn't in the APK.** As in Phase 8, the SDF files' format isn't documented, so App Identity Configurator has to write `drawable/icon_3d_*`, the SDF files and `mipmap-xxxhdpi/ic_spatial_launcher.png` (human checklist in Phase 8).
+- **The header's in-app mark (UI-02)** is still Phase 8's PH_ square.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).

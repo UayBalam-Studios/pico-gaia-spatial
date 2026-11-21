@@ -325,7 +325,9 @@ Run every command from the repo root. pico-cli 0.6.1 takes the space form (`grou
   - It checks the package, the manifest, the dex classes, the signature, the source greps, the placeholders and the catalog.
   - It exits 1 on a FAIL. NOTE lines are for a person.
 - Catalog against PRD §6.3: `python3 -I tools/check_catalog.py`, Python's stdlib only. It also accepts a catalog whose SHA-256 a content pass in docs/PROGRESS.md records, and prints NOTE lines for imported models with no credit or license.
-- Placeholder icon (Phase 8): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon` · `--self-test`.
+- App icon (2026-11-20, replacing Phase 8's placeholder): `tools/.venv/bin/python3 tools/gen_icon.py --out design/icon --previews docs/evidence/app-icon` · `--self-test`.
+  - It draws three layers to PICO OS 6's layered-icon rules: `icon_bg.png` (the dawn sky), `icon_fg2.png` (a small green world with a homestead on its rim) and `icon_fg3.png` (leaves in front). It also writes `icon_store.png`, the console's flat icon, composited from the antialiased layers.
+  - App Identity Configurator (Android Studio → PICO → Tools → Manual) applies the layers to `res`, and makes the SDF files. Until then the APK keeps the template's icon.
 - Maintenance (prices, links, new items, SDK bumps, release keys): docs/maintenance.md.
 
 **Emulator.** Other projects share it, and their windows may be open on it. Don't stop the emulator or another project's app unless the human asks.
