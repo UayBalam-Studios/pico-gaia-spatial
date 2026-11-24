@@ -18,16 +18,27 @@ class GroundPlane(val outline: List<Vec2>, val heightM: Double, val semanticFloo
  * nearest step after each change, with limits compared at a 1e-9 tolerance, so 25 steps reach exactly 0.50.
  */
 object GroundModel {
-    /** The offset one step above [offset], or [offset] itself at the limit. */
-    fun raised(offset: Double): Double = stepped(offset, 1)
+    /** The offset one step above [offset], or [offset] itself at the limit, [GroundConfig.CHECK_MAX_M] from [base]. */
+    fun raised(offset: Double, base: Double = 0.0): Double = stepped(offset, base, 1)
 
-    /** The offset one step below [offset], or [offset] itself at the limit. */
-    fun lowered(offset: Double): Double = stepped(offset, -1)
+    /** The offset one step below [offset], or [offset] itself at the limit, [GroundConfig.CHECK_MAX_M] from [base]. */
+    fun lowered(offset: Double, base: Double = 0.0): Double = stepped(offset, base, -1)
 
-    private fun stepped(offset: Double, direction: Int): Double {
-        val steps = (offset / GroundConfig.CHECK_STEP_M).roundToLong() + direction
+    private fun stepped(offset: Double, base: Double, direction: Int): Double {
+        val steps = ((offset - base) / GroundConfig.CHECK_STEP_M).roundToLong() + direction
         val next = steps * GroundConfig.CHECK_STEP_M
-        return if (abs(next) > GroundConfig.CHECK_MAX_M + TOLERANCE) offset else next
+        return if (abs(next) > GroundConfig.CHECK_MAX_M + TOLERANCE) offset else base + next
+    }
+
+    /**
+     * The floor to use when [groundY] can't be it: the head at [headY] is less than [GroundConfig.MIN_EYE_M] or more than
+     * [GroundConfig.MAX_EYE_M] above it, so the floor goes [GroundConfig.ASSUMED_EYE_M] below the head. Null when [groundY] is
+     * plausible. Stage meters.
+     */
+    fun fromHead(headY: Double, groundY: Double): Double? {
+        val eye = headY - groundY
+        if (eye >= GroundConfig.MIN_EYE_M && eye <= GroundConfig.MAX_EYE_M) return null
+        return headY - GroundConfig.ASSUMED_EYE_M
     }
 
     /** Semantic FLOOR, or upward-facing within `PLANE_FLOOR_MAX_DY_M` of [groundY]. */

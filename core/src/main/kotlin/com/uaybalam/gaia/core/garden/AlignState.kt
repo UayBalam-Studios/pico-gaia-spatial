@@ -46,6 +46,8 @@ sealed interface AlignStep {
 data class AlignState(
     val step: AlignStep = AlignStep.NotStarted,
     val groundY: Double = 0.0,
+    /** Where the ground check moves the floor from: the system's floor, or the one estimated from the head (`HeadHeight`). */
+    val groundBase: Double = 0.0,
     val transform: AlignTransform? = null,
     val source: AlignSource? = null,
     val residualM: Double = 0.0,

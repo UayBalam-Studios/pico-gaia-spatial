@@ -1,0 +1,58 @@
+# The dock took no input in the garden, on the headset, 2026-11-24 (the headset's clock reads 11-25 05:50)
+# Build c250971e (no mouse). Both garden visits opened at GROUND_CHECK with the garden tour's welcome card on the dock; no dock
+# button answered (no tour_step, no ground check). Every trigger press and finger poke aimed at the dock landed on the floor plane.
+# DBG dump_state afterwards: head_y=-0.22 ground_y=0.00, so the head was below the floor Gaia used (the Stage's origin).
+
+11-25 05:50:03.811 26692 26692 I Gaia    : EVT tour_started tour=window auto=true
+11-25 05:50:03.811 26692 26692 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 05:50:06.154 26692 26692 I Gaia    : EVT tour_step tour=window step=w_controls n=2 of=18 how=next
+11-25 05:50:09.520 26692 26692 I Gaia    : EVT tour_step tour=window step=w_pinch n=3 of=18 how=next
+11-25 05:50:14.166 26692 26692 I Gaia    : EVT tour_step tour=window step=w_drag n=4 of=18 how=next
+11-25 05:50:21.072 26692 26692 I Gaia    : EVT tour_practice done=practice_drag
+11-25 05:50:21.072 26692 26692 I Gaia    : EVT tour_step tour=window step=w_plan n=5 of=18 how=done
+11-25 05:50:23.687 26692 26692 I Gaia    : EVT tour_step tour=window step=w_plot n=6 of=18 how=next
+11-25 05:50:24.599 26692 26692 I Gaia    : EVT tour_step tour=window step=w_undo n=7 of=18 how=next
+11-25 05:50:25.497 26692 26692 I Gaia    : EVT tour_step tour=window step=w_add n=8 of=18 how=next
+11-25 05:50:26.253 26692 26692 I Gaia    : EVT tour_ended tour=window how=skipped step=w_add
+11-25 05:50:31.811 26692 26692 I Gaia    : EVT stage_opened style=mixed ms=77
+11-25 05:50:31.819 26692 26692 I Gaia    : EVT ground_set y=0.00 source=system
+11-25 05:50:31.819 26692 26692 I Gaia    : EVT ground_mode mode=flat
+11-25 05:50:31.821 26692 26692 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+11-25 05:50:31.821 26692 26692 I Gaia    : EVT lifecycle container=garden state=foreground
+11-25 05:50:31.993 26692 26692 I Gaia    : EVT garden_ready ms=259 tris=68 items=0
+11-25 05:50:32.611 26692 26692 I Gaia    : EVT dock_moved reason=start
+11-25 05:50:33.512 26692 26692 I Gaia    : EVT tour_started tour=garden auto=true
+11-25 05:50:33.512 26692 26692 I Gaia    : EVT tour_step tour=garden step=g_welcome n=1 of=18 how=start
+11-25 05:50:38.701 26692 26692 I Gaia    : EVT press input=ray kind=RayBasedPinch on=ground tap=true ms=100 turn=0.07 travel=0.00
+11-25 05:50:38.701 26692 26692 I Gaia    : EVT intent_ignored reason=not_aligned
+11-25 05:50:38.702 26692 26692 I Gaia    : EVT tap_merged via=tap on=ground
+11-25 05:50:39.011 26692 26692 I Gaia    : EVT press input=ray kind=RayBasedPinch on=ground tap=true ms=111 turn=0.08 travel=0.00
+11-25 05:50:39.011 26692 26692 I Gaia    : EVT tap_merged via=press on=ground
+11-25 05:50:39.011 26692 26692 I Gaia    : EVT tap_merged via=tap on=ground
+11-25 05:50:39.333 26692 26692 I Gaia    : EVT press input=ray kind=RayBasedPinch on=ground tap=false ms=89 turn=11.28 travel=0.04
+11-25 05:50:41.388 26692 26692 I Gaia    : EVT press input=direct kind=Poke on=ground tap=true ms=210 turn=17.64 travel=0.04
+11-25 05:50:41.388 26692 26692 I Gaia    : EVT intent_ignored reason=not_aligned
+11-25 05:50:44.900 26692 26692 I Gaia    : EVT press input=ray kind=RayBasedPinch on=ground tap=false ms=89 turn=41.22 travel=0.56
+11-25 05:50:45.278 26692 26692 I Gaia    : EVT press input=direct kind=Poke on=ground tap=true ms=78 turn=1.56 travel=0.00
+11-25 05:50:45.278 26692 26692 I Gaia    : EVT intent_ignored reason=not_aligned
+11-25 05:50:45.279 26692 26692 I Gaia    : EVT tap_merged via=tap on=ground
+11-25 05:50:48.575 26692 26692 I Gaia    : EVT lifecycle container=garden state=background
+11-25 05:50:53.216 26692 26692 I Gaia    : EVT stage_closed reason=reopen
+11-25 05:50:53.218 26692 26692 I Gaia    : EVT tour_ended tour=garden how=replaced step=g_welcome
+11-25 05:50:53.301 26692 26692 I Gaia    : EVT stage_opened style=mixed ms=83
+11-25 05:50:53.302 26692 26692 I Gaia    : EVT ground_set y=0.00 source=system
+11-25 05:50:53.302 26692 26692 I Gaia    : EVT ground_mode mode=flat
+11-25 05:50:53.303 26692 26692 I Gaia    : EVT align_step step=GROUND_CHECK purpose=-
+11-25 05:50:53.303 26692 26692 I Gaia    : EVT lifecycle container=garden state=foreground
+11-25 05:50:53.336 26692 26692 I Gaia    : EVT dock_moved reason=start
+11-25 05:50:53.514 26692 26692 I Gaia    : EVT garden_ready ms=296 tris=68 items=0
+11-25 05:50:54.237 26692 26692 I Gaia    : EVT tour_started tour=garden auto=true
+11-25 05:50:54.237 26692 26692 I Gaia    : EVT tour_step tour=garden step=g_welcome n=1 of=18 how=start
+11-25 05:50:56.843 26692 26692 I Gaia    : EVT press input=direct kind=Poke on=ground tap=true ms=177 turn=9.93 travel=0.04
+11-25 05:50:56.843 26692 26692 I Gaia    : EVT intent_ignored reason=not_aligned
+11-25 05:50:59.030 26692 26692 I Gaia    : EVT dock_moved reason=follow
+11-25 05:51:29.451 26692 26692 I Gaia    : EVT dock_moved reason=follow
+11-25 05:51:40.752 26692 26692 I Gaia    : EVT lifecycle container=garden state=background
+
+## DBG dump_state (excerpt)
+stage_open=true align=GroundCheck ground_y=0.00 hmd=provider head_x=0.08 head_y=-0.22 head_z=-0.38 heading=265.93 head_valid=true

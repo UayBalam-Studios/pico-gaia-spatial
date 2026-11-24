@@ -217,6 +217,9 @@ class GardenSession(
     private var dragSeen = false
     private var dragGrab: Vec2? = null
     private var dragFollowLogged = false
+
+    /** The visit's first head pose was checked against the floor (`AlignEvent.HeadHeight`); a recenter or a resume checks again. */
+    private var headChecked = false
     private var dragInput = PressInput.RAY
 
     /** A drag moved an item since the latest press, so that press's release is no tap on it. */
@@ -383,6 +386,7 @@ class GardenSession(
         breaksShown = 0
         dragUid = null
         dragSeen = false
+        headChecked = false
         motion.reset()
         recenter.reset()
         fades.reset()
@@ -460,7 +464,10 @@ class GardenSession(
         val resuming = paused
         paused = false
         recenter.reset()
-        if (resuming && _state.value.stageOpen) runAlign(AlignEvent.Rebase(REBASE_RESUME, anchors.available))
+        if (resuming && _state.value.stageOpen) {
+            headChecked = false
+            runAlign(AlignEvent.Rebase(REBASE_RESUME, anchors.available))
+        }
     }
 
     /** PlannerWindow came to the foreground; a buy from the garden waits for this (FR-13). */
@@ -1119,7 +1126,14 @@ class GardenSession(
             motion.update(nowMs, hmd.x, hmd.z)
             if (recenter.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg)) {
                 GaiaLog.evt("recenter_detected", "dpos" to recenter.dposM, "dyaw" to recenter.dyawDeg)
+                headChecked = false
                 runAlign(AlignEvent.Rebase(REBASE_RECENTER, anchors.available))
+            }
+            // The floor must be under the head before the dock is placed, or the floor plane can sit above the dock and take every
+            // pinch and trigger meant for it (the headset, 2026-11-24).
+            if (!headChecked) {
+                headChecked = true
+                runAlign(AlignEvent.HeadHeight(hmd.y))
             }
         }
         updateDock(nowMs)

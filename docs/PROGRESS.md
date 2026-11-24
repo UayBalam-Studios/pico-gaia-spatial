@@ -1539,6 +1539,34 @@ The human: "Can you please remove all mouse references. The app is not usable wi
 - [ ] Settings → Help → Controls, and the window tour's second card, show Hands and Controller, with no mouse.
 - [ ] "Try a pinch" and Settings → Help's caption don't mention a mouse or a click.
 
+### 2026-11-24: the floor under the head
+The human: "There is one slight issue when detecting the floor, preventing the user from interacting with the UI once they go into the garden." Not a PRD phase; PRD v1.2.8 records it.
+
+#### What the headset showed (`docs/evidence/floor-check/01_dock_blocked_headset.txt`)
+- Two garden visits opened at the ground check with the garden tour's welcome card on the dock. Nothing on the dock answered: no tour step, no Raise, Lower or Looks right. Every press, the controller's trigger (`press input=ray kind=RayBasedPinch on=ground tap=true`) and the finger's poke (`input=direct kind=Poke on=ground`), landed on the floor plane, and the flow ignored it (`intent_ignored reason=not_aligned`).
+- DBG `dump_state` afterwards: `head_y=-0.22 ground_y=0.00`. Gaia takes the Stage's origin as the floor, and the knowledge base puts it at the user's feet, but this visit had it at about head height. The invisible floor collider sat above the dock (0.45 m below the eyes), so every ray and every fingertip hit it first. The 03:20 visit, with the origin at the feet, had a working dock.
+- The ground check couldn't have fixed it either: it moved the floor only ±0.5 m from the origin.
+- The tour wasn't the cause. It only shows itself at the start of a visit, which is when this happens.
+
+#### Done
+- **The floor goes under the head** when the visit's first head pose isn't a plausible height above it: less than `GroundConfig.MIN_EYE_M = 1.0` m or more than `MAX_EYE_M = 2.4` m. It moves `ASSUMED_EYE_M = 1.60` m below the head, in any step, before the dock is placed (`:core` `GroundModel.fromHead`, `AlignEvent.HeadHeight`, `ground_set y source=head eye`). A plan aligned by anchors keeps the anchors' floor. A recenter or a resume checks again.
+- **The ground check counts from that floor:** Raise and Lower move ±0.5 m from `AlignState.groundBase` (the system's floor, or the one under the head), not from the origin.
+- Standing (1.4–1.8 m), sitting (about 1.15 m) and tall users keep the system's floor.
+- **Tests:** `AlignmentFlowFloorTest` (6: the headset's −0.22 m gives a floor at −1.82 m, plausible heights keep the floor, a head far above moves it up, the ground check around the new floor, a new visit keeps it, anchors keep theirs); `GroundModelTest` (2 new).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 709 `:core`, 0 failed (8 new). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `3e6bfc0b…` matches), launched with no crash or ANR. Nobody has opened the garden on this build yet, so the fix itself is unchecked there |
+
+#### Human device checklist (PICO B3110)
+- [ ] Go to garden: the dock's buttons and the tour card answer the trigger and a pinch from the first card.
+- [ ] If the origin is off again, the log shows `ground_set source=head`, and the grid lies on the real ground, or within the ground check's ±0.5 m of it.
+- [ ] Standing normally, with the origin at the feet, no `ground_set source=head` line, and everything as before.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

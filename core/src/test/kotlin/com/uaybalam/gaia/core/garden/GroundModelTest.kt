@@ -14,6 +14,31 @@ class GroundModelTest {
         )
 
     @Test
+    fun theCheckStepsAroundItsBaseNotTheOrigin() {
+        val base = -1.82
+        assertEquals(base + 0.02, GroundModel.raised(base, base), 1e-9)
+        assertEquals(base - 0.02, GroundModel.lowered(base, base), 1e-9)
+        // Half a meter from the base is the limit, as it is from 0.
+        var offset = base
+        repeat(30) { offset = GroundModel.lowered(offset, base) }
+        assertEquals(base - 0.50, offset, 1e-9)
+    }
+
+    @Test
+    fun aHeadNotAPlausibleHeightAboveTheFloorMovesItUnderTheHead() {
+        // The headset (2026-11-24): the head 0.22 m below the origin.
+        assertEquals(-1.82, GroundModel.fromHead(-0.22, 0.0)!!, 1e-9)
+        assertEquals(-0.80, GroundModel.fromHead(0.80, 0.0)!!, 1e-9)
+        assertEquals(1.0, GroundModel.fromHead(2.6, 0.0)!!, 1e-9)
+        // Standing, sitting, and a tall user: the floor stays.
+        assertEquals(null, GroundModel.fromHead(1.65, 0.0))
+        assertEquals(null, GroundModel.fromHead(1.15, 0.0))
+        assertEquals(null, GroundModel.fromHead(2.0, 0.0))
+        // Measured from the floor it's checked against.
+        assertEquals(null, GroundModel.fromHead(-0.22, -1.82))
+    }
+
+    @Test
     fun threeStepsUpIsSixCentimeters() {
         var offset = 0.0
         repeat(3) { offset = GroundModel.raised(offset) }
