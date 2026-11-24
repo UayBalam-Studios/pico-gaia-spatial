@@ -664,14 +664,14 @@ Spatial UI components and PicoTheme tokens; no custom palette in 2D except the i
 Space transitions: Shared → Full only from "Go to garden" (header or Garden card), after the checklist and any permission prompt; Full → Shared from the dock's "Leave garden", a buy link from the garden (FR-13), or a system close. Both keep `PlanSession` (plan, selection, undo stack) as it is; leaving flushes autosave first. If the Stage fails to open, the app stays in the Shared Space with the snackbar.
 
 ### 5.5 Input map
-| Action | Gaze + pinch | Controller | Keyboard/mouse | SDK component | Feedback |
+| Action | Gaze + pinch | Controller | Keyboard | SDK component | Feedback |
 | --- | --- | --- | --- | --- | --- |
-| Go to garden / Leave garden | Pinch the button | Ray + trigger | Click / Enter (window) | `Button` | Checklist, then passthrough and the dock / the window returns |
+| Go to garden / Leave garden | Pinch the button | Ray + trigger | Enter (window) | `Button` | Checklist, then passthrough and the dock / the window returns |
 | Pinch a marker or corner spot | Stand next to the spot, look at the ground right at it and pinch (within 2 m), or "Here, at my feet" | Ray + trigger on the ground, from where the user stands (within 12 m) | — | `detectSpatialTapGesture` on GroundCollider; `Button` | Cyan disc; live distance |
 | Ground check | Raise / Lower / Looks right | Same | — | `IconButton`, `Button` | The grid moves 2 cm per press |
 | Arm an item | Pinch a dock card | Ray + trigger | — | Dock card (clickable) | Selected outline; ground grid |
 | Place an item | Pinch the ground (≤ 12 m), or "Place here" | Ray + trigger on the ground | — | Tap gesture on GroundCollider or an item; `Button` | A life-size item appears, facing you; Item card |
-| Select | Pinch the item (in the garden or the 3D preview), or its row in the window | Same | Click (window) | Tap gesture; `ListItem` | Ring, outline, label; Item card / pane |
+| Select | Pinch the item (in the garden or the 3D preview), or its row in the window | Same | — | Tap gesture; `ListItem` | Ring, outline, label; Item card / pane |
 | Move | "Move", then pinch the spot; or pinch-hold and drag the item | Trigger-drag | — | `detectSpatialDragGesture` (targeted) | Item follows; snaps on release |
 | Nudge, rotate, raise, bring here, duplicate, delete | Item card buttons; indoors, the Item pane's EDIT section (Phase 6) | Same | Window (Phase 6): arrow keys nudge, R / Shift+R rotate ±15°, Ctrl+D duplicate, Delete or Backspace delete | `IconButton`, `Button` | Item updates |
 | Undo / redo | Dock top bar or window header | Same | Ctrl+Z / Ctrl+Shift+Z (window) | `IconButton` | Plan steps back / forward |
@@ -682,14 +682,14 @@ Space transitions: Shared → Full only from "Go to garden" (header or Garden ca
 | Drop a pin (Phase 4) | Pick a kind, pinch the ground | Same | — | Tap gesture | Labeled pin |
 | Sun time (Phase 5) | Time slider and date stepper | Same | — | `Slider`, `IconButton` | Shadows move |
 | Set north (Phase 5) | Face north, pinch "I'm facing north" | Same | Typed bearing (window) | `Button`; text field | "N" on the mini-map |
-| Open a buy link | Window: pinch the link row. Garden: two taps on the buy row | Same | Click | `ListItem`, `Button` | Browser opens (from the garden, after leaving) |
-| Turn and tilt the 3D preview (Phase 6) | Pinch-drag on empty ground; Turn the view left / right; Reset view; pinch the compass for north up | Trigger-drag; same buttons | Mouse drag; click | `SpatialView` entity drag (FR-43); `IconButton` (the 2D map: Compose pointer input, pan) | The diorama turns and tilts; the compass follows |
-| Zoom the 3D preview (Phase 6) | Zoom in / Zoom out | Same | Click | `IconButton` | The diorama scales about the target |
-| Select, place or move indoors (Phase 6) | Pinch an item; pinch the soil while an Add card is armed; drag the selected item | Ray + trigger; trigger-drag | Click; drag | Tap and drag gestures on preview entities (the 2D map: Compose pointer input) | Ring, label, focus and the Item pane / the item appears / it follows and snaps |
+| Open a buy link | Window: pinch the link row. Garden: two taps on the buy row | Same | — | `ListItem`, `Button` | Browser opens (from the garden, after leaving) |
+| Turn and tilt the 3D preview (Phase 6) | Pinch-drag on empty ground; Turn the view left / right; Reset view; pinch the compass for north up | Trigger-drag; same buttons | — | `SpatialView` entity drag (FR-43); `IconButton` (the 2D map: Compose pointer input, pan) | The diorama turns and tilts; the compass follows |
+| Zoom the 3D preview (Phase 6) | Zoom in / Zoom out | Same | — | `IconButton` | The diorama scales about the target |
+| Select, place or move indoors (Phase 6) | Pinch an item; pinch the soil while an Add card is armed; drag the selected item | Ray + trigger; trigger-drag | — | Tap and drag gestures on preview entities (the 2D map: Compose pointer input) | Ring, label, focus and the Item pane / the item appears / it follows and snaps |
 | Type (sizes, names, labels, coordinates) | Pinch the field, system keyboard | Same | Physical keyboard | Text field (D-41) | Field updates |
 | Move or close the window | System | System | System | System controls | System |
 
-Target sizes follow SP-12 (D-51), every one with the Spatial UI hover state. Keyboard shortcuts act on PlannerWindow when it has focus (Phase 6 records which key events arrive).
+Target sizes follow SP-12 (D-51), every one with the Spatial UI hover state. Keyboard shortcuts act on PlannerWindow when it has focus (Phase 6 records which key events arrive). Gaia isn't usable with a mouse, so no text mentions one (v1.2.7).
 
 ### 5.6 Performance budget
 | Metric | Budget | Measured by |
@@ -1698,3 +1698,5 @@ v1.2.4 — Slower pinch drags (2026-11-24, not a phase). On the headset the test
 v1.2.5 — Pinch in the first-time tours (2026-11-24, not a phase). The human asked for the onboarding to support the pinch input. Both welcome cards now say how to press a button with a pinch (`ControlKind.PINCH`), before anything else. The window tour gains two practice cards right after its controls card: "Try a pinch" (`w_pinch`), with a sprout that lights up where the user looks and moves the tour on when it's tapped, and "Pinch and drag" (`w_drag`), with a SpatialUI slider to drag to its end (`TourPractice`, `TourSignal.PRACTICE_TAP` and `PRACTICE_DRAG`, `TourConfig.PRACTICE_DRAG_DONE = 0.9`). A trigger or a click works on both. Every "try it" line says to look at the control and pinch. The window tour has 18 cards, 17 with the Garden volume.
 
 v1.2.6 — The controller's tips back in the tours (2026-11-24, not a phase). v1.2.5's pinch lines had replaced the controller's: outside the controls cards a controller user was told only to pinch. Every card that teaches an action now shows the hand's line and the controller's beside it (`ControlKind.PINCH` with `TRIGGER`, `DRAG` with `TRIGGER_DRAG`): the welcome cards, both practice cards, the 3D preview or volume card, and Select in the garden. A card shows at most one line per input. Every "try it" line names both: "Look at Plans and pinch, or point at it and pull the trigger."
+
+v1.2.7 — No mouse (2026-11-24, not a phase). The human: the app isn't usable with a mouse. No user-facing text mentions one any more: the Controls guide's second card is "Controller" (it was "Controller or mouse"), the window tour's controls and pinch-practice cards and Settings → Help name hands and a controller only, and §5.5's input map has a Keyboard column instead of Keyboard/mouse. `Pointer` input still follows the ray's rules, unadvertised.

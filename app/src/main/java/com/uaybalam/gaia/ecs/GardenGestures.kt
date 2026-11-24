@@ -112,7 +112,7 @@ interface GestureSink {
 
 /**
  * Converts GardenStage's spatial tap, drag and pointer callbacks (SP-06) into [GestureSink] calls. Every standard spatial input
- * works the same way: a look and a pinch, a direct pinch or poke, a controller's ray, or a mouse (the client's ask, 2026-11-23).
+ * works the same way: a look and a pinch, a direct pinch or poke, or a controller's ray (the client's ask, 2026-11-23).
  *
  * On the headset the system's own tap often never came: a controller's press on the ground a few meters away arrived as a drag
  * (the hand moved the ray past the system's tap slop there), and hand pinches wobble as they close and open. So each press is also

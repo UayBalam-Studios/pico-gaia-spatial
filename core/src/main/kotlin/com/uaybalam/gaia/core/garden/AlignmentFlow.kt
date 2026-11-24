@@ -74,7 +74,7 @@ sealed interface AlignEvent {
     data object GroundCheckAgain : AlignEvent
 
     /**
-     * A tap on the ground, by any standard spatial input (a look and a pinch, a controller's ray or a mouse): the spot, up to
+     * A tap on the ground, by any standard spatial input (a look and a pinch, or a controller's ray): the spot, up to
      * [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground point, or null without a head pose (no distance gate,
      * FR-30).
      */

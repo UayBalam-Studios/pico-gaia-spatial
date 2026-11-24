@@ -53,7 +53,7 @@ object PlatformConfig {
 
     /**
      * The kinds that aim with a ray. The knowledge base calls `RayBasedPinch` "Tap with ray", which is what a controller's ray gives
-     * (and a hand's ray); `Pointer` is a mouse's. `SpatialTapValue` doesn't say which controller tapped, so either one works.
+     * (and a hand's ray); `Pointer` gets the same rules. `SpatialTapValue` doesn't say which controller tapped, so either one works.
      * `align_pinch kind` and `ground_press kind` show what the headset reports.
      */
     val RAY_KINDS: Set<InteractionKind> = setOf(InteractionKind.RayBasedPinch, InteractionKind.Pointer)

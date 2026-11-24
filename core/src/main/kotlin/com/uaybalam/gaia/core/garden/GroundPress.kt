@@ -11,7 +11,7 @@ import kotlin.math.hypot
  * every standard spatial input works, and none comes first (the client's ask, 2026-11-23).
  */
 enum class PressInput(val evt: String) {
-    /** A controller's ray (or a hand's ray), or a mouse: the spot is where the ray landed, and turning the device moves it. */
+    /** A controller's ray (or a hand's ray): the spot is where the ray landed, and turning the device moves it. */
     RAY("ray"),
 
     /** Gaze and pinch: the spot is where the user looked as the fingers met; the hand moves to drag. */
@@ -53,7 +53,7 @@ class PressRelease<T>(
 }
 
 /**
- * The presses in flight, one per pointer: two hands, or a hand and a mouse, can press at once. [down] keeps a press; [up] gives
+ * The presses in flight, one per pointer: two hands, or two controllers, can press at once. [down] keeps a press; [up] gives
  * it back released, or null for a pointer this never saw go down. The device's orientation and position are optional: without them
  * the press counts as steady. Main thread.
  */

@@ -702,8 +702,8 @@ class GardenSession(
     private fun hasFreshPose(): Boolean = hmd.valid && lastFrameMs - hmd.tMs <= GardenConfig.HMD_STALE_MS
 
     /**
-     * The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. Hands and
-     * a mouse never pass through it.
+     * The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. A hand's
+     * press never passes through it.
      */
     private fun leftTriggerRay(input: PressInput): Boolean {
         if (input != PressInput.RAY || padSource?.leftTriggerLast() != true) return false

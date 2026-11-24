@@ -399,9 +399,9 @@
     <string name="guide_hands">Hands</string>
     <string name="guide_hands_press">Look at a button and pinch your thumb and index finger together to tap it.</string>
     <string name="guide_hands_drag">Pinch, hold and move your hand to drag: to turn the 3D view, move a selected item or scroll a list.</string>
-    <string name="guide_controller">Controller or mouse</string>
-    <string name="guide_controller_press">Point at a button and pull the trigger, or click it.</string>
-    <string name="guide_controller_drag">Hold the trigger or the mouse button and move to drag.</string>
+    <string name="guide_controller">Controller</string>
+    <string name="guide_controller_press">Point at a button and pull the trigger to press it.</string>
+    <string name="guide_controller_drag">Hold the trigger and move the controller to drag.</string>
     <string name="guide_garden_hands_press">Look at the ground, an item or a button and pinch to tap it — even 12 m away, so there\'s little walking.</string>
     <string name="guide_garden_hands_drag">Pinch an item, hold and move your hand to move it.</string>
     <string name="guide_garden_controller">Controller</string>
@@ -411,9 +411,9 @@
     <string name="tour_w_welcome_title">Welcome to Gaia</string>
     <string name="tour_w_welcome_body">Plan your homestead on the land itself: place life-size plants, coops, trees and fences on your real ground, then review your plan and shop for it here. This tour shows every part of the window in about two minutes. You can leave it anytime and take it again from Settings.</string>
     <string name="tour_w_controls_title">How to use Gaia</string>
-    <string name="tour_w_controls_body">Use your hands, a controller or a mouse — whichever you like. To tap, look and pinch, pull the trigger, or click. The next two cards let you try it.</string>
+    <string name="tour_w_controls_body">Use your hands or a controller — whichever you like. To tap, look and pinch, or point and pull the trigger. The next two cards let you try it.</string>
     <string name="tour_w_pinch_title">Try a pinch</string>
-    <string name="tour_w_pinch_body">Look at the sprout below: it lights up where you look. Then pinch your thumb and index finger together and let go. That\'s a tap: it presses buttons, selects items and places them, even far away in the garden. A mouse click does the same.</string>
+    <string name="tour_w_pinch_body">Look at the sprout below: it lights up where you look. Then pinch your thumb and index finger together and let go. That\'s a tap: it presses buttons, selects items and places them, even far away in the garden.</string>
     <string name="tour_w_pinch_try">Look at the sprout and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_drag_title">Pinch and drag</string>
     <string name="tour_w_drag_body">Pinch, hold and move your hand, then let go. That\'s a drag: it turns the 3D view, moves items and scrolls lists. Small, slow movements are enough.</string>
@@ -510,7 +510,7 @@
     <string name="help_tour">Take the tour</string>
     <string name="help_controls">Controls</string>
     <string name="help_garden_tour">Garden tour on my next visit</string>
-    <string name="help_caption">The tour shows every part of this window, step by step. Controls lists how to tap and drag with your hands, a controller or a mouse.</string>
+    <string name="help_caption">The tour shows every part of this window, step by step. Controls lists how to tap and drag with your hands or a controller.</string>
     <string name="controls_title">Controls</string>
     <string name="controls_window_caps">IN THIS WINDOW</string>
     <string name="controls_garden_caps">IN THE GARDEN</string>

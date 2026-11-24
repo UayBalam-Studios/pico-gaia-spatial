@@ -15,8 +15,8 @@ interface PadSource {
 
     /**
      * Whether the left trigger went down more recently than the right one and is held now (or was just let go). The left trigger is
-     * a modifier, so a ray press it makes on the ground or an item isn't a selection; the right controller aims. Hands and a mouse
-     * never ask. False when nothing is known.
+     * a modifier, so a ray press it makes on the ground or an item isn't a selection; the right controller aims. Hands never
+     * ask. False when nothing is known.
      */
     fun leftTriggerLast(): Boolean
 }

@@ -10,7 +10,7 @@ import com.uaybalam.gaia.core.tour.ControlKind.TRIGGER_DRAG
  * The tours' steps, in order. PlannerWindow's covers everything the window does, from its header to "Go to garden"; the garden's
  * covers the dock, setting up the site and each tool. Each step's words live in `strings.xml` under `tour_<id>_title`,
  * `tour_<id>_body` and, for "try it" steps, `tour_<id>_try` (UI-24). Every standard spatial input works (the client's ask,
- * 2026-11-23): the controls cards (`w_controls`, `g_controls`) teach tapping with the hands, a controller or a mouse once, and the
+ * 2026-11-23): the controls cards (`w_controls`, `g_controls`) teach tapping with the hands or a controller once, and the
  * other cards show at most one line of their own: dragging, or what works from where the user stands (the tester's ask, 2026-11-21).
  * The controller's buttons are shortcuts, with a card of their own after Select. Pinch support in the onboarding (2026-11-24): both
  * welcome cards say to look at a button and pinch, and the window tour lets the user practice a pinch and a pinch-and-drag on its

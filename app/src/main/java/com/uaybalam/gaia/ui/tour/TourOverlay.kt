@@ -282,7 +282,7 @@ private fun ControlLine(kind: ControlKind) {
 
 /**
  * The pinch practice: a sprout in a large disc that lights up where the user looks (`spatialHoverEffect`), so they see what a pinch
- * will press before pressing it. A tap of any kind (a pinch, a trigger pull, a click) is [onDone].
+ * will press before pressing it. A tap of either kind (a pinch or a trigger pull) is [onDone].
  */
 @Composable
 private fun PracticeTap(onDone: () -> Unit) {
@@ -310,7 +310,7 @@ private fun PracticeTap(onDone: () -> Unit) {
 
 /**
  * The drag practice: a SpatialUI slider from its start, done when it's let go at least [TourConfig.PRACTICE_DRAG_DONE] along. A
- * pinch and drag, a held trigger or a mouse drag all move it.
+ * pinch and drag or a held trigger moves it.
  */
 @Composable
 private fun PracticeDrag(onDone: () -> Unit) {

@@ -37,7 +37,7 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
- * Which controls a guide lists: PlannerWindow's (hands, then a controller or a mouse) or the garden's (hands, then a controller).
+ * Which controls a guide lists: PlannerWindow's or the garden's, each with hands, then a controller.
  * Every standard spatial input works, and hands come first (the client's ask, 2026-11-23).
  */
 enum class GuidePlace { WINDOW, GARDEN }

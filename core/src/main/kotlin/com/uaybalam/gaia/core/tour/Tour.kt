@@ -78,7 +78,7 @@ enum class TourSignal {
     TOOL_SUN,
     TOOL_SITE,
 
-    /** The practice card's target was tapped: a pinch, a trigger pull or a click. */
+    /** The practice card's target was tapped: a pinch or a trigger pull. */
     PRACTICE_TAP,
 
     /** The practice card's slider was dragged to its end. */
