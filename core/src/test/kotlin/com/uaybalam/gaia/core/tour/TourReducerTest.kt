@@ -18,7 +18,7 @@ class TourReducerTest {
         assertEquals("w_welcome", result.state!!.step.id)
         assertEquals("w_welcome", result.entered!!.id)
         assertEquals("EVT tour_started tour=window auto=true", result.events[0].toString())
-        assertEquals("EVT tour_step tour=window step=w_welcome n=1 of=16 how=start", result.events[1].toString())
+        assertEquals("EVT tour_step tour=window step=w_welcome n=1 of=18 how=start", result.events[1].toString())
     }
 
     @Test
@@ -26,8 +26,8 @@ class TourReducerTest {
         val ids = walk(TourId.WINDOW, window)
         assertEquals(
             listOf(
-                "w_welcome", "w_controls", "w_plan", "w_plot", "w_undo", "w_add", "w_preview", "w_toolbar", "w_summary", "w_item",
-                "w_shopping", "w_plans", "w_settings", "w_footer", "w_garden", "w_done",
+                "w_welcome", "w_controls", "w_pinch", "w_drag", "w_plan", "w_plot", "w_undo", "w_add", "w_preview", "w_toolbar",
+                "w_summary", "w_item", "w_shopping", "w_plans", "w_settings", "w_footer", "w_garden", "w_done",
             ),
             ids,
         )
@@ -38,7 +38,7 @@ class TourReducerTest {
         val ids = walk(TourId.WINDOW, volume)
         assertTrue("w_volume" in ids)
         assertTrue("w_preview" !in ids && "w_toolbar" !in ids)
-        assertEquals(15, ids.size)
+        assertEquals(17, ids.size)
     }
 
     @Test
@@ -76,7 +76,17 @@ class TourReducerTest {
         assertSame(add, ignored.state)
         val done = TourReducer.signal(add, TourSignal.ADD_OPENED, window)
         assertEquals("w_preview", done.state!!.step.id)
-        assertEquals("EVT tour_step tour=window step=w_preview n=7 of=16 how=done", done.events.single().toString())
+        assertEquals("EVT tour_step tour=window step=w_preview n=9 of=18 how=done", done.events.single().toString())
+    }
+
+    @Test
+    fun thePracticeCardsMoveOnOnlyOnceTheUserHasDoneThem() {
+        val pinch = TourState(TourId.WINDOW, Tours.WINDOW.indexOfFirst { it.id == "w_pinch" })
+        assertSame(pinch, TourReducer.signal(pinch, TourSignal.PRACTICE_DRAG, window).state)
+        val tapped = TourReducer.signal(pinch, TourSignal.PRACTICE_TAP, window)
+        assertEquals("w_drag", tapped.state!!.step.id)
+        assertSame(tapped.state, TourReducer.signal(tapped.state!!, TourSignal.PRACTICE_TAP, window).state)
+        assertEquals("w_plan", TourReducer.signal(tapped.state!!, TourSignal.PRACTICE_DRAG, window).state!!.step.id)
     }
 
     @Test
@@ -108,8 +118,9 @@ class TourReducerTest {
     @Test
     fun positionCountsOnlyTheStepsThatApply() {
         val summary = TourState(TourId.WINDOW, Tours.WINDOW.indexOfFirst { it.id == "w_summary" })
-        assertEquals(9 to 16, summary.position(window))
-        assertEquals(8 to 15, summary.position(volume))
+        // Two more since the practice cards (2026-11-24).
+        assertEquals(11 to 18, summary.position(window))
+        assertEquals(10 to 17, summary.position(volume))
     }
 
     @Test

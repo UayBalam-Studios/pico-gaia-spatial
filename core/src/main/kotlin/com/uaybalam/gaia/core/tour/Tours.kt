@@ -2,6 +2,7 @@ package com.uaybalam.gaia.core.tour
 
 import com.uaybalam.gaia.core.tour.ControlKind.DRAG
 import com.uaybalam.gaia.core.tour.ControlKind.FEET
+import com.uaybalam.gaia.core.tour.ControlKind.PINCH
 
 /**
  * The tours' steps, in order. PlannerWindow's covers everything the window does, from its header to "Go to garden"; the garden's
@@ -9,13 +10,17 @@ import com.uaybalam.gaia.core.tour.ControlKind.FEET
  * `tour_<id>_body` and, for "try it" steps, `tour_<id>_try` (UI-24). Every standard spatial input works (the client's ask,
  * 2026-11-23): the controls cards (`w_controls`, `g_controls`) teach tapping with the hands, a controller or a mouse once, and the
  * other cards show at most one line of their own: dragging, or what works from where the user stands (the tester's ask, 2026-11-21).
- * The controller's buttons are shortcuts, with a card of their own after Select. Pure.
+ * The controller's buttons are shortcuts, with a card of their own after Select. Pinch support in the onboarding (2026-11-24): both
+ * welcome cards say to look at a button and pinch, and the window tour lets the user practice a pinch and a pinch-and-drag on its
+ * own cards, right after the controls card, before any real control. Pure.
  */
 object Tours {
     val WINDOW: List<TourStep> =
         listOf(
-            TourStep("w_welcome"),
+            TourStep("w_welcome", controls = listOf(PINCH)),
             TourStep("w_controls", layout = TourLayout.CONTROLS),
+            practice("w_pinch", TourPractice.TAP),
+            practice("w_drag", TourPractice.DRAG),
             TourStep("w_plan", TourTarget.PLAN_NAME, await = TourSignal.PLANS_OPENED),
             TourStep("w_plot", TourTarget.PLOT_CHIP, await = TourSignal.PLOT_OPENED),
             TourStep("w_undo", TourTarget.UNDO_REDO),
@@ -35,7 +40,7 @@ object Tours {
 
     val GARDEN: List<TourStep> =
         listOf(
-            TourStep("g_welcome"),
+            TourStep("g_welcome", controls = listOf(PINCH)),
             TourStep("g_controls", layout = TourLayout.CONTROLS),
             TourStep("g_dock", TourTarget.DOCK_PIN),
             TourStep("g_leave", TourTarget.DOCK_LEAVE),
@@ -59,6 +64,9 @@ object Tours {
             TourStep("g_safety"),
             TourStep("g_done"),
         )
+
+    /** A card the user practices on, which moves on once they've done it. */
+    private fun practice(id: String, practice: TourPractice) = TourStep(id, await = practice.signal, practice = practice)
 
     fun steps(tour: TourId): List<TourStep> =
         when (tour) {

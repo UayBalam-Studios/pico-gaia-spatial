@@ -283,6 +283,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                     onNext = app.tours::next,
                     onBack = app.tours::back,
                     onSkip = app.tours::skip,
+                    onPractice = app.tours::practice,
                     modifier = Modifier.matchParentSize(),
                 )
             }

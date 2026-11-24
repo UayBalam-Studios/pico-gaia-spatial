@@ -35,6 +35,7 @@ import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.tour.TourId
+import com.uaybalam.gaia.core.tour.TourSignal
 import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.export.Exporter
@@ -458,6 +459,8 @@ class DebugHooksImpl : DebugHooks {
             "reset" -> tours.resetDone()
             "done" -> tours.markAllDone()
             "controls" -> tours.showControls()
+            "practice_tap" -> tours.practice(TourSignal.PRACTICE_TAP)
+            "practice_drag" -> tours.practice(TourSignal.PRACTICE_DRAG)
             "state" -> {
                 val running = tours.state.value
                 val (n, of) = running?.position(tours.context.value) ?: (0 to 0)

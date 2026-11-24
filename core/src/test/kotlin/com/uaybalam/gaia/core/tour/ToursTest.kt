@@ -21,6 +21,30 @@ class ToursTest {
     }
 
     @Test
+    fun `the welcome cards say how to press a button with a pinch`() {
+        assertEquals(listOf(ControlKind.PINCH), Tours.WINDOW.first().controls)
+        assertEquals(listOf(ControlKind.PINCH), Tours.GARDEN.first().controls)
+    }
+
+    @Test
+    fun `the window tour lets the user practice a pinch and a drag right after the controls card`() {
+        assertEquals(listOf("w_controls", "w_pinch", "w_drag", "w_plan"), Tours.WINDOW.subList(1, 5).map { it.id })
+        val pinch = Tours.WINDOW[2]
+        val drag = Tours.WINDOW[3]
+        assertEquals(TourPractice.TAP, pinch.practice)
+        assertEquals(TourSignal.PRACTICE_TAP, pinch.await)
+        assertEquals(TourPractice.DRAG, drag.practice)
+        assertEquals(TourSignal.PRACTICE_DRAG, drag.await)
+        // Practiced on the card itself, so they need nothing on screen and apply everywhere.
+        assertTrue(pinch.requires.isEmpty() && drag.requires.isEmpty() && pinch.target == null && drag.target == null)
+    }
+
+    @Test
+    fun `every practice step waits for its own practice`() {
+        (Tours.WINDOW + Tours.GARDEN).filter { it.practice != null }.forEach { step -> assertEquals(step.id, step.practice!!.signal, step.await) }
+    }
+
+    @Test
     fun `dragging is taught where it moves things, for any input`() {
         assertEquals(listOf(ControlKind.DRAG), garden("g_select").controls)
         assertEquals(listOf(ControlKind.DRAG), Tours.WINDOW.single { it.id == "w_preview" }.controls)

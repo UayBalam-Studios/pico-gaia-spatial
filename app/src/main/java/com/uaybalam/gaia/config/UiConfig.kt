@@ -319,6 +319,11 @@ object UiConfig {
     val TOUR_TRY_PADDING = 12.dp
     val TOUR_SKIP_PADDING = 14.dp
 
+    /** The practice cards (2026-11-24): the pinch target's disc and sprout, and the room around the drag practice's slider. */
+    val TOUR_PRACTICE_TARGET = 112.dp
+    val TOUR_PRACTICE_ICON = 56.dp
+    val TOUR_PRACTICE_SLIDER_PADDING = 12.dp
+
     /** The window's tour floats above the main area's portal and its buttons (`OVERLAY_LIFT`). */
     val TOUR_LIFT = 16.dp
     val GUIDE_GAP = 12.dp

@@ -1451,6 +1451,41 @@ The tester's feedback on the headset: "The pinch input works as expected on the 
 - [ ] Gaze pinches on the ground log `press … tap=true`, and each places one marker or item (a second report of the same press logs `tap_merged`).
 - [ ] With a controller, a drag still follows the ray's end.
 
+### 2026-11-24: pinch in the first-time tours
+The human asked for the onboarding (the first-time tours) to support the pinch input, after the slower pinch drags felt much better on the headset. Not a PRD phase; PRD v1.2.5 records it. The standard-input work before it is committed (`4ceda7e`).
+
+#### What was missing for a pinch user
+- The very first card (Welcome, with Start the tour and Not now) never said how to press a button; the controls card came second.
+- Nothing let a first-time user try a pinch, or a pinch and drag, before the tour pointed at real controls.
+- The "try it" lines said a neutral "Select Plans.", which doesn't say what to do with the hands.
+
+#### Done
+- **The welcome cards say how to press, with a pinch** (both tours): one HOW TO DO IT line, "Look at a button and pinch your thumb and index finger to press it", with the hand icon (`ControlKind.PINCH`).
+- **Two practice cards** in the window tour, right after the controls card (whose body now ends "The next two cards let you try it."):
+  - "Try a pinch" (`w_pinch`): a 112 dp disc with the sprout, which lights up where the user looks (`spatialHoverEffect`); tapping it moves the tour on.
+  - "Pinch and drag" (`w_drag`): a SpatialUI `Slider`; letting it go at least 90% along moves the tour on (`TourConfig.PRACTICE_DRAG_DONE`).
+  - Both take any tap or drag: a pinch, a trigger or a click. Each card's Next still skips ahead.
+  - `:core` `TourPractice` (TAP, DRAG) with `TourSignal.PRACTICE_TAP` and `PRACTICE_DRAG`; `TourOverlay(onPractice)` → `TourSession.practice` logs `tour_practice done`. DBG `tour practice_tap|practice_drag`.
+- **"Try it" lines lead with the pinch:** "Look at the plan's name and pinch.", "Look at Add on the dock and pinch.", and so on for every window and garden try line. The set-up step's line is unchanged.
+- The window tour has 18 cards (17 with the Garden volume); the garden's stays at 18. Each card still shows at most one how-to line (the tester's rule).
+- **Tests:** `ToursTest` (3 new: the welcome cards' pinch line, the practice cards after the controls card, each practice waiting for its own signal); `TourReducerTest` (1 new: a practice card moves on only with its own practice; the counts move to 18 and 17).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 700 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths); `TourTextsTest` passes |
+| Lint | `lintDebug`: 0 errors, 31 warnings, none from this change (its one hint, `mutableFloatStateOf`, is fixed) |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `f5255731…` matches), launched with no crash or ANR. DBG walk: `tour_step step=w_pinch n=3 of=18`; a drag practice on the pinch card is ignored; the tap moves to `w_drag n=4`, the drag to `w_plan n=5`; skipped after, and both tours stay done. Nobody has pinched the cards yet. `docs/evidence/pinch-onboarding/01_headset_tour.txt` |
+
+#### Human device checklist (PICO B3110)
+- [ ] Settings → Help → Take the tour: the welcome card's line says to look at a button and pinch.
+- [ ] "Try a pinch": the sprout lights up when you look at it; a pinch on it moves to the next card.
+- [ ] "Pinch and drag": pinch the slider's knob and move it to the right end; letting go there moves on. Short of the end, it stays.
+- [ ] The try lines say to look and pinch, and pinching the control they name moves the tour on.
+- [ ] With a controller, both practice cards also work with the trigger.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

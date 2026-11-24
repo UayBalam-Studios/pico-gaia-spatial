@@ -185,6 +185,7 @@ fun GardenDock(
                         onNext = tours::next,
                         onBack = tours::back,
                         onSkip = tours::skip,
+                        onPractice = tours::practice,
                         modifier = Modifier.matchParentSize(),
                     )
                 }

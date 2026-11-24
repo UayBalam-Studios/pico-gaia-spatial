@@ -2,6 +2,7 @@ package com.uaybalam.gaia.ui.tour
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +39,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -44,16 +48,21 @@ import androidx.compose.ui.unit.dp
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Icon
+import com.pico.spatial.ui.design.Slider
 import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.pico.spatial.ui.foundation.layout.offset
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
+import com.uaybalam.gaia.core.config.TourConfig
 import com.uaybalam.gaia.core.tour.CalloutPlacement
 import com.uaybalam.gaia.core.tour.ControlKind
 import com.uaybalam.gaia.core.tour.Rect2
 import com.uaybalam.gaia.core.tour.TourCondition
 import com.uaybalam.gaia.core.tour.TourLayout
+import com.uaybalam.gaia.core.tour.TourPractice
+import com.uaybalam.gaia.core.tour.TourSignal
 import com.uaybalam.gaia.core.tour.TourState
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -103,6 +112,8 @@ data class TourMetrics(
  * still works, which is how "try it" steps are done. [targets] holds the tagged controls' bounds in this root. The scrim stays on
  * the surface: a lifted layer the window's size hides the window's own content behind it on the emulator, so only the card floats
  * ([TourMetrics.cardLift]), as the main area's toolbar does. The card is a dark plate with light text, whatever PicoTheme's text is.
+ * A practice step's card holds the thing to practice on (a target to pinch, a slider to pinch and drag), and [onPractice] gets its
+ * signal once the user has done it.
  */
 @Composable
 fun TourOverlay(
@@ -113,6 +124,7 @@ fun TourOverlay(
     onNext: () -> Unit,
     onBack: () -> Unit,
     onSkip: () -> Unit,
+    onPractice: (TourSignal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val step = state.step
@@ -147,7 +159,7 @@ fun TourOverlay(
         val (n, of) = state.position(context)
         Layout(
             // A new step is a new card, so its scroll starts at the top.
-            content = { key(state.tour, state.index) { TourCard(state, n, of, metrics, onNext, onBack, onSkip) } },
+            content = { key(state.tour, state.index) { TourCard(state, n, of, metrics, onNext, onBack, onSkip, onPractice) } },
             modifier = Modifier.matchParentSize(),
         ) { measurables, constraints ->
             val margin = UiConfig.TOUR_MARGIN.roundToPx()
@@ -170,7 +182,7 @@ fun TourOverlay(
     }
 }
 
-/** The step's card: where it is in the tour and Skip, the words, how to do it, "try it", then Back and Next. */
+/** The step's card: where it is in the tour and Skip, the words, how to do it, what to practice on, "try it", then Back and Next. */
 @Composable
 private fun TourCard(
     state: TourState,
@@ -180,6 +192,7 @@ private fun TourCard(
     onNext: () -> Unit,
     onBack: () -> Unit,
     onSkip: () -> Unit,
+    onPractice: (TourSignal) -> Unit,
 ) {
     val step = state.step
     val texts = TourTexts.of(step)
@@ -226,6 +239,11 @@ private fun TourCard(
                     step.controls.forEach { kind -> ControlLine(kind) }
                 }
             }
+            when (val practice = step.practice) {
+                TourPractice.TAP -> PracticeTap { onPractice(practice.signal) }
+                TourPractice.DRAG -> PracticeDrag { onPractice(practice.signal) }
+                null -> Unit
+            }
             texts.tryIt?.let { TryLine(it) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(UiConfig.TOUR_CARD_GAP)) {
@@ -260,6 +278,49 @@ private fun ControlLine(kind: ControlKind) {
         }
         Text(text = stringResource(words), color = VisualConfig.tourTextSecondary, style = GaiaType.body, modifier = Modifier.weight(1f))
     }
+}
+
+/**
+ * The pinch practice: a sprout in a large disc that lights up where the user looks (`spatialHoverEffect`), so they see what a pinch
+ * will press before pressing it. A tap of any kind (a pinch, a trigger pull, a click) is [onDone].
+ */
+@Composable
+private fun PracticeTap(onDone: () -> Unit) {
+    val description = stringResource(R.string.tour_practice_target)
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier =
+                Modifier.size(UiConfig.TOUR_PRACTICE_TARGET)
+                    .clip(CircleShape)
+                    .spatialHoverEffect()
+                    .clickable(onClick = onDone)
+                    .semantics { contentDescription = description }
+                    .background(VisualConfig.tourControlDisc),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_gaia_sprout),
+                contentDescription = null,
+                tint = VisualConfig.accent,
+                modifier = Modifier.size(UiConfig.TOUR_PRACTICE_ICON),
+            )
+        }
+    }
+}
+
+/**
+ * The drag practice: a SpatialUI slider from its start, done when it's let go at least [TourConfig.PRACTICE_DRAG_DONE] along. A
+ * pinch and drag, a held trigger or a mouse drag all move it.
+ */
+@Composable
+private fun PracticeDrag(onDone: () -> Unit) {
+    var value by remember { mutableFloatStateOf(0f) }
+    Slider(
+        value = value,
+        onValueChange = { value = it },
+        onValueChangeFinished = { if (value >= TourConfig.PRACTICE_DRAG_DONE) onDone() },
+        modifier = Modifier.fillMaxWidth().padding(vertical = UiConfig.TOUR_PRACTICE_SLIDER_PADDING),
+    )
 }
 
 /** "TRY IT" and what to do, on the accent's tint. */

@@ -125,6 +125,12 @@ class TourSession(
         _state.value?.let { apply(TourReducer.skip(it)) }
     }
 
+    /** A practice card's target was pinched, or its slider dragged to the end (or DBG `tour practice_tap|practice_drag`). */
+    fun practice(done: TourSignal) {
+        GaiaLog.evt("tour_practice", "done" to done.name.lowercase())
+        signal(done)
+    }
+
     /** Settings → Help → Controls, or DBG `tour controls`. */
     fun showControls() {
         _controlsShown.value = true
