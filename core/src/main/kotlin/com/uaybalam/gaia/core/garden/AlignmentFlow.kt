@@ -74,8 +74,9 @@ sealed interface AlignEvent {
     data object GroundCheckAgain : AlignEvent
 
     /**
-     * A controller's ray on the ground: the spot, up to [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground
-     * point, or null without a head pose (no distance gate, FR-30). Gaia is controller-only since 2026-11-21.
+     * A tap on the ground, by any standard spatial input (a look and a pinch, a controller's ray or a mouse): the spot, up to
+     * [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground point, or null without a head pose (no distance gate,
+     * FR-30).
      */
     data class Pinch(val at: Vec2, val user: Vec2?) : AlignEvent
 
@@ -368,7 +369,7 @@ object AlignmentFlow {
         return AlignResult(next, listOf(stepEvt(AlignStep.GroundCheck)))
     }
 
-    /** The controller's ray reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M] (F3, F6). */
+    /** A tap reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M], whatever made it (F3, F6). */
     private fun pinch(
         state: AlignState,
         at: Vec2,

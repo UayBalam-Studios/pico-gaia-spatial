@@ -51,8 +51,7 @@ data class TourTexts(val title: Int, val body: Int, val tryIt: Int? = null) {
         /** A control's line on the card and its icon. */
         fun control(kind: ControlKind): Pair<Int, Int> =
             when (kind) {
-                ControlKind.TRIGGER_DRAG -> R.string.control_trigger_drag to R.drawable.ic_gaia_controller
-                ControlKind.BUTTONS -> R.string.control_buttons to R.drawable.ic_gaia_controller
+                ControlKind.DRAG -> R.string.control_drag to R.drawable.ic_gaia_hand
                 ControlKind.FEET -> R.string.control_feet to R.drawable.ic_gaia_feet
             }
     }

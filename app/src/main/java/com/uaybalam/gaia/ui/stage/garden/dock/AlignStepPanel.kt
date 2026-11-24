@@ -350,9 +350,9 @@ private fun SideOfferStep(align: AlignState, plan: Plan, actions: AlignActions, 
 }
 
 /**
- * The way to set the spot: point the controller's ray at it and pull the trigger, from where the user stands (F3, F6, headset
- * feedback). It leads the step, with the controller's icon. Gaia is controller-only, and there's no "at my feet" button: the
- * tester was steered to it instead of the ray.
+ * The way to set the spot: tap it from where the user stands, up to 12 m away (F3, F6, headset feedback: the cable to the battery
+ * makes walking awkward). It leads the step with a look and a pinch, and a controller's ray below it; every standard input works
+ * (the client's ask, 2026-11-23). There's no "at my feet" button: the tester was steered to it instead.
  */
 @Composable
 private fun AimHint() {
@@ -366,18 +366,20 @@ private fun AimHint() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_gaia_controller),
+            painter = painterResource(R.drawable.ic_gaia_hand),
             contentDescription = null,
             modifier = Modifier.size(UiConfig.DOCK_ICON),
             tint = VisualConfig.marker,
         )
-        Text(
-            text = stringResource(R.string.aim_hint),
-            color = PicoTheme.colorScheme.labelPrimary,
-            style = GaiaType.body,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.aim_hint),
+                color = PicoTheme.colorScheme.labelPrimary,
+                style = GaiaType.body,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(text = stringResource(R.string.aim_hint_controller), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)
+        }
     }
 }
 

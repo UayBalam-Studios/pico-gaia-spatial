@@ -222,7 +222,7 @@ class DebugHooksImpl : DebugHooks {
 
             override fun onDrag(sample: DragSample) = dragProbe.onDrag(sample)
 
-            override fun onDragEnd(cancelled: Boolean) = dragProbe.onDragEnd(cancelled)
+            override fun onDragEnd(cancelled: Boolean, tMs: Long) = dragProbe.onDragEnd(cancelled)
         }
 
     @Composable

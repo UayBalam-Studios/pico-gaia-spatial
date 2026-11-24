@@ -36,15 +36,20 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 
-/** Which controls a guide lists: PlannerWindow's (hands, controller, keyboard) or the garden's (hands, controller, walking). */
+/**
+ * Which controls a guide lists: PlannerWindow's (hands, then a controller or a mouse) or the garden's (hands, then a controller).
+ * Every standard spatial input works, and hands come first (the client's ask, 2026-11-23).
+ */
 enum class GuidePlace { WINDOW, GARDEN }
 
 /**
- * The controls guide: one card per way of acting, each with what pressing and dragging look like (§5.5). [onDark] is for the tour's
- * dark card, with light text; otherwise it follows PicoTheme, as in the Controls dialog.
+ * The controls guide: one card per way of acting, each with what tapping and dragging look like (§5.5). [onDark] is for the tour's
+ * dark card, with light text; otherwise it follows PicoTheme, as in the Controls dialog. [withButtons] adds the controller's
+ * buttons under the garden's cards, full width: the Controls dialog has room for them, and the garden tour gives them a card of
+ * their own, so its controls card fits without scrolling.
  */
 @Composable
-fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Boolean = false) {
+fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Boolean = false, withButtons: Boolean = false) {
     val colors =
         if (onDark) {
             GuideColors(VisualConfig.cardFill, VisualConfig.tourControlDisc, VisualConfig.accent, VisualConfig.tourText, VisualConfig.tourTextSecondary)
@@ -57,37 +62,49 @@ fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Bool
                 PicoTheme.colorScheme.labelSecondary,
             )
         }
-    Row(
-        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(UiConfig.GUIDE_GAP),
-    ) {
-        val card = Modifier.weight(1f).fillMaxHeight()
-        when (place) {
-            GuidePlace.WINDOW -> {
-                GuideCard(
-                    R.drawable.ic_gaia_controller,
-                    R.string.guide_controller,
-                    listOf(R.string.guide_controller_press, R.string.guide_controller_drag),
-                    colors,
-                    card,
-                )
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(UiConfig.GUIDE_GAP)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(UiConfig.GUIDE_GAP),
+        ) {
+            val card = Modifier.weight(1f).fillMaxHeight()
+            when (place) {
+                GuidePlace.WINDOW -> {
+                    GuideCard(R.drawable.ic_gaia_hand, R.string.guide_hands, listOf(R.string.guide_hands_press, R.string.guide_hands_drag), colors, card)
+                    GuideCard(
+                        R.drawable.ic_gaia_controller,
+                        R.string.guide_controller,
+                        listOf(R.string.guide_controller_press, R.string.guide_controller_drag),
+                        colors,
+                        card,
+                    )
+                }
+                GuidePlace.GARDEN -> {
+                    GuideCard(
+                        R.drawable.ic_gaia_hand,
+                        R.string.guide_hands,
+                        listOf(R.string.guide_garden_hands_press, R.string.guide_garden_hands_drag),
+                        colors,
+                        card,
+                    )
+                    GuideCard(
+                        R.drawable.ic_gaia_controller,
+                        R.string.guide_garden_controller,
+                        listOf(R.string.guide_garden_controller_press, R.string.guide_garden_controller_note),
+                        colors,
+                        card,
+                    )
+                }
             }
-            GuidePlace.GARDEN -> {
-                GuideCard(
-                    R.drawable.ic_gaia_controller,
-                    R.string.guide_controller,
-                    listOf(R.string.guide_garden_controller_press, R.string.guide_garden_controller_note),
-                    colors,
-                    card,
-                )
-                GuideCard(
-                    R.drawable.ic_gaia_controller,
-                    R.string.guide_buttons,
-                    listOf(R.string.guide_buttons_plain, R.string.guide_buttons_trigger, R.string.guide_buttons_grip, R.string.guide_buttons_stick),
-                    colors,
-                    card,
-                )
-            }
+        }
+        if (place == GuidePlace.GARDEN && withButtons) {
+            GuideCard(
+                R.drawable.ic_gaia_controller,
+                R.string.guide_buttons,
+                listOf(R.string.guide_buttons_plain, R.string.guide_buttons_trigger, R.string.guide_buttons_grip, R.string.guide_buttons_stick),
+                colors,
+                Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -141,7 +158,7 @@ fun ControlsDialog(onClose: () -> Unit) {
                 Text(text = stringResource(R.string.controls_window_caps), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
                 ControlsGuide(GuidePlace.WINDOW)
                 Text(text = stringResource(R.string.controls_garden_caps), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
-                ControlsGuide(GuidePlace.GARDEN)
+                ControlsGuide(GuidePlace.GARDEN, withButtons = true)
             }
         },
         buttons = {

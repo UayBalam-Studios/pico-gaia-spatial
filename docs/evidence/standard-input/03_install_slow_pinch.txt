@@ -1,0 +1,22 @@
+# Install and launch on the headset after the fix, 2026-11-24 (the headset's clock reads 11-25 03:38)
+branch mauricio/standard_input on main d37f956; device PB321XPGL6110024G (B3110, PICO OS 6.2.0); no emulator used
+change: gaze and pinch drags move as the system reports (gain 1, was distance / 0.6 m); a hand's tap is judged by time alone
+local APK md5:     0f669ad803aaff1c2ec97f990ab7fa8a
+installed APK md5: 0f669ad803aaff1c2ec97f990ab7fa8a
+pid after launch: 14458
+crash buffer, am_crash, am_anr for com.uaybalam.gaia since launch: none
+
+## Gaia EVT since launch
+11-25 03:38:26.549 14458 14458 I Gaia    : EVT app_started
+11-25 03:38:26.619 14458 14480 I Gaia    : EVT catalog_loaded count=21 ms=40
+11-25 03:38:26.773 14458 14481 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=193
+11-25 03:38:26.920 14458 14458 I Gaia    : EVT cost_total region=UK amount=2 count=1
+11-25 03:38:26.920 14458 14484 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=1
+11-25 03:38:26.920 14458 14458 I Gaia    : EVT plan_loaded id=p_0c9adfcd0208 items=1 ms=82
+11-25 03:38:26.922 14458 14458 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=2.91 tz=0.58
+11-25 03:38:27.333 14458 14458 I Gaia    : EVT lifecycle container=planner state=foreground
+11-25 03:38:27.473 14458 14458 I Gaia    : EVT lifecycle container=planner state=background
+11-25 03:38:27.541 14458 14458 I Gaia    : EVT launch_window_shown elapsed_ms=1174
+11-25 03:38:27.605 14458 14458 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-25 03:38:29.921 14458 14458 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=512 ms=517
+11-25 03:38:30.479 14458 14458 I Gaia    : EVT preview_built ms=2008 tris=22196 models=1 ph=0

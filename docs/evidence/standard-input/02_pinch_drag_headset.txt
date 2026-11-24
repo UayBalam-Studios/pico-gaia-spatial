@@ -1,0 +1,21 @@
+# The tester's pinch drag on the headset, 2026-11-24 (the headset's clock reads 11-25 03:20), on the build with distance-scaled pinch drags
+# Gaze pinches on the ground log tap=false with an implausible device pose (94-98 deg, 0.41-0.56 m in ~100 ms); the system's own tap placed the markers and the corn.
+# The corn 3.1 m away was dragged at gain=5.17: too quick and extreme for the tester.
+11-25 03:20:02.458 11910 11910 I Gaia    : EVT stage_opened style=mixed ms=96
+11-25 03:20:27.180 11910 11910 I Gaia    : EVT stage_closed reason=user
+11-25 03:20:35.909 11910 11910 I Gaia    : EVT stage_opened style=mixed ms=52
+11-25 03:20:55.125 11910 11910 I Gaia    : EVT press input=gaze kind=GazePinch on=ground tap=false ms=100 turn=98.49 travel=0.43
+11-25 03:20:55.127 11910 11910 I Gaia    : EVT align_pinch input=gaze kind=GazePinch dist=3.36
+11-25 03:20:56.791 11910 11910 I Gaia    : EVT press input=gaze kind=GazePinch on=ground tap=false ms=89 turn=93.67 travel=0.56
+11-25 03:20:56.793 11910 11910 I Gaia    : EVT align_pinch input=gaze kind=GazePinch dist=5.14
+11-25 03:21:01.624 11910 11910 I Gaia    : EVT mode_changed from=IDLE to=ARMED
+11-25 03:21:02.834 11910 11910 I Gaia    : EVT press input=gaze kind=GazePinch on=ground tap=false ms=111 turn=96.91 travel=0.47
+11-25 03:21:03.825 11910 11910 I Gaia    : EVT press input=gaze kind=GazePinch on=ground tap=false ms=100 turn=94.24 travel=0.41
+11-25 03:21:03.827 11910 11910 I Gaia    : EVT item_placed uid=i_777b1a46 type=corn x=2.50 z=0.00 yaw=15.00 source=pinch dist=3.09
+11-25 03:21:03.830 11910 11910 I Gaia    : EVT mode_changed from=ARMED to=IDLE
+11-25 03:21:06.567 11910 11910 I Gaia    : EVT mode_changed from=IDLE to=DRAGGING
+11-25 03:21:06.569 11910 11910 I Gaia    : EVT drag_input input=gaze follow=false gain=5.17
+11-25 03:21:13.191 11910 11910 I Gaia    : EVT drag_rewind dist=0.21
+11-25 03:21:13.191 11910 11910 I Gaia    : EVT mode_changed from=DRAGGING to=IDLE
+11-25 03:21:13.191 11910 11910 I Gaia    : EVT item_moved uid=i_777b1a46 x=3.50 z=0.75 how=drag
+11-25 03:21:13.192 11910 11910 I Gaia    : EVT press input=gaze kind=GazePinch on=item tap=false ms=6901 turn=73.45 travel=0.38

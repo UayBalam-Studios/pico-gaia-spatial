@@ -96,6 +96,7 @@ fun GardenStage() {
             app.gardenGestures.space = null
             app.gardenGestures.resolve = { TapTarget.Ground }
             app.gardenGestures.isGround = { false }
+            app.gardenGestures.reset()
             session.setPoseSpace(null)
             assembler.dispose()
             session.onGardenGone()
@@ -135,7 +136,8 @@ fun GardenStage() {
         modifier =
             Modifier.fillMaxSize()
                 .pointerInput(Unit) { detectSpatialTapGesture(context, targets) { app.gardenGestures.onTap(it) } }
-                // A controller's press on the ground comes back as a drag on the headset, so the raw events stand in for its tap.
+                // Presses often come back as drags on the headset (a ray's wobble far away, a pinch's as it opens), so the raw
+                // events judge each press too, for every input.
                 .pointerInput(Unit) { detectSpatialPointerEvent(context) { app.gardenGestures.onPointer(it) } }
                 .pointerInput(Unit) {
                     detectSpatialDragGesture(

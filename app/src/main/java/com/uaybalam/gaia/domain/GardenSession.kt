@@ -7,6 +7,7 @@ import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.AlignConfig
+import com.uaybalam.gaia.core.config.DragMode
 import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.DockConfig
@@ -29,6 +30,7 @@ import com.uaybalam.gaia.core.garden.ControllerMap
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.DockOcclusion
+import com.uaybalam.gaia.core.garden.DragSlop
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
@@ -38,7 +40,9 @@ import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.MotionState
 import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.garden.PlaceMath
+import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.garden.RecenterDetector
+import com.uaybalam.gaia.core.garden.ReleaseRewind
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Vec2
@@ -213,6 +217,16 @@ class GardenSession(
     private var dragSeen = false
     private var dragGrab: Vec2? = null
     private var dragFollowLogged = false
+    private var dragInput = PressInput.RAY
+
+    /** A drag moved an item since the latest press, so that press's release is no tap on it. */
+    private var dragApplied = false
+    private val slop = DragSlop()
+    private val rewind = ReleaseRewind()
+
+    /** How gaze and pinch moves an item (FR-10); DBG `hand_drag` changes both until the tester settles them. */
+    private var handDragMode = GardenConfig.HAND_DRAG_MODE
+    private var handDragScale = GardenConfig.HAND_DRAG_SCALE
     private var pendingBuy: PendingBuy? = null
     private val plannerStarted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _toolChosen = MutableSharedFlow<DockTool>(extraBufferCapacity = TOUR_EVENT_BUFFER)
@@ -687,15 +701,27 @@ class GardenSession(
 
     private fun hasFreshPose(): Boolean = hmd.valid && lastFrameMs - hmd.tMs <= GardenConfig.HMD_STALE_MS
 
-    /** The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. */
-    private fun leftTriggerRay(): Boolean {
-        if (padSource?.leftTriggerLast() != true) return false
+    /**
+     * The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. Hands and
+     * a mouse never pass through it.
+     */
+    private fun leftTriggerRay(input: PressInput): Boolean {
+        if (input != PressInput.RAY || padSource?.leftTriggerLast() != true) return false
         GaiaLog.evt("intent_ignored", "reason" to "left_trigger")
         return true
     }
 
+    override fun onPressDown() {
+        dragApplied = false
+    }
+
     override fun onTap(sample: TapSample) {
-        if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay()) return
+        if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay(sample.input)) return
+        // A press that dragged an item is no tap on it, even when it was short and steady enough to look like one.
+        if (sample.target is TapTarget.Item && dragApplied) {
+            GaiaLog.evt("intent_ignored", "reason" to "dragged")
+            return
+        }
         when (val target = sample.target) {
             TapTarget.Ground -> onGroundHit(sample)
             is TapTarget.Item -> onItemHit(target.uid, sample.stage)
@@ -722,7 +748,7 @@ class GardenSession(
         when (align.step) {
             is AlignStep.PinchA, is AlignStep.PinchB -> {
                 val user = userGround()
-                GaiaLog.evt("align_pinch", "kind" to sample.kind, "dist" to user?.distanceTo(at))
+                GaiaLog.evt("align_pinch", "input" to sample.input.evt, "kind" to sample.kind, "dist" to user?.distanceTo(at))
                 runAlign(AlignEvent.Pinch(at, user))
             }
             AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
@@ -730,7 +756,7 @@ class GardenSession(
         }
     }
 
-    /** During alignment an item pinch is ignored, so a pinch always means the real ground (SP-06). */
+    /** During alignment a tap on an item is ignored, so a tap always means the real ground (SP-06). */
     private fun onItemHit(uid: String, stage: Vec3?) {
         val align = _state.value.align
         val transform = align.transform
@@ -759,20 +785,32 @@ class GardenSession(
         dragSeen = false
         dragGrab = null
         dragFollowLogged = false
+        dragInput = PressInput.RAY
+        slop.reset()
+        rewind.reset()
     }
 
-    /** A press on an item selects it at once when no tool is active; elsewhere the release decides, as a pinch on the ground. */
-    override fun onItemPress(uid: String) {
+    /**
+     * A press on an item selects it at once when no tool is active, whatever pressed it; elsewhere the release decides, as a tap on
+     * the ground.
+     */
+    override fun onItemPress(uid: String, input: PressInput) {
         if (_state.value.align.step != AlignStep.Aligned) return
         if (plans.state.value.editor.mode != EditorMode.Idle) return
-        if (padSource?.leftTriggerLast() == true) return
+        if (input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
         edit(EditorIntent.ItemTap(uid, null))
     }
 
+    /**
+     * A drag on an item moves it (FR-10), by how it was made. A ray's drag follows the ray's end on the ground. A hand's moves only
+     * once the hand has left [GardenConfig.HAND_DRAG_SLOP_M] behind, so a pinch's wobble just selects; gaze and pinch moves it as the
+     * system reports, slow and steady ([handDragMode], [handDragScale]; the tester, 2026-11-24), and a direct pinch with the hand.
+     */
     override fun onDrag(sample: DragSample) {
         if (!dragSeen) {
             dragSeen = true
-            if (padSource?.leftTriggerLast() == true) return
+            dragInput = sample.input
+            if (sample.input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
             val uid = sample.itemUid ?: return
             edit(EditorIntent.DragStart(uid))
             if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
@@ -782,15 +820,31 @@ class GardenSession(
         val ground = sample.ground
         if (!dragFollowLogged) {
             dragFollowLogged = true
-            GaiaLog.evt("drag_ray", "follow" to (ground != null))
+            GaiaLog.evt("drag_input", "input" to dragInput.evt, "follow" to (ground != null), "gain" to dragGain(uid))
         }
-        if (ground != null) {
+        if (dragInput == PressInput.RAY && ground != null) {
             followRay(AlignMath.toPlan(transform, ground))
+            dragApplied = true
             return
         }
+        if (dragInput != PressInput.RAY && !slop.add(sample.dxM, sample.dyM, sample.dzM)) return
         val delta = AlignMath.rotate(-transform.psiDeg, Vec2(sample.dxM, sample.dzM))
-        val gain = PlaceMath.dragGain(distanceToItem(uid))
+        val gain = dragGain(uid)
         edit(EditorIntent.DragBy(delta.x * gain, delta.z * gain))
+        dragApplied = true
+        if (dragInput == PressInput.RAY) return
+        val live = (plans.state.value.editor.mode as? EditorMode.Dragging)?.live() ?: return
+        rewind.record(sample.tMs, live.x, live.z)
+    }
+
+    /** A drag's gain for its input (`PlaceMath.inputGain`). */
+    private fun dragGain(uid: String): Double = PlaceMath.inputGain(dragInput, distanceToItem(uid), handDragMode, handDragScale)
+
+    /** DBG `hand_drag scaled|reported|<scale>`: how gaze and pinch moves an item, until the tester settles it. Not persisted. */
+    fun setHandDrag(mode: DragMode, scale: Double) {
+        handDragMode = mode
+        handDragScale = scale
+        GaiaLog.evt("hand_drag_mode", "mode" to mode.name.lowercase(), "scale" to scale)
     }
 
     /**
@@ -810,14 +864,25 @@ class GardenSession(
         return plans.state.value.plan.item(uid)?.position?.distanceTo(user) ?: 0.0
     }
 
-    override fun onDragEnd(cancelled: Boolean) {
+    override fun onDragEnd(cancelled: Boolean, tMs: Long) {
         if (dragUid == null) return
         dragUid = null
+        if (!cancelled && dragInput != PressInput.RAY) rewindRelease(tMs)
         edit(if (cancelled) EditorIntent.Cancel else EditorIntent.DragEnd)
     }
 
+    /** A hand's drag lands where the item was a moment before the release, without the jump of the pinch opening (`ReleaseRewind`). */
+    private fun rewindRelease(endMs: Long) {
+        val mode = plans.state.value.editor.mode as? EditorMode.Dragging ?: return
+        val back = rewind.at(endMs) ?: return
+        val now = mode.live()
+        if (back == now) return
+        GaiaLog.evt("drag_rewind", "dist" to back.distanceTo(now))
+        edit(EditorIntent.DragBy(back.x - now.x, back.z - now.z))
+    }
+
     private fun cancelGestures() {
-        if (dragUid != null) onDragEnd(cancelled = true)
+        if (dragUid != null) onDragEnd(cancelled = true, tMs = 0L)
     }
 
     /** Pin dock (FR-31). */

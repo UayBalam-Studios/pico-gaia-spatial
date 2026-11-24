@@ -49,6 +49,23 @@ object PlaceMath {
             DragMode.HAND_SCALED -> (distanceM / GardenConfig.DRAG_REACH_M).coerceIn(1.0, GardenConfig.DRAG_GAIN_MAX)
         }
 
+    /**
+     * A drag's gain by its input (FR-10): a ray's fallback deltas by [GardenConfig.DRAG_MODE], a direct pinch by
+     * [GardenConfig.DIRECT_DRAG_MODE], and gaze and pinch by [handMode] times [handScale], which stays slow and steady by default
+     * (the tester, 2026-11-24).
+     */
+    fun inputGain(
+        input: PressInput,
+        distanceM: Double,
+        handMode: DragMode = GardenConfig.HAND_DRAG_MODE,
+        handScale: Double = GardenConfig.HAND_DRAG_SCALE,
+    ): Double =
+        when (input) {
+            PressInput.RAY -> dragGain(distanceM, GardenConfig.DRAG_MODE)
+            PressInput.GAZE -> dragGain(distanceM, handMode) * handScale
+            PressInput.DIRECT -> dragGain(distanceM, GardenConfig.DIRECT_DRAG_MODE)
+        }
+
     private fun facingAway(headingDeg: Double, psi0Deg: Double): Double =
         roundYaw(headingDeg + GardenConfig.QUARTER_TURN_DEG, psi0Deg)
 

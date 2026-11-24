@@ -41,15 +41,15 @@ enum class TourTarget {
     RAIL_SITE,
 }
 
-/** The ways of acting a step's card shows, each with its own icon and words. */
+/**
+ * The ways of acting a step's card shows, each with its own icon and words. The controls cards teach tapping (look and pinch, or
+ * point and pull the trigger) once, so a step's line is only what's special to it.
+ */
 enum class ControlKind {
-    /** Hold the trigger and move the controller. */
-    TRIGGER_DRAG,
+    /** Pinch, hold and move the hand, or hold a controller's trigger and move it: any standard spatial input drags. */
+    DRAG,
 
-    /** The controller's buttons in the garden (`ControllerMap`): A moves, X and Y turn, left trigger + B deletes. */
-    BUTTONS,
-
-    /** The step's buttons work from where the user stands ("Here, at my feet", "Place here"). */
+    /** The step's buttons work from where the user stands ("Place here", "Corner at my feet"). */
     FEET,
 }
 

@@ -38,6 +38,8 @@ import com.uaybalam.gaia.config.PreviewClip
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.PreviewConfig
+import com.uaybalam.gaia.core.garden.DragSlop
+import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
@@ -172,7 +174,6 @@ private fun PreviewContent(
                     .then(background)
                     .pointerInput(Unit) {
                         detectSpatialTapGesture(context, targets) { value ->
-                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialTapGesture
                             val p = value.position
                             val local =
                                 content?.let { c ->
@@ -185,20 +186,30 @@ private fun PreviewContent(
                     }
                     .pointerInput(Unit) {
                         var started = false
+                        val slop = DragSlop()
                         detectSpatialDragGesture(
                             context,
                             targets,
-                            onDragStart = { _, _ -> started = false },
+                            onDragStart = { _, _ ->
+                                started = false
+                                slop.reset()
+                            },
                             onDragEnd = { viewModel.onViewDragEnd(false) },
                             onDragCancel = { viewModel.onViewDragEnd(true) },
                         ) { value ->
-                            if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialDragGesture
                             if (!started) {
                                 viewModel.onViewDragStart(assembler.uidOf(value.targetEntity))
                                 started = true
                             }
                             // View-local pixels, y down, as dp.
-                            viewModel.onViewDrag(value.dragAmount.x / density.toDouble(), value.dragAmount.y / density.toDouble())
+                            val dx = value.dragAmount.x / density.toDouble()
+                            val dy = value.dragAmount.y / density.toDouble()
+                            // Every input drags; a hand's starts past its pinch's wobble (`DragSlop`, in meters).
+                            val hand = PlatformConfig.inputOf(value.interactionKind) != PressInput.RAY
+                            val dz = value.dragAmount.z / density.toDouble()
+                            val perM = PlatformConfig.WINDOW_DP_PER_M
+                            if (hand && !slop.add(dx / perM, dy / perM, dz / perM)) return@detectSpatialDragGesture
+                            viewModel.onViewDrag(dx, dy)
                         }
                     },
             initial = { c, _ ->

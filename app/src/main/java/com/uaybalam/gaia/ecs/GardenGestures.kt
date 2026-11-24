@@ -1,5 +1,6 @@
 package com.uaybalam.gaia.ecs
 
+import android.os.SystemClock
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ViewCoordinateSpace
@@ -11,13 +12,17 @@ import com.pico.spatial.ui.foundation.geometry.Rotation3D
 import com.pico.spatial.ui.geometry.Offset3D
 import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PressInput
+import com.uaybalam.gaia.core.garden.PressRelease
+import com.uaybalam.gaia.core.garden.PressTracker
 import com.uaybalam.gaia.core.garden.RayTap
+import com.uaybalam.gaia.core.garden.TapDedupe
 import com.uaybalam.gaia.core.geom.Quat
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.log.GaiaLog
 
-/** What a controller's ray landed on (SP-06). */
+/** What a tap landed on (SP-06). */
 sealed interface TapTarget {
     data object Ground : TapTarget
 
@@ -32,14 +37,26 @@ sealed interface TapTarget {
     data class Post(val edge: Int) : TapTarget
 
     data class Pin(val uid: String) : TapTarget
+
+    /** The `on` keyword of the `press` EVT line. */
+    val evt: String
+        get() =
+            when (this) {
+                Ground -> "ground"
+                is Item -> "item"
+                is Marker -> "marker"
+                is Corner -> "corner"
+                is Post -> "post"
+                is Pin -> "pin"
+            }
 }
 
 /**
- * One trigger press of a controller's ray in the garden. [pxX], [pxY], [pxZ] are the SDK's raw position: pixels in the SpatialView's
- * local view space (the API reference; +y down). [stage] is that point converted with `convertPosition(…, ViewCoordinateSpace.Local,
- * localSpatialCoordinateSpace)`, in Stage meters, or the synthetic hit of a debug command. Null when there's no conversion. [entity]
- * is what the SDK says is under the ray, and [target] what that means to Gaia. [kind] is the SDK's `InteractionKind` by name
- * (`debug` for a debug command).
+ * One tap in the garden, by any standard spatial input. [pxX], [pxY], [pxZ] are the SDK's raw position: pixels in the SpatialView's
+ * local view space (the API reference; +y down), or 0 for a tap Gaia judged from a press. [stage] is that point converted with
+ * `convertPosition(…, ViewCoordinateSpace.Local, localSpatialCoordinateSpace)`, in Stage meters, or the synthetic hit of a debug
+ * command. Null when there's no conversion. [entity] is what the SDK says is under it, and [target] what that means to Gaia. [kind]
+ * is the SDK's `InteractionKind` by name (`debug` for a debug command), and [input] how it aimed.
  */
 class TapSample(
     val pxX: Float,
@@ -49,6 +66,7 @@ class TapSample(
     val entity: Entity?,
     val target: TapTarget,
     val kind: String = KIND_DEBUG,
+    val input: PressInput = PressInput.RAY,
 ) {
     companion object {
         const val KIND_DEBUG = "debug"
@@ -57,7 +75,8 @@ class TapSample(
 
 /**
  * One drag event: the per-event delta in raw pixels and in meters (+y up), what's being dragged, its item if any, and [ground],
- * where the controller's ray meets the ground now (Stage meters), so the item can follow the ray's end; null when it can't be told.
+ * where a ray meets the ground now (Stage meters), so the item can follow the ray's end; null for a hand, or when it can't be told.
+ * [input] is how it aimed, and [tMs] when it came (uptime), for a hand drag's release.
  */
 class DragSample(
     val pxX: Float,
@@ -69,34 +88,45 @@ class DragSample(
     val entity: Entity?,
     val itemUid: String?,
     val ground: Vec2? = null,
+    val input: PressInput = PressInput.RAY,
+    val tMs: Long = 0L,
 )
 
 /** Receives the garden's raw gestures: `GardenSession`, or the probes while their content is on. Main thread. */
 interface GestureSink {
     fun onTap(sample: TapSample)
 
-    /** A ray came down on an item: it can be selected right away, before the release or the drag (headset feedback). */
-    fun onItemPress(uid: String) {}
+    /** Something was pressed: a new press begins, whatever it lands on. */
+    fun onPressDown() {}
+
+    /** A press came down on an item: it can be selected right away, before the release or the drag (headset feedback). */
+    fun onItemPress(uid: String, input: PressInput) {}
 
     fun onDragStart()
 
     fun onDrag(sample: DragSample)
 
-    fun onDragEnd(cancelled: Boolean)
+    /** The drag ended at [tMs] (uptime, like [DragSample.tMs]), or was cancelled. */
+    fun onDragEnd(cancelled: Boolean, tMs: Long)
 }
 
 /**
- * Converts GardenStage's spatial tap, drag and pointer callbacks (SP-06) into [GestureSink] calls. Gaia is controller-only (the
- * tester's call, 2026-11-21): hand gestures ([PlatformConfig.HAND_KINDS]) are ignored, and only a controller's ray
- * ([PlatformConfig.RAY_KINDS]) counts. App-scoped, so DBG commands reach the same path on the headless host. [pxToMeters] comes
- * from the Stage's density and length converter, and [resolve] from the assemblers that know which entity is which.
+ * Converts GardenStage's spatial tap, drag and pointer callbacks (SP-06) into [GestureSink] calls. Every standard spatial input
+ * works the same way: a look and a pinch, a direct pinch or poke, a controller's ray, or a mouse (the client's ask, 2026-11-23).
+ *
+ * On the headset the system's own tap often never came: a controller's press on the ground a few meters away arrived as a drag
+ * (the hand moved the ray past the system's tap slop there), and hand pinches wobble as they close and open. So each press is also
+ * judged here, from the raw pointer events ([onPointer]): a short, steady press is a tap at the spot it landed on, by `:core`'s
+ * rules for its input (`GroundPress`). The system's tap still counts when it comes, and [dedupe] keeps the two from counting one
+ * press twice. App-scoped, so DBG commands reach the same path on the headless host. [pxToMeters] comes from the Stage's density
+ * and length converter, and [resolve] from the assemblers that know which entity is which.
  */
 class GardenGestures(private val sink: () -> GestureSink) {
     var content: SpatialViewContent? = null
     var pxToMeters: (Float) -> Double = { 0.0 }
     var resolve: (Entity) -> TapTarget = { TapTarget.Ground }
 
-    /** Whether an entity is the ground (its collider or grid), which is all a ray press may land on to count ([onPointer]). */
+    /** Whether an entity is the ground (its collider or grid). */
     var isGround: (Entity) -> Boolean = { false }
 
     /** The ground's height in Stage meters. */
@@ -105,57 +135,108 @@ class GardenGestures(private val sink: () -> GestureSink) {
     /** The Stage's content root, which a drag's controller pose is converted into, like head poses. */
     var space: Entity? = null
 
-    private var press: RayPress? = null
+    private val presses = PressTracker<TapTarget>()
+    private val dedupe = TapDedupe()
 
-    /** A ray press on the ground waiting for its release: Stage meters, and the controller's orientation as the SDK gave it. */
-    private class RayPress(val downMs: Long, val hit: Vec3, val rotation: Quat, val kind: String)
+    /** The Stage closed: presses in flight are gone with it. */
+    fun reset() {
+        presses.clear()
+        dedupe.reset()
+    }
 
+    /** The system's tap. A tap on the ground must land on it: one on a panel or the sky can never drop a marker. */
     fun onTap(value: SpatialTapValue) {
         val kind = value.interactionKind
-        if (kind in PlatformConfig.HAND_KINDS) return
         val p = value.position
         val entity = value.targetEntity
         val target = entity?.let(resolve) ?: TapTarget.Ground
-        // A ray on the ground is [onPointer]'s: the system rarely calls it a tap there, and this would count it twice.
-        if (target == TapTarget.Ground && kind in PlatformConfig.RAY_KINDS) return
-        sink().onTap(TapSample(p.x, p.y, p.z, toStage(p), entity, target, kind.name))
+        val stage = toStage(p)
+        if (target == TapTarget.Ground) {
+            val at = stage?.let { RayTap.groundPoint(it, groundY()) } ?: return
+            deliver(TapSample(p.x, p.y, p.z, Vec3(at.x, groundY(), at.z), entity, target, kind.name, PlatformConfig.inputOf(kind)), VIA_TAP)
+            return
+        }
+        deliver(TapSample(p.x, p.y, p.z, stage, entity, target, kind.name, PlatformConfig.inputOf(kind)), VIA_TAP)
     }
 
     /**
-     * The garden's raw pointer events. A controller's press on the ground a few meters away usually reaches the SDK as a drag, since
-     * the hand moves the ray past the tap slop there, so a short, steady press on the ground counts as a tap at the press ([RayTap]).
-     * A press on an item selects it at once. Presses on flags and panels keep to their own gestures. Consumes nothing.
+     * The garden's raw pointer events, from every input. A press on an item selects it at once; each press on the ground, an item,
+     * a flag, a post, a pin or a marker is kept per pointer (two hands can press at once), and its release is a tap when `:core`
+     * says so for its input. Presses on panels keep to their own gestures. Consumes nothing.
      */
     fun onPointer(events: List<SpatialPointerInfo>): Boolean {
         for (info in events) {
-            if (info.kind !in PlatformConfig.RAY_KINDS) continue
-            val target = info.targetedEntity
-            val onGround = target == null || isGround(target)
-            if (info.isDownEvent() && target != null && !onGround) (resolve(target) as? TapTarget.Item)?.let { sink().onItemPress(it.uid) }
             when {
-                info.isDownEvent() -> press = if (onGround) rayPress(info) else null
-                info.isUpEvent() -> press?.let { down -> release(down, info) }
+                info.isDownEvent() -> down(info)
+                info.isUpEvent() -> up(info)
             }
         }
         return false
     }
 
-    private fun rayPress(info: SpatialPointerInfo): RayPress? {
-        val hit = toStage(info.position3D) ?: return null
-        return RayPress(info.uptimeMillis, hit, info.inputDevicePose.rawRotation.toCore(), info.kind.name)
+    private fun down(info: SpatialPointerInfo) {
+        val pointer = info.pointerId.value
+        sink().onPressDown()
+        val input = PlatformConfig.inputOf(info.kind)
+        val entity = info.targetedEntity
+        val onGround = entity == null || isGround(entity)
+        val target = if (entity == null || onGround) TapTarget.Ground else resolve(entity)
+        val hit = toStage(info.position3D)
+        // Something that isn't Gaia's (a panel), a miss of the ground, or no conversion: no press to judge.
+        val ours = (onGround || target != TapTarget.Ground) && hit != null && (!onGround || RayTap.groundPoint(hit, groundY()) != null)
+        if (target is TapTarget.Item) sink().onItemPress(target.uid, input)
+        if (!ours || hit == null) {
+            presses.forget(pointer)
+            return
+        }
+        presses.down(pointer, target, hit, input, info.kind.name, info.uptimeMillis, rotationOf(info), deviceOf(info))
     }
 
-    private fun release(down: RayPress, info: SpatialPointerInfo) {
-        press = null
-        val turn = RayTap.turnDeg(down.rotation, info.inputDevicePose.rawRotation.toCore())
-        val ms = info.uptimeMillis - down.downMs
-        val y = groundY()
-        val at = RayTap.groundPoint(down.hit, y)
-        val tap = RayTap.isTap(ms, turn) && at != null
-        GaiaLog.evt("ray_press", "tap" to tap, "ms" to ms, "turn" to turn, "on_ground" to (at != null))
-        if (!tap || at == null) return
-        sink().onTap(TapSample(0f, 0f, 0f, Vec3(at.x, y, at.z), null, TapTarget.Ground, down.kind))
+    private fun up(info: SpatialPointerInfo) {
+        val release = presses.up(info.pointerId.value, info.uptimeMillis, rotationOf(info), deviceOf(info)) ?: return
+        judge(release)
     }
+
+    /** A released press: logged, and a tap when it was short and steady enough for its input. */
+    private fun judge(release: PressRelease<TapTarget>) {
+        val tap = release.tap
+        GaiaLog.evt(
+            "press",
+            "input" to release.input.evt,
+            "kind" to release.kind,
+            "on" to release.target.evt,
+            "tap" to tap,
+            "ms" to release.durationMs,
+            "turn" to release.turnDeg,
+            "travel" to release.travelM,
+        )
+        if (!tap) return
+        val target = release.target
+        val stage =
+            if (target == TapTarget.Ground) {
+                val y = groundY()
+                RayTap.groundPoint(release.hit, y)?.let { Vec3(it.x, y, it.z) } ?: return
+            } else {
+                release.hit
+            }
+        deliver(TapSample(0f, 0f, 0f, stage, null, target, release.kind, release.input), VIA_PRESS)
+    }
+
+    /** One tap per press: the system's tap and the press's own verdict can both report it, in either order. */
+    private fun deliver(sample: TapSample, via: String) {
+        val at = if (sample.target == TapTarget.Ground) sample.stage?.let { Vec2(it.x, it.z) } else null
+        if (!dedupe.accept(sample.target, at, SystemClock.uptimeMillis())) {
+            GaiaLog.evt("tap_merged", "via" to via, "on" to sample.target.evt)
+            return
+        }
+        sink().onTap(sample)
+    }
+
+    /** A ray's orientation (its spot follows it); null when the event has no device pose. */
+    private fun rotationOf(info: SpatialPointerInfo): Quat? = runCatching { info.inputDevicePose.rawRotation.toCore() }.getOrNull()
+
+    /** Where the device is, in Stage meters: the headset showed a pointer event's pose in view pixels, like its position. */
+    private fun deviceOf(info: SpatialPointerInfo): Vec3? = runCatching { toStage(info.inputDevicePose.rawPosition) }.getOrNull()
 
     private fun Rotation3D.toCore(): Quat = toQuaternion().let { Quat(it.x.toDouble(), it.y.toDouble(), it.z.toDouble(), it.w.toDouble()) }
 
@@ -167,17 +248,33 @@ class GardenGestures(private val sink: () -> GestureSink) {
             }.getOrNull()
         }?.let { Vec3(it.x.toDouble(), it.y.toDouble(), it.z.toDouble()) }
 
-    /** A ray's hit at a Stage point through the same path as a real one, for debug commands. */
+    /** A tap's hit at a Stage point through the session's path, for debug commands (a ray's tap, with no press to judge). */
     fun onSyntheticHit(x: Double, y: Double, z: Double) {
         sink().onTap(TapSample(0f, 0f, 0f, Vec3(x, y, z), null, TapTarget.Ground, TapSample.KIND_DEBUG))
     }
 
-    /** A ray on an item through the same path as a real tap, for debug commands. */
+    /**
+     * One whole press on the ground at a Stage point, judged and deduplicated like a real one (DBG `press`): [ms] long, with a ray
+     * turning [move] degrees, or a hand travelling [move] meters.
+     */
+    fun onSyntheticPress(input: PressInput, x: Double, z: Double, ms: Long, move: Double) {
+        val y = groundY()
+        val t = SystemClock.uptimeMillis()
+        val hand = input != PressInput.RAY
+        val kind = "debug_${input.evt}"
+        sink().onPressDown()
+        presses.down(SYNTHETIC_POINTER, TapTarget.Ground, Vec3(x, y, z), input, kind, t, Quat.aboutY(0.0), Vec3(0.0, HAND_Y_M, 0.0))
+        val rotation = if (hand) Quat.aboutY(0.0) else Quat.aboutY(Math.toRadians(move))
+        val device = if (hand) Vec3(move, HAND_Y_M, 0.0) else Vec3(0.0, HAND_Y_M, 0.0)
+        presses.up(SYNTHETIC_POINTER, t + ms, rotation, device)?.let(::judge)
+    }
+
+    /** A tap on an item through the same path as a real tap, for debug commands. */
     fun onSyntheticItemTap(uid: String) {
         sink().onTap(TapSample(0f, 0f, 0f, null, null, TapTarget.Item(uid)))
     }
 
-    /** A ray on a flag, post, pin or marker through the same path as a real tap, for debug commands. */
+    /** A tap on a flag, post, pin or marker through the same path as a real tap, for debug commands. */
     fun onSyntheticTarget(target: TapTarget) {
         sink().onTap(TapSample(0f, 0f, 0f, null, null, target))
     }
@@ -185,27 +282,51 @@ class GardenGestures(private val sink: () -> GestureSink) {
     /** One complete drag by a Stage translation through the same path as a real drag, for debug commands. */
     fun onSyntheticDrag(uid: String, dx: Double, dz: Double) {
         sink().onDragStart()
-        sink().onDrag(DragSample(0f, 0f, 0f, dx, 0.0, dz, null, uid))
-        sink().onDragEnd(false)
+        val t = SystemClock.uptimeMillis()
+        sink().onDrag(DragSample(0f, 0f, 0f, dx, 0.0, dz, null, uid, tMs = t))
+        sink().onDragEnd(false, t)
+    }
+
+    /**
+     * A hand's drag of an item by a Stage translation of the hand, as a stream (DBG `drag_hand`): [SYNTHETIC_STEPS] events
+     * [SYNTHETIC_STEP_MS] apart, then a still hold of [SYNTHETIC_HOLD_STEPS] before the release, so the dead zone, the gain and the
+     * release's rewind all run.
+     */
+    fun onSyntheticHandDrag(uid: String, dx: Double, dz: Double, input: PressInput) {
+        val t0 = SystemClock.uptimeMillis()
+        sink().onPressDown()
+        sink().onItemPress(uid, input)
+        sink().onDragStart()
+        for (i in 1..SYNTHETIC_STEPS + SYNTHETIC_HOLD_STEPS) {
+            val moving = i <= SYNTHETIC_STEPS
+            val sx = if (moving) dx / SYNTHETIC_STEPS else 0.0
+            val sz = if (moving) dz / SYNTHETIC_STEPS else 0.0
+            sink().onDrag(DragSample(0f, 0f, 0f, sx, 0.0, sz, null, uid, input = input, tMs = t0 + i * SYNTHETIC_STEP_MS))
+        }
+        sink().onDragEnd(false, t0 + (SYNTHETIC_STEPS + SYNTHETIC_HOLD_STEPS + 1) * SYNTHETIC_STEP_MS)
     }
 
     fun onDragStart() = sink().onDragStart()
 
     fun onDrag(value: SpatialDragValue) {
-        if (value.interactionKind in PlatformConfig.HAND_KINDS) return
         val d = value.dragAmount
         val entity = value.targetEntity
         val uid = (entity?.let(resolve) as? TapTarget.Item)?.uid
+        val input = PlatformConfig.inputOf(value.interactionKind)
+        // Only a ray has an end on the ground to follow; a hand's pose points wherever the wrist does.
+        val ground = if (input == PressInput.RAY) rayGround(value) else null
         // View space is +y down; Stage space is +y up.
-        sink().onDrag(DragSample(d.x, d.y, d.z, pxToMeters(d.x), -pxToMeters(d.y), pxToMeters(d.z), entity, uid, rayGround(value)))
+        sink().onDrag(
+            DragSample(d.x, d.y, d.z, pxToMeters(d.x), -pxToMeters(d.y), pxToMeters(d.z), entity, uid, ground, input, SystemClock.uptimeMillis()),
+        )
     }
 
-    fun onDragEnd(cancelled: Boolean) = sink().onDragEnd(cancelled)
+    fun onDragEnd(cancelled: Boolean) = sink().onDragEnd(cancelled, SystemClock.uptimeMillis())
 
     /**
-     * Where the drag's controller ray meets the ground. On the headset a drag's controller pose came in Stage meters, pointing along
-     * its local −Z (its rotation turned −Z exactly onto the ray's floor hit), so the ray is the pose's position and that direction,
-     * through the content root. [RayTap.groundFromRay] refuses a pose that doesn't look like a hand-held controller.
+     * Where the drag's ray meets the ground. On the headset a drag's controller pose came in Stage meters, pointing along its local
+     * −Z (its rotation turned −Z exactly onto the ray's floor hit), so the ray is the pose's position and that direction, through
+     * the content root. [RayTap.groundFromRay] refuses a pose that doesn't look like a hand-held controller.
      */
     private fun rayGround(value: SpatialDragValue): Vec2? {
         val pose = value.inputDevicePose
@@ -225,5 +346,12 @@ class GardenGestures(private val sink: () -> GestureSink) {
 
     private companion object {
         val FORWARD = Vector3(0f, 0f, -1f)
+        const val VIA_TAP = "tap"
+        const val VIA_PRESS = "press"
+        const val SYNTHETIC_POINTER = -1L
+        const val HAND_Y_M = 1.1
+        const val SYNTHETIC_STEPS = 20
+        const val SYNTHETIC_HOLD_STEPS = 10
+        const val SYNTHETIC_STEP_MS = 11L
     }
 }

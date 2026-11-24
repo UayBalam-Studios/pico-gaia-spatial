@@ -1,15 +1,15 @@
 package com.uaybalam.gaia.core.tour
 
-import com.uaybalam.gaia.core.tour.ControlKind.BUTTONS
+import com.uaybalam.gaia.core.tour.ControlKind.DRAG
 import com.uaybalam.gaia.core.tour.ControlKind.FEET
-import com.uaybalam.gaia.core.tour.ControlKind.TRIGGER_DRAG
 
 /**
  * The tours' steps, in order. PlannerWindow's covers everything the window does, from its header to "Go to garden"; the garden's
  * covers the dock, setting up the site and each tool. Each step's words live in `strings.xml` under `tour_<id>_title`,
- * `tour_<id>_body` and, for "try it" steps, `tour_<id>_try` (UI-24). Gaia is controller-only (the tester's call, 2026-11-21). The
- * controls cards (`w_controls`, `g_controls`) teach pointing and pulling the trigger once; the other cards show at most one line of
- * their own: dragging, the buttons, or what works from where the user stands. Pure.
+ * `tour_<id>_body` and, for "try it" steps, `tour_<id>_try` (UI-24). Every standard spatial input works (the client's ask,
+ * 2026-11-23): the controls cards (`w_controls`, `g_controls`) teach tapping with the hands, a controller or a mouse once, and the
+ * other cards show at most one line of their own: dragging, or what works from where the user stands (the tester's ask, 2026-11-21).
+ * The controller's buttons are shortcuts, with a card of their own after Select. Pure.
  */
 object Tours {
     val WINDOW: List<TourStep> =
@@ -20,9 +20,9 @@ object Tours {
             TourStep("w_plot", TourTarget.PLOT_CHIP, await = TourSignal.PLOT_OPENED),
             TourStep("w_undo", TourTarget.UNDO_REDO),
             TourStep("w_add", TourTarget.ADD_ITEMS, await = TourSignal.ADD_OPENED),
-            TourStep("w_preview", TourTarget.MAIN_AREA, listOf(TRIGGER_DRAG), requires = setOf(TourCondition.MAIN_AREA)),
+            TourStep("w_preview", TourTarget.MAIN_AREA, listOf(DRAG), requires = setOf(TourCondition.MAIN_AREA)),
             TourStep("w_toolbar", TourTarget.VIEW_TOOLBAR, requires = setOf(TourCondition.MAIN_AREA)),
-            TourStep("w_volume", controls = listOf(TRIGGER_DRAG), requires = setOf(TourCondition.VOLUME)),
+            TourStep("w_volume", controls = listOf(DRAG), requires = setOf(TourCondition.VOLUME)),
             TourStep("w_summary", TourTarget.INSPECTOR, effect = TourEffect.SHOW_SUMMARY),
             TourStep("w_item", TourTarget.INSPECTOR),
             TourStep("w_shopping", TourTarget.SHOPPING, await = TourSignal.SHOPPING_OPENED),
@@ -49,7 +49,7 @@ object Tours {
                 requires = setOf(TourCondition.NOT_ALIGNED),
             ),
             TourStep("g_add", TourTarget.RAIL_ADD, listOf(FEET), await = TourSignal.TOOL_ADD),
-            TourStep("g_select", TourTarget.RAIL_SELECT, listOf(BUTTONS), await = TourSignal.TOOL_SELECT),
+            TourStep("g_select", TourTarget.RAIL_SELECT, listOf(DRAG), await = TourSignal.TOOL_SELECT),
             TourStep("g_buttons"),
             TourStep("g_measure", TourTarget.RAIL_MEASURE, listOf(FEET), await = TourSignal.TOOL_MEASURE),
             TourStep("g_boundary", TourTarget.RAIL_BOUNDARY, listOf(FEET), await = TourSignal.TOOL_BOUNDARY),

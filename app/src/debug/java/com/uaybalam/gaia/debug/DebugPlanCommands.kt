@@ -3,12 +3,15 @@ package com.uaybalam.gaia.debug
 import android.content.Context
 import android.os.Process
 import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.DragMode
+import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.PlotConfig
 import com.uaybalam.gaia.core.editor.NudgeDir
 import com.uaybalam.gaia.core.editor.Snap
 import com.uaybalam.gaia.core.garden.AlignMath
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.Measurement
@@ -74,6 +77,10 @@ class DebugPlanCommands(
             "deselect" -> deselect()
             "move_to" -> moveTo(arg)
             "drag" -> drag(arg)
+            "drag_hand" -> dragHand(arg, PressInput.GAZE)
+            "drag_direct" -> dragHand(arg, PressInput.DIRECT)
+            "press" -> press(arg)
+            "hand_drag" -> handDrag(arg)
             "nudge" -> nudge(arg)
             "rotate" -> arg?.removePrefix("+")?.toDoubleOrNull()?.let(garden::rotate)
             "raise" -> garden.raise(arg == "up")
@@ -149,7 +156,7 @@ class DebugPlanCommands(
         }
     }
 
-    /** A controller ray's tap on the ground at a Stage point (`ground_tap`, or its older name `ground_ray`). */
+    /** A tap on the ground at a Stage point (`ground_tap`, or its older name `ground_ray`), with no press to judge. */
     private fun groundTap(x: Double, z: Double) = gestures.onSyntheticHit(x, garden.state.value.groundOffsetM, z)
 
     private fun tapPlan(x: Double, z: Double) {
@@ -215,6 +222,43 @@ class DebugPlanCommands(
         val dx = parts[1].toDoubleOrNull() ?: return
         val dz = parts[2].toDoubleOrNull() ?: return
         gestures.onSyntheticDrag(uid, dx, dz)
+    }
+
+    /** `drag_hand "n dx dz"`: a hand's drag of item n by that much hand movement (Stage meters), streamed with its dead zone and rewind. */
+    private fun dragHand(arg: String?, input: PressInput) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        if (parts.size != MOVE_PARTS) return
+        val uid = uid(parts[0]) ?: return
+        val dx = parts[1].toDoubleOrNull() ?: return
+        val dz = parts[2].toDoubleOrNull() ?: return
+        gestures.onSyntheticHandDrag(uid, dx, dz, input)
+    }
+
+    /**
+     * `press "<ray|gaze|direct> x z ms move"`: one press on the ground at a Stage point, judged like a real one: [ms] long, a ray
+     * turning `move` degrees or a hand travelling `move` meters (`press … tap`).
+     */
+    private fun press(arg: String?) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        if (parts.size != PRESS_PARTS) return
+        val input = PressInput.entries.firstOrNull { it.evt == parts[0] } ?: return
+        val x = parts[1].toDoubleOrNull() ?: return
+        val z = parts[2].toDoubleOrNull() ?: return
+        val ms = parts[3].toLongOrNull() ?: return
+        val move = parts[4].toDoubleOrNull() ?: return
+        gestures.onSyntheticPress(input, x, z, ms, move)
+    }
+
+    /**
+     * `hand_drag scaled|reported|<scale>`: how gaze and pinch moves an item. `scaled` scales it by the item's distance, `reported`
+     * goes back to the default, and a number moves it as reported times that (0.5 is half as fast).
+     */
+    private fun handDrag(arg: String?) {
+        when (arg) {
+            "scaled" -> garden.setHandDrag(DragMode.HAND_SCALED, 1.0)
+            "reported" -> garden.setHandDrag(DragMode.AS_REPORTED, GardenConfig.HAND_DRAG_SCALE)
+            else -> arg?.toDoubleOrNull()?.takeIf { it > 0.0 }?.let { garden.setHandDrag(DragMode.AS_REPORTED, it) }
+        }
     }
 
     private fun nudge(arg: String?) {
@@ -368,6 +412,7 @@ class DebugPlanCommands(
         val WHITESPACE = Regex("\\s+")
         const val PLACE_PARTS = 4
         const val MOVE_PARTS = 3
+        const val PRESS_PARTS = 5
         const val SEED_PARTS = 4
         const val SEED_RADIUS_M = 30.0
         const val SEED_GRID_M = 2.0

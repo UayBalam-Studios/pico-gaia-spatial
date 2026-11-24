@@ -1264,6 +1264,8 @@ The human asked for the first-time tours to match the app after the headset feed
 ### 2026-11-21: controller-only, with buttons for editing
 The tester asked for Gaia to work with the PICO controllers alone: every feature reachable from them, editing on combinations of A, B, X, Y and the triggers, no keyboard, no hands or pinch, and no "life-size beds". Not a PRD phase.
 
+**Superseded in part** by "standard spatial input for every action" (2026-11-23): hands work again and the words lead with them; the buttons, the ray's drag, Back and the 12 m reach stay. The checklist line "Hands do nothing…" no longer applies.
+
 #### Done
 - **Controller-only.** Hand gestures are ignored in the garden, the window's 3D preview and the Garden volume (`PlatformConfig.HAND_KINDS`: `GazePinch`, `DirectPinch`, `Poke`); only a controller's ray counts (`RAY_KINDS`). On the headset, hand pinches arrived only with the controllers set down, and never felt reliable. The alignment flow has one reach, the ray's 12 m (`AlignConfig.RAY_PINCH_MAX_M`): `PinchInput`, the 2 m hand gate (`PINCH_MAX_M`) and its "Walk closer" notice are gone. The boundary walk keeps its own 2 m (`BoundaryWalkConfig`), since walking the line is the point. DBG `ground_tap` is a ray's tap now (`ground_ray` is its alias).
 - **The right controller aims; the left one modifies.** The left trigger is a modifier, so a ray press it makes in the garden is no selection (`PadSource.leftTriggerLast()`, `intent_ignored reason=left_trigger`).
@@ -1383,6 +1385,71 @@ The human installed main (7c97220) on the headset and saw no Gaia icon. Not a PR
 
 #### Human checklist
 - [ ] On the headset, offline, find Gaia in the launcher: it shows the small green world at sunrise, not the template's blue and purple panels.
+
+### 2026-11-23: standard spatial input for every action
+The client's comment: apps built on the Spatial SDK already take controllers, and Spatial Input works with gaze and pinch, controllers or a mouse, so controller input shouldn't come first; every action in Gaia must work with standard spatial input. The human asked for it with the earlier headset issues in mind (the cable to the battery that makes walking awkward, presses that arrived as drags, hand pinches that never felt reliable, items that vanished up close), and for hand gestures to feel as natural as possible. Not a PRD phase; PRD v1.2.3 records it. **Supersedes** "controller-only" (2026-11-21): hands work again, and the controller's buttons stay as shortcuts.
+
+**Superseded in part** by "slower pinch drags" (2026-11-24): gaze and pinch no longer scales its drag by distance, and a hand's tap is judged by time alone.
+
+#### Done
+- **Hands work everywhere again.** The garden, the window's 3D preview and the Garden volume no longer drop `GazePinch`, `DirectPinch` or `Poke`. `PlatformConfig.inputOf` sorts each `InteractionKind` into `:core`'s `PressInput`: RAY (`RayBasedPinch`, `Pointer`, `Unknown`), GAZE (`GazePinch`) or DIRECT (`DirectPinch`, `Poke`, `DIRECT_KINDS`). The kind only picks the tap and drag rules below; nothing is ignored.
+- **Every press is judged by Gaia, for every input and target.** The headset showed the system's tap often never comes: a trigger press on the ground a few meters away arrived as a drag, and a pinch wobbles as it closes and opens. `GardenGestures.onPointer` now keeps each press per pointer (two hands can press at once; `:core` `PressTracker`), on the ground, an item, a flag, a post, a pin or a marker, and its release is a tap at the spot it pressed when `GroundPress` says so: a ray within 700 ms and 10° of turn, as before; a hand within `HAND_TAP_MAX_MS = 1000` and `HAND_TAP_MAX_TRAVEL_M = 0.08` of travel, whatever the wrist did (a gaze pinch's spot is where the user looked). Every release logs `press input kind on tap ms turn travel` (it replaces `ray_press`).
+- **One tap per press.** The system's tap still counts when it comes, for every input (it used to be skipped for rays on the ground). `TapDedupe` drops a second report of the same target within `TAP_DEDUPE_MS = 400` (and, on the ground, `TAP_DEDUPE_M = 0.30`), in either order (`tap_merged via on`). A system tap on "the ground" must land on it (`RayTap.groundPoint`), so a tap on a panel or the sky never drops a marker. A press that dragged an item is no tap on it (`intent_ignored reason=dragged`).
+- **Selecting on press, for every input.** A press on an item selects it at once with no tool active (`GestureSink.onItemPress(uid, input)`), so a look and a pinch selects before the fingers part.
+- **Hand drags that feel held.** In the garden (`GardenSession.onDrag`): a ray still follows its end on the ground. A hand's drag moves the item only past `HAND_DRAG_SLOP_M = 0.02` of hand travel (`DragSlop`), so a pinch's wobble only selects; gaze and pinch scales the hand's movement by the item's distance (`HAND_DRAG_MODE = HAND_SCALED`: distance / 0.6 m, 1–8×) so a far item keeps up; a direct pinch moves it with the hand (`DIRECT_DRAG_MODE = AS_REPORTED`). A hand's drag lands where the item was `HAND_RELEASE_REWIND_MS = 80` before the release (`ReleaseRewind`), which drops the jump of the pinch opening (`drag_rewind dist`). `drag_input input follow gain` logs each drag (it replaces `drag_ray follow`). The 3D preview and the volume take the same dead zone for hands. No real hand drag has run, so `hand_drag reported` (DBG) tries the unscaled gain.
+- **The 12 m reach holds for every input.** The cable issue stands, so a look and a pinch sets markers and corners from where the user stands, like the ray (`AlignConfig.RAY_PINCH_MAX_M`; `align_pinch input kind dist`). The boundary walk keeps its 2 m.
+- **Hover feedback for gaze** (`ITEM_HOVER = true`): items, flags, posts and pins light up where the user looks or points, since gaze and pinch has no ray to show what a pinch will land on. The ground has no hover.
+- **A stale left trigger never blocks a hand.** The left trigger, as a modifier, used to count from its last press forever, so a hand's ray (`RayBasedPinch`) after the controllers were set down could read as it (`intent_ignored reason=left_trigger`). It now counts only while held or within `LEFT_TRIGGER_GRACE_MS = 500` of its release, and only for RAY input.
+- **The words.** Every hint says to tap (look and pinch, pull the trigger or click), not to aim and pull the trigger: Add, Select, Measure, Pins, the boundary walk, the marker and corner steps, the residual and "too far" notices, and the 3D preview's hint. The aim card leads with the hand icon ("Look at the spot on the ground and pinch. No need to walk there.") over "With a controller, point at it and pull the trigger." The Controls guide shows Hands first, then Controller or mouse (the window) or Controller (the garden), and Settings → Help → Controls adds the controller's buttons under the garden's cards (`ControlsGuide(withButtons)`); the garden tour's controls card keeps two cards, so it still fits without scrolling. The tours: `ControlKind.DRAG` ("Pinch and move your hand to drag, or hold the trigger and move", hand icon) replaces `TRIGGER_DRAG` on the preview, the volume and Select, `BUTTONS` is gone, and the Buttons card is "Controller shortcuts". Each card still shows at most one line of its own (the tester's ask). The hand icon is back (`ic_gaia_hand`); the keyboard stays unadvertised.
+- **DBG** (debug builds): `press "<ray|gaze|direct> x z ms move"` (a judged press), `drag_hand "n dx dz"` and `drag_direct "n dx dz"` (a streamed hand drag), `hand_drag scaled|reported`.
+- **Tests:** `GroundPressTest` (10: the rules per input, per-pointer tracking, dedupe, the dead zone, the rewind); `ToursTest` holds the tours to the controls card second, DRAG on the preview and Select, and the shortcuts after Select.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 694 `:core`, 0 failed (`GroundPressTest` 10 new; `ToursTest` 5, rewritten; up to date on main, which doesn't touch `:core`). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths); `TourTextsTest` passes |
+| Lint | `lintDebug`: 0 errors, 36 warnings; none from this change (the two in `strings.xml` are older plural hints) |
+| Design check | Not run: `.claude/skills/` isn't installed on this PC (`pico-cli setup` hasn't run here) |
+| Emulator | Not used, at the human's request |
+| Headset install and launch | Rebuilt on the latest main (`d37f956`, the launcher icon) at the human's request, since the first install came from the older branch and lacked the new icon. Installed on `PB321XPGL6110024G` (MD5 `2e3bd1a6…` matches, `versionName=1.1.5`); the launcher PNG is `icon_store.png`, with no layered icon. Online, the system's icon service built the launcher's layers (`IconService-Sync … success=true`). Launched with no crash or ANR and the window's usual EVT lines through `preview_built`. Unworn, so no gesture ran. `docs/evidence/standard-input/install_log.txt` |
+
+#### Human device checklist (PICO B3110)
+- [ ] With the controllers set down, look at the ground 3–8 m away and pinch in a new plan's marker steps: the flag lands where you looked (`align_pinch input=gaze`, `press input=gaze … tap=true`). Judge the accuracy at 3, 6 and 10 m.
+- [ ] Pinch slowly, or let the hand drift as the fingers open: it still taps (`press … ms travel`). If good pinches log `tap=false`, note their `ms` and `travel`.
+- [ ] Look at an item and pinch: it's selected before the fingers part, and it lights up as you look at it (hover subtle and pleasant?).
+- [ ] Pinch an item and move the hand: nothing moves until the hand has moved about 2 cm; a far item keeps up without racing ahead (`drag_input input=gaze gain`); on release it stays where it was, without a jump. If far items race, try DBG `hand_drag reported`.
+- [ ] Place, measure, pin and walk the boundary with hands only; Place here, Corner at my feet, and every Select-panel action (turn, raise, lower, nudge, duplicate, delete, bring here) and Undo and Redo on the dock.
+- [ ] The 3D preview and the Garden volume: a look and a pinch selects, and pinch-and-drag turns the view and moves the selected item.
+- [ ] Pick the controllers back up: the trigger and the buttons work as before (`press input=ray`, `pad_command`), and after holding the left trigger, a hand's ray (controllers down) still taps.
+- [ ] The tours and Settings → Help → Controls show hands first; the garden tour's controls card fits without scrolling.
+
+### 2026-11-24: slower pinch drags
+The tester's feedback on the headset: "The pinch input works as expected on the UI, however once the user places one object on the grid, the movement is too quickly and extreme." The human asked for it to be slower with the pinch input specifically. Not a PRD phase; PRD v1.2.4 records it. Built on `mauricio/standard_input`, on main `d37f956`.
+
+#### What the headset's log showed (`docs/evidence/standard-input/02_pinch_drag_headset.txt`)
+- The drag: a corn placed 3.1 m away was dragged with gaze and pinch at `drag_input input=gaze gain=5.17`, from (2.50, 0.00) to (3.50, 0.75) over 6.6 s. v1.2.3 scaled a gaze drag by the item's distance (distance / 0.6 m, up to 8×), so each centimeter of the hand moved it about 5 cm. The system's own drag amount didn't need it.
+- A second fault of the same change: every gaze pinch on the ground logged `press … tap=false` with 94–98° of turn and 0.41–0.56 m of travel between press and release 89–111 ms apart, which no hand does. The 8 cm travel rule refused every one; the markers and the corn came only from the system's own tap.
+
+#### Done
+- **Pinch drags move as the system reports** (`GardenConfig.HAND_DRAG_MODE = AS_REPORTED`, `HAND_DRAG_SCALE = 1.0`): about a fifth of the speed at 3 m, and the same at any distance. The 2 cm dead zone and the 80 ms release rewind stay. A ray's drag (it follows its end on the ground) and a direct pinch (1:1) are unchanged. `:core` `PlaceMath.inputGain` picks the gain per input.
+- **DBG `hand_drag scaled|reported|<scale>`**, not persisted: `0.5` is half as fast again, `scaled` brings back the distance scaling. `hand_drag_mode mode scale` logs it.
+- **A hand's tap is judged by its time alone** (`HAND_TAP_MAX_MS = 1000`); `HAND_TAP_MAX_TRAVEL_M` is gone. The `press` line still logs `turn` and `travel`.
+- **Tests:** `PlaceMathTest` (2 new: a pinch drags at gain 1 at 3.1 and 12 m, 0.5 with a scale, 5.17 when scaled; a ray and a direct pinch keep theirs); `GroundPressTest`'s hand rule uses the headset's own presses.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 696 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Emulator | Not used, at the human's request |
+| Headset install and launch | Installed on `PB321XPGL6110024G` (MD5 `0f669ad8…` matches); launched with no crash or ANR, through `preview_built` with the plan's corn. No drag has run on this build yet. `docs/evidence/standard-input/03_install_slow_pinch.txt` |
+
+#### Human device checklist (PICO B3110)
+- [ ] Place an item, then look at it, pinch and move the hand: it moves slowly and steadily, without jumps, near and far (`drag_input input=gaze gain=1.00`).
+- [ ] If it's now too slow or still too fast, try DBG `hand_drag 0.5` or `hand_drag 1.5` and say which feels right.
+- [ ] Gaze pinches on the ground log `press … tap=true`, and each places one marker or item (a second report of the same press logs `tap_merged`).
+- [ ] With a controller, a drag still follows the ray's end.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
