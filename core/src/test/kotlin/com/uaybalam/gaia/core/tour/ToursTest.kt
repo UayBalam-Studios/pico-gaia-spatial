@@ -8,10 +8,28 @@ import org.junit.Test
 class ToursTest {
     private fun garden(id: String) = Tours.GARDEN.single { it.id == id }
 
+    private val hands = setOf(ControlKind.PINCH, ControlKind.DRAG)
+    private val controller = setOf(ControlKind.TRIGGER, ControlKind.TRIGGER_DRAG)
+
     @Test
-    fun `each card shows at most one how-to line`() {
-        // The controls cards teach tapping once; repeating it on every card read as noise to the tester.
-        (Tours.WINDOW + Tours.GARDEN).forEach { step -> assertTrue(step.id, step.controls.size <= 1) }
+    fun `each card shows at most one how-to line per input`() {
+        // Repeating a line on every card read as noise to the tester; one for hands and one for a controller is the most.
+        (Tours.WINDOW + Tours.GARDEN).forEach { step ->
+            assertTrue(step.id, step.controls.count { it in hands } <= 1)
+            assertTrue(step.id, step.controls.count { it in controller } <= 1)
+        }
+    }
+
+    @Test
+    fun `every hand tip comes with the controller's, after it`() {
+        // The human (2026-11-24): the pinch tips had left the controller's out.
+        (Tours.WINDOW + Tours.GARDEN).forEach { step ->
+            val c = step.controls
+            if (ControlKind.PINCH in c) assertEquals(step.id, c.indexOf(ControlKind.PINCH) + 1, c.indexOf(ControlKind.TRIGGER))
+            if (ControlKind.DRAG in c) assertEquals(step.id, c.indexOf(ControlKind.DRAG) + 1, c.indexOf(ControlKind.TRIGGER_DRAG))
+            if (ControlKind.TRIGGER in c) assertTrue(step.id, ControlKind.PINCH in c)
+            if (ControlKind.TRIGGER_DRAG in c) assertTrue(step.id, ControlKind.DRAG in c)
+        }
     }
 
     @Test
@@ -22,8 +40,8 @@ class ToursTest {
 
     @Test
     fun `the welcome cards say how to press a button with a pinch`() {
-        assertEquals(listOf(ControlKind.PINCH), Tours.WINDOW.first().controls)
-        assertEquals(listOf(ControlKind.PINCH), Tours.GARDEN.first().controls)
+        assertEquals(listOf(ControlKind.PINCH, ControlKind.TRIGGER), Tours.WINDOW.first().controls)
+        assertEquals(listOf(ControlKind.PINCH, ControlKind.TRIGGER), Tours.GARDEN.first().controls)
     }
 
     @Test
@@ -33,8 +51,10 @@ class ToursTest {
         val drag = Tours.WINDOW[3]
         assertEquals(TourPractice.TAP, pinch.practice)
         assertEquals(TourSignal.PRACTICE_TAP, pinch.await)
+        assertEquals(listOf(ControlKind.PINCH, ControlKind.TRIGGER), pinch.controls)
         assertEquals(TourPractice.DRAG, drag.practice)
         assertEquals(TourSignal.PRACTICE_DRAG, drag.await)
+        assertEquals(listOf(ControlKind.DRAG, ControlKind.TRIGGER_DRAG), drag.controls)
         // Practiced on the card itself, so they need nothing on screen and apply everywhere.
         assertTrue(pinch.requires.isEmpty() && drag.requires.isEmpty() && pinch.target == null && drag.target == null)
     }
@@ -46,8 +66,10 @@ class ToursTest {
 
     @Test
     fun `dragging is taught where it moves things, for any input`() {
-        assertEquals(listOf(ControlKind.DRAG), garden("g_select").controls)
-        assertEquals(listOf(ControlKind.DRAG), Tours.WINDOW.single { it.id == "w_preview" }.controls)
+        val drags = listOf(ControlKind.DRAG, ControlKind.TRIGGER_DRAG)
+        assertEquals(drags, garden("g_select").controls)
+        assertEquals(drags, Tours.WINDOW.single { it.id == "w_preview" }.controls)
+        assertEquals(drags, Tours.WINDOW.single { it.id == "w_volume" }.controls)
     }
 
     @Test

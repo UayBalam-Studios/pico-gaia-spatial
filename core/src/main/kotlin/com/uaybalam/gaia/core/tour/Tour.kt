@@ -42,15 +42,21 @@ enum class TourTarget {
 }
 
 /**
- * The ways of acting a step's card shows, each with its own icon and words. The controls cards teach tapping (look and pinch, or
- * point and pull the trigger) once, so a step's line is only what's special to it.
+ * The ways of acting a step's card shows, each with its own icon and words. A card shows at most one line per input, the hand's first
+ * and the controller's beside it, so neither is left out (the human, 2026-11-24: the pinch tips had replaced the controller's).
  */
 enum class ControlKind {
     /** Look at a button and pinch thumb and index finger: the welcome cards say it first, so the very first press is clear. */
     PINCH,
 
-    /** Pinch, hold and move the hand, or hold a controller's trigger and move it: any standard spatial input drags. */
+    /** Point a controller at it and pull the trigger: [PINCH]'s counterpart. */
+    TRIGGER,
+
+    /** Pinch, hold and move the hand to drag. */
     DRAG,
+
+    /** Hold a controller's trigger and move it: [DRAG]'s counterpart. */
+    TRIGGER_DRAG,
 
     /** The step's buttons work from where the user stands ("Place here", "Corner at my feet"). */
     FEET,

@@ -1454,6 +1454,8 @@ The tester's feedback on the headset: "The pinch input works as expected on the 
 ### 2026-11-24: pinch in the first-time tours
 The human asked for the onboarding (the first-time tours) to support the pinch input, after the slower pinch drags felt much better on the headset. Not a PRD phase; PRD v1.2.5 records it. The standard-input work before it is committed (`4ceda7e`).
 
+**Superseded in part** by "the controller's tips back in the tours" (2026-11-24): the welcome and practice cards show the controller's line too, and the try lines name both.
+
 #### What was missing for a pinch user
 - The very first card (Welcome, with Start the tour and Not now) never said how to press a button; the controls card came second.
 - Nothing let a first-time user try a pinch, or a pinch and drag, before the tour pointed at real controls.
@@ -1485,6 +1487,31 @@ The human asked for the onboarding (the first-time tours) to support the pinch i
 - [ ] "Pinch and drag": pinch the slider's knob and move it to the right end; letting go there moves on. Short of the end, it stays.
 - [ ] The try lines say to look and pinch, and pinching the control they name moves the tour on.
 - [ ] With a controller, both practice cards also work with the trigger.
+
+### 2026-11-24: the controller's tips back in the tours
+The human: "Now you have removed the controller tips on the onboarding." The pinch change (`bc5325b`) had given the welcome cards a pinch-only line and turned every "try it" line into "Look at X and pinch.", so outside the controls cards a controller user was told only to pinch. Not a PRD phase; PRD v1.2.6 records it.
+
+#### Done
+- **The hand's line and the controller's, side by side,** on every card that teaches an action, the hand's first (`ControlKind.TRIGGER` and `TRIGGER_DRAG` are back, with the controller icon):
+  - the welcome cards (both tours) and "Try a pinch": "Look at a button and pinch…" and "With a controller, point at it and pull the trigger";
+  - "Pinch and drag", the 3D preview (or the volume) and the garden's Select: "Pinch, hold and move your hand to drag" and "With a controller, hold the trigger and move it".
+- **A card shows at most one line per input** (the tester's rule, now per input). The practice cards' bodies no longer repeat the trigger, since its line is right there.
+- **Every "try it" line names both:** "Look at Plans and pinch, or point at it and pull the trigger.", and the slider's "Pinch the slider's knob, or hold the trigger on it, and move it all the way to the right."
+- **Tests:** `ToursTest` holds every hand tip to its controller tip right after it, and at most one line per input (9 tests).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 701 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths); `TourTextsTest` passes, so every line has words and an icon |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `b4f0e359…` matches), launched with no crash or ANR; the window tour started by itself, since both tours were not done there. A DBG walk reached `w_pinch n=3 of=18` and moved on with each practice. Its skip marked the window tour done, so DBG `tour reset` and `tour window` put both flags back to not done and the tour back on its welcome card. `docs/evidence/pinch-onboarding/02_controller_tips_headset.txt` |
+
+#### Human device checklist (PICO B3110)
+- [ ] The welcome card shows two HOW TO DO IT lines: the hand's, then the controller's.
+- [ ] "Try a pinch" and "Pinch and drag" each show a hand line and a controller line, and the trigger works on both.
+- [ ] Every "try it" line says to pinch, or to point and pull the trigger.
+- [ ] The garden tour's welcome and Select cards show both lines, and nothing needs scrolling on the dock that didn't before.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
