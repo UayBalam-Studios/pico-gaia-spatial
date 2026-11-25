@@ -98,16 +98,9 @@ object UiConfig {
     val COMPACT_CARD_PADDING = 20.dp
     val COMPACT_CARD_GAP = 6.dp
 
-    val CHECKLIST_WIDTH = 680.dp
-    val CHECKLIST_CORNER = 40.dp
-    val CHECKLIST_ICON_DISC = 64.dp
-    val CHECKLIST_ICON = 32.dp
-    val CHECKLIST_BULLET = 8.dp
-    val CHECKLIST_BULLET_TOP = 8.dp
-    val CHECKLIST_BULLET_GAP = 14.dp
-    val CHECKLIST_LINE_GAP = 12.dp
-    val CHECKLIST_BUTTON = 60.dp
-    val CHECKLIST_BUTTON_GAP = 12.dp
+    /** A dialog's buttons (UI-12; the outdoor checklist's until it was removed, 2026-11-24). */
+    val DIALOG_BUTTON = 60.dp
+    val DIALOG_BUTTON_GAP = 12.dp
 
     val SNACK_ICON = 24.dp
 
@@ -161,6 +154,12 @@ object UiConfig {
     val DOCK_ACTION_CELL_W = 88.dp
     val DOCK_ACTION_CELL_H = 84.dp
     val DOCK_ACTION_GAP = 8.dp
+
+    /** An item's quick menu (2026-11-25): `QuickMenuConfig`'s panel in its own layout units, like the dock's. */
+    val QUICK_MENU_WIDTH = 768.dp
+    val QUICK_MENU_HEIGHT = 144.dp
+    val QUICK_MENU_CORNER = 32.dp
+    val QUICK_MENU_PADDING = 16.dp
     val DOCK_NUDGE_GAP = 16.dp
     val DOCK_NUDGE_CELL = 64.dp
     val DOCK_NUDGE_CORNER = 20.dp
@@ -319,6 +318,11 @@ object UiConfig {
     val TOUR_TRY_PADDING = 12.dp
     val TOUR_SKIP_PADDING = 14.dp
 
+    /** The practice cards (2026-11-24): the pinch target's disc and sprout, and the room around the drag practice's slider. */
+    val TOUR_PRACTICE_TARGET = 112.dp
+    val TOUR_PRACTICE_ICON = 56.dp
+    val TOUR_PRACTICE_SLIDER_PADDING = 12.dp
+
     /** The window's tour floats above the main area's portal and its buttons (`OVERLAY_LIFT`). */
     val TOUR_LIFT = 16.dp
     val GUIDE_GAP = 12.dp
@@ -326,7 +330,7 @@ object UiConfig {
     val GUIDE_CARD_PADDING = 16.dp
     val GUIDE_ICON_DISC = 48.dp
     val GUIDE_ICON = 26.dp
-    /** AlertDialog keeps to about the checklist's width (UI-12), whatever is asked. */
+    /** AlertDialog keeps to about 620-680 dp (UI-12), whatever is asked. */
     val CONTROLS_DIALOG_WIDTH = 680.dp
     val CONTROLS_DIALOG_CORNER = 40.dp
 }

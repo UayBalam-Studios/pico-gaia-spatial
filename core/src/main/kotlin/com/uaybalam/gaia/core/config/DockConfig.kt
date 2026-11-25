@@ -17,7 +17,39 @@ object DockConfig {
     const val WALK_WINDOW_MS = 300L
     const val STILL_MS = 800L
     const val PIN_RELEASE_DIST_M = 5.0
-    const val GLIDE_MS = 400L
+
+    /**
+     * Smoother placement (2026-11-24, the human's ask; a 400 ms smoothstep to a target fixed at its start until then). The head the
+     * dock follows is smoothed over this many ms, so a head's bob or a glance doesn't move its spot.
+     */
+    const val HEAD_SMOOTH_MS = 150.0
+
+    /** A glide is a critically damped spring at this many rad/s: it eases in and out and settles in about a second. */
+    const val GLIDE_OMEGA = 8.0
+
+    /** It has arrived once this close and this slow, and turned this close to its yaw. */
+    const val GLIDE_DONE_M = 0.005
+    const val GLIDE_DONE_MPS = 0.01
+    const val GLIDE_DONE_DEG = 0.5
+    const val GLIDE_DONE_DEG_PER_S = 1.0
+
+    /** Dragged by its bar, the dock stays this near or this far from the head, at most. */
+    const val DRAG_MIN_M = 0.35
+    const val DRAG_MAX_M = 3.0
+
+    /** A ray carries the dock only if it passes this near the dock's center where it takes hold; else the drag's deltas move it. */
+    const val DRAG_RAY_MAX_OFF_M = 0.5
+
+    /**
+     * The bar under the dock that drags it, like a system window's: a pill this wide and tall, this far below the panel, with a
+     * larger box to aim at (SP-12).
+     */
+    const val BAR_W_M = 0.16
+    const val BAR_H_M = 0.018
+    const val BAR_GAP_M = 0.03
+    const val BAR_HIT_W_M = 0.26
+    const val BAR_HIT_H_M = 0.06
+    const val BAR_HIT_D_M = 0.03
     const val MINIMAP_RADIUS_M = 15.0
     const val MINIMAP_HZ = 5
     const val MINIMAP_MARGIN_DP = 8.0

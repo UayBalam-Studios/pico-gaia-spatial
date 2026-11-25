@@ -2,6 +2,7 @@ package com.uaybalam.gaia.config
 
 import com.pico.spatial.ui.foundation.gesture.data.InteractionKind
 import com.pico.spatial.ui.platform.ability.UpperLimbRenderMode
+import com.uaybalam.gaia.core.garden.PressInput
 
 /** Where `SpatialTapValue.position` arrives and how it reaches Stage space. */
 enum class TapSpace { STAGE, VIEW_LOCAL }
@@ -51,20 +52,32 @@ object PlatformConfig {
     val TAP_SPACE = TapSpace.VIEW_LOCAL
 
     /**
-     * The tap kinds that count as a ray for the alignment steps' reach (F3, F6). The knowledge base calls `RayBasedPinch` "Tap with
-     * ray", which is what a controller's ray gives (and a hand's ray); `Pointer` is a mouse's. `SpatialTapValue` doesn't say which
-     * controller tapped, so either one works. `align_pinch kind` shows what the headset reports.
+     * The kinds that aim with a ray. The knowledge base calls `RayBasedPinch` "Tap with ray", which is what a controller's ray gives
+     * (and a hand's ray); `Pointer` gets the same rules. `SpatialTapValue` doesn't say which controller tapped, so either one works.
+     * `align_pinch kind` and `ground_press kind` show what the headset reports.
      */
     val RAY_KINDS: Set<InteractionKind> = setOf(InteractionKind.RayBasedPinch, InteractionKind.Pointer)
 
     /**
-     * Hand gestures, which Gaia ignores in its 3D views: it's controller-only (the tester's call, 2026-11-21). On the headset hand
-     * pinches arrived only with the controllers set down, and never felt reliable.
+     * The hand's kinds where it holds what it pinches: it's at the spot. Gaze and pinch (`GazePinch`) is the other hand kind. Every
+     * standard spatial input works in every view (the client's ask, 2026-11-23); the kind only picks the tap and drag rules
+     * (`:core` `PressInput`).
      */
-    val HAND_KINDS: Set<InteractionKind> = setOf(InteractionKind.GazePinch, InteractionKind.DirectPinch, InteractionKind.Poke)
+    val DIRECT_KINDS: Set<InteractionKind> = setOf(InteractionKind.DirectPinch, InteractionKind.Poke)
+
+    /** How [kind] aims, for its tap and drag rules. An `Unknown` kind keeps a ray's strict rule. */
+    fun inputOf(kind: InteractionKind): PressInput =
+        when (kind) {
+            InteractionKind.GazePinch -> PressInput.GAZE
+            in DIRECT_KINDS -> PressInput.DIRECT
+            else -> PressInput.RAY
+        }
 
     /** A trigger counts as down from this far in, for the left trigger's role as a modifier (`ProviderPadSource`). */
     const val TRIGGER_DOWN = 0.6f
+
+    /** A ray's press still counts as the left trigger's this long after that trigger was let go (`ProviderPadSource`). */
+    const val LEFT_TRIGGER_GRACE_MS = 500L
 
     /**
      * The right thumbstick's y pushed up, as `ControllerMap` wants it (+y up). The knowledge base says the direction may vary by
@@ -86,7 +99,13 @@ object PlatformConfig {
      * textures survive a recycle, false saves the Bitmaps' memory.
      */
     const val KEEP_TEXTURE_BITMAPS = true
-    const val ITEM_HOVER = false
+
+    /**
+     * Items, flags, posts and pins light up where the user looks or points (`HoverEffectComponent`). On since 2026-11-23: with gaze
+     * and pinch there's no ray to show what a pinch will land on, and the knowledge base calls this feedback crucial for it. The
+     * ground has none. The headset judges whether it's subtle and pleasant.
+     */
+    const val ITEM_HOVER = true
     /**
      * NONE since the headset feedback (2026-11-20): items always show in full. With OUTLINES a near item's model was switched
      * off, so items vanished as the tester came close, and a gradual OPACITY fade felt slow and cost frame time. NONE skips the
@@ -109,6 +128,13 @@ object PlatformConfig {
      * the platform's rule gives it (1250 dp/m on the emulator).
      */
     const val DOCK_DP_PER_M = 1600.0
+
+    /**
+     * Which way a two-hand twist turns an item (2026-11-25): +1 adds the system's rotation about the vertical axis to the item's yaw
+     * as reported, -1 the other way. The emulator can't twist with two hands, so the headset settles it: twisting clockwise, seen
+     * from above, should turn the item clockwise.
+     */
+    const val TWIST_YAW_SIGN = 1.0
 
     /**
      * The 3D preview, by the human's choice on 2026-11-03, ahead of the headset's preview probe. If pinches and drags don't reach

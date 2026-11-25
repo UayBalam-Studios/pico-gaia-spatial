@@ -5,6 +5,7 @@ import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Component
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.HoverEffectComponent
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.resource.MeshResource
@@ -13,8 +14,12 @@ import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.math.Vector3
 import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.LightMode
+import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.GridConfig
 import com.uaybalam.gaia.core.config.LabelConfig
 import com.uaybalam.gaia.core.config.OverlayConfig
@@ -95,7 +100,13 @@ class GardenAssembler(
     val guideRoot = Entity()
     val sunLight = Entity()
     val dockEntity = Entity()
+
+    /** The bar under the dock that drags it, like a system window's (2026-11-24, the human's ask). */
+    val dockBar = Entity()
     val noticeEntity = Entity()
+
+    /** An item's quick menu, which a long pinch opens (2026-11-25); `QuickMenuPlacer` places and hides it. */
+    val quickMenuEntity = Entity()
     val materials = MaterialSet()
 
     /** Whether the garden itself wants the SunLight on (D-26). */
@@ -129,7 +140,7 @@ class GardenAssembler(
     private var gridTriangles = 0
 
     /** Adds the tree to the Stage's content. */
-    fun attach(content: SpatialViewContent, dock: Component, notice: Component) {
+    fun attach(content: SpatialViewContent, dock: Component, notice: Component, quickMenu: Component) {
         content.addEntity(root)
         val shape = ShapeResource.createBox(GROUND_COLLIDER_SIZE)
         groundCollider.components.set(CollisionComponent(listOf(shape), PhysicsMaterialResource()))
@@ -147,23 +158,52 @@ class GardenAssembler(
         light.attach(root, session.state.value.lightMode)
 
         dockEntity.components.set(dock)
+        attachDockBar()
         root.addChild(dockEntity)
         noticeEntity.components.set(notice)
         noticeEntity.enabled = false
         root.addChild(noticeEntity)
+        quickMenuEntity.components.set(quickMenu)
+        quickMenuEntity.enabled = false
+        quickMenuEntity.setPosition(0.0, QuickMenuConfig.HIDDEN_Y_M, 0.0)
+        root.addChild(quickMenuEntity)
         setGroundY(session.state.value.groundOffsetM)
         items.onBuilt = ::reportPlanVisible
     }
 
-    /** What a pinch landed on (SP-06). */
+    /**
+     * A light pill below the dock's bottom edge, in the dock's tilted plane, with a larger box to aim at. Any standard input drags
+     * it (`GardenSession`); it lights up where the user looks or points, as items do.
+     */
+    private fun attachDockBar() {
+        val mesh = MeshResource.createPlane(DockConfig.BAR_W_M.toFloat(), DockConfig.BAR_H_M.toFloat(), (DockConfig.BAR_H_M / 2).toFloat())
+        dockBar.components.set(ModelComponent(mesh, materials.solid(VisualConfig.DOCK_BAR_3D, LightMode.UNLIT_BAKED)))
+        val hit = ShapeResource.createBox(Vector3(DockConfig.BAR_HIT_W_M.toFloat(), DockConfig.BAR_HIT_H_M.toFloat(), DockConfig.BAR_HIT_D_M.toFloat()))
+        dockBar.components.set(CollisionComponent(listOf(hit), PhysicsMaterialResource()))
+        dockBar.components.set(InteractableComponent())
+        if (PlatformConfig.ITEM_HOVER) dockBar.components.set(HoverEffectComponent())
+        dockBar.setPosition(0.0, -(DockConfig.H_M / 2 + DockConfig.BAR_GAP_M + DockConfig.BAR_H_M / 2), 0.0)
+        dockEntity.addChild(dockBar)
+    }
+
     /**
      * Whether a pointer event's entity can be the ground: its collider or grid, or anything that answers as the ground, but never the
      * dock or the notice, whose presses are their own.
      */
     fun isGround(entity: Entity): Boolean =
-        entity == groundCollider || entity == groundGrid || (entity != dockEntity && entity != noticeEntity && resolve(entity) == TapTarget.Ground)
+        entity == groundCollider ||
+            entity == groundGrid ||
+            (entity != dockEntity && entity != noticeEntity && entity != quickMenuEntity && resolve(entity) == TapTarget.Ground)
 
+    /** While a two-hand twist runs, its item shows at the twist's live yaw without touching the plan. */
+    private fun twisted(items: List<PlacedItem>, mode: EditorMode): List<PlacedItem> {
+        val twist = mode as? EditorMode.Twisting ?: return items
+        return items.map { if (it.uid == twist.uid) it.copy(yawDeg = twist.live()) else it }
+    }
+
+    /** What a pinch landed on (SP-06). */
     fun resolve(entity: Entity): TapTarget {
+        if (entity == dockBar) return TapTarget.DockBar
         items.uidOf(entity)?.let { return TapTarget.Item(it) }
         overlays.markerOf(entity)?.let { return TapTarget.Marker(it) }
         mapping.cornerOf(entity)?.let { return TapTarget.Corner(it) }
@@ -245,7 +285,7 @@ class GardenAssembler(
                     AlignmentFlow.canEdit(garden.align, plan.plan) &&
                         (mode is EditorMode.Armed || mode is EditorMode.Moving || mode is EditorMode.Dragging)
                 SceneInput(
-                    items = plan.plan.items,
+                    items = twisted(plan.plan.items, mode),
                     catalog = (catalog as? CatalogState.Ready)?.catalog,
                     markers = plan.plan.site.markers,
                     units = plan.plan.units,

@@ -35,6 +35,7 @@ import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.tour.TourId
+import com.uaybalam.gaia.core.tour.TourSignal
 import com.uaybalam.gaia.data.anchors.AnchorStore
 import com.uaybalam.gaia.data.anchors.WorldAnchorStore
 import com.uaybalam.gaia.data.export.Exporter
@@ -222,7 +223,7 @@ class DebugHooksImpl : DebugHooks {
 
             override fun onDrag(sample: DragSample) = dragProbe.onDrag(sample)
 
-            override fun onDragEnd(cancelled: Boolean) = dragProbe.onDragEnd(cancelled)
+            override fun onDragEnd(cancelled: Boolean, tMs: Long) = dragProbe.onDragEnd(cancelled)
         }
 
     @Composable
@@ -289,12 +290,6 @@ class DebugHooksImpl : DebugHooks {
             "go_garden" -> session.goToGarden(OpenSource.DEBUG)
             "garden_open" -> session.openGarden(OpenSource.DEBUG)
             "garden_close" -> session.leaveGarden(CloseReason.DEBUG)
-            "checklist" ->
-                when (arg) {
-                    "reset" -> session.resetChecklist()
-                    "accept" -> session.acceptChecklist()
-                    "decline" -> session.declineChecklist()
-                }
             "ground" ->
                 when (arg) {
                     "up" -> session.groundUp()
@@ -458,6 +453,8 @@ class DebugHooksImpl : DebugHooks {
             "reset" -> tours.resetDone()
             "done" -> tours.markAllDone()
             "controls" -> tours.showControls()
+            "practice_tap" -> tours.practice(TourSignal.PRACTICE_TAP)
+            "practice_drag" -> tours.practice(TourSignal.PRACTICE_DRAG)
             "state" -> {
                 val running = tours.state.value
                 val (n, of) = running?.position(tours.context.value) ?: (0 to 0)
@@ -530,6 +527,8 @@ class DebugHooksImpl : DebugHooks {
             "ground_y" to state.groundOffsetM,
             "hmd" to state.hmdKind,
             "dock_pinned" to state.dockPinned,
+            "dock_at" to session.dock.let { "${fmt(it.x)}:${fmt(it.y)}:${fmt(it.z)}" },
+            "dock_yaw" to fmt(session.dock.yawDeg),
             "probe_yaw" to frameProbe.yawDeg,
             "mode" to mode.name,
             "selected" to plan.editor.selectedUid,

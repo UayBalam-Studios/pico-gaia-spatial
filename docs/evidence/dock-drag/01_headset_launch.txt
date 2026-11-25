@@ -1,0 +1,14 @@
+11-25 08:16:05.920  1992  1992 I Gaia    : EVT app_started
+11-25 08:16:06.001  1992  2014 I Gaia    : EVT catalog_loaded count=21 ms=51
+11-25 08:16:06.136  1992  2016 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=185
+11-25 08:16:06.285  1992  1992 I Gaia    : EVT cost_total region=UK amount=0 count=0
+11-25 08:16:06.285  1992  1992 I Gaia    : EVT plan_loaded id=p_13f66c9eaee5 items=0 ms=76
+11-25 08:16:06.285  1992  2016 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=1
+11-25 08:16:06.287  1992  1992 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-25 08:16:06.680  1992  1992 I Gaia    : EVT lifecycle container=planner state=foreground
+11-25 08:16:06.802  1992  1992 I Gaia    : EVT lifecycle container=planner state=background
+11-25 08:16:06.863  1992  1992 I Gaia    : EVT launch_window_shown elapsed_ms=1149
+11-25 08:16:06.922  1992  1992 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-25 08:16:09.440  1992  1992 I Gaia    : EVT preview_built ms=1533 tris=108 models=0 ph=0
+11-25 08:16:25.053  1992  1992 I Gaia    : EVT debug_cmd cmd=dump_state arg=-
+11-25 08:16:25.055  1992  1992 I Gaia    : EVT state stage_open=false host="" align=NotStarted ground_y=0.00 hmd="" dock_pinned=false dock_at=0.00:0.00:0.00 dock_yaw=0.00 probe_yaw=0.00 mode=IDLE selected=- armed=- keep=false items=0 items_xz="" region=UK units=METRIC psi=- tx=- tz=- markers="" faded=0 plan=p_13f66c9eaee5 plans=1 anchors=A:none,B:none stale=false vertices="" statuses="" measurements=0 pins=0 light_mode=lit_shadows light_on=true sun_az=- sun_el=- shadows=false ground_mode=flat lod=0:0:0 items_dy="" head_x=0.00 head_y=0.00 head_z=0.00 heading=0.00 head_valid=false

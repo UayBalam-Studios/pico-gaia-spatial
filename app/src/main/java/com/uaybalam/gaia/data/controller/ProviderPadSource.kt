@@ -23,6 +23,10 @@ class ProviderPadSource : PadSource {
 
     @Volatile private var rightDownMs = 0L
 
+    @Volatile private var leftUpMs = 0L
+
+    @Volatile private var leftHeld = false
+
     private var leftWas = false
     private var rightWas = false
 
@@ -32,8 +36,10 @@ class ProviderPadSource : PadSource {
             val left = data.left?.let(::triggerDown) == true
             val right = data.right?.let(::triggerDown) == true
             if (left && !leftWas) leftDownMs = SystemClock.uptimeMillis()
+            if (!left && leftWas) leftUpMs = SystemClock.uptimeMillis()
             if (right && !rightWas) rightDownMs = SystemClock.uptimeMillis()
             leftWas = left
+            leftHeld = left
             rightWas = right
         }
 
@@ -84,7 +90,12 @@ class ProviderPadSource : PadSource {
         )
     }
 
-    override fun leftTriggerLast(): Boolean = leftDownMs > rightDownMs
+    /**
+     * Only while the left trigger is held, or was let go a moment ago (its release can reach Gaia just before the ray's): once the
+     * controllers are set down, a hand's ray (`RayBasedPinch`) must never read as the left trigger from a press long past.
+     */
+    override fun leftTriggerLast(): Boolean =
+        leftDownMs > rightDownMs && (leftHeld || SystemClock.uptimeMillis() - leftUpMs <= PlatformConfig.LEFT_TRIGGER_GRACE_MS)
 
     private fun triggerDown(action: com.pico.spatial.tracking.controller.ControllerAction): Boolean =
         action.triggerPressed || action.triggerValue >= PlatformConfig.TRIGGER_DOWN

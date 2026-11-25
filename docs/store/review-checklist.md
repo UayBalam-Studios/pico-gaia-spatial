@@ -65,7 +65,7 @@ All four are built in (`release_checks.txt`), except the key, which is yours (TE
 | Input-R7001 | The controller or headset menu button opens the app menu | Gaia's controls are on the dock (Leave garden is always there) and in the planner window | Headset: check what PICO OS 6 does with the menu button in a Stage. To confirm |
 | Input-R7002 | The virtual controller matches the real one | The system draws the controllers; Gaia draws none | Headset |
 | Input-R7003 | Controllers can aim, choose and control (move, rotate, zoom) | Every garden action works with a controller (R-04) | Headset (Phase 7's controller-only pass) |
-| Input-R7004 | The app shows the recommended gestures | The outdoor checklist and the step prompts | Headset. To confirm whether PICO wants a gesture hint |
+| Input-R7004 | The app shows the recommended gestures | The first-time tours, the Controls guide and the step prompts (the outdoor checklist was removed on 2026-11-24) | Headset. To confirm whether PICO wants a gesture hint |
 | Input-R7005, R7006 | The scene follows the head; no random zooming or large frame drops | — | Headset |
 
 ## Hand tracking
@@ -79,7 +79,7 @@ All four are built in (`release_checks.txt`), except the key, which is yours (TE
 ## Mixed reality
 | PXRC | What PICO checks | Gaia | Status |
 | --- | --- | --- | --- |
-| MR-M1001 | MR features used correctly, keeping users safe in the real world | The outdoor checklist, the break and exit reminders, fades near the user and while walking, nothing in the sky (D-05, FR-33) | Built in; Headset (Phase 7's outdoor audit) |
+| MR-M1001 | MR features used correctly, keeping users safe in the real world | The break and exit reminders (the outdoor checklist was removed on 2026-11-24), fades near the user and while walking, nothing in the sky (D-05, FR-33) | Built in; Headset (Phase 7's outdoor audit) |
 | MR-M1002 | Anchors only when needed, created and found again correctly; ideally, guide the user to walk around when creating them | Two site markers only, named `gaia:<planId>:A\|B`. Until the anchor probe passes, the markers are pinched each visit (`ANCHORS_AVAILABLE` false) | Headset (the anchor probe) |
 | MR-M1003, M1004, M1005 | Cloud anchors, mesh scanning, scene capture | Not used | n/a |
 | MR-M1006 | MR keeps working after a pause | Rebase and alignment checks on return (FR-30) | Headset |

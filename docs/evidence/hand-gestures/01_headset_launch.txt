@@ -1,0 +1,13 @@
+11-25 10:01:10.395 12055 12055 I Gaia    : EVT app_started
+11-25 10:01:10.481 12055 12072 I Gaia    : EVT catalog_loaded count=21 ms=55
+11-25 10:01:10.612 12055 12074 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=186
+11-25 10:01:10.758 12055 12055 I Gaia    : EVT cost_total region=UK amount=2 count=1
+11-25 10:01:10.758 12055 12055 I Gaia    : EVT plan_loaded id=p_13f66c9eaee5 items=1 ms=68
+11-25 10:01:10.790 12055 12074 I Gaia    : EVT rules_evaluated items=1 warnings=0 outside=0 ms=0
+11-25 10:01:11.176 12055 12055 I Gaia    : EVT lifecycle container=planner state=foreground
+11-25 10:01:11.316 12055 12055 I Gaia    : EVT lifecycle container=planner state=background
+11-25 10:01:11.327 12055 12055 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=3.56 tz=-0.90
+11-25 10:01:11.382 12055 12055 I Gaia    : EVT launch_window_shown elapsed_ms=1208
+11-25 10:01:11.446 12055 12055 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-25 10:01:13.978 12055 12055 I Gaia    : EVT model_texture_ready type=corn texture=corn.tex.jpg px=512 ms=523
+11-25 10:01:14.507 12055 12055 I Gaia    : EVT preview_built ms=2003 tris=22196 models=1 ph=0

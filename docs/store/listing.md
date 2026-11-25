@@ -54,7 +54,7 @@ Session length: the break reminder comes every 20 minutes. Advice on shorter ses
 | App type | App | Not a game |
 | Genres (up to 3) | Utility Tools, 3D-Design | Optional third: Education |
 | Play mode | Single-player | |
-| Controllers | 6-DOF Controllers, Gaze | Hands pinch through eye-hand input. Keyboard & Mouse only after a keyboard paired with the headset works in the planner window (`KEY_EVENTS` was checked on the emulator only) |
+| Controllers | 6-DOF Controllers, Gaze | Hands pinch through eye-hand input. Not Keyboard & Mouse: Gaia isn't usable with a mouse (2026-11-24), and a paired keyboard only types and runs shortcuts in the planner window (`KEY_EVENTS` was checked on the emulator only) |
 | Play area | Room Scale, Standing | Garden mode is used walking; the planner window also works seated |
 | In-app languages | English | OQ-10. PXRC-Functionalities-R9007 wants the app's language to match the system's |
 | In-app purchase | None | |

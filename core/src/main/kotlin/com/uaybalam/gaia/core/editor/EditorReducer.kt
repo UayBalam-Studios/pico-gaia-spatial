@@ -15,6 +15,7 @@ import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.PlaceSource
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
+import kotlin.math.abs
 
 /** What the editor needs to know about the world. */
 class EditContext(
@@ -106,6 +107,15 @@ sealed interface EditorIntent {
 
     data object DragEnd : EditorIntent
 
+    /** Both hands took hold of an item to twist it (2026-11-25). */
+    data class TwistStart(val uid: String) : EditorIntent
+
+    /** The twist turned this much more, in degrees of yaw. */
+    data class TwistBy(val deltaDeg: Double) : EditorIntent
+
+    /** Both hands let go: one undo step. */
+    data object TwistEnd : EditorIntent
+
     data object BeginWalk : EditorIntent
 
     data object CornerAtFeet : EditorIntent
@@ -196,6 +206,9 @@ object EditorReducer {
             is EditorIntent.DragStart -> dragStart(state, intent.uid, ctx)
             is EditorIntent.DragBy -> dragBy(state, intent)
             EditorIntent.DragEnd -> dragEnd(state, ctx)
+            is EditorIntent.TwistStart -> twistStart(state, intent.uid, ctx)
+            is EditorIntent.TwistBy -> twistBy(state, intent)
+            EditorIntent.TwistEnd -> twistEnd(state, ctx)
             EditorIntent.BeginWalk -> beginWalk(state)
             EditorIntent.CornerAtFeet -> cornerAtFeet(state, ctx)
             EditorIntent.UndoCorner -> undoCorner(state)
@@ -229,6 +242,8 @@ object EditorReducer {
             is EditorIntent.Placed,
             is EditorIntent.DragBy,
             EditorIntent.DragEnd,
+            is EditorIntent.TwistBy,
+            EditorIntent.TwistEnd,
             EditorIntent.UndoCorner,
             EditorIntent.WalkFinished,
             EditorIntent.DiscardWalk,
@@ -260,6 +275,7 @@ object EditorReducer {
             is EditorMode.Walking -> cancelWalk(state, mode, ctx)
             is EditorMode.Moving,
             is EditorMode.Dragging,
+            is EditorMode.Twisting,
             is EditorMode.Measuring,
             is EditorMode.Pinning,
             is EditorMode.MovingCorner,
@@ -281,7 +297,7 @@ object EditorReducer {
             EditorMode.Idle -> deselect(state, DeselectReason.GROUND)
             is EditorMode.Armed -> placeAt(state, mode.typeId, p, ctx)
             is EditorMode.Moving -> moveTo(state, mode.uid, p, ctx)
-            is EditorMode.Dragging -> EditorResult(state)
+            is EditorMode.Dragging, is EditorMode.Twisting -> EditorResult(state)
             is EditorMode.Walking -> walkCorner(state, mode, p, HOW_PINCH, ctx)
             is EditorMode.Measuring -> measurePoint(state, mode, p, ctx)
             is EditorMode.Pinning -> addPin(state, mode.kind, p)
@@ -310,7 +326,7 @@ object EditorReducer {
         val hit = intent.hit ?: ctx.plan.item(intent.uid)?.position
         return when (state.mode) {
             EditorMode.Idle -> select(state, intent.uid, ctx)
-            is EditorMode.Dragging -> EditorResult(state)
+            is EditorMode.Dragging, is EditorMode.Twisting -> EditorResult(state)
             // SP-06: in every other mode, a pinch on an item means the ground under it (plants into beds).
             else -> if (hit == null) EditorResult(state) else groundTap(state, hit, ctx)
         }
@@ -484,6 +500,32 @@ object EditorReducer {
         return EditorResult(idle.state, PlanAction.MoveItem(mode.uid, p.x, p.z, MoveHow.DRAG), idle.events)
     }
 
+    /** A twist works where a drag does: in IDLE and MOVING (the session ends a running drag first). */
+    private fun twistStart(state: EditorState, uid: String, ctx: EditContext): EditorResult {
+        if (state.mode !is EditorMode.Idle && state.mode !is EditorMode.Moving) return EditorResult(state)
+        val item = ctx.plan.item(uid) ?: return EditorResult(state)
+        val next = EditorMode.Twisting(uid, item.yawDeg)
+        val events = ArrayList<Evt>()
+        events += modeChanged(state.mode, next)
+        if (state.selectedUid != uid) events += Evt("item_selected", "uid" to uid, "type" to item.typeId)
+        return EditorResult(state.withoutSelection().copy(mode = next, selectedUid = uid), events = events)
+    }
+
+    private fun twistBy(state: EditorState, intent: EditorIntent.TwistBy): EditorResult {
+        val mode = state.mode as? EditorMode.Twisting ?: return EditorResult(state)
+        return EditorResult(state.copy(mode = mode.copy(deltaDeg = mode.deltaDeg + intent.deltaDeg)))
+    }
+
+    /** One undo step on release. A total under [GardenConfig.TWIST_MIN_DEG] was only a grab. */
+    private fun twistEnd(state: EditorState, ctx: EditContext): EditorResult {
+        val mode = state.mode as? EditorMode.Twisting ?: return EditorResult(state)
+        val idle = toIdle(state, emptyList())
+        if (abs(mode.deltaDeg) < GardenConfig.TWIST_MIN_DEG) return idle
+        val yaw = mode.candidate(ctx.snap.on, ctx.psi0Deg)
+        if (Angles.between(yaw, mode.startYawDeg) < YAW_EPS_DEG) return idle
+        return EditorResult(idle.state, PlanAction.SetItemYaw(mode.uid, yaw), idle.events + Evt("item_twisted", "uid" to mode.uid, "deg" to Angles.shortest(mode.startYawDeg, yaw)))
+    }
+
     private fun beginWalk(state: EditorState): EditorResult {
         if (state.mode is EditorMode.Walking) return EditorResult(state)
         val next = EditorMode.Walking()
@@ -641,6 +683,7 @@ object EditorReducer {
     /** Without a head pose, "forward" is the Stage's forward at open (FR-30). */
     private const val NO_POSE_HEADING = 270.0
     private const val MIN_POINTS_TO_CONFIRM = 2
+    private const val YAW_EPS_DEG = 1e-6
     private const val HOW_PINCH = "pinch"
     private const val HOW_FEET = "feet"
     private const val REASON_STALE = "stale"

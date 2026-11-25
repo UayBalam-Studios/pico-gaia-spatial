@@ -2,7 +2,9 @@ package com.uaybalam.gaia.ecs
 
 import com.pico.spatial.core.ecs.Entity
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.garden.DockFollow
+import com.uaybalam.gaia.core.garden.MenuPose
 import com.uaybalam.gaia.domain.GardenSession
 import kotlin.math.cos
 import kotlin.math.sin
@@ -45,5 +47,30 @@ class NoticePlacer(private val entity: Entity, private val session: GardenSessio
         )
         // The panel's local +Z, (−sin yaw, cos yaw), points back at the head.
         entity.setYaw(Math.toDegrees(Math.atan2(dirX, -dirZ)))
+    }
+}
+
+/**
+ * Puts an item's quick menu where the long pinch opened it (`QuickMenuPlacement`) while it shows, and hides it otherwise, far below
+ * the ground so a hidden panel can't take a pinch. A [FrameDriver] ticker.
+ */
+class QuickMenuPlacer(private val entity: Entity, private val session: GardenSession) : FrameDriver.Ticker {
+    private var placed: MenuPose? = null
+
+    override fun tick(nowMs: Long) {
+        val menu = session.shownQuickMenu
+        val showing = menu != null
+        if (entity.enabled != showing) entity.enabled = showing
+        if (menu == null) {
+            if (placed != null) {
+                placed = null
+                entity.setPosition(0.0, QuickMenuConfig.HIDDEN_Y_M, 0.0)
+            }
+            return
+        }
+        if (menu.pose == placed) return
+        placed = menu.pose
+        entity.setPosition(menu.pose.x, menu.pose.y, menu.pose.z)
+        entity.setYaw(menu.pose.yawDeg)
     }
 }

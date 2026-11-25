@@ -74,8 +74,15 @@ sealed interface AlignEvent {
     data object GroundCheckAgain : AlignEvent
 
     /**
-     * A controller's ray on the ground: the spot, up to [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground
-     * point, or null without a head pose (no distance gate, FR-30). Gaia is controller-only since 2026-11-21.
+     * The visit's first head pose, at [headY] in Stage meters. If the head isn't a plausible height above the floor, the Stage's
+     * origin isn't at the user's feet, and the floor moves under the head (`GroundModel.fromHead`).
+     */
+    data class HeadHeight(val headY: Double) : AlignEvent
+
+    /**
+     * A tap on the ground, by any standard spatial input (a look and a pinch, or a controller's ray): the spot, up to
+     * [AlignConfig.RAY_PINCH_MAX_M] from the user. [user] is the user's ground point, or null without a head pose (no distance gate,
+     * FR-30).
      */
     data class Pinch(val at: Vec2, val user: Vec2?) : AlignEvent
 
@@ -149,8 +156,9 @@ object AlignmentFlow {
             is AlignEvent.Rebase -> rebase(state, event, plan, nowMs)
             is AlignEvent.Refresh -> refresh(state, event, plan)
             AlignEvent.DebugIdentity -> debugIdentity(state, nowMs)
-            AlignEvent.GroundUp -> ground(state, GroundModel.raised(state.groundY))
-            AlignEvent.GroundDown -> ground(state, GroundModel.lowered(state.groundY))
+            AlignEvent.GroundUp -> ground(state, GroundModel.raised(state.groundY, state.groundBase))
+            AlignEvent.GroundDown -> ground(state, GroundModel.lowered(state.groundY, state.groundBase))
+            is AlignEvent.HeadHeight -> headHeight(state, event.headY)
             AlignEvent.GroundOk -> groundOk(state, plan, nowMs)
             AlignEvent.GroundCheckAgain -> groundCheckAgain(state)
             is AlignEvent.Pinch -> pinch(state, event.at, event.user, plan, nowMs, cornerLabel)
@@ -163,7 +171,7 @@ object AlignmentFlow {
         }
 
     private fun start(state: AlignState, event: AlignEvent.Start, plan: Plan, nowMs: Long): AlignResult {
-        val fresh = AlignState(groundY = state.groundY, loadToken = state.loadToken)
+        val fresh = AlignState(groundY = state.groundY, groundBase = state.groundBase, loadToken = state.loadToken)
         val ids = anchorIds(plan)
         if (event.anchorsAvailable && plan.site.hasMarkers && ids.isNotEmpty()) {
             val loading = load(fresh, ids, nowMs)
@@ -340,6 +348,17 @@ object AlignmentFlow {
         return AlignResult(next, listOf(Evt("ground_set", "y" to y, "source" to "check")))
     }
 
+    /**
+     * A floor the head isn't a plausible height above moves under the head, in any step, and the ground check moves it from there.
+     * An alignment from anchors keeps the anchors' floor.
+     */
+    private fun headHeight(state: AlignState, headY: Double): AlignResult {
+        if (state.source == AlignSource.ANCHORS || state.source == AlignSource.ANCHOR_ONE) return AlignResult(state)
+        val y = GroundModel.fromHead(headY, state.groundY) ?: return AlignResult(state)
+        val next = state.copy(groundY = y, groundBase = y, transform = state.transform?.copy(groundY = y))
+        return AlignResult(next, listOf(Evt("ground_set", "y" to y, "source" to "head", "eye" to headY - state.groundY)))
+    }
+
     private fun groundOk(state: AlignState, plan: Plan, nowMs: Long): AlignResult {
         if (state.step != AlignStep.GroundCheck) return AlignResult(state)
         if (state.groundCheckFromAligned) {
@@ -368,7 +387,7 @@ object AlignmentFlow {
         return AlignResult(next, listOf(stepEvt(AlignStep.GroundCheck)))
     }
 
-    /** The controller's ray reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M] (F3, F6). */
+    /** A tap reaches the spot from where the user stands, up to [AlignConfig.RAY_PINCH_MAX_M], whatever made it (F3, F6). */
     private fun pinch(
         state: AlignState,
         at: Vec2,

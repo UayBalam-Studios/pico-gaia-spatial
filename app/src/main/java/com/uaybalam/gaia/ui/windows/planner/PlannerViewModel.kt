@@ -80,7 +80,6 @@ data class LibraryUiState(
 
 /** What PlannerWindow shows: the same plan and selection the garden has (§5.3). */
 data class PlannerUiState(
-    val checklistVisible: Boolean,
     val openFailed: Boolean,
     val exitReminderPending: Boolean,
     val plan: Plan,
@@ -203,7 +202,6 @@ class PlannerViewModel(
     /** The Summary pane should bring the warnings into view, once (UI-14). */
     val warningsAsked: StateFlow<Boolean> = warningsRequest.asStateFlow()
 
-
     /** A boundary edit the Plot pane's fields couldn't make, to say why (F13). */
     val plotError: StateFlow<Rejection?> = _plotError.asStateFlow()
 
@@ -308,7 +306,6 @@ class PlannerViewModel(
     val settingsActions =
         SettingsActions(
             onBack = panes::backToSummary,
-            onChecklistMode = settings::setChecklistMode,
             onBreakMinutes = settings::setBreakMinutes,
             onDockFollow = settings::setDockFollow,
             onFadeWalking = settings::setFadeWalking,
@@ -331,7 +328,6 @@ class PlannerViewModel(
         tours.start(TourId.WINDOW)
     }
 
-
     val state: StateFlow<PlannerUiState> =
         combine(session.state, plans.state, catalogs.state, links.failedUrl, rules.state, ::uiState)
             .stateIn(
@@ -341,10 +337,6 @@ class PlannerViewModel(
             )
 
     fun onGoToGarden(source: OpenSource) = session.goToGarden(source)
-
-    fun onChecklistReady() = session.acceptChecklist()
-
-    fun onChecklistNotNow() = session.declineChecklist()
 
     /** The name button always opens Plans. */
     fun onOpenPlans() = panes.show(InspectorPane.PLANS)
@@ -465,7 +457,6 @@ class PlannerViewModel(
 
     private fun uiState(garden: GardenState, plan: SessionState, catalog: CatalogState, failedUrl: String?, rules: RulesState) =
         PlannerUiState(
-            checklistVisible = garden.checklistVisible,
             openFailed = garden.openFailed,
             exitReminderPending = garden.exitReminderPending,
             plan = plan.plan,

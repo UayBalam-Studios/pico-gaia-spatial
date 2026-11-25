@@ -79,7 +79,6 @@ import com.uaybalam.gaia.ui.tour.TourOverlay
 import com.uaybalam.gaia.ui.tour.TourTargets
 import com.uaybalam.gaia.ui.tour.tourTarget
 import com.uaybalam.gaia.ui.windows.planner.dialogs.BrowserFailureDialog
-import com.uaybalam.gaia.ui.windows.planner.dialogs.OutdoorChecklistDialog
 import com.uaybalam.gaia.ui.windows.planner.inspector.AddPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.ItemPane
 import com.uaybalam.gaia.ui.windows.planner.inspector.PlanFilesState
@@ -91,7 +90,7 @@ import com.uaybalam.gaia.ui.windows.planner.inspector.SummaryPane
 
 /**
  * PlannerWindow (UI-01): the header, the 3D preview or the 2D map in the main area, the Inspector's panes and the footer, plus the
- * outdoor checklist, the browser failure dialog and the window's messages. With `KEY_EVENTS`, §5.5's shortcuts act on the
+ * the browser failure dialog and the window's messages. With `KEY_EVENTS`, §5.5's shortcuts act on the
  * selection when no field or button used the key. The window's surface is PicoTheme's glass (the manifest's material
  * background), so nothing paints the root.
  */
@@ -283,6 +282,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                     onNext = app.tours::next,
                     onBack = app.tours::back,
                     onSkip = app.tours::skip,
+                    onPractice = app.tours::practice,
                     modifier = Modifier.matchParentSize(),
                 )
             }
@@ -291,9 +291,6 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
 
     if (controlsShown) {
         ControlsDialog(onClose = app.tours::closeControls)
-    }
-    if (state.checklistVisible) {
-        OutdoorChecklistDialog(onReady = viewModel::onChecklistReady, onNotNow = viewModel::onChecklistNotNow)
     }
     state.failedUrl?.let { url ->
         BrowserFailureDialog(

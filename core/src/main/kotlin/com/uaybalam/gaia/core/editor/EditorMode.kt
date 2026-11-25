@@ -1,5 +1,7 @@
 package com.uaybalam.gaia.core.editor
 
+import com.uaybalam.gaia.core.config.EditorConfig
+import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.plan.PinKind
 
@@ -29,6 +31,25 @@ sealed interface EditorMode {
 
         /** Where the item shows while the drag runs: off the grid, so it follows the hand or ray smoothly (headset feedback). */
         fun live(): Vec2 = Vec2(startX + dx, startZ + dz)
+    }
+
+    /**
+     * A two-hand twist in progress (2026-11-25): the item's yaw when it began and the raw total since, in degrees. One undo step
+     * when it ends, on 15° steps of the site frame with snap on (`EditorConfig.ROTATE_SMALL_DEG`).
+     */
+    data class Twisting(val uid: String, val startYawDeg: Double, val deltaDeg: Double = 0.0) : EditorMode {
+        override val name get() = "TWISTING"
+
+        /** The yaw the item shows while the twist runs: off the steps, so it follows the hands smoothly. */
+        fun live(): Double = Angles.normalize(startYawDeg + deltaDeg)
+
+        /** Where the yaw lands when the twist ends. */
+        fun candidate(snap: Boolean, psi0Deg: Double): Double =
+            if (snap) {
+                Angles.normalize(psi0Deg + Snap.snap(Angles.normalize(live() - psi0Deg), EditorConfig.ROTATE_SMALL_DEG))
+            } else {
+                live()
+            }
     }
 
     /** Walking the property line (FR-17): the corners so far, and when Cancel's first tap came, if it's waiting for a second. */

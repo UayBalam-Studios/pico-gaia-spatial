@@ -30,7 +30,7 @@ fun BrowserFailureDialog(onCopy: () -> Unit, onClose: () -> Unit) {
         buttons = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(UiConfig.CHECKLIST_BUTTON_GAP),
+                horizontalArrangement = Arrangement.spacedBy(UiConfig.DIALOG_BUTTON_GAP),
             ) {
                 Button(
                     onClick = onClose,

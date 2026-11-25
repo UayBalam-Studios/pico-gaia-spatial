@@ -137,6 +137,7 @@ fun GardenDock(
                         onUndo = viewModel::onUndo,
                         onRedo = viewModel::onRedo,
                         onTogglePin = viewModel::onTogglePin,
+                        onFaceMe = viewModel::onFaceDock,
                         onLeave = viewModel::onLeave,
                     )
                     val banner = bannerText(state)
@@ -185,6 +186,7 @@ fun GardenDock(
                         onNext = tours::next,
                         onBack = tours::back,
                         onSkip = tours::skip,
+                        onPractice = tours::practice,
                         modifier = Modifier.matchParentSize(),
                     )
                 }

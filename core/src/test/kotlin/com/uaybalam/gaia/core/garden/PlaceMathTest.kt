@@ -74,6 +74,24 @@ class PlaceMathTest {
         assertEquals(8.0, PlaceMath.dragGain(30.0, DragMode.HAND_SCALED), EPS)
     }
 
+    @Test
+    fun `a pinch drags slowly, as the system reports`() {
+        // The tester's corn 3.1 m away moved 5.17 times the hand with distance scaling, too quick and extreme (2026-11-24).
+        assertEquals(1.0, PlaceMath.inputGain(PressInput.GAZE, 3.1), EPS)
+        assertEquals(1.0, PlaceMath.inputGain(PressInput.GAZE, 12.0), EPS)
+        assertEquals(0.5, PlaceMath.inputGain(PressInput.GAZE, 3.1, DragMode.AS_REPORTED, 0.5), EPS)
+        // DBG `hand_drag scaled` brings the distance scaling back.
+        assertEquals(3.1 / 0.6, PlaceMath.inputGain(PressInput.GAZE, 3.1, DragMode.HAND_SCALED, 1.0), EPS)
+    }
+
+    @Test
+    fun `a ray and a direct pinch keep their gain`() {
+        assertEquals(1.0, PlaceMath.inputGain(PressInput.RAY, 3.1), EPS)
+        assertEquals(1.0, PlaceMath.inputGain(PressInput.DIRECT, 0.4), EPS)
+        // The hand's settings never reach a ray.
+        assertEquals(1.0, PlaceMath.inputGain(PressInput.RAY, 3.1, DragMode.HAND_SCALED, 0.5), EPS)
+    }
+
     private companion object {
         const val EPS = 1e-9
     }

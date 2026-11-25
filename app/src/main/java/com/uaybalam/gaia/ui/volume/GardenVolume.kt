@@ -31,6 +31,8 @@ import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.PreviewConfig
 import com.uaybalam.gaia.core.config.VolumeConfig
+import com.uaybalam.gaia.core.garden.DragSlop
+import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.geom.Angles
 import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.preview.VolumeLayout
@@ -168,7 +170,6 @@ private fun VolumeContent(modifier: Modifier) {
             modifier
                 .pointerInput(Unit) {
                     detectSpatialTapGesture(context, targets) { value ->
-                        if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialTapGesture
                         val p = value.position
                         val hit =
                             content?.let { c ->
@@ -180,21 +181,28 @@ private fun VolumeContent(modifier: Modifier) {
                 }
                 .pointerInput(Unit) {
                     var started = false
+                    val slop = DragSlop()
                     detectSpatialDragGesture(
                         context,
                         targets,
-                        onDragStart = { _, _ -> started = false },
+                        onDragStart = { _, _ ->
+                            started = false
+                            slop.reset()
+                        },
                         onDragEnd = { volume.dragEnd(false) },
                         onDragCancel = { volume.dragEnd(true) },
                     ) { value ->
-                        if (value.interactionKind in PlatformConfig.HAND_KINDS) return@detectSpatialDragGesture
                         if (!started) {
                             volume.dragStart(assembler.uidOf(value.targetEntity))
                             started = true
                         }
                         // View-local pixels, Y down, as volume meters.
                         val a = value.dragAmount
-                        volume.dragBy(Vec3(a.x * metersPerPx, a.y * metersPerPx, a.z * metersPerPx))
+                        val step = Vec3(a.x * metersPerPx, a.y * metersPerPx, a.z * metersPerPx)
+                        // Every input drags; a hand's starts past its pinch's wobble (`DragSlop`).
+                        val hand = PlatformConfig.inputOf(value.interactionKind) != PressInput.RAY
+                        if (hand && !slop.add(step.x, step.y, step.z)) return@detectSpatialDragGesture
+                        volume.dragBy(step)
                     }
                 },
         attachments = { AttachmentPanel(TOOLBAR_ID) { VolumeToolbar(actions, compass) } },

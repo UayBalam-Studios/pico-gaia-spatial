@@ -41,15 +41,24 @@ enum class TourTarget {
     RAIL_SITE,
 }
 
-/** The ways of acting a step's card shows, each with its own icon and words. */
+/**
+ * The ways of acting a step's card shows, each with its own icon and words. A card shows at most one line per input, the hand's first
+ * and the controller's beside it, so neither is left out (the human, 2026-11-24: the pinch tips had replaced the controller's).
+ */
 enum class ControlKind {
-    /** Hold the trigger and move the controller. */
+    /** Look at a button and pinch thumb and index finger: the welcome cards say it first, so the very first press is clear. */
+    PINCH,
+
+    /** Point a controller at it and pull the trigger: [PINCH]'s counterpart. */
+    TRIGGER,
+
+    /** Pinch, hold and move the hand to drag. */
+    DRAG,
+
+    /** Hold a controller's trigger and move it: [DRAG]'s counterpart. */
     TRIGGER_DRAG,
 
-    /** The controller's buttons in the garden (`ControllerMap`): A moves, X and Y turn, left trigger + B deletes. */
-    BUTTONS,
-
-    /** The step's buttons work from where the user stands ("Here, at my feet", "Place here"). */
+    /** The step's buttons work from where the user stands ("Place here", "Corner at my feet"). */
     FEET,
 }
 
@@ -68,6 +77,21 @@ enum class TourSignal {
     TOOL_PINS,
     TOOL_SUN,
     TOOL_SITE,
+
+    /** The practice card's target was tapped: a pinch or a trigger pull. */
+    PRACTICE_TAP,
+
+    /** The practice card's slider was dragged to its end. */
+    PRACTICE_DRAG,
+}
+
+/**
+ * Something a card lets the user try on the card itself, before any real control: a pinch on a target, or a pinch and drag along a
+ * slider (the human's ask, 2026-11-24: onboarding with support for the pinch input). Each finishes its step with [signal].
+ */
+enum class TourPractice(val signal: TourSignal) {
+    TAP(TourSignal.PRACTICE_TAP),
+    DRAG(TourSignal.PRACTICE_DRAG),
 }
 
 /** What has to be true for a step to apply; a step whose conditions don't hold is passed over. */
@@ -99,7 +123,8 @@ enum class TourLayout {
 
 /**
  * One step: its id (the strings' key and the EVT `step`), the control it points at, the controls its card shows, the signal that
- * finishes it early ("try it"), the conditions it needs, and what the app does as it begins. Pure.
+ * finishes it early ("try it"), the conditions it needs, what the app does as it begins, and what the card lets the user practice.
+ * A practice step waits for its practice's signal. Pure.
  */
 data class TourStep(
     val id: String,
@@ -109,6 +134,7 @@ data class TourStep(
     val requires: Set<TourCondition> = emptySet(),
     val effect: TourEffect? = null,
     val layout: TourLayout = if (target == null) TourLayout.CENTER else TourLayout.CALLOUT,
+    val practice: TourPractice? = null,
 ) {
     fun appliesIn(context: Set<TourCondition>): Boolean = context.containsAll(requires)
 }

@@ -1,0 +1,28 @@
+# The controller's tips back in the tours, on the headset, 2026-11-24 (the headset's clock reads 11-25 04:53)
+device PB321XPGL6110024G (B3110, PICO OS 6.2.0); no emulator used; branch mauricio/standard_input
+local and installed APK md5: b4f0e3597d041331e9f5799bb2204ebd (match)
+launch: no crash or ANR for com.uaybalam.gaia (crash buffer, am_crash, am_anr)
+
+## At launch both tours were not done (the headset's data had been cleared), so the window tour started by itself.
+## DBG tour state, window, next, next, practice_tap, practice_drag, skip, state:
+11-25 04:53:25.142 20887 20887 I Gaia    : EVT app_started
+11-25 04:53:27.358 20887 20887 I Gaia    : EVT tour_started tour=window auto=true
+11-25 04:53:27.358 20887 20887 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 04:53:28.471 20887 20887 I Gaia    : EVT preview_built ms=1567 tris=108 models=0 ph=0
+11-25 04:53:35.889 20887 20887 I Gaia    : EVT tour_state tour=window step=w_welcome n=1 of=18 window_done=false garden_done=false
+11-25 04:53:37.148 20887 20887 I Gaia    : EVT tour_ended tour=window how=replaced step=w_welcome
+11-25 04:53:37.150 20887 20887 I Gaia    : EVT tour_started tour=window auto=false
+11-25 04:53:37.150 20887 20887 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 04:53:38.366 20887 20887 I Gaia    : EVT tour_step tour=window step=w_controls n=2 of=18 how=next
+11-25 04:53:39.712 20887 20887 I Gaia    : EVT tour_step tour=window step=w_pinch n=3 of=18 how=next
+11-25 04:53:41.047 20887 20887 I Gaia    : EVT tour_practice done=practice_tap
+11-25 04:53:41.047 20887 20887 I Gaia    : EVT tour_step tour=window step=w_drag n=4 of=18 how=done
+11-25 04:53:42.517 20887 20887 I Gaia    : EVT tour_practice done=practice_drag
+11-25 04:53:42.518 20887 20887 I Gaia    : EVT tour_step tour=window step=w_plan n=5 of=18 how=done
+11-25 04:53:43.785 20887 20887 I Gaia    : EVT tour_ended tour=window how=skipped step=w_plan
+11-25 04:53:45.193 20887 20887 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=false
+
+## The skip marked the window tour done, so DBG tour reset and tour window put it back as found:
+11-25 04:54:04.251 20887 20887 I Gaia    : EVT tour_started tour=window auto=false
+11-25 04:54:04.251 20887 20887 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 04:54:05.605 20887 20887 I Gaia    : EVT tour_state tour=window step=w_welcome n=1 of=18 window_done=false garden_done=false

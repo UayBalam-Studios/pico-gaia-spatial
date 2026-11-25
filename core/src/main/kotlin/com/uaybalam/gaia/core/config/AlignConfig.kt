@@ -2,7 +2,10 @@ package com.uaybalam.gaia.core.config
 
 /** Site marker and alignment tunables (FR-06, FR-07). */
 object AlignConfig {
-    /** The controller's ray reaches this far, so the user sets the markers and corners without walking (F3, F6). */
+    /**
+     * A tap on the ground reaches this far, so the user sets the markers and corners without walking (F3, F6): the headset's cable
+     * to its battery makes walking between them awkward. It holds for a look and a pinch as for a controller's ray (2026-11-23).
+     */
     const val RAY_PINCH_MAX_M = 12.0
     const val MARKER_MIN_SEP_M = 3.0
     const val MARKER_GOOD_SEP_M = 10.0

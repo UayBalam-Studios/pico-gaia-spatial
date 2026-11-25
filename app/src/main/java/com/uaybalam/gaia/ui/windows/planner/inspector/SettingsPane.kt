@@ -33,7 +33,6 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.core.money.Region
-import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
@@ -46,7 +45,6 @@ import kotlin.math.abs
 /** What the Settings pane's controls do. Each applies live (FR-39). */
 class SettingsActions(
     val onBack: () -> Unit,
-    val onChecklistMode: (ChecklistMode) -> Unit,
     val onBreakMinutes: (Int) -> Unit,
     val onDockFollow: (Boolean) -> Unit,
     val onFadeWalking: (Boolean) -> Unit,
@@ -72,18 +70,6 @@ fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modi
     ) {
         PaneTitle(R.string.settings_title, actions.onBack)
         CapsLabel(R.string.outdoors_caps)
-        Titled(R.string.outdoor_checklist) {
-            Segments(
-                options =
-                    listOf(
-                        ChecklistMode.DAILY to stringResource(R.string.once_a_day),
-                        ChecklistMode.EVERY to stringResource(R.string.every_visit),
-                    ),
-                selected = settings.checklistMode,
-                onSelect = actions.onChecklistMode,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
         Titled(R.string.break_setting) {
             Segments(
                 options = SafetyConfig.BREAK_CHOICES_MIN.map { it to stringResource(breakLabel(it)) },

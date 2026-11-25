@@ -1,0 +1,39 @@
+# Install and launch on the headset, 2026-11-24 (local time; the headset's clock reads 11-25 02:58)
+branch mauricio/standard_input on main d37f956 (the launcher icon, PR #10); device PB321XPGL6110024G (B3110, PICO OS 6.2.0); no emulator used
+local APK md5:     2e3bd1a67fe28e4c2340cf6235092619
+installed APK md5: 2e3bd1a67fe28e4c2340cf6235092619
+versionName=1.1.5
+launcher icon in the APK: res/mipmap-xxxhdpi-v4/ic_spatial_launcher.png, SHA-256 088b84cb9718ddc2d2db69bf4d07c1e3d01b09e2e12efd0e5b95ea59ca94555e (= design/icon/icon_store.png); no icon_3d_* and no icon.3d.list
+pid after launch: 11910
+
+## crash buffer, am_crash, am_anr for com.uaybalam.gaia since the install
+(none)
+
+## The launcher's icon
+11-25 02:58:05.502  7003  7570 W PackageManager: getRedirectedIcon [2131558402], [2131558402] [com.uaybalam.gaia]
+11-25 02:58:05.525  3854  4888 W ResourcesRedirectionPolicy: getRedirectedIcon [com.uaybalam.gaia] android.graphics.Bitmap@418bcd2
+11-25 02:58:05.545  5956  6539 W PackageManager: getRedirectedIcon [2131558402], [2131558402] [com.uaybalam.gaia]
+11-25 02:58:05.547  7003  7570 W SpacePackageManager: No icon.3d.list resource in meta-data for com.uaybalam.gaia
+11-25 02:58:05.573  3854  4860 W ResourcesRedirectionPolicy: getRedirectedIcon [com.uaybalam.gaia] android.graphics.Bitmap@94865cd
+11-25 02:58:05.604  5956  6539 W SpacePackageManager: No icon.3d.list resource in meta-data for com.uaybalam.gaia
+11-25 02:58:07.307 10513 25211 I IconService: [DefaultDispatcher-worker-8]|IconService-TaskMgr-->pollInfo success, pkg=com.uaybalam.gaia, taskId=a805d739-6a6c-42e3-9fd3-3167682b61f5
+11-25 02:58:19.006 10513 25211 I IconService: [DefaultDispatcher-worker-8]|IconService-Downloader-->download done, pkg=com.uaybalam.gaia, layers=2, sdf=2, icon=merged.png
+11-25 02:58:19.009 10513 25211 I IconService: [DefaultDispatcher-worker-8]|IconService-Sync-->sync done, pkg=com.uaybalam.gaia, success=true
+11-25 02:58:19.009 10513 25211 I IconService: [DefaultDispatcher-worker-8]|IconService-TaskMgr-->process success, pkg=com.uaybalam.gaia, taskId=a805d739-6a6c-42e3-9fd3-3167682b61f5
+11-25 02:58:19.051  5956 11044 W PackageManager: getRedirectedIcon [2131558402], [2131558402] [com.uaybalam.gaia]
+11-25 02:58:19.073  3854  4860 W ResourcesRedirectionPolicy: getRedirectedIcon [com.uaybalam.gaia] android.graphics.Bitmap@9449100
+11-25 02:58:19.090  5956 11044 W SpacePackageManager: No icon.3d.list resource in meta-data for com.uaybalam.gaia
+
+## Gaia EVT since launch
+11-25 02:58:17.817 11910 11910 I Gaia    : EVT app_started
+11-25 02:58:17.904 11910 11932 I Gaia    : EVT catalog_loaded count=21 ms=57
+11-25 02:58:18.033 11910 11934 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=186
+11-25 02:58:18.177 11910 11932 I Gaia    : EVT rules_evaluated items=0 warnings=0 outside=0 ms=0
+11-25 02:58:18.178 11910 11910 I Gaia    : EVT cost_total region=UK amount=0 count=0
+11-25 02:58:18.178 11910 11910 I Gaia    : EVT plan_loaded id=p_0c9adfcd0208 items=0 ms=69
+11-25 02:58:18.180 11910 11910 I Gaia    : EVT view_changed mode=preview azimuth=52.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-25 02:58:18.573 11910 11910 I Gaia    : EVT lifecycle container=planner state=foreground
+11-25 02:58:18.696 11910 11910 I Gaia    : EVT lifecycle container=planner state=background
+11-25 02:58:18.756 11910 11910 I Gaia    : EVT launch_window_shown elapsed_ms=1124
+11-25 02:58:18.814 11910 11910 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-25 02:58:21.368 11910 11910 I Gaia    : EVT preview_built ms=1498 tris=108 models=0 ph=0

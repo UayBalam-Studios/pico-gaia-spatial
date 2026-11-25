@@ -7,6 +7,7 @@ import com.uaybalam.gaia.config.PlatformConfig
 import com.uaybalam.gaia.core.catalog.CatalogItem
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.AlignConfig
+import com.uaybalam.gaia.core.config.DragMode
 import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.DockConfig
@@ -26,19 +27,25 @@ import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.AnchorRequest
 import com.uaybalam.gaia.core.garden.ControllerMap
+import com.uaybalam.gaia.core.garden.DockDrag
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.DockOcclusion
+import com.uaybalam.gaia.core.garden.DragSlop
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
 import com.uaybalam.gaia.core.garden.LodPlanner
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.MenuPose
 import com.uaybalam.gaia.core.garden.MotionState
 import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.garden.PlaceMath
+import com.uaybalam.gaia.core.garden.PressInput
+import com.uaybalam.gaia.core.garden.QuickMenuPlacement
 import com.uaybalam.gaia.core.garden.RecenterDetector
+import com.uaybalam.gaia.core.garden.ReleaseRewind
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Vec2
@@ -65,6 +72,7 @@ import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
 import java.time.LocalDate
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -115,8 +123,21 @@ enum class NoticeKey(val key: String) {
 enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SUN, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
+/** An item's quick menu, which a long pinch opened (2026-11-25): for which item, and where it stands. */
+data class QuickMenu(val uid: String, val pose: MenuPose)
+
+/** What the quick menu's buttons do. */
+enum class QuickAction(val evt: String) {
+    TURN("turn"),
+    RAISE("raise"),
+    LOWER("lower"),
+    BRING_HERE("bring_here"),
+    DUPLICATE("duplicate"),
+    DELETE("delete"),
+    CLOSE("close"),
+}
+
 data class GardenState(
-    val checklistVisible: Boolean = false,
     val openFailed: Boolean = false,
     val stageOpen: Boolean = false,
     val hostKind: String = "",
@@ -141,6 +162,7 @@ data class GardenState(
     val lightMode: LightMode = PlatformConfig.LIGHT_MODE,
     val forcePh: Boolean = false,
     val modelsMissing: Set<String> = emptySet(),
+    val quickMenu: QuickMenu? = null,
 )
 
 /**
@@ -190,7 +212,6 @@ class GardenSession(
     private var hmdSource: HmdPoseSource? = null
     private var padSource: PadSource? = null
     private val pad = ControllerMap()
-    private var pendingSource = OpenSource.BUTTON
     private var lastSource = OpenSource.BUTTON
     private var openRequestedAtMs = 0L
     private var closeReason: CloseReason? = null
@@ -213,6 +234,26 @@ class GardenSession(
     private var dragSeen = false
     private var dragGrab: Vec2? = null
     private var dragFollowLogged = false
+
+    /** The visit's first head pose was checked against the floor (`AlignEvent.HeadHeight`); a recenter or a resume checks again. */
+    private var headChecked = false
+    private var dragInput = PressInput.RAY
+
+    /** A drag moved an item since the latest press, so that press's release is no tap on it. */
+    private var dragApplied = false
+    private val slop = DragSlop()
+    private val rewind = ReleaseRewind()
+
+    /** A drag of the dock by its bar (2026-11-24, the human's ask). */
+    private val dockDrag = DockDrag()
+
+    /** The item a two-hand twist holds (2026-11-25), and how far it has turned. */
+    private var twistUid: String? = null
+    private var twistDeg = 0.0
+
+    /** How gaze and pinch moves an item (FR-10); DBG `hand_drag` changes both until the tester settles them. */
+    private var handDragMode = GardenConfig.HAND_DRAG_MODE
+    private var handDragScale = GardenConfig.HAND_DRAG_SCALE
     private var pendingBuy: PendingBuy? = null
     private val plannerStarted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _toolChosen = MutableSharedFlow<DockTool>(extraBufferCapacity = TOUR_EVENT_BUFFER)
@@ -249,40 +290,13 @@ class GardenSession(
         scope.launch { _state.map { it.align.transform }.distinctUntilChanged().collect(ground::setTransform) }
     }
 
-    /** "Go to garden": the checklist when it's due, then permissions, then the Stage (F2). */
-    fun goToGarden(source: OpenSource) {
-        if (_state.value.stageOpen) {
-            reopenBackgrounded(source)
-            return
-        }
-        pendingSource = source
-        val current = settings.state.value
-        if (SafetySchedule.checklistDue(current.checklistMode, current.checklistLastDay, clock.today())) {
-            GaiaLog.evt("checklist_shown")
-            _state.update { it.copy(checklistVisible = true) }
-        } else {
-            openGarden(source)
-        }
-    }
+    /**
+     * "Go to garden": permissions, then the Stage (F2). The outdoor checklist that came first is gone (the human's ask,
+     * 2026-11-24).
+     */
+    fun goToGarden(source: OpenSource) = openGarden(source)
 
-    fun acceptChecklist() {
-        if (!_state.value.checklistVisible) return
-        settings.setChecklistDay(clock.today())
-        GaiaLog.evt("checklist_accepted")
-        _state.update { it.copy(checklistVisible = false) }
-        openGarden(pendingSource)
-    }
-
-    fun declineChecklist() {
-        if (!_state.value.checklistVisible) return
-        GaiaLog.evt("checklist_declined")
-        _state.update { it.copy(checklistVisible = false) }
-    }
-
-    /** DBG `checklist reset`. */
-    fun resetChecklist() = settings.setChecklistDay(null)
-
-    /** Opens the garden without the checklist. */
+    /** Opens the garden. */
     fun openGarden(source: OpenSource) {
         if (_state.value.stageOpen) {
             reopenBackgrounded(source)
@@ -369,6 +383,9 @@ class GardenSession(
         breaksShown = 0
         dragUid = null
         dragSeen = false
+        dockDrag.cancel()
+        twistUid = null
+        headChecked = false
         motion.reset()
         recenter.reset()
         fades.reset()
@@ -390,6 +407,7 @@ class GardenSession(
                 breakMinutes = null,
                 dockTool = DockTool.ADD,
                 lod = emptyMap(),
+                quickMenu = null,
             )
         }
         _mapUser.value = null
@@ -446,7 +464,10 @@ class GardenSession(
         val resuming = paused
         paused = false
         recenter.reset()
-        if (resuming && _state.value.stageOpen) runAlign(AlignEvent.Rebase(REBASE_RESUME, anchors.available))
+        if (resuming && _state.value.stageOpen) {
+            headChecked = false
+            runAlign(AlignEvent.Rebase(REBASE_RESUME, anchors.available))
+        }
     }
 
     /** PlannerWindow came to the foreground; a buy from the garden waits for this (FR-13). */
@@ -687,15 +708,29 @@ class GardenSession(
 
     private fun hasFreshPose(): Boolean = hmd.valid && lastFrameMs - hmd.tMs <= GardenConfig.HMD_STALE_MS
 
-    /** The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. */
-    private fun leftTriggerRay(): Boolean {
-        if (padSource?.leftTriggerLast() != true) return false
+    /**
+     * The left trigger is a modifier (`ControllerMap`), so a ray press it makes is no selection: the right controller aims. A hand's
+     * press never passes through it.
+     */
+    private fun leftTriggerRay(input: PressInput): Boolean {
+        if (input != PressInput.RAY || padSource?.leftTriggerLast() != true) return false
         GaiaLog.evt("intent_ignored", "reason" to "left_trigger")
         return true
     }
 
+    override fun onPressDown() {
+        dragApplied = false
+    }
+
     override fun onTap(sample: TapSample) {
-        if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay()) return
+        if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay(sample.input)) return
+        // A tap anywhere but the menu's own item puts the quick menu away.
+        _state.value.quickMenu?.let { menu -> if ((sample.target as? TapTarget.Item)?.uid != menu.uid) closeQuickMenu("tap") }
+        // A press that dragged an item is no tap on it, even when it was short and steady enough to look like one.
+        if (sample.target is TapTarget.Item && dragApplied) {
+            GaiaLog.evt("intent_ignored", "reason" to "dragged")
+            return
+        }
         when (val target = sample.target) {
             TapTarget.Ground -> onGroundHit(sample)
             is TapTarget.Item -> onItemHit(target.uid, sample.stage)
@@ -703,6 +738,8 @@ class GardenSession(
             is TapTarget.Corner -> onAligned { edit(EditorIntent.CornerTap(target.index)) }
             is TapTarget.Post -> onAligned { edit(EditorIntent.PostTap(target.edge)) }
             is TapTarget.Pin -> onAligned { edit(EditorIntent.PinTap(target.uid)) }
+            // Its drags move the dock; a tap on it does nothing.
+            TapTarget.DockBar -> Unit
         }
     }
 
@@ -722,7 +759,7 @@ class GardenSession(
         when (align.step) {
             is AlignStep.PinchA, is AlignStep.PinchB -> {
                 val user = userGround()
-                GaiaLog.evt("align_pinch", "kind" to sample.kind, "dist" to user?.distanceTo(at))
+                GaiaLog.evt("align_pinch", "input" to sample.input.evt, "kind" to sample.kind, "dist" to user?.distanceTo(at))
                 runAlign(AlignEvent.Pinch(at, user))
             }
             AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
@@ -730,7 +767,7 @@ class GardenSession(
         }
     }
 
-    /** During alignment an item pinch is ignored, so a pinch always means the real ground (SP-06). */
+    /** During alignment a tap on an item is ignored, so a tap always means the real ground (SP-06). */
     private fun onItemHit(uid: String, stage: Vec3?) {
         val align = _state.value.align
         val transform = align.transform
@@ -755,42 +792,79 @@ class GardenSession(
     }
 
     override fun onDragStart() {
+        if (dockDrag.active) endDockDrag(cancelled = true, tMs = 0L)
         dragUid = null
         dragSeen = false
         dragGrab = null
         dragFollowLogged = false
+        dragInput = PressInput.RAY
+        slop.reset()
+        rewind.reset()
     }
 
-    /** A press on an item selects it at once when no tool is active; elsewhere the release decides, as a pinch on the ground. */
-    override fun onItemPress(uid: String) {
+    /**
+     * A press on an item selects it at once when no tool is active, whatever pressed it; elsewhere the release decides, as a tap on
+     * the ground.
+     */
+    override fun onItemPress(uid: String, input: PressInput) {
         if (_state.value.align.step != AlignStep.Aligned) return
         if (plans.state.value.editor.mode != EditorMode.Idle) return
-        if (padSource?.leftTriggerLast() == true) return
+        if (input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
         edit(EditorIntent.ItemTap(uid, null))
     }
 
+    /**
+     * A drag on an item moves it (FR-10), by how it was made. A ray's drag follows the ray's end on the ground. A hand's moves only
+     * once the hand has left [GardenConfig.HAND_DRAG_SLOP_M] behind, so a pinch's wobble just selects; gaze and pinch moves it as the
+     * system reports, slow and steady ([handDragMode], [handDragScale]; the tester, 2026-11-24), and a direct pinch with the hand.
+     */
     override fun onDrag(sample: DragSample) {
         if (!dragSeen) {
             dragSeen = true
-            if (padSource?.leftTriggerLast() == true) return
+            dragInput = sample.input
+            if (sample.input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
+            if (sample.dockBar) {
+                startDockDrag(sample)
+                return
+            }
             val uid = sample.itemUid ?: return
             edit(EditorIntent.DragStart(uid))
             if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
+        }
+        if (dockDrag.active) {
+            moveDock(sample)
+            return
         }
         val uid = dragUid ?: return
         val transform = _state.value.align.transform ?: return
         val ground = sample.ground
         if (!dragFollowLogged) {
             dragFollowLogged = true
-            GaiaLog.evt("drag_ray", "follow" to (ground != null))
+            GaiaLog.evt("drag_input", "input" to dragInput.evt, "follow" to (ground != null), "gain" to dragGain(uid))
         }
-        if (ground != null) {
+        if (dragInput == PressInput.RAY && ground != null) {
             followRay(AlignMath.toPlan(transform, ground))
+            dragApplied = true
             return
         }
+        if (dragInput != PressInput.RAY && !slop.add(sample.dxM, sample.dyM, sample.dzM)) return
         val delta = AlignMath.rotate(-transform.psiDeg, Vec2(sample.dxM, sample.dzM))
-        val gain = PlaceMath.dragGain(distanceToItem(uid))
+        val gain = dragGain(uid)
         edit(EditorIntent.DragBy(delta.x * gain, delta.z * gain))
+        dragApplied = true
+        if (dragInput == PressInput.RAY) return
+        val live = (plans.state.value.editor.mode as? EditorMode.Dragging)?.live() ?: return
+        rewind.record(sample.tMs, live.x, live.z)
+    }
+
+    /** A drag's gain for its input (`PlaceMath.inputGain`). */
+    private fun dragGain(uid: String): Double = PlaceMath.inputGain(dragInput, distanceToItem(uid), handDragMode, handDragScale)
+
+    /** DBG `hand_drag scaled|reported|<scale>`: how gaze and pinch moves an item, until the tester settles it. Not persisted. */
+    fun setHandDrag(mode: DragMode, scale: Double) {
+        handDragMode = mode
+        handDragScale = scale
+        GaiaLog.evt("hand_drag_mode", "mode" to mode.name.lowercase(), "scale" to scale)
     }
 
     /**
@@ -810,14 +884,186 @@ class GardenSession(
         return plans.state.value.plan.item(uid)?.position?.distanceTo(user) ?: 0.0
     }
 
-    override fun onDragEnd(cancelled: Boolean) {
+    override fun onDragEnd(cancelled: Boolean, tMs: Long) {
+        if (dockDrag.active) {
+            endDockDrag(cancelled, tMs)
+            return
+        }
         if (dragUid == null) return
         dragUid = null
+        if (!cancelled && dragInput != PressInput.RAY) rewindRelease(tMs)
         edit(if (cancelled) EditorIntent.Cancel else EditorIntent.DragEnd)
     }
 
+    /** A hand's drag lands where the item was a moment before the release, without the jump of the pinch opening (`ReleaseRewind`). */
+    private fun rewindRelease(endMs: Long) {
+        val mode = plans.state.value.editor.mode as? EditorMode.Dragging ?: return
+        val back = rewind.at(endMs) ?: return
+        val now = mode.live()
+        if (back == now) return
+        GaiaLog.evt("drag_rewind", "dist" to back.distanceTo(now))
+        edit(EditorIntent.DragBy(back.x - now.x, back.z - now.z))
+    }
+
     private fun cancelGestures() {
-        if (dragUid != null) onDragEnd(cancelled = true)
+        if (twistUid != null) onTwistEnd(cancelled = true)
+        if (dockDrag.active) endDockDrag(cancelled = true, tMs = 0L)
+        if (dragUid != null) onDragEnd(cancelled = true, tMs = 0L)
+    }
+
+    /**
+     * The dock's bar was taken, by any standard input: the dock goes where the ray or hand takes it, within reach and facing the user
+     * (`DockDrag`, `DockFollow.dragTo`), whether it was following or pinned. It works with or without an alignment, like the dock.
+     */
+    private fun startDockDrag(sample: DragSample) {
+        if (!hmd.valid) {
+            GaiaLog.evt("intent_ignored", "reason" to "no_head")
+            return
+        }
+        dock.beginDrag()
+        dockDrag.begin(sample.input, dock.x, dock.y, dock.z, sample.rayFrom, sample.rayDir)
+        GaiaLog.evt("dock_drag", "input" to sample.input.evt, "by" to if (dockDrag.byRay) "ray" else "hand")
+        moveDock(sample)
+    }
+
+    private fun moveDock(sample: DragSample) {
+        if (!hmd.valid) return
+        if (!dockDrag.move(sample.tMs, sample.dxM, sample.dyM, sample.dzM, sample.rayFrom, sample.rayDir, dock.x, dock.y, dock.z)) return
+        dock.dragTo(dockDrag.toX, dockDrag.toY, dockDrag.toZ, hmd.x, hmd.y, hmd.z)
+    }
+
+    /** Let go: the dock stays where it was taken, pinned (FR-31), and a hand's release lands without the pinch opening's jump. */
+    private fun endDockDrag(cancelled: Boolean, tMs: Long) {
+        if (cancelled) {
+            dockDrag.cancel()
+        } else if (dockDrag.end(tMs) && hmd.valid) {
+            dock.dragTo(dockDrag.toX, dockDrag.toY, dockDrag.toZ, hmd.x, hmd.y, hmd.z)
+        }
+        val event = dock.endDrag() ?: return
+        report(event)
+        _state.update { it.copy(dockPinned = true) }
+    }
+
+    /**
+     * Both hands took hold of an item to twist it (2026-11-25, the human's ask): it turns with them, live, and lands on the editor's
+     * 15° steps when they let go, as one undo step (`EditorMode.Twisting`). A drag the first hand began is kept where it got to.
+     */
+    override fun onTwistStart(uid: String, input: PressInput) {
+        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return
+        if (dragUid != null) {
+            // The second hand joined a one-hand drag: the move so far stands, without a release's rewind.
+            dragUid = null
+            edit(EditorIntent.DragEnd)
+        }
+        edit(EditorIntent.TwistStart(uid))
+        if (plans.state.value.editor.mode !is EditorMode.Twisting) return
+        twistUid = uid
+        twistDeg = 0.0
+        GaiaLog.evt("twist_start", "uid" to uid, "input" to input.evt)
+    }
+
+    override fun onTwist(deltaDeg: Double) {
+        if (twistUid == null) return
+        twistDeg += deltaDeg
+        edit(EditorIntent.TwistBy(deltaDeg))
+    }
+
+    override fun onTwistEnd(cancelled: Boolean) {
+        val uid = twistUid ?: return
+        twistUid = null
+        GaiaLog.evt("twist_end", "uid" to uid, "deg" to twistDeg, "cancelled" to cancelled)
+        edit(if (cancelled) EditorIntent.Cancel else EditorIntent.TwistEnd)
+    }
+
+    /**
+     * A long pinch on an item (2026-11-25, the human's ask) opens its quick menu, by any input, unless the press already moved it:
+     * a hand past its dead zone, a ray past [GardenConfig.LONG_PRESS_RAY_MOVE_M]. A ray's small move is put back, since it meant the
+     * menu. True when the menu opened, so the press's release is no tap.
+     */
+    override fun onItemLongPress(uid: String, input: PressInput): Boolean {
+        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return false
+        when (val mode = plans.state.value.editor.mode) {
+            EditorMode.Idle -> Unit
+            is EditorMode.Dragging -> {
+                if (mode.uid != uid) return false
+                if (dragInput != PressInput.RAY && slop.passed) return false
+                if (hypot(mode.dx, mode.dz) > GardenConfig.LONG_PRESS_RAY_MOVE_M) return false
+                dragUid = null
+                edit(EditorIntent.DragBy(-mode.dx, -mode.dz))
+                edit(EditorIntent.DragEnd)
+            }
+            else -> return false
+        }
+        if (plans.state.value.editor.selectedUid != uid) edit(EditorIntent.ItemTap(uid, null))
+        if (plans.state.value.editor.selectedUid != uid) return false
+        return openQuickMenu(uid, input)
+    }
+
+    private fun openQuickMenu(uid: String, input: PressInput): Boolean {
+        val transform = _state.value.align.transform ?: return false
+        val item = plans.state.value.plan.item(uid) ?: return false
+        val at = AlignMath.toStage(transform, item.position)
+        val pose =
+            if (hmd.valid) {
+                QuickMenuPlacement.place(hmd.x, hmd.y, hmd.z, hmd.headingDeg, at.x, at.z)
+            } else {
+                QuickMenuPlacement.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING, at.x, at.z)
+            }
+        _state.update { it.copy(quickMenu = QuickMenu(uid, pose)) }
+        GaiaLog.evt("quick_menu_opened", "uid" to uid, "input" to input.evt)
+        return true
+    }
+
+    /** The quick menu shows while its item is selected and nothing else is going on: no tool, move, drag or twist. */
+    val shownQuickMenu: QuickMenu?
+        get() {
+            val menu = _state.value.quickMenu ?: return null
+            val editor = plans.state.value.editor
+            return menu.takeIf { editor.selectedUid == it.uid && editor.mode == EditorMode.Idle }
+        }
+
+    /** A quick menu button: Turn 90° and Raise or Lower keep it open for another press; the rest put it away. */
+    fun quickAction(action: QuickAction) {
+        val menu = shownQuickMenu
+        if (menu == null) {
+            closeQuickMenu("stale")
+            return
+        }
+        GaiaLog.evt("quick_menu_action", "action" to action.evt, "uid" to menu.uid)
+        when (action) {
+            QuickAction.TURN -> rotate(EditorConfig.ROTATE_LARGE_DEG)
+            QuickAction.RAISE -> raise(true)
+            QuickAction.LOWER -> raise(false)
+            QuickAction.BRING_HERE -> {
+                bringHere()
+                closeQuickMenu("action")
+            }
+            QuickAction.DUPLICATE -> {
+                duplicate()
+                closeQuickMenu("action")
+            }
+            QuickAction.DELETE -> {
+                delete()
+                closeQuickMenu("action")
+            }
+            QuickAction.CLOSE -> closeQuickMenu("button")
+        }
+    }
+
+    private fun closeQuickMenu(reason: String) {
+        if (_state.value.quickMenu == null) return
+        _state.update { it.copy(quickMenu = null) }
+        GaiaLog.evt("quick_menu_closed", "reason" to reason)
+    }
+
+    /** Face me: the dock turns where it is to face the user, pinned or not (2026-11-24, the human's ask). */
+    fun faceDock() {
+        if (!hmd.valid) {
+            showNotice(NoticeKey.HEAD_TRACKING)
+            return
+        }
+        if (dockDrag.active) return
+        report(dock.faceHead(hmd.x, hmd.z, reduceMotion))
     }
 
     /** Pin dock (FR-31). */
@@ -1054,7 +1300,14 @@ class GardenSession(
             motion.update(nowMs, hmd.x, hmd.z)
             if (recenter.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg)) {
                 GaiaLog.evt("recenter_detected", "dpos" to recenter.dposM, "dyaw" to recenter.dyawDeg)
+                headChecked = false
                 runAlign(AlignEvent.Rebase(REBASE_RECENTER, anchors.available))
+            }
+            // The floor must be under the head before the dock is placed, or the floor plane can sit above the dock and take every
+            // pinch and trigger meant for it (the headset, 2026-11-24).
+            if (!headChecked) {
+                headChecked = true
+                runAlign(AlignEvent.HeadHeight(hmd.y))
             }
         }
         updateDock(nowMs)
@@ -1111,12 +1364,12 @@ class GardenSession(
         }
         if (!hmd.valid) {
             // No pose to follow: a running glide finishes, and nothing new starts.
-            dock.update(nowMs, dock.x, dock.y, dock.z, dock.yawDeg, 0L, true, reduceMotion)
+            dock.hold(nowMs)
             return
         }
         // With "Dock follows me" off it stays put, until it would be too far away to reach Leave garden (D-27).
         val held = !settings.state.value.dockFollow && dock.distanceTo(hmd.x, hmd.y, hmd.z) <= DockConfig.PIN_RELEASE_DIST_M
-        val busy = dockBusy || dragUid != null || held
+        val busy = dockBusy || dragUid != null || twistUid != null || held
         val event = dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), busy, reduceMotion)
         if (event != null) report(event)
     }

@@ -1,0 +1,23 @@
+# Pinch in the first-time tours, on the headset, 2026-11-24 (the headset's clock reads 11-25 04:38)
+device PB321XPGL6110024G (B3110, PICO OS 6.2.0); no emulator used; branch mauricio/standard_input
+local APK md5:     f52557319762d698cd2926e6727ad1d0
+installed APK md5: f52557319762d698cd2926e6727ad1d0
+launch: no crash or ANR for com.uaybalam.gaia (crash buffer, am_crash, am_anr)
+
+## DBG tour window, next, next, practice_drag (the wrong practice), practice_tap, practice_drag, state, skip, state
+## Both tours were already done on this headset, and stay done after the skip.
+11-25 04:38:23.662 18719 18719 I Gaia    : EVT app_started
+11-25 04:38:27.810 18719 18719 I Gaia    : EVT preview_built ms=2002 tris=22196 models=1 ph=0
+11-25 04:38:34.920 18719 18719 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=true
+11-25 04:38:48.723 18719 18719 I Gaia    : EVT tour_started tour=window auto=false
+11-25 04:38:48.724 18719 18719 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 04:38:49.920 18719 18719 I Gaia    : EVT tour_step tour=window step=w_controls n=2 of=18 how=next
+11-25 04:38:51.311 18719 18719 I Gaia    : EVT tour_step tour=window step=w_pinch n=3 of=18 how=next
+11-25 04:38:52.768 18719 18719 I Gaia    : EVT tour_practice done=practice_drag
+11-25 04:38:54.070 18719 18719 I Gaia    : EVT tour_practice done=practice_tap
+11-25 04:38:54.070 18719 18719 I Gaia    : EVT tour_step tour=window step=w_drag n=4 of=18 how=done
+11-25 04:38:55.314 18719 18719 I Gaia    : EVT tour_practice done=practice_drag
+11-25 04:38:55.315 18719 18719 I Gaia    : EVT tour_step tour=window step=w_plan n=5 of=18 how=done
+11-25 04:38:56.567 18719 18719 I Gaia    : EVT tour_state tour=window step=w_plan n=5 of=18 window_done=true garden_done=true
+11-25 04:38:57.896 18719 18719 I Gaia    : EVT tour_ended tour=window how=skipped step=w_plan
+11-25 04:38:59.213 18719 18719 I Gaia    : EVT tour_state tour=- step=- n=0 of=0 window_done=true garden_done=true

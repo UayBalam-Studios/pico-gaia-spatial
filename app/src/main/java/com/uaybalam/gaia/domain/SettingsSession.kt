@@ -1,14 +1,12 @@
 package com.uaybalam.gaia.domain
 
 import com.uaybalam.gaia.core.money.Region
-import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.data.settings.SettingsStore
 import com.uaybalam.gaia.log.GaiaLog
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,8 +55,6 @@ class SettingsSession(private val store: SettingsStore, private val country: () 
 
     fun setLabelScale(scale: LabelScale) = change("label_scale", scale.factor) { it.copy(labelScale = scale) }
 
-    fun setChecklistMode(mode: ChecklistMode) = change("checklist_mode", mode) { it.copy(checklistMode = mode) }
-
     fun setBreakMinutes(minutes: Int) = change("break_minutes", minutes) { it.copy(breakMinutes = minutes) }
 
     fun setDockFollow(on: Boolean) = change("dock_follow", on) { it.copy(dockFollow = on) }
@@ -67,13 +63,6 @@ class SettingsSession(private val store: SettingsStore, private val country: () 
 
     /** "Garden in its own volume": on opens the Garden volume beside a narrow PlannerWindow; off closes it. */
     fun setGardenVolume(on: Boolean) = change("garden_volume", on) { it.copy(gardenVolume = on) }
-
-    /** "I'm ready", or DBG `checklist reset` with null (FR-33). Not a setting the user sees, so it doesn't log. */
-    fun setChecklistDay(day: LocalDate?) {
-        val next = _state.value.copy(checklistLastDay = day)
-        _state.value = next
-        store.save(next)
-    }
 
     private fun change(key: String, value: Any, transform: (AppSettings) -> AppSettings) {
         val next = transform(_state.value)

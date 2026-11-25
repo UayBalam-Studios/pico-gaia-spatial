@@ -1,0 +1,12 @@
+# No mouse: install and launch on the headset, 2026-11-24 (the headset's clock reads 11-25 04:59)
+device PB321XPGL6110024G (B3110, PICO OS 6.2.0); no emulator used; branch mauricio/standard_input
+local and installed APK md5: c250971e349a557448761bdeddf96590 (match)
+the APK's resources.arsc holds no "mouse" (grep -a -i -c: 0)
+launch: no crash or ANR for com.uaybalam.gaia (crash buffer, am_crash, am_anr)
+read-only DBG tour state; nothing on the headset changed
+
+11-25 04:59:45.890 21740 21740 I Gaia    : EVT app_started
+11-25 04:59:47.841 21740 21740 I Gaia    : EVT tour_started tour=window auto=true
+11-25 04:59:47.841 21740 21740 I Gaia    : EVT tour_step tour=window step=w_welcome n=1 of=18 how=start
+11-25 04:59:49.347 21740 21740 I Gaia    : EVT preview_built ms=1486 tris=108 models=0 ph=0
+11-25 04:59:56.538 21740 21740 I Gaia    : EVT tour_state tour=window step=w_welcome n=1 of=18 window_done=false garden_done=false

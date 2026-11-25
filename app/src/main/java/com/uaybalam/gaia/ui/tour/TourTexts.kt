@@ -12,6 +12,8 @@ data class TourTexts(val title: Int, val body: Int, val tryIt: Int? = null) {
             when (step.id) {
                 "w_welcome" -> TourTexts(R.string.tour_w_welcome_title, R.string.tour_w_welcome_body)
                 "w_controls" -> TourTexts(R.string.tour_w_controls_title, R.string.tour_w_controls_body)
+                "w_pinch" -> TourTexts(R.string.tour_w_pinch_title, R.string.tour_w_pinch_body, R.string.tour_w_pinch_try)
+                "w_drag" -> TourTexts(R.string.tour_w_drag_title, R.string.tour_w_drag_body, R.string.tour_w_drag_try)
                 "w_plan" -> TourTexts(R.string.tour_w_plan_title, R.string.tour_w_plan_body, R.string.tour_w_plan_try)
                 "w_plot" -> TourTexts(R.string.tour_w_plot_title, R.string.tour_w_plot_body, R.string.tour_w_plot_try)
                 "w_undo" -> TourTexts(R.string.tour_w_undo_title, R.string.tour_w_undo_body)
@@ -51,8 +53,10 @@ data class TourTexts(val title: Int, val body: Int, val tryIt: Int? = null) {
         /** A control's line on the card and its icon. */
         fun control(kind: ControlKind): Pair<Int, Int> =
             when (kind) {
+                ControlKind.PINCH -> R.string.control_pinch to R.drawable.ic_gaia_hand
+                ControlKind.TRIGGER -> R.string.control_trigger to R.drawable.ic_gaia_controller
+                ControlKind.DRAG -> R.string.control_drag to R.drawable.ic_gaia_hand
                 ControlKind.TRIGGER_DRAG -> R.string.control_trigger_drag to R.drawable.ic_gaia_controller
-                ControlKind.BUTTONS -> R.string.control_buttons to R.drawable.ic_gaia_controller
                 ControlKind.FEET -> R.string.control_feet to R.drawable.ic_gaia_feet
             }
     }
