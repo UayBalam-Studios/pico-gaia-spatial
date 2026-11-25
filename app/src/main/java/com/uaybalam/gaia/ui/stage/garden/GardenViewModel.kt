@@ -36,6 +36,7 @@ import com.uaybalam.gaia.ui.stage.garden.dock.MeasureActions
 import com.uaybalam.gaia.ui.stage.garden.dock.PinActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SunActions
+import com.uaybalam.gaia.domain.QuickAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +58,8 @@ data class GardenUiState(
     val align: AlignState,
     val hasHeadPose: Boolean,
     val dockPinned: Boolean,
+    /** The item whose quick menu shows (2026-11-25), while it's selected and nothing else is going on. */
+    val quickMenuUid: String? = null,
     val notice: NoticeKey?,
     val tool: DockTool,
     val fadeManual: Boolean,
@@ -191,6 +194,8 @@ class GardenViewModel(
 
     fun onFaceDock() = session.faceDock()
 
+    fun onQuickAction(action: QuickAction) = session.quickAction(action)
+
     fun onUndo() = session.undo()
 
     fun onRedo() = session.redo()
@@ -248,6 +253,7 @@ class GardenViewModel(
             align = garden.align,
             hasHeadPose = garden.hasHeadPose,
             dockPinned = garden.dockPinned,
+            quickMenuUid = garden.quickMenu?.uid?.takeIf { plan.editor.selectedUid == it && plan.editor.mode == EditorMode.Idle },
             notice = garden.notice,
             tool = garden.dockTool,
             fadeManual = garden.fadeManual,

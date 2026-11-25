@@ -15,13 +15,17 @@ import com.pico.spatial.ui.foundation.content.panelSize
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
+import com.pico.spatial.ui.foundation.gesture.detectSpatialRotateGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
+import com.pico.spatial.ui.foundation.geometry.RotationAxis3D
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.ecs.DockPlacer
 import com.uaybalam.gaia.ecs.GardenAssembler
 import com.uaybalam.gaia.ecs.NoticePlacer
+import com.uaybalam.gaia.ecs.QuickMenuPlacer
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
@@ -29,6 +33,7 @@ import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.stage.garden.dock.GardenDock
 import com.uaybalam.gaia.ui.stage.garden.notice.NoticePanel
+import com.uaybalam.gaia.ui.stage.garden.quickmenu.QuickMenuPanel
 
 /**
  * GardenStage's content (SP-02, SP-03), in the Mixed style: the entity tree, the dock and notices on AttachmentPanels, and
@@ -72,6 +77,7 @@ fun GardenStage() {
         }
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
+    val quickMenuPlacer = remember { QuickMenuPlacer(assembler.quickMenuEntity, session) }
 
     // B and Y arrive as Back on PICO OS 6; in the garden they're editing buttons, so Back must not close the Stage.
     ConsumeBack(ContainerIds.GARDEN)
@@ -81,6 +87,8 @@ fun GardenStage() {
             session.onGardenShown()
             app.frameDriver.add(dockPlacer)
             app.frameDriver.add(noticePlacer)
+            app.frameDriver.add(quickMenuPlacer)
+            app.frameDriver.add(app.gardenGestures)
             app.frameDriver.add(app.sunSession)
             assembler.tickers.forEach(app.frameDriver::add)
             app.frameDriver.startSystem()
@@ -89,6 +97,8 @@ fun GardenStage() {
             app.frameDriver.stopSystem()
             assembler.tickers.forEach(app.frameDriver::remove)
             app.frameDriver.remove(app.sunSession)
+            app.frameDriver.remove(app.gardenGestures)
+            app.frameDriver.remove(quickMenuPlacer)
             app.frameDriver.remove(noticePlacer)
             app.frameDriver.remove(dockPlacer)
             app.debugHooks.onGardenDisposed()
@@ -123,6 +133,12 @@ fun GardenStage() {
         ) {
             PicoTheme { NoticePanel(viewModel = viewModel) }
         }
+    val quickMenu =
+        attachmentPanelComponent(
+            size = panelSize(QuickMenuConfig.W_M.toFloat(), QuickMenuConfig.H_M.toFloat(), LengthUnit.Meters)
+        ) {
+            PicoTheme { QuickMenuPanel(viewModel = viewModel) }
+        }
 
     val density = LocalDensity.current
     val converter = LocalPhysicalLengthConverter.current
@@ -131,6 +147,7 @@ fun GardenStage() {
     }
     session.stageDpPerM = converter.lengthToDp(1f, LengthUnit.Meters).value
     val targets = remember { TargetEntity.any() }
+    val items = remember { TargetEntity.any { app.gardenGestures.isItem(it) } }
 
     SpatialView(
         modifier =
@@ -149,9 +166,23 @@ fun GardenStage() {
                     ) {
                         app.gardenGestures.onDrag(it)
                     }
+                }
+                // Two hands (or two controllers) on an item twist it (2026-11-25). Innermost, so it sees the presses first: it waits
+                // for two that nobody took and takes them only once they turn, which cancels a one-hand drag.
+                .pointerInput(Unit) {
+                    detectSpatialRotateGesture(
+                        context,
+                        targetedToEntity = items,
+                        constraintsRotationAxis = RotationAxis3D.Y,
+                        onRotateStart = { app.gardenGestures.onRotateStart(it) },
+                        onRotateEnd = { app.gardenGestures.onRotateEnd(cancelled = false) },
+                        onRotateCancel = { app.gardenGestures.onRotateEnd(cancelled = true) },
+                    ) {
+                        app.gardenGestures.onRotate(it)
+                    }
                 },
         initial = { content, _ ->
-            assembler.attach(content, dock, notice)
+            assembler.attach(content, dock, notice, quickMenu)
             app.gardenGestures.content = content
             app.gardenGestures.space = assembler.root
             app.gardenGestures.resolve = assembler::resolve

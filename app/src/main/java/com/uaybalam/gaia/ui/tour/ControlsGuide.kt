@@ -83,14 +83,18 @@ fun ControlsGuide(place: GuidePlace, modifier: Modifier = Modifier, onDark: Bool
                     GuideCard(
                         R.drawable.ic_gaia_hand,
                         R.string.guide_hands,
-                        listOf(R.string.guide_garden_hands_press, R.string.guide_garden_hands_drag),
+                        listOf(R.string.guide_garden_hands_press, R.string.guide_garden_hands_drag, R.string.guide_garden_hands_more),
                         colors,
                         card,
                     )
                     GuideCard(
                         R.drawable.ic_gaia_controller,
                         R.string.guide_garden_controller,
-                        listOf(R.string.guide_garden_controller_press, R.string.guide_garden_controller_note),
+                        listOf(
+                            R.string.guide_garden_controller_press,
+                            R.string.guide_garden_controller_hold,
+                            R.string.guide_garden_controller_note,
+                        ),
                         colors,
                         card,
                     )

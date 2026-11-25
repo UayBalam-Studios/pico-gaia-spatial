@@ -38,10 +38,12 @@ import com.uaybalam.gaia.core.garden.HmdSample
 import com.uaybalam.gaia.core.garden.LodPlanner
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.MenuPose
 import com.uaybalam.gaia.core.garden.MotionState
 import com.uaybalam.gaia.core.garden.PadCommand
 import com.uaybalam.gaia.core.garden.PlaceMath
 import com.uaybalam.gaia.core.garden.PressInput
+import com.uaybalam.gaia.core.garden.QuickMenuPlacement
 import com.uaybalam.gaia.core.garden.RecenterDetector
 import com.uaybalam.gaia.core.garden.ReleaseRewind
 import com.uaybalam.gaia.core.garden.UserPose
@@ -70,6 +72,7 @@ import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.log.GaiaLog
 import java.time.LocalDate
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -120,6 +123,20 @@ enum class NoticeKey(val key: String) {
 enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SUN, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
+/** An item's quick menu, which a long pinch opened (2026-11-25): for which item, and where it stands. */
+data class QuickMenu(val uid: String, val pose: MenuPose)
+
+/** What the quick menu's buttons do. */
+enum class QuickAction(val evt: String) {
+    TURN("turn"),
+    RAISE("raise"),
+    LOWER("lower"),
+    BRING_HERE("bring_here"),
+    DUPLICATE("duplicate"),
+    DELETE("delete"),
+    CLOSE("close"),
+}
+
 data class GardenState(
     val openFailed: Boolean = false,
     val stageOpen: Boolean = false,
@@ -145,6 +162,7 @@ data class GardenState(
     val lightMode: LightMode = PlatformConfig.LIGHT_MODE,
     val forcePh: Boolean = false,
     val modelsMissing: Set<String> = emptySet(),
+    val quickMenu: QuickMenu? = null,
 )
 
 /**
@@ -228,6 +246,10 @@ class GardenSession(
 
     /** A drag of the dock by its bar (2026-11-24, the human's ask). */
     private val dockDrag = DockDrag()
+
+    /** The item a two-hand twist holds (2026-11-25), and how far it has turned. */
+    private var twistUid: String? = null
+    private var twistDeg = 0.0
 
     /** How gaze and pinch moves an item (FR-10); DBG `hand_drag` changes both until the tester settles them. */
     private var handDragMode = GardenConfig.HAND_DRAG_MODE
@@ -362,6 +384,7 @@ class GardenSession(
         dragUid = null
         dragSeen = false
         dockDrag.cancel()
+        twistUid = null
         headChecked = false
         motion.reset()
         recenter.reset()
@@ -384,6 +407,7 @@ class GardenSession(
                 breakMinutes = null,
                 dockTool = DockTool.ADD,
                 lod = emptyMap(),
+                quickMenu = null,
             )
         }
         _mapUser.value = null
@@ -700,6 +724,8 @@ class GardenSession(
 
     override fun onTap(sample: TapSample) {
         if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay(sample.input)) return
+        // A tap anywhere but the menu's own item puts the quick menu away.
+        _state.value.quickMenu?.let { menu -> if ((sample.target as? TapTarget.Item)?.uid != menu.uid) closeQuickMenu("tap") }
         // A press that dragged an item is no tap on it, even when it was short and steady enough to look like one.
         if (sample.target is TapTarget.Item && dragApplied) {
             GaiaLog.evt("intent_ignored", "reason" to "dragged")
@@ -880,6 +906,7 @@ class GardenSession(
     }
 
     private fun cancelGestures() {
+        if (twistUid != null) onTwistEnd(cancelled = true)
         if (dockDrag.active) endDockDrag(cancelled = true, tMs = 0L)
         if (dragUid != null) onDragEnd(cancelled = true, tMs = 0L)
     }
@@ -915,6 +942,118 @@ class GardenSession(
         val event = dock.endDrag() ?: return
         report(event)
         _state.update { it.copy(dockPinned = true) }
+    }
+
+    /**
+     * Both hands took hold of an item to twist it (2026-11-25, the human's ask): it turns with them, live, and lands on the editor's
+     * 15° steps when they let go, as one undo step (`EditorMode.Twisting`). A drag the first hand began is kept where it got to.
+     */
+    override fun onTwistStart(uid: String, input: PressInput) {
+        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return
+        if (dragUid != null) {
+            // The second hand joined a one-hand drag: the move so far stands, without a release's rewind.
+            dragUid = null
+            edit(EditorIntent.DragEnd)
+        }
+        edit(EditorIntent.TwistStart(uid))
+        if (plans.state.value.editor.mode !is EditorMode.Twisting) return
+        twistUid = uid
+        twistDeg = 0.0
+        GaiaLog.evt("twist_start", "uid" to uid, "input" to input.evt)
+    }
+
+    override fun onTwist(deltaDeg: Double) {
+        if (twistUid == null) return
+        twistDeg += deltaDeg
+        edit(EditorIntent.TwistBy(deltaDeg))
+    }
+
+    override fun onTwistEnd(cancelled: Boolean) {
+        val uid = twistUid ?: return
+        twistUid = null
+        GaiaLog.evt("twist_end", "uid" to uid, "deg" to twistDeg, "cancelled" to cancelled)
+        edit(if (cancelled) EditorIntent.Cancel else EditorIntent.TwistEnd)
+    }
+
+    /**
+     * A long pinch on an item (2026-11-25, the human's ask) opens its quick menu, by any input, unless the press already moved it:
+     * a hand past its dead zone, a ray past [GardenConfig.LONG_PRESS_RAY_MOVE_M]. A ray's small move is put back, since it meant the
+     * menu. True when the menu opened, so the press's release is no tap.
+     */
+    override fun onItemLongPress(uid: String, input: PressInput): Boolean {
+        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return false
+        when (val mode = plans.state.value.editor.mode) {
+            EditorMode.Idle -> Unit
+            is EditorMode.Dragging -> {
+                if (mode.uid != uid) return false
+                if (dragInput != PressInput.RAY && slop.passed) return false
+                if (hypot(mode.dx, mode.dz) > GardenConfig.LONG_PRESS_RAY_MOVE_M) return false
+                dragUid = null
+                edit(EditorIntent.DragBy(-mode.dx, -mode.dz))
+                edit(EditorIntent.DragEnd)
+            }
+            else -> return false
+        }
+        if (plans.state.value.editor.selectedUid != uid) edit(EditorIntent.ItemTap(uid, null))
+        if (plans.state.value.editor.selectedUid != uid) return false
+        return openQuickMenu(uid, input)
+    }
+
+    private fun openQuickMenu(uid: String, input: PressInput): Boolean {
+        val transform = _state.value.align.transform ?: return false
+        val item = plans.state.value.plan.item(uid) ?: return false
+        val at = AlignMath.toStage(transform, item.position)
+        val pose =
+            if (hmd.valid) {
+                QuickMenuPlacement.place(hmd.x, hmd.y, hmd.z, hmd.headingDeg, at.x, at.z)
+            } else {
+                QuickMenuPlacement.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING, at.x, at.z)
+            }
+        _state.update { it.copy(quickMenu = QuickMenu(uid, pose)) }
+        GaiaLog.evt("quick_menu_opened", "uid" to uid, "input" to input.evt)
+        return true
+    }
+
+    /** The quick menu shows while its item is selected and nothing else is going on: no tool, move, drag or twist. */
+    val shownQuickMenu: QuickMenu?
+        get() {
+            val menu = _state.value.quickMenu ?: return null
+            val editor = plans.state.value.editor
+            return menu.takeIf { editor.selectedUid == it.uid && editor.mode == EditorMode.Idle }
+        }
+
+    /** A quick menu button: Turn 90° and Raise or Lower keep it open for another press; the rest put it away. */
+    fun quickAction(action: QuickAction) {
+        val menu = shownQuickMenu
+        if (menu == null) {
+            closeQuickMenu("stale")
+            return
+        }
+        GaiaLog.evt("quick_menu_action", "action" to action.evt, "uid" to menu.uid)
+        when (action) {
+            QuickAction.TURN -> rotate(EditorConfig.ROTATE_LARGE_DEG)
+            QuickAction.RAISE -> raise(true)
+            QuickAction.LOWER -> raise(false)
+            QuickAction.BRING_HERE -> {
+                bringHere()
+                closeQuickMenu("action")
+            }
+            QuickAction.DUPLICATE -> {
+                duplicate()
+                closeQuickMenu("action")
+            }
+            QuickAction.DELETE -> {
+                delete()
+                closeQuickMenu("action")
+            }
+            QuickAction.CLOSE -> closeQuickMenu("button")
+        }
+    }
+
+    private fun closeQuickMenu(reason: String) {
+        if (_state.value.quickMenu == null) return
+        _state.update { it.copy(quickMenu = null) }
+        GaiaLog.evt("quick_menu_closed", "reason" to reason)
     }
 
     /** Face me: the dock turns where it is to face the user, pinned or not (2026-11-24, the human's ask). */
@@ -1230,7 +1369,7 @@ class GardenSession(
         }
         // With "Dock follows me" off it stays put, until it would be too far away to reach Leave garden (D-27).
         val held = !settings.state.value.dockFollow && dock.distanceTo(hmd.x, hmd.y, hmd.z) <= DockConfig.PIN_RELEASE_DIST_M
-        val busy = dockBusy || dragUid != null || held
+        val busy = dockBusy || dragUid != null || twistUid != null || held
         val event = dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), busy, reduceMotion)
         if (event != null) report(event)
     }

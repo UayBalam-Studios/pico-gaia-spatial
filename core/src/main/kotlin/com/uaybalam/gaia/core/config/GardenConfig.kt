@@ -22,6 +22,19 @@ object GardenConfig {
     const val HAND_TAP_MAX_MS = 1000L
 
     /**
+     * Long pinch (2026-11-25, the human's ask): a press held on an item this long opens its quick menu, by any standard input
+     * (`PressTracker.takeLongPress`), and its release is no tap. Shorter than [HAND_TAP_MAX_MS], so on an item a hand's tap is
+     * a press under this.
+     */
+    const val LONG_PRESS_MS = 700L
+
+    /** A ray's press is no long press once its drag has moved the item this far; a hand's once it has left its dead zone. */
+    const val LONG_PRESS_RAY_MOVE_M = 0.10
+
+    /** A two-hand twist this small, in degrees, was only a grab: it leaves the item's yaw alone. */
+    const val TWIST_MIN_DEG = 2.0
+
+    /**
      * Gaia's own press rule and the system's tap can both report one press. A second tap on the same target this soon after the
      * first (and, on the ground, this close to it) is the same press (`TapDedupe`).
      */

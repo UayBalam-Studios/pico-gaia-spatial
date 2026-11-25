@@ -396,9 +396,11 @@
     <string name="guide_controller_drag">Hold the trigger and move the controller to drag.</string>
     <string name="guide_garden_hands_press">Look at the ground, an item or a button and pinch to tap it — even 12 m away, so there\'s little walking.</string>
     <string name="guide_garden_hands_drag">Pinch an item, hold and move your hand to move it.</string>
+    <string name="guide_garden_hands_more">Hold a pinch on an item for its quick menu, or pinch it with both hands and twist to turn it.</string>
     <string name="guide_garden_controller">Controller</string>
     <string name="guide_garden_controller_press">Point at the ground, an item or a button and pull the trigger: the same as a pinch.</string>
     <string name="guide_garden_controller_note">Its buttons are shortcuts for editing a selected item.</string>
+    <string name="guide_garden_controller_hold">Hold the trigger on an item for its quick menu.</string>
 
     <string name="tour_w_welcome_title">Welcome to Gaia</string>
     <string name="tour_w_welcome_body">Plan your homestead on the land itself: place life-size plants, coops, trees and fences on your real ground, then review your plan and shop for it here. This tour shows every part of the window in about two minutes. You can leave it anytime and take it again from Settings.</string>
@@ -469,7 +471,7 @@
     <string name="tour_g_add_body">Pick an item, then tap the ground where it goes, up to 12 m away. Place here puts it 1 m in front of you. Turn on Keep placing to add several.</string>
     <string name="tour_g_add_try">Look at Add on the dock and pinch, or point at it and pull the trigger.</string>
     <string name="tour_g_select_title">Select</string>
-    <string name="tour_g_select_body">Select an item to move it, bring it to you, turn it, raise or lower it on a slope, nudge it, duplicate or delete it, or buy it on Amazon.</string>
+    <string name="tour_g_select_body">Select an item to move it, bring it to you, turn it, raise or lower it on a slope, nudge it, duplicate or delete it, or buy it on Amazon. Hold a pinch on an item for its quick menu, or twist it with both hands to turn it.</string>
     <string name="tour_g_select_try">Look at Select and pinch, or point at it and pull the trigger.</string>
     <string name="guide_buttons">Controller buttons</string>
     <string name="guide_buttons_plain">A: move · B: let go · X, Y: turn</string>

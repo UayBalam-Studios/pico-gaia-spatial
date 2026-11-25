@@ -1606,6 +1606,43 @@ The human: "Remove the warning about the direct light or "going outside" that ap
 - [ ] Walk past a dragged dock and turn away from it, then press Face me: it turns toward you where it is.
 - [ ] With Reduce motion on, Face me and the follow jump instead of gliding.
 
+### 2026-11-25: two-hand twist and a long-pinch quick menu
+The human asked which hand gestures the headset offers beyond what Gaia uses, then: "Yes, add both" (a two-hand twist to turn an item, and a long pinch for a quick menu). Not a PRD phase; PRD v1.2.10 records it.
+
+#### What the headset offers (knowledge base 6.1 and the 6.1.9 jar)
+- Standard gestures, for every input: tap, drag, long press and double tap (`detectTapGestures` with an entity target), and with two hands rotate, scale and transform (move, turn and scale at once).
+- `HandTrackingProvider`, in Full Space only: 26 joints a hand, pinch strength and an aim ray. Any other pose would be Gaia's own detector. Looking at a palm and pinching is the system's Home gesture.
+- Left out: double pinch (it fights `TapDedupe`, which one pinch reported twice made necessary), two-hand scale on items (they're life-size), vertical drags for height (too easy by accident) and custom poses (not standard input, and only in the garden).
+
+#### Done
+- **Two-hand twist:** pinching an item with both hands and turning them turns it live (`detectSpatialRotateGesture` kept to the vertical axis, `TwistMath`, `EditorMode.Twisting`). It lands on 15° steps of the site frame with snap on, as one undo step (`SetItemYaw`, `item_twisted`). Under 2° it was only a grab. If the second hand joins a one-hand drag, the move so far stands. The hands' presses end in no tap (`PressTracker.consumeAll`). The rotate detector sits innermost in GardenStage, so one-hand drags work as before. `TWIST_YAW_SIGN = +1` waits for the headset.
+- **Long-pinch quick menu:** a press held 700 ms on an item, by any input, selects it and opens a small panel between the user and the item, right of the line to it, within reach (`GardenGestures.tick`, `PressTracker.takeLongPress`, `QuickMenuPlacement`, `QuickMenuPanel`, `QuickMenuPlacer`):
+  - Buttons: Turn 90°, Raise and Lower (these keep it open), Bring here, Duplicate, Delete and Close, the dock's cells and icons.
+  - A press that already moved the item isn't a long press: a hand past its 2 cm dead zone, a ray past 10 cm. A smaller ray move is put back.
+  - The release is no tap, and the system's own tap after it is merged. A tap anywhere but its item, a tool, a move or a drag puts it away. Hidden, it waits 100 m below the ground so it can't take a pinch.
+- The Controls guide's garden cards and the garden tour's Select card mention both gestures.
+- DBG `twist "n deg"`, `long_press "n [input] [ms]"`, `quick_menu <button>`.
+- **Tests:** `TwistTest` 9 (live yaw, 15° steps with and without snap and in a turned site frame, a grab, snapping back, cancel, the alignment and Armed, taps while twisting); `GroundPressTest` 4 new (a long press offered once and not a tap, one not taken still taps, accepted targets oldest first, a twist takes every press); `QuickMenuPlacementTest` 4; `TwistMathTest` 3.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 739 `:core`, 0 failed (20 new). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Lint | `lintDebug`: no new warnings |
+| Design check | Not run: the skill's script isn't on this Windows machine |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `477fa036…` matches), launched with no crash or ANR (`docs/evidence/hand-gestures/01_headset_launch.txt`). Nobody has opened the garden on this build, so neither gesture has run on a real hand yet |
+
+#### Human device checklist (PICO B3110)
+- [ ] Pinch an item with both hands and twist: it turns with your hands and settles on a 15° step when you let go. The log shows `twist_start` and `twist_end deg`.
+- [ ] Twist clockwise, seen from above: the item turns clockwise and `twist_end deg` is positive. If it turns the other way, `TWIST_YAW_SIGN` flips to −1.
+- [ ] Pinch an item with one hand and drag it: it still moves as before. Add the second hand mid-drag and twist: the move stays, and it turns.
+- [ ] Hold a pinch on an item for under a second, without moving: the quick menu opens beside it, between you and the item. Releasing selects nothing else.
+- [ ] Each menu button works; Turn 90°, Raise and Lower keep it open, the others close it. A pinch on the ground closes it.
+- [ ] Hold the trigger on an item: the same menu. A quick pinch or trigger on an item still just selects it.
+- [ ] Two controllers' triggers on an item, twisted: whether it turns.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

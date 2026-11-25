@@ -1,5 +1,7 @@
 package com.uaybalam.gaia.ecs
 
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.Entity
@@ -7,16 +9,19 @@ import com.pico.spatial.core.ecs.ViewCoordinateSpace
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.foundation.gesture.SpatialDragValue
 import com.pico.spatial.ui.foundation.gesture.SpatialPointerInfo
+import com.pico.spatial.ui.foundation.gesture.SpatialRotateValue
 import com.pico.spatial.ui.foundation.gesture.SpatialTapValue
 import com.pico.spatial.ui.foundation.geometry.Rotation3D
 import com.pico.spatial.ui.geometry.Offset3D
 import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.garden.PressRelease
 import com.uaybalam.gaia.core.garden.PressTracker
 import com.uaybalam.gaia.core.garden.RayTap
 import com.uaybalam.gaia.core.garden.TapDedupe
+import com.uaybalam.gaia.core.garden.TwistMath
 import com.uaybalam.gaia.core.geom.Quat
 import com.uaybalam.gaia.core.geom.Vec2
 import com.uaybalam.gaia.core.geom.Vec3
@@ -116,6 +121,17 @@ interface GestureSink {
 
     /** The drag ended at [tMs] (uptime, like [DragSample.tMs]), or was cancelled. */
     fun onDragEnd(cancelled: Boolean, tMs: Long)
+
+    /** Both hands (or both controllers) took hold of an item to twist it. */
+    fun onTwistStart(uid: String, input: PressInput) {}
+
+    /** The twist turned [deltaDeg] more, in degrees of yaw. */
+    fun onTwist(deltaDeg: Double) {}
+
+    fun onTwistEnd(cancelled: Boolean) {}
+
+    /** A press held on an item for `GardenConfig.LONG_PRESS_MS`: true when it opened something, so its release is no tap. */
+    fun onItemLongPress(uid: String, input: PressInput): Boolean = false
 }
 
 /**
@@ -129,7 +145,7 @@ interface GestureSink {
  * press twice. App-scoped, so DBG commands reach the same path on the headless host. [pxToMeters] comes from the Stage's density
  * and length converter, and [resolve] from the assemblers that know which entity is which.
  */
-class GardenGestures(private val sink: () -> GestureSink) {
+class GardenGestures(private val sink: () -> GestureSink) : FrameDriver.Ticker {
     var content: SpatialViewContent? = null
     var pxToMeters: (Float) -> Double = { 0.0 }
     var resolve: (Entity) -> TapTarget = { TapTarget.Ground }
@@ -145,11 +161,59 @@ class GardenGestures(private val sink: () -> GestureSink) {
 
     private val presses = PressTracker<TapTarget>()
     private val dedupe = TapDedupe()
+    private val main = Handler(Looper.getMainLooper())
+
+    /** The item a two-hand twist holds. */
+    private var twistUid: String? = null
+
+    /** Whether an entity is an item, which is all a two-hand twist takes hold of. */
+    fun isItem(entity: Entity): Boolean = resolve(entity) is TapTarget.Item
+
+    /**
+     * Each frame: a press held on an item for [GardenConfig.LONG_PRESS_MS] is a long press, by any input (2026-11-25), offered once.
+     * Its release is no tap when the sink takes it. Uptime, like the pointer events.
+     */
+    override fun tick(nowMs: Long) {
+        if (presses.pressed == 0 || twistUid != null) return
+        val long = presses.takeLongPress(SystemClock.uptimeMillis(), GardenConfig.LONG_PRESS_MS) { it is TapTarget.Item } ?: return
+        val uid = (long.target as? TapTarget.Item)?.uid ?: return
+        if (sink().onItemLongPress(uid, long.input)) presses.consume(long.pointer)
+    }
+
+    /**
+     * A two-hand twist began on an item (the system's `detectSpatialRotateGesture`, kept to the vertical axis). The hands' presses
+     * are the twist's now, so neither ends in a tap.
+     */
+    fun onRotateStart(value: SpatialRotateValue) {
+        val uid = (value.targetEntity?.let(resolve) as? TapTarget.Item)?.uid ?: return
+        twistUid = uid
+        presses.consumeAll()
+        sink().onTwistStart(uid, PlatformConfig.inputOf(value.leftInteractionKind))
+        onRotate(value)
+    }
+
+    /** Each event's turn, as a yaw delta (`TwistMath`). */
+    fun onRotate(value: SpatialRotateValue) {
+        if (twistUid == null) return
+        val rotation = value.rotation
+        val axis = rotation.axis
+        val delta =
+            TwistMath.yawDelta(rotation.degree.toDouble(), axis.x.toDouble(), axis.y.toDouble(), axis.z.toDouble(), PlatformConfig.TWIST_YAW_SIGN)
+        if (delta != 0.0) sink().onTwist(delta)
+    }
+
+    fun onRotateEnd(cancelled: Boolean) {
+        if (twistUid == null) return
+        twistUid = null
+        sink().onTwistEnd(cancelled)
+    }
 
     /** The Stage closed: presses in flight are gone with it. */
     fun reset() {
         presses.clear()
         dedupe.reset()
+        twistUid = null
+        main.removeCallbacksAndMessages(null)
     }
 
     /** The system's tap. A tap on the ground must land on it: one on a panel or the sky can never drop a marker. */
@@ -217,7 +281,13 @@ class GardenGestures(private val sink: () -> GestureSink) {
             "ms" to release.durationMs,
             "turn" to release.turnDeg,
             "travel" to release.travelM,
+            "consumed" to release.consumed,
         )
+        if (release.consumed) {
+            // A long press or a twist took it: the system's own tap on the same target, if it comes, is the same press.
+            dedupe.accept(release.target, null, SystemClock.uptimeMillis())
+            return
+        }
         if (!tap) return
         val target = release.target
         val stage =
@@ -285,6 +355,32 @@ class GardenGestures(private val sink: () -> GestureSink) {
     /** A tap on a flag, post, pin or marker through the same path as a real tap, for debug commands. */
     fun onSyntheticTarget(target: TapTarget) {
         sink().onTap(TapSample(0f, 0f, 0f, null, null, target))
+    }
+
+    /**
+     * A two-hand twist of an item by [deg] degrees of yaw (DBG `twist`), as a stream: [SYNTHETIC_STEPS] events, through the same
+     * path as the system's rotate gesture after its sign.
+     */
+    fun onSyntheticTwist(uid: String, deg: Double) {
+        sink().onPressDown()
+        twistUid = uid
+        presses.consumeAll()
+        sink().onTwistStart(uid, PressInput.GAZE)
+        for (i in 1..SYNTHETIC_STEPS) sink().onTwist(deg / SYNTHETIC_STEPS)
+        twistUid = null
+        sink().onTwistEnd(false)
+    }
+
+    /**
+     * A press held on an item for [heldMs] (DBG `long_press`): it goes down like a real one, the frame loop offers it as a long press,
+     * and it's released after [heldMs], when it's judged like any other.
+     */
+    fun onSyntheticHold(uid: String, input: PressInput, heldMs: Long) {
+        val t = SystemClock.uptimeMillis()
+        sink().onPressDown()
+        sink().onItemPress(uid, input)
+        presses.down(SYNTHETIC_POINTER, TapTarget.Item(uid), Vec3(0.0, 0.0, 0.0), input, TapSample.KIND_DEBUG, t, null, null)
+        main.postDelayed({ presses.up(SYNTHETIC_POINTER, t + heldMs, null, null)?.let(::judge) }, heldMs)
     }
 
     /** One complete drag by a Stage translation through the same path as a real drag, for debug commands. */

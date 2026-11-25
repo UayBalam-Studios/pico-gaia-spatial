@@ -37,8 +37,8 @@ object GroundPress {
 }
 
 /**
- * One press, released: what it landed on and where (Stage meters, at the press), and how it went. [tap] is [GroundPress]'s verdict;
- * [travelM] is only logged.
+ * One press, released: what it landed on and where (Stage meters, at the press), and how it went. [tap] is [GroundPress]'s verdict,
+ * unless the press was [consumed] by a long press or a two-hand twist; [travelM] is only logged.
  */
 class PressRelease<T>(
     val target: T,
@@ -48,9 +48,13 @@ class PressRelease<T>(
     val durationMs: Long,
     val turnDeg: Double,
     val travelM: Double,
+    val consumed: Boolean = false,
 ) {
-    val tap: Boolean get() = GroundPress.isTap(input, durationMs, turnDeg)
+    val tap: Boolean get() = !consumed && GroundPress.isTap(input, durationMs, turnDeg)
 }
+
+/** A press held long enough to be a long press (`PressTracker.takeLongPress`). */
+class LongPress<T>(val pointer: Long, val target: T, val input: PressInput, val kind: String, val heldMs: Long)
 
 /**
  * The presses in flight, one per pointer: two hands, or two controllers, can press at once. [down] keeps a press; [up] gives
@@ -66,7 +70,13 @@ class PressTracker<T> {
         val downMs: Long,
         val rotation: Quat?,
         val device: Vec3?,
-    )
+    ) {
+        /** Offered once as a long press. */
+        var offered = false
+
+        /** Taken by a long press or a twist: its release is no tap. */
+        var consumed = false
+    }
 
     private val downs = HashMap<Long, Down<T>>(MAX_POINTERS)
 
@@ -80,7 +90,37 @@ class PressTracker<T> {
         val down = downs.remove(pointer) ?: return null
         val turn = if (down.rotation != null && rotation != null) RayTap.turnDeg(down.rotation, rotation) else 0.0
         val travel = if (down.device != null && device != null) (device - down.device).length() else 0.0
-        return PressRelease(down.target, down.hit, down.input, down.kind, tMs - down.downMs, turn, travel)
+        return PressRelease(down.target, down.hit, down.input, down.kind, tMs - down.downMs, turn, travel, down.consumed)
+    }
+
+    /**
+     * The press held longest, at least [minMs] by [nowMs], on a target [accept] takes, that hasn't been offered yet: each press is
+     * offered once. Null when there's none. The caller [consume]s it if it opens something.
+     */
+    fun takeLongPress(nowMs: Long, minMs: Long, accept: (T) -> Boolean): LongPress<T>? {
+        var best: Long? = null
+        var bestDown: Down<T>? = null
+        for ((pointer, down) in downs) {
+            if (down.offered || down.consumed || nowMs - down.downMs < minMs || !accept(down.target)) continue
+            if (bestDown == null || down.downMs < bestDown.downMs) {
+                best = pointer
+                bestDown = down
+            }
+        }
+        val pointer = best ?: return null
+        val down = bestDown ?: return null
+        down.offered = true
+        return LongPress(pointer, down.target, down.input, down.kind, nowMs - down.downMs)
+    }
+
+    /** This press's release is no tap. */
+    fun consume(pointer: Long) {
+        downs[pointer]?.consumed = true
+    }
+
+    /** No press held now ends in a tap: a two-hand twist took them. */
+    fun consumeAll() {
+        for (down in downs.values) down.consumed = true
     }
 
     /** A pointer that went away without a release (the Stage closed, the gesture was cancelled). */

@@ -154,6 +154,12 @@ object UiConfig {
     val DOCK_ACTION_CELL_W = 88.dp
     val DOCK_ACTION_CELL_H = 84.dp
     val DOCK_ACTION_GAP = 8.dp
+
+    /** An item's quick menu (2026-11-25): `QuickMenuConfig`'s panel in its own layout units, like the dock's. */
+    val QUICK_MENU_WIDTH = 768.dp
+    val QUICK_MENU_HEIGHT = 144.dp
+    val QUICK_MENU_CORNER = 32.dp
+    val QUICK_MENU_PADDING = 16.dp
     val DOCK_NUDGE_GAP = 16.dp
     val DOCK_NUDGE_CELL = 64.dp
     val DOCK_NUDGE_CORNER = 20.dp

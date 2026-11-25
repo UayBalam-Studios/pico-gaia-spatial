@@ -19,6 +19,7 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.GridConfig
 import com.uaybalam.gaia.core.config.LabelConfig
 import com.uaybalam.gaia.core.config.OverlayConfig
@@ -103,6 +104,9 @@ class GardenAssembler(
     /** The bar under the dock that drags it, like a system window's (2026-11-24, the human's ask). */
     val dockBar = Entity()
     val noticeEntity = Entity()
+
+    /** An item's quick menu, which a long pinch opens (2026-11-25); `QuickMenuPlacer` places and hides it. */
+    val quickMenuEntity = Entity()
     val materials = MaterialSet()
 
     /** Whether the garden itself wants the SunLight on (D-26). */
@@ -136,7 +140,7 @@ class GardenAssembler(
     private var gridTriangles = 0
 
     /** Adds the tree to the Stage's content. */
-    fun attach(content: SpatialViewContent, dock: Component, notice: Component) {
+    fun attach(content: SpatialViewContent, dock: Component, notice: Component, quickMenu: Component) {
         content.addEntity(root)
         val shape = ShapeResource.createBox(GROUND_COLLIDER_SIZE)
         groundCollider.components.set(CollisionComponent(listOf(shape), PhysicsMaterialResource()))
@@ -159,6 +163,10 @@ class GardenAssembler(
         noticeEntity.components.set(notice)
         noticeEntity.enabled = false
         root.addChild(noticeEntity)
+        quickMenuEntity.components.set(quickMenu)
+        quickMenuEntity.enabled = false
+        quickMenuEntity.setPosition(0.0, QuickMenuConfig.HIDDEN_Y_M, 0.0)
+        root.addChild(quickMenuEntity)
         setGroundY(session.state.value.groundOffsetM)
         items.onBuilt = ::reportPlanVisible
     }
@@ -183,7 +191,15 @@ class GardenAssembler(
      * dock or the notice, whose presses are their own.
      */
     fun isGround(entity: Entity): Boolean =
-        entity == groundCollider || entity == groundGrid || (entity != dockEntity && entity != noticeEntity && resolve(entity) == TapTarget.Ground)
+        entity == groundCollider ||
+            entity == groundGrid ||
+            (entity != dockEntity && entity != noticeEntity && entity != quickMenuEntity && resolve(entity) == TapTarget.Ground)
+
+    /** While a two-hand twist runs, its item shows at the twist's live yaw without touching the plan. */
+    private fun twisted(items: List<PlacedItem>, mode: EditorMode): List<PlacedItem> {
+        val twist = mode as? EditorMode.Twisting ?: return items
+        return items.map { if (it.uid == twist.uid) it.copy(yawDeg = twist.live()) else it }
+    }
 
     /** What a pinch landed on (SP-06). */
     fun resolve(entity: Entity): TapTarget {
@@ -269,7 +285,7 @@ class GardenAssembler(
                     AlignmentFlow.canEdit(garden.align, plan.plan) &&
                         (mode is EditorMode.Armed || mode is EditorMode.Moving || mode is EditorMode.Dragging)
                 SceneInput(
-                    items = plan.plan.items,
+                    items = twisted(plan.plan.items, mode),
                     catalog = (catalog as? CatalogState.Ready)?.catalog,
                     markers = plan.plan.site.markers,
                     units = plan.plan.units,

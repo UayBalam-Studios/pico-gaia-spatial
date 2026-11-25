@@ -71,6 +71,52 @@ class GroundPressTest {
     }
 
     @Test
+    fun `a press held on an item is offered once as a long press, and then isn't a tap`() {
+        val presses = PressTracker<String>()
+        presses.down(1, "bed", Vec3(1.0, 0.4, -2.0), PressInput.GAZE, "GazePinch", 1000, null, null)
+        assertNull("not yet", presses.takeLongPress(1600, GardenConfig.LONG_PRESS_MS) { it == "bed" })
+        val long = presses.takeLongPress(1700, GardenConfig.LONG_PRESS_MS) { it == "bed" }!!
+        assertEquals("bed", long.target)
+        assertEquals(700L, long.heldMs)
+        assertNull("offered once", presses.takeLongPress(1800, GardenConfig.LONG_PRESS_MS) { it == "bed" })
+        presses.consume(long.pointer)
+        val up = presses.up(1, 1750, null, null)!!
+        assertTrue(up.consumed)
+        assertFalse("its release opened nothing else", up.tap)
+    }
+
+    @Test
+    fun `a long press offered but not taken still taps when it's short enough`() {
+        val presses = PressTracker<String>()
+        presses.down(1, "bed", Vec3(1.0, 0.4, -2.0), PressInput.GAZE, "GazePinch", 0, null, null)
+        assertEquals("bed", presses.takeLongPress(800, GardenConfig.LONG_PRESS_MS) { true }!!.target)
+        assertTrue(presses.up(1, 900, null, null)!!.tap)
+    }
+
+    @Test
+    fun `only accepted targets are long presses, the oldest first`() {
+        val presses = PressTracker<String>()
+        presses.down(1, "ground", Vec3(0.0, 0.0, -2.0), PressInput.RAY, "RayBasedPinch", 0, null, null)
+        presses.down(2, "bed", Vec3(1.0, 0.4, -2.0), PressInput.DIRECT, "DirectPinch", 100, null, null)
+        presses.down(3, "coop", Vec3(2.0, 0.4, -2.0), PressInput.DIRECT, "DirectPinch", 50, null, null)
+        val first = presses.takeLongPress(1000, GardenConfig.LONG_PRESS_MS) { it != "ground" }!!
+        assertEquals("coop", first.target)
+        assertEquals("bed", presses.takeLongPress(1000, GardenConfig.LONG_PRESS_MS) { it != "ground" }!!.target)
+        assertNull(presses.takeLongPress(1000, GardenConfig.LONG_PRESS_MS) { it != "ground" })
+    }
+
+    @Test
+    fun `a twist takes every press held`() {
+        val presses = PressTracker<String>()
+        presses.down(1, "bed", Vec3(1.0, 0.4, -2.0), PressInput.GAZE, "GazePinch", 0, null, null)
+        presses.down(2, "bed", Vec3(1.0, 0.4, -2.0), PressInput.GAZE, "GazePinch", 40, null, null)
+        presses.consumeAll()
+        assertFalse(presses.up(1, 300, null, null)!!.tap)
+        assertFalse(presses.up(2, 300, null, null)!!.tap)
+        assertNull(presses.takeLongPress(2000, GardenConfig.LONG_PRESS_MS) { true })
+    }
+
+    @Test
     fun `the same press reported twice is one tap`() {
         val dedupe = TapDedupe()
         assertTrue(dedupe.accept("ground", Vec2(1.0, -3.0), 1000))

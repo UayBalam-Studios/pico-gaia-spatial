@@ -31,6 +31,7 @@ import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.domain.QuickAction
 import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.AppContainer
@@ -82,6 +83,9 @@ class DebugPlanCommands(
             "drag_direct" -> dragHand(arg, PressInput.DIRECT)
             "press" -> press(arg)
             "dock_drag" -> dockDrag(arg)
+            "twist" -> twist(arg)
+            "long_press" -> longPress(arg)
+            "quick_menu" -> QuickAction.entries.firstOrNull { it.evt == arg }?.let(garden::quickAction)
             "dock_face" -> garden.faceDock()
             "hand_drag" -> handDrag(arg)
             "nudge" -> nudge(arg)
@@ -249,6 +253,27 @@ class DebugPlanCommands(
         val ms = parts[3].toLongOrNull() ?: return
         val move = parts[4].toDoubleOrNull() ?: return
         gestures.onSyntheticPress(input, x, z, ms, move)
+    }
+
+    /** `twist "n deg"`: both hands twist item n by that many degrees of yaw, as a stream through the session's twist path. */
+    private fun twist(arg: String?) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        if (parts.size != TWIST_PARTS) return
+        val uid = uid(parts[0]) ?: return
+        val deg = parts[1].removePrefix("+").toDoubleOrNull() ?: return
+        gestures.onSyntheticTwist(uid, deg)
+    }
+
+    /**
+     * `long_press "n [<ray|gaze|direct>] [ms]"`: a press held on item n (gaze, 900 ms by default), judged by the frame loop and the
+     * press rule like a real one.
+     */
+    private fun longPress(arg: String?) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        val uid = uid(parts.getOrNull(0)) ?: return
+        val input = parts.getOrNull(1)?.let { p -> PressInput.entries.firstOrNull { it.evt == p } } ?: PressInput.GAZE
+        val ms = parts.getOrNull(2)?.toLongOrNull() ?: LONG_PRESS_DEFAULT_MS
+        gestures.onSyntheticHold(uid, input, ms)
     }
 
     /**
@@ -433,6 +458,8 @@ class DebugPlanCommands(
         const val MOVE_PARTS = 3
         const val PRESS_PARTS = 5
         const val DOCK_DRAG_PARTS = 4
+        const val TWIST_PARTS = 2
+        const val LONG_PRESS_DEFAULT_MS = 900L
         const val SEED_PARTS = 4
         const val SEED_RADIUS_M = 30.0
         const val SEED_GRID_M = 2.0

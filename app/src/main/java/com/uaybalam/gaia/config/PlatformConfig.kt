@@ -130,6 +130,13 @@ object PlatformConfig {
     const val DOCK_DP_PER_M = 1600.0
 
     /**
+     * Which way a two-hand twist turns an item (2026-11-25): +1 adds the system's rotation about the vertical axis to the item's yaw
+     * as reported, -1 the other way. The emulator can't twist with two hands, so the headset settles it: twisting clockwise, seen
+     * from above, should turn the item clockwise.
+     */
+    const val TWIST_YAW_SIGN = 1.0
+
+    /**
      * The 3D preview, by the human's choice on 2026-11-03, ahead of the headset's preview probe. If pinches and drags don't reach
      * the diorama through its portal there (R-16), set `MAP_2D` back and restore the map copy in docs/store.
      */
