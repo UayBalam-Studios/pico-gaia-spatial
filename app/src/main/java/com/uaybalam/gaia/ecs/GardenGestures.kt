@@ -38,6 +38,9 @@ sealed interface TapTarget {
 
     data class Pin(val uid: String) : TapTarget
 
+    /** The bar under the dock that drags it. A tap on it does nothing. */
+    data object DockBar : TapTarget
+
     /** The `on` keyword of the `press` EVT line. */
     val evt: String
         get() =
@@ -48,6 +51,7 @@ sealed interface TapTarget {
                 is Corner -> "corner"
                 is Post -> "post"
                 is Pin -> "pin"
+                DockBar -> "dock_bar"
             }
 }
 
@@ -76,7 +80,8 @@ class TapSample(
 /**
  * One drag event: the per-event delta in raw pixels and in meters (+y up), what's being dragged, its item if any, and [ground],
  * where a ray meets the ground now (Stage meters), so the item can follow the ray's end; null for a hand, or when it can't be told.
- * [input] is how it aimed, and [tMs] when it came (uptime), for a hand drag's release.
+ * [input] is how it aimed, and [tMs] when it came (uptime), for a hand drag's release. [dockBar] is a drag of the dock by its bar,
+ * which a ray carries along [rayFrom] and [rayDir] (Stage meters; null for a hand, or when the pose can't be read).
  */
 class DragSample(
     val pxX: Float,
@@ -90,6 +95,9 @@ class DragSample(
     val ground: Vec2? = null,
     val input: PressInput = PressInput.RAY,
     val tMs: Long = 0L,
+    val dockBar: Boolean = false,
+    val rayFrom: Vec3? = null,
+    val rayDir: Vec3? = null,
 )
 
 /** Receives the garden's raw gestures: `GardenSession`, or the probes while their content is on. Main thread. */
@@ -306,29 +314,85 @@ class GardenGestures(private val sink: () -> GestureSink) {
         sink().onDragEnd(false, t0 + (SYNTHETIC_STEPS + SYNTHETIC_HOLD_STEPS + 1) * SYNTHETIC_STEP_MS)
     }
 
+    /**
+     * A drag of the dock by its bar (DBG `dock_drag`): [dx], [dy], [dz] of movement in Stage meters, streamed as [SYNTHETIC_STEPS]
+     * events and a still hold before the release, like [onSyntheticHandDrag]. A ray aims from [rayFrom] at the dock's center
+     * ([dockAt]) and turns with it, so the ray carries the dock; a hand's events are the deltas.
+     */
+    fun onSyntheticDockDrag(input: PressInput, dx: Double, dy: Double, dz: Double, rayFrom: Vec3, dockAt: Vec3) {
+        val t0 = SystemClock.uptimeMillis()
+        val ray = input == PressInput.RAY
+        sink().onPressDown()
+        sink().onDragStart()
+        for (i in 0..SYNTHETIC_STEPS + SYNTHETIC_HOLD_STEPS) {
+            val done = i.coerceAtMost(SYNTHETIC_STEPS).toDouble() / SYNTHETIC_STEPS
+            val moving = i in 1..SYNTHETIC_STEPS
+            val aim = Vec3(dockAt.x + dx * done, dockAt.y + dy * done, dockAt.z + dz * done)
+            val sx = if (moving) dx / SYNTHETIC_STEPS else 0.0
+            val sy = if (moving) dy / SYNTHETIC_STEPS else 0.0
+            val sz = if (moving) dz / SYNTHETIC_STEPS else 0.0
+            sink().onDrag(
+                DragSample(
+                    0f,
+                    0f,
+                    0f,
+                    sx,
+                    sy,
+                    sz,
+                    null,
+                    null,
+                    input = input,
+                    tMs = t0 + i * SYNTHETIC_STEP_MS,
+                    dockBar = true,
+                    rayFrom = if (ray) rayFrom else null,
+                    rayDir = if (ray) aim - rayFrom else null,
+                ),
+            )
+        }
+        sink().onDragEnd(false, t0 + (SYNTHETIC_STEPS + SYNTHETIC_HOLD_STEPS + 1) * SYNTHETIC_STEP_MS)
+    }
+
     fun onDragStart() = sink().onDragStart()
 
     fun onDrag(value: SpatialDragValue) {
         val d = value.dragAmount
         val entity = value.targetEntity
-        val uid = (entity?.let(resolve) as? TapTarget.Item)?.uid
+        val target = entity?.let(resolve)
+        val uid = (target as? TapTarget.Item)?.uid
         val input = PlatformConfig.inputOf(value.interactionKind)
-        // Only a ray has an end on the ground to follow; a hand's pose points wherever the wrist does.
-        val ground = if (input == PressInput.RAY) rayGround(value) else null
+        // Only a ray has an end on the ground to follow, or carries the dock; a hand's pose points wherever the wrist does.
+        val ray = if (input == PressInput.RAY) rayOf(value) else null
+        val ground = ray?.let { (from, dir) -> RayTap.groundFromRay(from, dir, groundY()) }
         // View space is +y down; Stage space is +y up.
         sink().onDrag(
-            DragSample(d.x, d.y, d.z, pxToMeters(d.x), -pxToMeters(d.y), pxToMeters(d.z), entity, uid, ground, input, SystemClock.uptimeMillis()),
+            DragSample(
+                d.x,
+                d.y,
+                d.z,
+                pxToMeters(d.x),
+                -pxToMeters(d.y),
+                pxToMeters(d.z),
+                entity,
+                uid,
+                ground,
+                input,
+                SystemClock.uptimeMillis(),
+                dockBar = target == TapTarget.DockBar,
+                rayFrom = ray?.first,
+                rayDir = ray?.second,
+            ),
         )
     }
 
     fun onDragEnd(cancelled: Boolean) = sink().onDragEnd(cancelled, SystemClock.uptimeMillis())
 
     /**
-     * Where the drag's ray meets the ground. On the headset a drag's controller pose came in Stage meters, pointing along its local
-     * −Z (its rotation turned −Z exactly onto the ray's floor hit), so the ray is the pose's position and that direction, through
-     * the content root. [RayTap.groundFromRay] refuses a pose that doesn't look like a hand-held controller.
+     * The drag's ray: where it starts and which way it points, in the content root's space. On the headset a drag's controller pose
+     * came in Stage meters, pointing along its local -Z (its rotation turned -Z exactly onto the ray's floor hit), so the ray is the
+     * pose's position and that direction, through the content root. [RayTap.groundFromRay] refuses a pose that doesn't look like a
+     * hand-held controller, and `DockDrag` one that doesn't pass near the dock.
      */
-    private fun rayGround(value: SpatialDragValue): Vec2? {
+    private fun rayOf(value: SpatialDragValue): Pair<Vec3, Vec3>? {
         val pose = value.inputDevicePose
         val raw = pose.rawPosition
         val root = space
@@ -336,11 +400,8 @@ class GardenGestures(private val sink: () -> GestureSink) {
             val position = Vector3(raw.x, raw.y, raw.z).let { p -> root?.convertPositionFrom(p, null) ?: p }
             val rotation = pose.rawRotation.toQuaternion().let { q -> root?.convertRotationFrom(q, null) ?: q }
             val forward = rotation.rotateVector(FORWARD)
-            RayTap.groundFromRay(
-                Vec3(position.x.toDouble(), position.y.toDouble(), position.z.toDouble()),
-                Vec3(forward.x.toDouble(), forward.y.toDouble(), forward.z.toDouble()),
-                groundY(),
-            )
+            Vec3(position.x.toDouble(), position.y.toDouble(), position.z.toDouble()) to
+                Vec3(forward.x.toDouble(), forward.y.toDouble(), forward.z.toDouble())
         }.getOrNull()
     }
 

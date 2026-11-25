@@ -5,11 +5,9 @@ import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.core.editor.SnapSettings
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.money.RegionDefaults
-import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
-import java.time.LocalDate
 import kotlin.math.abs
 
 /** Settings' label size (UI-25): 100%, 125% or 150% on the garden's 3D labels. */
@@ -30,8 +28,8 @@ enum class LabelScale(val factor: Double, val percent: Int) {
 }
 
 /**
- * The Settings choices (FR-39, DATA-05) with their defaults: units and region from the device's country (D-20, D-21), and
- * the day the outdoor checklist was last accepted (FR-33). Pure.
+ * The Settings choices (FR-39, DATA-05) with their defaults: units and region from the device's country (D-20, D-21). The
+ * outdoor checklist's mode and day went with the checklist (2026-11-24). Pure.
  */
 data class AppSettings(
     val units: UnitSystem,
@@ -41,8 +39,6 @@ data class AppSettings(
     val showLabels: Boolean = true,
     val reduceMotion: Boolean = false,
     val labelScale: LabelScale = LabelScale.NORMAL,
-    val checklistMode: ChecklistMode = ChecklistMode.DAILY,
-    val checklistLastDay: LocalDate? = null,
     val breakMinutes: Int = SafetyConfig.BREAK_DEFAULT_MIN,
     val dockFollow: Boolean = true,
     val fadeWalking: Boolean = true,

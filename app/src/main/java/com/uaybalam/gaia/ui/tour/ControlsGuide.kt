@@ -165,7 +165,7 @@ fun ControlsDialog(onClose: () -> Unit) {
             Button(
                 onClick = onClose,
                 modifier = Modifier.fillMaxWidth(),
-                size = ButtonDefaults.buttonSize(height = UiConfig.CHECKLIST_BUTTON),
+                size = ButtonDefaults.buttonSize(height = UiConfig.DIALOG_BUTTON),
                 shape = GaiaButtons.pill,
                 colors = GaiaButtons.primary(),
             ) {

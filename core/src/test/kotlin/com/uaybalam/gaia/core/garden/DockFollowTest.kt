@@ -1,6 +1,7 @@
 package com.uaybalam.gaia.core.garden
 
 import com.uaybalam.gaia.core.config.DockConfig
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -109,30 +110,162 @@ class DockFollowTest {
         assertNull(dock.step(0, 0.0, 0.0, FACING_MINUS_Z))
     }
 
-    @Test
-    fun aGlidesTargetIsFixedAtItsStart() {
-        val dock = placedDock()
-        assertEquals(DockEvent.FOLLOW, dock.step(0, 0.0, 0.0, FACING_PLUS_X))
-        val targetX = dock.targetX
-        val targetZ = dock.targetZ
-        assertTrue(dock.gliding)
-        // The user keeps moving during the glide: the target doesn't.
-        assertNull(dock.step(100, 3.0, 3.0, FACING_MINUS_Z))
-        assertEquals(targetX, dock.targetX, 0.0)
-        assertEquals(targetZ, dock.targetZ, 0.0)
-        assertNull(dock.step(DockConfig.GLIDE_MS, 3.0, 3.0, FACING_MINUS_Z))
-        assertFalse(dock.gliding)
-        assertEquals(targetX, dock.x, 0.0)
-        assertEquals(targetZ, dock.z, 0.0)
+    /** Frames every [stepMs] from [fromMs] to [toMs] with the head held still at ([x], [z]) facing [heading]. Returns the last time. */
+    private fun DockFollow.frames(fromMs: Long, toMs: Long, x: Double, z: Double, heading: Double, stepMs: Long = 16): Long {
+        var t = fromMs
+        while (t <= toMs) {
+            step(t, x, z, heading)
+            t += stepMs
+        }
+        return t - stepMs
     }
 
     @Test
-    fun aGlideEasesBetweenItsEnds() {
+    fun aGlideEasesInAndSettlesInAboutASecond() {
         val dock = placedDock()
         val startX = dock.x
+        assertEquals(DockEvent.FOLLOW, dock.step(0, 0.0, 0.0, FACING_PLUS_X))
+        val end = DockFollow().apply { place(0.0, EYE, 0.0, FACING_PLUS_X) }
+        val distance = abs(end.x - startX)
+        dock.frames(16, 48, 0.0, 0.0, FACING_PLUS_X)
+        // A spring from rest: it has started, gently.
+        val moved = abs(dock.x - startX)
+        assertTrue(moved > 0.0)
+        assertTrue("moved $moved of $distance in 48 ms", moved < 0.10 * distance)
+        dock.frames(64, 1500, 0.0, 0.0, FACING_PLUS_X)
+        assertFalse(dock.gliding)
+        assertEquals(end.x, dock.x, 0.01)
+        assertEquals(end.z, dock.z, 0.01)
+    }
+
+    @Test
+    fun aGlideKeepsAimingWhereTheUserIs() {
+        val dock = placedDock()
+        assertEquals(DockEvent.FOLLOW, dock.step(0, 0.0, 0.0, FACING_PLUS_X))
+        // The user steps a meter on mid-glide: the dock ends beside where they are now.
+        dock.frames(16, 200, 0.0, 0.0, FACING_PLUS_X)
+        dock.frames(216, 3000, 1.0, 0.0, FACING_PLUS_X)
+        assertFalse(dock.gliding)
+        val expected = DockFollow().apply { place(1.0, EYE, 0.0, FACING_PLUS_X) }
+        assertEquals(expected.x, dock.x, 0.01)
+        assertEquals(expected.z, dock.z, 0.01)
+    }
+
+    @Test
+    fun aGlideSettlesTheSameAtTwoFramesASecond() {
+        val dock = placedDock()
         dock.step(0, 0.0, 0.0, FACING_PLUS_X)
-        dock.step(DockConfig.GLIDE_MS / 2, 0.0, 0.0, FACING_PLUS_X)
-        assertEquals((startX + dock.targetX) / 2, dock.x, DELTA)
+        // The emulator covered drops to about 2 fps: the spring stays stable and still arrives.
+        dock.frames(500, 6000, 0.0, 0.0, FACING_PLUS_X, stepMs = 500)
+        assertFalse(dock.gliding)
+        val expected = DockFollow().apply { place(0.0, EYE, 0.0, FACING_PLUS_X) }
+        assertEquals(expected.x, dock.x, 0.01)
+        assertEquals(expected.z, dock.z, 0.01)
+    }
+
+    @Test
+    fun aGlanceDoesNotShiftTheSpot() {
+        val dock = placedDock()
+        dock.step(0, 0.0, 0.0, FACING_PLUS_X)
+        dock.frames(16, 3000, 0.0, 0.0, FACING_PLUS_X)
+        assertFalse(dock.gliding)
+        val settledX = dock.x
+        // A 60 ms glance 30° aside, then back: under the follow angle, so no glide, and nothing moves.
+        dock.frames(3016, 3076, 0.0, 0.0, FACING_PLUS_X + 30.0)
+        dock.frames(3092, 4500, 0.0, 0.0, FACING_PLUS_X)
+        assertFalse(dock.gliding)
+        assertEquals(settledX, dock.x, 0.0)
+    }
+
+    @Test
+    fun faceMeTurnsItWhereItIs() {
+        val dock = placedDock()
+        // The user walks 2 m to the side without the dock following (it's pinned): it no longer faces them.
+        dock.setPinned(true)
+        val (x0, z0) = dock.x to dock.z
+        assertEquals(DockEvent.FACE, dock.faceHead(2.0, 0.0, reduceMotion = false))
+        dock.frames(0, 2500, 2.0, 0.0, FACING_MINUS_Z)
+        assertFalse(dock.gliding)
+        assertEquals(x0, dock.x, 1e-9)
+        assertEquals(z0, dock.z, 1e-9)
+        assertTrue("still pinned", dock.pinned)
+        // Its local +Z points at the head now.
+        val yaw = Math.toRadians(dock.yawDeg)
+        val toHead = Math.toDegrees(Math.atan2(2.0 - dock.x, 0.0 - dock.z))
+        assertEquals(toHead, Math.toDegrees(Math.atan2(-Math.sin(yaw), Math.cos(yaw))), 0.6)
+    }
+
+    @Test
+    fun faceMeJumpsWithReduceMotion() {
+        val dock = placedDock()
+        dock.faceHead(2.0, 0.0, reduceMotion = true)
+        assertFalse(dock.gliding)
+        assertEquals(dock.targetYawDeg, dock.yawDeg, 0.0)
+    }
+
+    @Test
+    fun aDraggedDockGoesWhereItIsTakenFacesTheHeadAndStaysPinned() {
+        val dock = placedDock()
+        dock.beginDrag()
+        assertTrue(dock.dragging)
+        dock.dragTo(1.0, 1.3, -1.0, 0.0, EYE, 0.0)
+        assertEquals(1.0, dock.x, 1e-9)
+        assertEquals(1.3, dock.y, 1e-9)
+        assertEquals(-1.0, dock.z, 1e-9)
+        // Facing the head from (1, −1): local +Z is (−sin yaw, cos yaw) = (−0.707, 0.707).
+        val yaw = Math.toRadians(dock.yawDeg)
+        assertEquals(-0.7071, -Math.sin(yaw), DELTA)
+        assertEquals(0.7071, Math.cos(yaw), DELTA)
+        // No follow while it's held, even far off the heading.
+        assertNull(dock.step(0, 0.0, 0.0, FACING_PLUS_X))
+        assertEquals(DockEvent.DRAG, dock.endDrag())
+        assertTrue(dock.pinned)
+        assertNull(dock.step(16, 0.0, 0.0, FACING_PLUS_X))
+        assertEquals(1.0, dock.x, 1e-9)
+    }
+
+    @Test
+    fun aDragKeepsTheDockWithinReach() {
+        val dock = placedDock()
+        dock.beginDrag()
+        dock.dragTo(0.0, EYE, -10.0, 0.0, EYE, 0.0)
+        assertEquals(-DockConfig.DRAG_MAX_M, dock.z, 1e-9)
+        dock.dragTo(0.0, EYE, -0.1, 0.0, EYE, 0.0)
+        assertEquals(-DockConfig.DRAG_MIN_M, dock.z, 1e-9)
+    }
+
+    @Test
+    fun withoutAHeadPoseAGlideFinishesWhereItWasGoing() {
+        val dock = placedDock()
+        dock.step(0, 0.0, 0.0, FACING_PLUS_X)
+        dock.frames(16, 3000, 0.0, 0.0, FACING_PLUS_X)
+        // The user walks 2 m: a new glide starts; then the head pose goes away mid-glide.
+        assertEquals(DockEvent.FOLLOW, dock.step(3016, 2.0, 0.0, FACING_PLUS_X))
+        dock.frames(3032, 3300, 2.0, 0.0, FACING_PLUS_X)
+        assertTrue(dock.gliding)
+        val target = dock.targetX to dock.targetZ
+        var t = 3316L
+        while (t < 6000) {
+            dock.hold(t)
+            t += 16
+        }
+        assertFalse(dock.gliding)
+        assertEquals(target.first, dock.x, 1e-9)
+        assertEquals(target.second, dock.z, 1e-9)
+    }
+
+    @Test
+    fun unpinningADraggedDockBringsItBack() {
+        val dock = placedDock()
+        dock.beginDrag()
+        dock.dragTo(1.5, 1.3, -1.5, 0.0, EYE, 0.0)
+        dock.endDrag()
+        dock.setPinned(false)
+        assertEquals(DockEvent.UNPIN, dock.step(0, 0.0, 0.0, FACING_MINUS_Z, stillMs = 0))
+        dock.frames(16, 2000, 0.0, 0.0, FACING_MINUS_Z)
+        val home = DockFollow().apply { place(0.0, EYE, 0.0, FACING_MINUS_Z) }
+        assertEquals(home.x, dock.x, 0.01)
+        assertEquals(home.z, dock.z, 0.01)
     }
 
     @Test

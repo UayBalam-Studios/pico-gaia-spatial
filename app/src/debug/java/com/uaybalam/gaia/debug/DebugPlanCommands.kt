@@ -3,6 +3,7 @@ package com.uaybalam.gaia.debug
 import android.content.Context
 import android.os.Process
 import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.DragMode
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.PlotConfig
@@ -13,6 +14,7 @@ import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.MarkerId
 import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.geom.Vec2
+import com.uaybalam.gaia.core.geom.Vec3
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.Measurement
 import com.uaybalam.gaia.core.plan.Pin
@@ -26,7 +28,6 @@ import com.uaybalam.gaia.core.plan.Plot
 import com.uaybalam.gaia.core.plan.PlotShape
 import com.uaybalam.gaia.core.plan.PlotSource
 import com.uaybalam.gaia.core.plan.SiteFrame
-import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
@@ -80,6 +81,8 @@ class DebugPlanCommands(
             "drag_hand" -> dragHand(arg, PressInput.GAZE)
             "drag_direct" -> dragHand(arg, PressInput.DIRECT)
             "press" -> press(arg)
+            "dock_drag" -> dockDrag(arg)
+            "dock_face" -> garden.faceDock()
             "hand_drag" -> handDrag(arg)
             "nudge" -> nudge(arg)
             "rotate" -> arg?.removePrefix("+")?.toDoubleOrNull()?.let(garden::rotate)
@@ -116,7 +119,6 @@ class DebugPlanCommands(
             "fade_walking" -> app.settings.setFadeWalking(arg == "on")
             "garden_volume" -> app.settings.setGardenVolume(arg == "on")
             "label_scale" -> LabelScale.parse(arg?.toDoubleOrNull())?.let(app.settings::setLabelScale)
-            "checklist_mode" -> app.settings.setChecklistMode(if (arg == "every") ChecklistMode.EVERY else ChecklistMode.DAILY)
             "break_minutes" -> arg?.toIntOrNull()?.let(app.settings::setBreakMinutes)
             "break_now" -> garden.debugBreakNow()
             "kill_now" -> Process.killProcess(Process.myPid())
@@ -247,6 +249,23 @@ class DebugPlanCommands(
         val ms = parts[3].toLongOrNull() ?: return
         val move = parts[4].toDoubleOrNull() ?: return
         gestures.onSyntheticPress(input, x, z, ms, move)
+    }
+
+    /**
+     * `dock_drag "<ray|gaze|direct> dx dy dz"`: a drag of the dock by its bar, by that much movement in Stage meters. A ray aims from
+     * a hand [DockConfig.HAND_DROP_M] below the head at the dock's center and turns with it; a hand streams the deltas.
+     */
+    private fun dockDrag(arg: String?) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        if (parts.size != DOCK_DRAG_PARTS) return
+        val input = PressInput.entries.firstOrNull { it.evt == parts[0] } ?: return
+        val dx = parts[1].toDoubleOrNull() ?: return
+        val dy = parts[2].toDoubleOrNull() ?: return
+        val dz = parts[3].toDoubleOrNull() ?: return
+        val head = garden.hmd
+        val dock = garden.dock
+        val hand = Vec3(head.x, head.y - DockConfig.HAND_DROP_M, head.z)
+        gestures.onSyntheticDockDrag(input, dx, dy, dz, hand, Vec3(dock.x, dock.y, dock.z))
     }
 
     /**
@@ -413,6 +432,7 @@ class DebugPlanCommands(
         const val PLACE_PARTS = 4
         const val MOVE_PARTS = 3
         const val PRESS_PARTS = 5
+        const val DOCK_DRAG_PARTS = 4
         const val SEED_PARTS = 4
         const val SEED_RADIUS_M = 30.0
         const val SEED_GRID_M = 2.0

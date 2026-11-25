@@ -189,6 +189,8 @@ class GardenViewModel(
 
     fun onTogglePin() = session.setDockPinned(!session.state.value.dockPinned)
 
+    fun onFaceDock() = session.faceDock()
+
     fun onUndo() = session.undo()
 
     fun onRedo() = session.redo()

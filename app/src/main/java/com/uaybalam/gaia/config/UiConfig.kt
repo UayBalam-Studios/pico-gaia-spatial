@@ -98,16 +98,9 @@ object UiConfig {
     val COMPACT_CARD_PADDING = 20.dp
     val COMPACT_CARD_GAP = 6.dp
 
-    val CHECKLIST_WIDTH = 680.dp
-    val CHECKLIST_CORNER = 40.dp
-    val CHECKLIST_ICON_DISC = 64.dp
-    val CHECKLIST_ICON = 32.dp
-    val CHECKLIST_BULLET = 8.dp
-    val CHECKLIST_BULLET_TOP = 8.dp
-    val CHECKLIST_BULLET_GAP = 14.dp
-    val CHECKLIST_LINE_GAP = 12.dp
-    val CHECKLIST_BUTTON = 60.dp
-    val CHECKLIST_BUTTON_GAP = 12.dp
+    /** A dialog's buttons (UI-12; the outdoor checklist's until it was removed, 2026-11-24). */
+    val DIALOG_BUTTON = 60.dp
+    val DIALOG_BUTTON_GAP = 12.dp
 
     val SNACK_ICON = 24.dp
 
@@ -331,7 +324,7 @@ object UiConfig {
     val GUIDE_CARD_PADDING = 16.dp
     val GUIDE_ICON_DISC = 48.dp
     val GUIDE_ICON = 26.dp
-    /** AlertDialog keeps to about the checklist's width (UI-12), whatever is asked. */
+    /** AlertDialog keeps to about 620-680 dp (UI-12), whatever is asked. */
     val CONTROLS_DIALOG_WIDTH = 680.dp
     val CONTROLS_DIALOG_CORNER = 40.dp
 }

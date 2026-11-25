@@ -137,6 +137,7 @@ fun GardenDock(
                         onUndo = viewModel::onUndo,
                         onRedo = viewModel::onRedo,
                         onTogglePin = viewModel::onTogglePin,
+                        onFaceMe = viewModel::onFaceDock,
                         onLeave = viewModel::onLeave,
                     )
                     val banner = bannerText(state)

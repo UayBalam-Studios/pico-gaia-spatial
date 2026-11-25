@@ -27,6 +27,7 @@ import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
 import com.uaybalam.gaia.core.garden.AnchorRequest
 import com.uaybalam.gaia.core.garden.ControllerMap
+import com.uaybalam.gaia.core.garden.DockDrag
 import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.DockOcclusion
@@ -120,7 +121,6 @@ enum class DockTool { ADD, SELECT, MEASURE, BOUNDARY, PINS, SUN, SITE, PROBES }
 
 /** Everything the window and the dock show about the garden. */
 data class GardenState(
-    val checklistVisible: Boolean = false,
     val openFailed: Boolean = false,
     val stageOpen: Boolean = false,
     val hostKind: String = "",
@@ -194,7 +194,6 @@ class GardenSession(
     private var hmdSource: HmdPoseSource? = null
     private var padSource: PadSource? = null
     private val pad = ControllerMap()
-    private var pendingSource = OpenSource.BUTTON
     private var lastSource = OpenSource.BUTTON
     private var openRequestedAtMs = 0L
     private var closeReason: CloseReason? = null
@@ -226,6 +225,9 @@ class GardenSession(
     private var dragApplied = false
     private val slop = DragSlop()
     private val rewind = ReleaseRewind()
+
+    /** A drag of the dock by its bar (2026-11-24, the human's ask). */
+    private val dockDrag = DockDrag()
 
     /** How gaze and pinch moves an item (FR-10); DBG `hand_drag` changes both until the tester settles them. */
     private var handDragMode = GardenConfig.HAND_DRAG_MODE
@@ -266,40 +268,13 @@ class GardenSession(
         scope.launch { _state.map { it.align.transform }.distinctUntilChanged().collect(ground::setTransform) }
     }
 
-    /** "Go to garden": the checklist when it's due, then permissions, then the Stage (F2). */
-    fun goToGarden(source: OpenSource) {
-        if (_state.value.stageOpen) {
-            reopenBackgrounded(source)
-            return
-        }
-        pendingSource = source
-        val current = settings.state.value
-        if (SafetySchedule.checklistDue(current.checklistMode, current.checklistLastDay, clock.today())) {
-            GaiaLog.evt("checklist_shown")
-            _state.update { it.copy(checklistVisible = true) }
-        } else {
-            openGarden(source)
-        }
-    }
+    /**
+     * "Go to garden": permissions, then the Stage (F2). The outdoor checklist that came first is gone (the human's ask,
+     * 2026-11-24).
+     */
+    fun goToGarden(source: OpenSource) = openGarden(source)
 
-    fun acceptChecklist() {
-        if (!_state.value.checklistVisible) return
-        settings.setChecklistDay(clock.today())
-        GaiaLog.evt("checklist_accepted")
-        _state.update { it.copy(checklistVisible = false) }
-        openGarden(pendingSource)
-    }
-
-    fun declineChecklist() {
-        if (!_state.value.checklistVisible) return
-        GaiaLog.evt("checklist_declined")
-        _state.update { it.copy(checklistVisible = false) }
-    }
-
-    /** DBG `checklist reset`. */
-    fun resetChecklist() = settings.setChecklistDay(null)
-
-    /** Opens the garden without the checklist. */
+    /** Opens the garden. */
     fun openGarden(source: OpenSource) {
         if (_state.value.stageOpen) {
             reopenBackgrounded(source)
@@ -386,6 +361,7 @@ class GardenSession(
         breaksShown = 0
         dragUid = null
         dragSeen = false
+        dockDrag.cancel()
         headChecked = false
         motion.reset()
         recenter.reset()
@@ -736,6 +712,8 @@ class GardenSession(
             is TapTarget.Corner -> onAligned { edit(EditorIntent.CornerTap(target.index)) }
             is TapTarget.Post -> onAligned { edit(EditorIntent.PostTap(target.edge)) }
             is TapTarget.Pin -> onAligned { edit(EditorIntent.PinTap(target.uid)) }
+            // Its drags move the dock; a tap on it does nothing.
+            TapTarget.DockBar -> Unit
         }
     }
 
@@ -788,6 +766,7 @@ class GardenSession(
     }
 
     override fun onDragStart() {
+        if (dockDrag.active) endDockDrag(cancelled = true, tMs = 0L)
         dragUid = null
         dragSeen = false
         dragGrab = null
@@ -818,9 +797,17 @@ class GardenSession(
             dragSeen = true
             dragInput = sample.input
             if (sample.input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
+            if (sample.dockBar) {
+                startDockDrag(sample)
+                return
+            }
             val uid = sample.itemUid ?: return
             edit(EditorIntent.DragStart(uid))
             if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
+        }
+        if (dockDrag.active) {
+            moveDock(sample)
+            return
         }
         val uid = dragUid ?: return
         val transform = _state.value.align.transform ?: return
@@ -872,6 +859,10 @@ class GardenSession(
     }
 
     override fun onDragEnd(cancelled: Boolean, tMs: Long) {
+        if (dockDrag.active) {
+            endDockDrag(cancelled, tMs)
+            return
+        }
         if (dragUid == null) return
         dragUid = null
         if (!cancelled && dragInput != PressInput.RAY) rewindRelease(tMs)
@@ -889,7 +880,51 @@ class GardenSession(
     }
 
     private fun cancelGestures() {
+        if (dockDrag.active) endDockDrag(cancelled = true, tMs = 0L)
         if (dragUid != null) onDragEnd(cancelled = true, tMs = 0L)
+    }
+
+    /**
+     * The dock's bar was taken, by any standard input: the dock goes where the ray or hand takes it, within reach and facing the user
+     * (`DockDrag`, `DockFollow.dragTo`), whether it was following or pinned. It works with or without an alignment, like the dock.
+     */
+    private fun startDockDrag(sample: DragSample) {
+        if (!hmd.valid) {
+            GaiaLog.evt("intent_ignored", "reason" to "no_head")
+            return
+        }
+        dock.beginDrag()
+        dockDrag.begin(sample.input, dock.x, dock.y, dock.z, sample.rayFrom, sample.rayDir)
+        GaiaLog.evt("dock_drag", "input" to sample.input.evt, "by" to if (dockDrag.byRay) "ray" else "hand")
+        moveDock(sample)
+    }
+
+    private fun moveDock(sample: DragSample) {
+        if (!hmd.valid) return
+        if (!dockDrag.move(sample.tMs, sample.dxM, sample.dyM, sample.dzM, sample.rayFrom, sample.rayDir, dock.x, dock.y, dock.z)) return
+        dock.dragTo(dockDrag.toX, dockDrag.toY, dockDrag.toZ, hmd.x, hmd.y, hmd.z)
+    }
+
+    /** Let go: the dock stays where it was taken, pinned (FR-31), and a hand's release lands without the pinch opening's jump. */
+    private fun endDockDrag(cancelled: Boolean, tMs: Long) {
+        if (cancelled) {
+            dockDrag.cancel()
+        } else if (dockDrag.end(tMs) && hmd.valid) {
+            dock.dragTo(dockDrag.toX, dockDrag.toY, dockDrag.toZ, hmd.x, hmd.y, hmd.z)
+        }
+        val event = dock.endDrag() ?: return
+        report(event)
+        _state.update { it.copy(dockPinned = true) }
+    }
+
+    /** Face me: the dock turns where it is to face the user, pinned or not (2026-11-24, the human's ask). */
+    fun faceDock() {
+        if (!hmd.valid) {
+            showNotice(NoticeKey.HEAD_TRACKING)
+            return
+        }
+        if (dockDrag.active) return
+        report(dock.faceHead(hmd.x, hmd.z, reduceMotion))
     }
 
     /** Pin dock (FR-31). */
@@ -1190,7 +1225,7 @@ class GardenSession(
         }
         if (!hmd.valid) {
             // No pose to follow: a running glide finishes, and nothing new starts.
-            dock.update(nowMs, dock.x, dock.y, dock.z, dock.yawDeg, 0L, true, reduceMotion)
+            dock.hold(nowMs)
             return
         }
         // With "Dock follows me" off it stays put, until it would be too far away to reach Leave garden (D-27).

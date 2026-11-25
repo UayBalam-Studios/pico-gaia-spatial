@@ -24,7 +24,7 @@ The screenshots and the trailer for the PICO Store listing (PRD Phase 8 task 5, 
    - `DBG show_labels on`.
    - Don't use `hmd fake` on the headset: the real head pose is the point.
 3. **The plan:** open your real plan, with its walked boundary, fence panels along one edge, several beds, the greenhouse, the coop, trees and a pin or two. Its location must be set so the sun tool has a sun.
-4. **Into the garden:** Go to garden, finish the checklist, and align with your two markers.
+4. **Into the garden:** Go to garden and align with your two markers.
 
 In every command below, `DBG <cmd> [arg]` means `pico-cli shell "am broadcast -a com.uaybalam.gaia.DEBUG -p com.uaybalam.gaia --es cmd <cmd> --es arg '<arg>'"`, as in CLAUDE.md.
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Icon
@@ -37,7 +38,7 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.tour.tourTarget
 
-/** The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Pin dock and Leave garden. */
+/** The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Face me, Pin dock and Leave garden. */
 @Composable
 fun DockTopBar(
     planName: String,
@@ -50,6 +51,7 @@ fun DockTopBar(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onTogglePin: () -> Unit,
+    onFaceMe: () -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +60,14 @@ fun DockTopBar(
         horizontalArrangement = Arrangement.spacedBy(UiConfig.HEADER_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = planName, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title, maxLines = 1)
+        Text(
+            text = planName,
+            modifier = Modifier.weight(1f, fill = false),
+            color = PicoTheme.colorScheme.labelPrimary,
+            style = GaiaType.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         AlignmentChip(align, hasMarkers, Modifier.tourTarget(TourTarget.DOCK_ALIGN_CHIP))
         Spacer(Modifier.weight(1f))
         Text(text = stringResource(R.string.est_price, cost), color = VisualConfig.accent, style = GaiaType.title, maxLines = 1)
@@ -66,6 +75,7 @@ fun DockTopBar(
             TopIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
             TopIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
         }
+        TopIcon(R.drawable.ic_gaia_face_me, R.string.face_me, true, onFaceMe)
         TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned, Modifier.tourTarget(TourTarget.DOCK_PIN))
         Button(
             onClick = onLeave,

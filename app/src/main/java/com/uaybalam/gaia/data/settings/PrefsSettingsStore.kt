@@ -4,12 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.uaybalam.gaia.core.money.Region
-import com.uaybalam.gaia.core.safety.ChecklistMode
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
-import java.time.DateTimeException
-import java.time.LocalDate
 
 /** Where Settings live (TECH-05). */
 interface SettingsStore {
@@ -38,8 +35,6 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
                 showLabels = read(defaults.showLabels) { prefs.getBoolean(SHOW_LABELS, defaults.showLabels) },
                 reduceMotion = read(defaults.reduceMotion) { prefs.getBoolean(REDUCE_MOTION, defaults.reduceMotion) },
                 labelScale = LabelScale.of(read(defaults.labelScale.factor.toFloat()) { prefs.getFloat(LABEL_SCALE, defaults.labelScale.factor.toFloat()) }.toDouble()),
-                checklistMode = enumOf<ChecklistMode>(read(null) { prefs.getString(CHECKLIST_MODE, null) }) ?: defaults.checklistMode,
-                checklistLastDay = day(read(null) { prefs.getString(CHECKLIST_LAST_DAY, null) }),
                 breakMinutes = read(defaults.breakMinutes) { prefs.getInt(BREAK_MINUTES, defaults.breakMinutes) },
                 dockFollow = read(defaults.dockFollow) { prefs.getBoolean(DOCK_FOLLOW, defaults.dockFollow) },
                 fadeWalking = read(defaults.fadeWalking) { prefs.getBoolean(FADE_WALKING, defaults.fadeWalking) },
@@ -61,9 +56,9 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
             putBoolean(SHOW_LABELS, settings.showLabels)
             putBoolean(REDUCE_MOTION, settings.reduceMotion)
             putFloat(LABEL_SCALE, settings.labelScale.factor.toFloat())
-            putString(CHECKLIST_MODE, settings.checklistMode.name)
-            val day = settings.checklistLastDay
-            if (day == null) remove(CHECKLIST_LAST_DAY) else putString(CHECKLIST_LAST_DAY, day.toString())
+            // The outdoor checklist's keys, from before it was removed (2026-11-24).
+            remove(CHECKLIST_MODE)
+            remove(CHECKLIST_LAST_DAY)
             putInt(BREAK_MINUTES, settings.breakMinutes)
             putBoolean(DOCK_FOLLOW, settings.dockFollow)
             putBoolean(FADE_WALKING, settings.fadeWalking)
@@ -73,12 +68,6 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
         }
     }
 
-    private fun day(text: String?): LocalDate? =
-        try {
-            text?.let(LocalDate::parse)
-        } catch (e: DateTimeException) {
-            null
-        }
 
     private inline fun <reified T : Enum<T>> enumOf(name: String?): T? = enumValues<T>().firstOrNull { it.name == name }
 

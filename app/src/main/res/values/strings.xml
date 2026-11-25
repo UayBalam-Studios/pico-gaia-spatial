@@ -12,12 +12,6 @@
     <string name="garden_status_markers">Markers: %1$s · %2$s, %3$s apart</string>
     <string name="garden_status_last">Last visit: %1$s</string>
 
-    <string name="checklist_title">Before you go outside</string>
-    <string name="checklist_sun">Use Gaia in the shade, on a cloudy day or near dusk. Direct sunlight can permanently damage the headset\'s screens.</string>
-    <string name="checklist_lenses">Never leave the headset lenses-up in the sun. When it\'s off your head, keep it face-down in the shade or in its case.</string>
-    <string name="checklist_area">Clear away hoses, tools and toys. Watch for steps, pools, slopes and pets, and stay away from roads.</string>
-    <string name="checklist_obstacles">Virtual items can hide real obstacles. Walk slowly.</string>
-    <string name="im_ready">I\'m ready</string>
     <string name="not_now">Not now</string>
     <string name="exit_reminder">Taking the headset off? Keep the lenses out of the sun — face-down in the shade or in its case.</string>
     <string name="stage_failed">Couldn\'t open the garden view.</string>
@@ -61,6 +55,7 @@
     <string name="aligned_corners">Aligned · corners</string>
     <string name="check_alignment">Check alignment</string>
     <string name="pin_dock">Pin dock</string>
+    <string name="face_me">Face me</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
     <string name="tool_add">Add</string>
@@ -294,9 +289,6 @@
     <string name="volume_toolbar">Garden volume controls</string>
     <string name="garden_volume">Garden in its own volume</string>
     <string name="garden_volume_caption">The 3D preview opens beside this window, which narrows to its panes. Close the volume to go back.</string>
-    <string name="outdoor_checklist">Outdoor checklist</string>
-    <string name="once_a_day">Once a day</string>
-    <string name="every_visit">Every visit</string>
     <string name="break_setting">Break reminder</string>
     <string name="break_15">15</string>
     <string name="break_20">20</string>
@@ -447,12 +439,12 @@
     <string name="tour_w_plans_body">Save a snapshot before big changes and restore it later. Export a plan sheet (PNG) and a plan file (JSON) to share, or import a plan.</string>
     <string name="tour_w_plans_try">Look at Plans and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_settings_title">Settings</string>
-    <string name="tour_w_settings_body">The outdoor checklist and break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
+    <string name="tour_w_settings_body">The break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
     <string name="tour_w_settings_try">Look at Settings and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_footer_title">Cost and warnings</string>
     <string name="tour_w_footer_body">The estimated cost of everything in your plan and how many items it holds. If an item overlaps another, is too close or sits outside your plot, a warnings chip appears here: select it to see why.</string>
     <string name="tour_w_garden_title">Go to your garden</string>
-    <string name="tour_w_garden_body">When you\'re ready, take the headset outside. Gaia shows a short safety checklist, then your plan appears at life size on your real ground. The garden has its own short tour the first time.</string>
+    <string name="tour_w_garden_body">When you\'re ready, take the headset outside: your plan appears at life size on your real ground. The garden has its own short tour the first time.</string>
     <string name="tour_w_done_title">You\'re ready</string>
     <string name="tour_w_done_body">Start by adding a few items here, or go straight to your garden. You\'ll find this tour and the controls in Settings → Help.</string>
 
@@ -461,7 +453,7 @@
     <string name="tour_g_controls_title">Controls in the garden</string>
     <string name="tour_g_controls_body">Hands and controllers both work, and reach the ground up to 12 m away.</string>
     <string name="tour_g_dock_title">The dock</string>
-    <string name="tour_g_dock_body">This panel holds your tools. It stays put while you walk and glides back to your front-left once you stop. Pin dock keeps it where it is.</string>
+    <string name="tour_g_dock_body">This panel holds your tools. It stays put while you walk and glides back to your front-left once you stop. Drag the bar under it to put it anywhere; it stays there, pinned. Face me turns it toward you, and Pin dock keeps it where it is.</string>
     <string name="tour_g_leave_title">Leave garden</string>
     <string name="tour_g_leave_body">Always here. Leaving saves your plan and brings back the planner window. When the headset comes off, keep it face-down in the shade.</string>
     <string name="tour_g_chip_title">Alignment</string>

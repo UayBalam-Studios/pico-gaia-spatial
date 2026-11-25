@@ -1567,6 +1567,45 @@ The human: "There is one slight issue when detecting the floor, preventing the u
 - [ ] If the origin is off again, the log shows `ground_set source=head`, and the grid lies on the real ground, or within the ground check's ±0.5 m of it.
 - [ ] Standing normally, with the origin at the feet, no `ground_set source=head` line, and everything as before.
 
+### 2026-11-24: no outdoor checklist, and a dock that drags
+The human: "Remove the warning about the direct light or "going outside" that appears when you're about to enter the garden", make the dock "an independent one that can be dragged like any other Spatial UI", "keep the placement on the user like it is, just smoothen the calculation of where it's placed", and "implement an operation that just makes it face the player". Not a PRD phase; PRD v1.2.9 records it.
+
+#### Done
+- **No outdoor checklist.** "Go to garden" goes to permissions and the Stage (`GardenSession.goToGarden` is `openGarden`). Gone with it: `OutdoorChecklistDialog`, the Settings row (OUTDOORS keeps the break reminder), `AppSettings.checklistMode` and `checklistLastDay`, `SafetySchedule`'s checklist rule, DBG `checklist` and `checklist_mode`, and the dialog's strings and sizes. `PrefsSettingsStore` removes the two old keys on its next write. The window tour's Settings and garden cards no longer mention it.
+- **The dock drags by a bar** under it, a light pill like a system window's, by any standard input (`GardenAssembler.dockBar`, `TapTarget.DockBar`, `:core` `DockDrag`):
+  - a controller's ray carries it on the ray, keeping the offset it took hold with;
+  - a hand moves it 1:1 past the 2 cm dead zone, and the release lands where it was 80 ms before;
+  - it stays 0.35–3.0 m from the head, turns to face it while carried, and stays put afterwards, pinned (`dock_drag input by`, then `dock_moved reason=drag`). Pin dock unpins it, and it glides back.
+- **Smoother placement, same spot:**
+  - the head it follows is smoothed over 150 ms, so a bob or a glance doesn't move it;
+  - a glide keeps aiming at where the user is now, not where they were when it started;
+  - it moves as a critically damped spring (8 rad/s), solved exactly per frame, so it eases in and out and settles in about a second at 90 Hz or 2 Hz. Until now it was a 400 ms smoothstep to a fixed target.
+  - Without a head pose a running glide finishes toward the target it has (`DockFollow.hold`); before, it re-aimed at the dock itself.
+- **Face me** on the dock's top bar, before Pin dock: the dock turns where it is to face the user, pinned or not (`DockFollow.faceHead`, `dock_moved reason=face`). The plan name gives way with an ellipsis so the bar fits.
+- The garden tour's dock card mentions the bar, Face me and Pin dock.
+- DBG `dock_drag "<ray|gaze|direct> dx dy dz"`, `dock_face`; `dump_state` logs `dock_at` and `dock_yaw`.
+- **Tests:** `DockFollowTest` 22 (8 new: the spring's ease and settle, re-aiming, the same end at 2 Hz, a glance, Face me with and without Reduce motion, a drag within reach that pins, unpinning a dragged dock, no head pose); `DockDragTest` 7 (new: the ray carries it, a ray that misses or has no pose, a hand's dead zone and its release); `SafetyScheduleTest` 5 (the checklist's 5 removed).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 719 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Lint | `lintDebug`: no new warnings |
+| Design check | Not run: the skill's script isn't on this Windows machine (pico-cli setup manages it) |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `3481de0c…` matches), launched with no crash or ANR (`docs/evidence/dock-drag/01_headset_launch.txt`). Nobody has opened the garden on this build yet, so the bar, its drags and Face me are unchecked there |
+
+#### Human device checklist (PICO B3110)
+- [ ] Go to garden opens the garden straight away, with no checklist dialog.
+- [ ] A light bar shows under the dock and lights up when you look or point at it.
+- [ ] Drag the bar with the controller's trigger: the dock rides on the ray, faces you while it moves, and stays where you let go, with Pin dock lit. The log shows `dock_drag input=ray by=ray`.
+- [ ] The same with a gaze and pinch, and with a direct pinch: it moves with your hand, doesn't jump when you open the pinch, and stays.
+- [ ] Press Pin dock: it glides back to your front-left.
+- [ ] Walk off and stop, and turn around: the dock eases into place without jerks or overshoot, and a glance or a small step doesn't move it.
+- [ ] Walk past a dragged dock and turn away from it, then press Face me: it turns toward you where it is.
+- [ ] With Reduce motion on, Face me and the follow jump instead of gliding.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

@@ -58,7 +58,6 @@ object VisualConfig {
 
     val gardenCardFill = Color(0x296FB04A) // design-style: fixed-figma-color mockup Garden card, #6fb04a at 16%
     val checklistAmber = Color(0xFFFFD36B) // design-style: fixed-figma-color mockup checklist amber
-    val checklistDisc = checklistAmber.copy(alpha = 0.16f)
     val snackFill = Color(0xE00C0E0C) // design-style: fixed-figma-color mockup snackbar, #0c0e0c at 88%
     val noticeFill = Color(0xD10C0E0C) // design-style: fixed-figma-color mockup notice plate, #0c0e0c at 82%
 
@@ -173,6 +172,9 @@ object VisualConfig {
     const val WHITE_3D = 0xFFFFFFFF.toInt()
     const val BLACK_3D = 0xFF000000.toInt()
     const val ON_FLAG_3D = 0xFF0C0E0C.toInt()
+
+    /** The dock's drag bar: a light pill, like a system window's. */
+    const val DOCK_BAR_3D = 0xFFE4E8E1.toInt()
     const val ITEM_ROUGHNESS = 0.85f
     const val MODEL_ROUGHNESS = 0.92f
     const val GLASS_3D = 0xFFBFE6EA.toInt()

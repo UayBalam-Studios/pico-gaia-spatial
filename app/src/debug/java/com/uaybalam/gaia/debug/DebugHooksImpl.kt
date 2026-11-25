@@ -290,12 +290,6 @@ class DebugHooksImpl : DebugHooks {
             "go_garden" -> session.goToGarden(OpenSource.DEBUG)
             "garden_open" -> session.openGarden(OpenSource.DEBUG)
             "garden_close" -> session.leaveGarden(CloseReason.DEBUG)
-            "checklist" ->
-                when (arg) {
-                    "reset" -> session.resetChecklist()
-                    "accept" -> session.acceptChecklist()
-                    "decline" -> session.declineChecklist()
-                }
             "ground" ->
                 when (arg) {
                     "up" -> session.groundUp()
@@ -533,6 +527,8 @@ class DebugHooksImpl : DebugHooks {
             "ground_y" to state.groundOffsetM,
             "hmd" to state.hmdKind,
             "dock_pinned" to state.dockPinned,
+            "dock_at" to session.dock.let { "${fmt(it.x)}:${fmt(it.y)}:${fmt(it.z)}" },
+            "dock_yaw" to fmt(session.dock.yawDeg),
             "probe_yaw" to frameProbe.yawDeg,
             "mode" to mode.name,
             "selected" to plan.editor.selectedUid,
