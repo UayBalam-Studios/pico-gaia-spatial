@@ -131,10 +131,10 @@ object PlatformConfig {
 
     /**
      * Which way a two-hand twist turns an item (2026-11-25): +1 adds the system's rotation about the vertical axis to the item's yaw
-     * as reported, -1 the other way. The emulator can't twist with two hands, so the headset settles it: twisting clockwise, seen
-     * from above, should turn the item clockwise.
+     * as reported, -1 the other way. Twisting clockwise, seen from above, should turn the item clockwise. On the headset (2026-11-26)
+     * +1 turned items against the hands, in both directions, so it's -1.
      */
-    const val TWIST_YAW_SIGN = 1.0
+    const val TWIST_YAW_SIGN = -1.0
 
     /**
      * The 3D preview, by the human's choice on 2026-11-03, ahead of the headset's preview probe. If pinches and drags don't reach

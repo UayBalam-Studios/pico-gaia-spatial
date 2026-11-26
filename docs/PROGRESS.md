@@ -1636,12 +1636,29 @@ The human asked which hand gestures the headset offers beyond what Gaia uses, th
 
 #### Human device checklist (PICO B3110)
 - [ ] Pinch an item with both hands and twist: it turns with your hands and settles on a 15° step when you let go. The log shows `twist_start` and `twist_end deg`.
-- [ ] Twist clockwise, seen from above: the item turns clockwise and `twist_end deg` is positive. If it turns the other way, `TWIST_YAW_SIGN` flips to −1.
+- [x] Twist clockwise, seen from above: the item turns clockwise. It turned the other way, so `TWIST_YAW_SIGN` is −1 (2026-11-26, below).
 - [ ] Pinch an item with one hand and drag it: it still moves as before. Add the second hand mid-drag and twist: the move stays, and it turns.
 - [ ] Hold a pinch on an item for under a second, without moving: the quick menu opens beside it, between you and the item. Releasing selects nothing else.
 - [ ] Each menu button works; Turn 90°, Raise and Lower keep it open, the others close it. A pinch on the ground closes it.
 - [ ] Hold the trigger on an item: the same menu. A quick pinch or trigger on an item still just selects it.
 - [ ] Two controllers' triggers on an item, twisted: whether it turns.
+
+### 2026-11-26: the twist turns the other way
+The human, after trying the two-hand twist on the headset: "When it's rotating, it should be on the opposite direction than what it has set up right now. The same should be true for the opposite interaction." Not a PRD phase; PRD v1.2.11 records it.
+
+#### Done
+- `PlatformConfig.TWIST_YAW_SIGN` is −1 (it was +1), so both ways of twisting turn the item the way the hands go. Nothing else reads it: DBG `twist "n deg"` sends degrees after the sign, as before.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 739 `:core`, 0 failed. 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Emulator | Not used, at the human's request |
+| Headset | Installed (MD5 `25fb2aa6…` matches), launched with no crash or ANR |
+
+#### Human device checklist (PICO B3110)
+- [ ] Twist an item clockwise with both hands, seen from above: it turns clockwise. Counterclockwise turns it counterclockwise.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
