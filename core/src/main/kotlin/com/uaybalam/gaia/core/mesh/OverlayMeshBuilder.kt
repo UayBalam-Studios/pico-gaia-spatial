@@ -50,6 +50,63 @@ object OverlayMeshBuilder {
         return writer.build()
     }
 
+    /**
+     * Grid lines at whole multiples of [step] from the origin, kept inside [polygon] (any simple polygon, in the grid's own frame), so
+     * the grid stops at the garden's bounds and still lines up with the snap points (2026-11-27). With more than [maxLinesPerAxis]
+     * lines across, only every second, third … line shows.
+     */
+    fun clippedGrid(polygon: List<Vec2>, step: Double, lineWidth: Double, y: Double, maxLinesPerAxis: Int): MeshData {
+        val segments = gridSegments(polygon, step, maxLinesPerAxis)
+        val writer = MeshWriter(segments.size * QUAD_VERTICES, segments.size * QUAD_TRIANGLES)
+        for ((a, b) in segments) writer.quadAlong(a.x, a.z, b.x, b.z, lineWidth, y)
+        return writer.build()
+    }
+
+    /** [clippedGrid]'s segments: each grid line's stretches inside [polygon], by the even-odd rule. */
+    fun gridSegments(polygon: List<Vec2>, step: Double, maxLinesPerAxis: Int): List<Pair<Vec2, Vec2>> {
+        if (polygon.size < MIN_POLYGON || step <= 0.0) return emptyList()
+        val minX = polygon.minOf { it.x }
+        val maxX = polygon.maxOf { it.x }
+        val minZ = polygon.minOf { it.z }
+        val maxZ = polygon.maxOf { it.z }
+        val across = maxOf(maxX - minX, maxZ - minZ) / step
+        val every = if (across > maxLinesPerAxis) ceil(across / maxLinesPerAxis).toInt() else 1
+        val lineStep = step * every
+        val out = ArrayList<Pair<Vec2, Vec2>>()
+        val hits = ArrayList<Double>()
+        for (i in ceil(minX / lineStep).toInt()..floor(maxX / lineStep).toInt()) {
+            val x = i * lineStep
+            crossings(polygon, x, alongX = true, hits)
+            for (k in 0 until hits.size - 1 step 2) out += Vec2(x, hits[k]) to Vec2(x, hits[k + 1])
+        }
+        for (i in ceil(minZ / lineStep).toInt()..floor(maxZ / lineStep).toInt()) {
+            val z = i * lineStep
+            crossings(polygon, z, alongX = false, hits)
+            for (k in 0 until hits.size - 1 step 2) out += Vec2(hits[k], z) to Vec2(hits[k + 1], z)
+        }
+        return out
+    }
+
+    /**
+     * Where the line x = [at] (or z = [at]) crosses the polygon's edges, sorted into [into]. Each edge counts from its first end and
+     * not its second, so a line through a corner crosses once.
+     */
+    private fun crossings(polygon: List<Vec2>, at: Double, alongX: Boolean, into: ArrayList<Double>) {
+        into.clear()
+        for (i in polygon.indices) {
+            val a = polygon[i]
+            val b = polygon[(i + 1) % polygon.size]
+            val a0 = if (alongX) a.x else a.z
+            val b0 = if (alongX) b.x else b.z
+            if ((a0 <= at && at < b0) || (b0 <= at && at < a0)) {
+                val a1 = if (alongX) a.z else a.x
+                val b1 = if (alongX) b.z else b.x
+                into += a1 + (at - a0) * (b1 - a1) / (b0 - a0)
+            }
+        }
+        into.sort()
+    }
+
     /** A flat ring as a strip: [segments] quads between [innerRadius] and [outerRadius] (SP-04's selection ring). */
     fun ring(centerX: Double, centerZ: Double, outerRadius: Double, innerRadius: Double, segments: Int, y: Double): MeshData {
         val writer = MeshWriter(segments * 2, segments * QUAD_TRIANGLES)

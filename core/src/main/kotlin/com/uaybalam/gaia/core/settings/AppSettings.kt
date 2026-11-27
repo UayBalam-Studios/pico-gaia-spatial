@@ -40,7 +40,8 @@ data class AppSettings(
     val reduceMotion: Boolean = false,
     val labelScale: LabelScale = LabelScale.NORMAL,
     val breakMinutes: Int = SafetyConfig.BREAK_DEFAULT_MIN,
-    val dockFollow: Boolean = true,
+    /** "Dock follows me": off by default since 2026-11-27 (headset feedback), so the dock stays where it was put. */
+    val dockFollow: Boolean = false,
     val fadeWalking: Boolean = true,
     /** The 3D preview in its own volume beside a narrow PlannerWindow (after Phase 8); off is the full window. */
     val gardenVolume: Boolean = false,

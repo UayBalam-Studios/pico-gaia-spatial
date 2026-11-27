@@ -38,7 +38,10 @@ import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.tour.tourTarget
 
-/** The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Face me, Pin dock and Leave garden. */
+/**
+ * The dock's top bar (UI-15): the plan name, the alignment chip, the cost, Undo, Redo, Hide plan, Face me, Bring here (or Pin dock
+ * when the dock follows the user) and Leave garden. Hide plan and Bring here came with the headset feedback of 2026-11-27.
+ */
 @Composable
 fun DockTopBar(
     planName: String,
@@ -48,9 +51,13 @@ fun DockTopBar(
     canUndo: Boolean,
     canRedo: Boolean,
     pinned: Boolean,
+    follows: Boolean,
+    planHidden: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onTogglePin: () -> Unit,
+    onBringDock: () -> Unit,
+    onHidePlan: () -> Unit,
     onFaceMe: () -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,8 +82,19 @@ fun DockTopBar(
             TopIcon(R.drawable.ic_gaia_undo, R.string.undo, canUndo, onUndo)
             TopIcon(R.drawable.ic_gaia_redo, R.string.redo, canRedo, onRedo)
         }
+        TopIcon(
+            if (planHidden) R.drawable.ic_gaia_eye_off else R.drawable.ic_gaia_eye,
+            if (planHidden) R.string.show_plan else R.string.hide_plan,
+            true,
+            onHidePlan,
+            selected = planHidden,
+        )
         TopIcon(R.drawable.ic_gaia_face_me, R.string.face_me, true, onFaceMe)
-        TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned, Modifier.tourTarget(TourTarget.DOCK_PIN))
+        if (follows) {
+            TopIcon(R.drawable.ic_gaia_pin, R.string.pin_dock, true, onTogglePin, selected = pinned, Modifier.tourTarget(TourTarget.DOCK_PIN))
+        } else {
+            TopIcon(R.drawable.ic_gaia_call_dock, R.string.bring_dock, true, onBringDock, modifier = Modifier.tourTarget(TourTarget.DOCK_PIN))
+        }
         Button(
             onClick = onLeave,
             modifier = Modifier.tourTarget(TourTarget.DOCK_LEAVE),

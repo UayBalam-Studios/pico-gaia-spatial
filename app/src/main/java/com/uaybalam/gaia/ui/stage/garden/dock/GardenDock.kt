@@ -134,9 +134,13 @@ fun GardenDock(
                         canUndo = state.canUndo,
                         canRedo = state.canRedo,
                         pinned = state.dockPinned,
+                        follows = state.dockFollows,
+                        planHidden = state.planHidden,
                         onUndo = viewModel::onUndo,
                         onRedo = viewModel::onRedo,
                         onTogglePin = viewModel::onTogglePin,
+                        onBringDock = viewModel::onBringDock,
+                        onHidePlan = viewModel::onHidePlan,
                         onFaceMe = viewModel::onFaceDock,
                         onLeave = viewModel::onLeave,
                     )
@@ -201,7 +205,7 @@ private fun highlightedCorners(align: AlignState): List<Int> {
     return if (purpose == PinchPurpose.CORNERS || purpose == PinchPurpose.FIT) listOf(align.cornerI, align.cornerJ) else emptyList()
 }
 
-/** What the banner row says, or null: the break reminder, else a residual the user chose to keep (UI-15). */
+/** What the banner row says, or null: the break reminder, else a residual the taps came out with (UI-15). */
 @Composable
 private fun bannerText(state: GardenUiState): String? {
     val minutes = state.breakMinutes
@@ -284,8 +288,8 @@ private fun DockContent(
     when {
         state.tool == DockTool.PROBES ->
             Column(modifier.verticalScroll(rememberScrollState())) { probes(Modifier.fillMaxWidth()) }
-        state.showsAlignStep ->
-            AlignStepPanel(state.align, state.plan, viewModel.alignActions, modifier)
+        // The steps are on the step card in front of the user (2026-11-27); the dock says so, and can call the card.
+        state.showsAlignStep -> SetupOnCard(onShowHere = viewModel::onBringStepCard, modifier = modifier)
         state.tool == DockTool.ADD ->
             AddPanel(
                 catalog = state.catalog,

@@ -20,6 +20,7 @@ import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
+import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.core.config.GridConfig
 import com.uaybalam.gaia.core.config.LabelConfig
 import com.uaybalam.gaia.core.config.OverlayConfig
@@ -29,10 +30,14 @@ import com.uaybalam.gaia.core.garden.AlignState
 import com.uaybalam.gaia.core.garden.AlignStep
 import com.uaybalam.gaia.core.garden.AlignTransform
 import com.uaybalam.gaia.core.garden.AlignmentFlow
+import com.uaybalam.gaia.core.garden.BoundsSource
 import com.uaybalam.gaia.core.garden.Clearance
+import com.uaybalam.gaia.core.garden.GardenBounds
+import com.uaybalam.gaia.core.garden.GardenBoundsRule
 import com.uaybalam.gaia.core.garden.LabelPlacement
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
+import com.uaybalam.gaia.core.garden.PinchPurpose
 import com.uaybalam.gaia.core.garden.ShadowCaster
 import com.uaybalam.gaia.core.garden.ShadowMath
 import com.uaybalam.gaia.core.geom.Obb
@@ -71,9 +76,13 @@ import kotlinx.coroutines.withContext
 
 /**
  * The garden's entity tree (SP-03), in Stage coordinates and meters. Created with the Stage's composition and destroyed
- * with it: `GardenRoot` holds GroundCollider, GroundGrid, PlanRoot (ItemsRoot, ShadowRoot, OverlayRoot), GuideRoot, the
- * SunLight, and the dock and notice panels. It keeps the content assemblers in step with the plan and the alignment. Main
- * thread, except the mesh building it starts off it.
+ * with it: `GardenRoot` holds GroundCollider, GroundGrid, PlanRoot (ItemsRoot, ShadowRoot, OverlayRoot, BoundsOutline), GuideRoot,
+ * the SunLight, and the dock, notice, quick menu, item picker and step card panels. It keeps the content assemblers in step with
+ * the plan and the alignment. Main thread, except the mesh building it starts off it.
+ *
+ * Since 2026-11-27 (headset feedback): the placing grid keeps to the garden's bounds (`GardenBoundsRule`), built once for them
+ * instead of following the user, with the markers' bounds outlined in dashes; and Hide plan turns PlanRoot and the grid off and back
+ * on, with their colliders, rebuilding nothing.
  */
 class GardenAssembler(
     private val session: GardenSession,
@@ -107,6 +116,18 @@ class GardenAssembler(
 
     /** An item's quick menu, which a long pinch opens (2026-11-25); `QuickMenuPlacer` places and hides it. */
     val quickMenuEntity = Entity()
+
+    /** The item picker (2026-11-27); `ItemPickerPlacer` places and hides it. */
+    val pickerEntity = Entity()
+
+    /** The step card (2026-11-27); `StepCardPlacer` places and hides it. */
+    val stepCardEntity = Entity()
+
+    /** The markers' bounds, dashed, when the plan has no boundary to show them (2026-11-27). */
+    private val boundsOutline = Entity()
+    private var boundsMesh: MeshResource? = null
+    private var boundsJob: Job? = null
+    private var boundsShown: GardenBounds? = null
     val materials = MaterialSet()
 
     /** Whether the garden itself wants the SunLight on (D-26). */
@@ -127,6 +148,13 @@ class GardenAssembler(
     private var gridCenterX = Double.NaN
     private var gridCenterZ = Double.NaN
     private var gridPsi0Deg = 0.0
+
+    /** The bounds the placing grid keeps to, or null when it follows the user; and what it was last built for. */
+    private var gridBounds: GardenBounds? = null
+    private var builtPolygon: List<Vec2>? = null
+    private var builtStepM = Double.NaN
+    private var builtPsi0Deg = Double.NaN
+    private var planHidden = false
     private var lastLabelInput: LabelInput? = null
     private var groundY = 0.0
     private var transform: AlignTransform? = null
@@ -140,7 +168,7 @@ class GardenAssembler(
     private var gridTriangles = 0
 
     /** Adds the tree to the Stage's content. */
-    fun attach(content: SpatialViewContent, dock: Component, notice: Component, quickMenu: Component) {
+    fun attach(content: SpatialViewContent, dock: Component, notice: Component, quickMenu: Component, picker: Component, stepCard: Component) {
         content.addEntity(root)
         val shape = ShapeResource.createBox(GROUND_COLLIDER_SIZE)
         groundCollider.components.set(CollisionComponent(listOf(shape), PhysicsMaterialResource()))
@@ -152,6 +180,8 @@ class GardenAssembler(
         planRoot.addChild(itemsRoot)
         planRoot.addChild(shadowRoot)
         planRoot.addChild(overlayRoot)
+        boundsOutline.enabled = false
+        planRoot.addChild(boundsOutline)
         root.addChild(planRoot)
         root.addChild(guideRoot)
 
@@ -167,6 +197,14 @@ class GardenAssembler(
         quickMenuEntity.enabled = false
         quickMenuEntity.setPosition(0.0, QuickMenuConfig.HIDDEN_Y_M, 0.0)
         root.addChild(quickMenuEntity)
+        pickerEntity.components.set(picker)
+        pickerEntity.enabled = false
+        pickerEntity.setPosition(0.0, QuickMenuConfig.HIDDEN_Y_M, 0.0)
+        root.addChild(pickerEntity)
+        stepCardEntity.components.set(stepCard)
+        stepCardEntity.enabled = false
+        stepCardEntity.setPosition(0.0, StepCardConfig.HIDDEN_Y_M, 0.0)
+        root.addChild(stepCardEntity)
         setGroundY(session.state.value.groundOffsetM)
         items.onBuilt = ::reportPlanVisible
     }
@@ -193,7 +231,10 @@ class GardenAssembler(
     fun isGround(entity: Entity): Boolean =
         entity == groundCollider ||
             entity == groundGrid ||
-            (entity != dockEntity && entity != noticeEntity && entity != quickMenuEntity && resolve(entity) == TapTarget.Ground)
+            (
+                entity != dockEntity && entity != noticeEntity && entity != quickMenuEntity && entity != pickerEntity &&
+                    entity != stepCardEntity && resolve(entity) == TapTarget.Ground
+            )
 
     /** While a two-hand twist runs, its item shows at the twist's live yaw without touching the plan. */
     private fun twisted(items: List<PlacedItem>, mode: EditorMode): List<PlacedItem> {
@@ -248,6 +289,8 @@ class GardenAssembler(
         val modelsMissing: Set<String>,
         val lightMode: LightMode,
         val sun: SunState,
+        val bounds: GardenBounds?,
+        val hidden: Boolean,
     )
 
     /** What comes from outside the plan and the session, grouped because `combine` takes five flows at most. */
@@ -321,6 +364,8 @@ class GardenAssembler(
                     modelsMissing = garden.modelsMissing,
                     lightMode = garden.lightMode,
                     sun = around.sun,
+                    bounds = GardenBoundsRule.of(plan.plan),
+                    hidden = garden.planHidden,
                 )
             }.distinctUntilChanged().collect(::apply)
         }
@@ -331,6 +376,7 @@ class GardenAssembler(
         input = next
         if (previous?.align?.groundY != next.align.groundY) setGroundY(next.align.groundY)
         if (previous?.align?.transform != next.align.transform) setAlignment(next.align.transform)
+        if (previous?.hidden != next.hidden) setPlanHidden(next.hidden)
         applyPickable(next)
         items.sync(
             ItemsInput(
@@ -354,9 +400,13 @@ class GardenAssembler(
         overlays.setMarkers(next.markers)
         updateSelection(next)
         mapping.update(mappingInput(next))
-        if (previous?.align != next.align || previous.units != next.units) guides.update(next.align, next.units)
+        if (previous?.align != next.align || previous.units != next.units || previous.markers != next.markers || previous.corners != next.corners) {
+            guides.update(next.align, next.units, ringM(next))
+        }
         if (next.psi0Deg != gridPsi0Deg) setGridTurn(next.psi0Deg)
+        gridBounds = next.bounds
         setGrid(next.grid, next.gridStepM)
+        showBounds(next.bounds?.takeIf { it.source == BoundsSource.MARKERS })
         labels.scale = next.labelScale
         val labelInput = labelInput(next)
         if (labelInput != lastLabelInput) {
@@ -370,7 +420,8 @@ class GardenAssembler(
      * only in the modes where SP-06 gives it a job, and elsewhere the pinch goes through to the ground beneath it.
      */
     private fun applyPickable(next: SceneInput) {
-        val aligned = next.align.step == AlignStep.Aligned
+        // A hidden plan takes no pinches either (2026-11-27).
+        val aligned = next.align.step == AlignStep.Aligned && !next.hidden
         val mode = next.mode
         val idle = mode == EditorMode.Idle
         val measuring = mode is EditorMode.Measuring
@@ -381,6 +432,27 @@ class GardenAssembler(
             posts = aligned && idle,
             pins = aligned && (idle || measuring),
         )
+    }
+
+    /**
+     * How far apart the saved spots being found are, while the second is still to come (2026-11-27): the markers for MARKERS, the two
+     * corners for CORNERS and FIT. Null in other steps.
+     */
+    private fun ringM(next: SceneInput): Double? {
+        val purpose = (next.align.step as? AlignStep.PinchB)?.purpose ?: return null
+        return when (purpose) {
+            PinchPurpose.MARKERS -> {
+                val a = next.markers.firstOrNull { it.id == MarkerId.A } ?: return null
+                val b = next.markers.firstOrNull { it.id == MarkerId.B } ?: return null
+                Vec2(a.x, a.z).distanceTo(Vec2(b.x, b.z))
+            }
+            PinchPurpose.CORNERS, PinchPurpose.FIT -> {
+                val i = next.corners.getOrNull(next.align.cornerI) ?: return null
+                val j = next.corners.getOrNull(next.align.cornerJ) ?: return null
+                i.distanceTo(j)
+            }
+            PinchPurpose.NEW_MARKERS -> null
+        }
     }
 
     private fun mappingInput(next: SceneInput): MappingInput {
@@ -562,13 +634,63 @@ class GardenAssembler(
         }
         planRoot.setPosition(next.tx, next.groundY, next.tz)
         planRoot.setYaw(next.psiDeg)
-        planRoot.enabled = true
+        planRoot.enabled = !planHidden
         placeGrid()
         if (gridMode == GridMode.PLACE) gridCenterX = Double.NaN
         if (first) {
             alignedAtMs = clock.elapsedMs()
             planVisibleReported = false
         }
+    }
+
+    /**
+     * Hide plan (2026-11-27): PlanRoot and the grid go off and come back exactly as they were, with nothing rebuilt; their colliders
+     * follow in [applyPickable]. The alignment's guides stay, since a set-up step's taps still count while it's hidden.
+     */
+    private fun setPlanHidden(hidden: Boolean) {
+        planHidden = hidden
+        planRoot.enabled = transform != null && !hidden
+        groundGrid.enabled = gridMesh != null && gridShows()
+    }
+
+    /** The grid shows in its modes; Hide plan hides the placing grid, but never the ground check's, which a set-up step needs. */
+    private fun gridShows(): Boolean = gridMode != GridMode.OFF && !(planHidden && gridMode == GridMode.PLACE)
+
+    /**
+     * The markers' bounds as a dashed outline on the ground, in the markers' cyan, so the user sees where the garden ends; built when
+     * they change. A boundary shows itself, so it needs none.
+     */
+    private fun showBounds(bounds: GardenBounds?) {
+        if (bounds == boundsShown) return
+        boundsShown = bounds
+        boundsJob?.cancel()
+        if (bounds == null) {
+            boundsOutline.enabled = false
+            return
+        }
+        val polygon = bounds.polygon
+        boundsJob =
+            scope.launch {
+                val mesh =
+                    MeshFactory.offMain {
+                        val edges = polygon.indices.map { polygon[it] to polygon[(it + 1) % polygon.size] }
+                        val data =
+                            OverlayMeshBuilder.dashes(
+                                edges,
+                                GridConfig.BOUNDS_LINE_WIDTH_M,
+                                GridConfig.BOUNDS_DASH_M,
+                                GridConfig.BOUNDS_GAP_M,
+                                GridConfig.BOUNDS_LIFT_M,
+                            )
+                        MeshFactory.resource(MeshFactory.model(data), "garden_bounds")
+                    }
+                val current = boundsOutline.components[ModelComponent::class.java]
+                if (current == null) boundsOutline.components.set(ModelComponent(mesh, materials.marker)) else current.mesh = mesh
+                boundsOutline.enabled = true
+                boundsMesh?.close()
+                boundsMesh = mesh
+                GaiaLog.evt("garden_bounds", "source" to BoundsSource.MARKERS.evt, "corners" to polygon.size)
+            }
     }
 
     private fun reportPlanVisible() {
@@ -582,6 +704,7 @@ class GardenAssembler(
         gridMode = mode
         gridStepM = stepM
         gridCenterX = Double.NaN
+        builtPolygon = null
         groundGrid.enabled = false
         placeGrid()
         rebuildGridIfMoved()
@@ -591,7 +714,10 @@ class GardenAssembler(
     private fun setGridTurn(psi0Deg: Double) {
         gridPsi0Deg = psi0Deg
         placeGrid()
-        if (gridMode == GridMode.PLACE) gridCenterX = Double.NaN
+        if (gridMode == GridMode.PLACE) {
+            gridCenterX = Double.NaN
+            builtPolygon = null
+        }
     }
 
     /** In the ground check the grid is in the Stage frame; while placing, in the site frame, so it lines up with the snap points. */
@@ -606,17 +732,30 @@ class GardenAssembler(
         }
     }
 
-    /** The grid follows the user, rebuilt when they've moved more than [GridConfig.REBUILD_MOVE_M] while it shows. */
+    /**
+     * The ground check's grid follows the user, rebuilt when they've moved more than [GridConfig.REBUILD_MOVE_M] while it shows, and
+     * so does the placing grid of a plan with no bounds. A placing grid with bounds is built once for them (2026-11-27).
+     */
     override fun tick(nowMs: Long) {
         if (gridMode != GridMode.OFF) rebuildGridIfMoved()
     }
 
     private fun rebuildGridIfMoved() {
+        val bounds = gridBounds
+        if (gridMode == GridMode.PLACE && bounds != null) {
+            if (bounds.polygon == builtPolygon && gridStepM == builtStepM && gridPsi0Deg == builtPsi0Deg) return
+            builtPolygon = bounds.polygon
+            builtStepM = gridStepM
+            builtPsi0Deg = gridPsi0Deg
+            buildGrid(Vec2.ZERO, bounds.polygon.map { SiteFrame.toSite(it, gridPsi0Deg) })
+            return
+        }
+        builtPolygon = null
         val center = gridCenter() ?: return
         if (!gridCenterX.isNaN() && hypot(center.x - gridCenterX, center.z - gridCenterZ) <= GridConfig.REBUILD_MOVE_M) return
         gridCenterX = center.x
         gridCenterZ = center.z
-        buildGrid(center)
+        buildGrid(center, null)
     }
 
     private fun gridCenter(): Vec2? =
@@ -626,7 +765,8 @@ class GardenAssembler(
             GridMode.PLACE -> SiteFrame.toSite(session.userPose()?.position ?: Vec2.ZERO, gridPsi0Deg)
         }
 
-    private fun buildGrid(center: Vec2) {
+    /** The grid around [center], or kept to [bounds] (site frame) when there are bounds to keep to. */
+    private fun buildGrid(center: Vec2, bounds: List<Vec2>?) {
         val mode = gridMode
         val step = gridStepM
         gridJob?.cancel()
@@ -634,7 +774,9 @@ class GardenAssembler(
             scope.launch {
                 val data =
                     withContext(Dispatchers.Default) {
-                        if (mode == GridMode.PLACE) {
+                        if (bounds != null) {
+                            OverlayMeshBuilder.clippedGrid(bounds, step, GridConfig.LINE_WIDTH_M, 0.0, GridConfig.MAX_LINES_PER_AXIS)
+                        } else if (mode == GridMode.PLACE) {
                             OverlayMeshBuilder.alignedGrid(center.x, center.z, GridConfig.GRID_RADIUS_M, step, GridConfig.LINE_WIDTH_M, 0.0)
                         } else {
                             OverlayMeshBuilder.grid(
@@ -650,7 +792,7 @@ class GardenAssembler(
                 val mesh = MeshFactory.offMain { MeshFactory.resource(MeshFactory.model(data), "ground_grid") }
                 val current = groundGrid.components[ModelComponent::class.java]
                 if (current == null) groundGrid.components.set(ModelComponent(mesh, materials.grid)) else current.mesh = mesh
-                groundGrid.enabled = gridMode != GridMode.OFF
+                groundGrid.enabled = gridShows()
                 gridMesh?.close()
                 gridMesh = mesh
                 gridTriangles = data.triangleCount
@@ -668,6 +810,9 @@ class GardenAssembler(
 
     fun dispose() {
         gridJob?.cancel()
+        boundsJob?.cancel()
+        boundsMesh?.close()
+        boundsMesh = null
         GaiaLog.evt("garden_disposed")
         items.onBuilt = null
         items.dispose()

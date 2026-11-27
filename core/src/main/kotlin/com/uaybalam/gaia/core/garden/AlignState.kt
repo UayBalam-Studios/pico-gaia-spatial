@@ -24,9 +24,6 @@ sealed interface AlignStep {
     /** A label chip for a new marker. */
     data class Labels(val marker: MarkerId) : AlignStep
 
-    /** The two pinches came out too far from the plan: try again, or use them anyway. */
-    data class ResidualCheck(val purpose: PinchPurpose) : AlignStep
-
     /** Two adjacent corners measured differently from the plan: update that side, or keep it (FR-18). */
     data object SideOffer : AlignStep
 

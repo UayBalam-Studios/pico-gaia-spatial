@@ -20,7 +20,70 @@ class DockFollowTest {
         stillMs: Long = STILL,
         busy: Boolean = false,
         reduceMotion: Boolean = false,
-    ) = update(nowMs, x, EYE, z, heading, stillMs, busy, reduceMotion)
+        follow: Boolean = true,
+    ) = update(nowMs, x, EYE, z, heading, stillMs, busy, reduceMotion, follow)
+
+    /** Runs frames 11 ms apart from [fromMs] for [ms], with the head still at ([x], [z]). */
+    private fun DockFollow.run(fromMs: Long, ms: Long, x: Double, z: Double, heading: Double, follow: Boolean) {
+        var t = fromMs
+        while (t <= fromMs + ms) {
+            step(t, x, z, heading, follow = follow)
+            t += FRAME_MS
+        }
+    }
+
+    @Test
+    fun withoutFollowItStaysWhereItIsWhateverTheUserDoes() {
+        val dock = placedDock()
+        val x = dock.x
+        val z = dock.z
+        assertNull(dock.step(0, 0.0, 0.0, FACING_PLUS_X, follow = false))
+        dock.run(0, 3000, 20.0, -20.0, FACING_PLUS_X, follow = false)
+        assertEquals(x, dock.x, DELTA)
+        assertEquals(z, dock.z, DELTA)
+        assertFalse(dock.gliding)
+    }
+
+    @Test
+    fun withoutFollowAFarAwayPinnedDockStaysPinnedWhereItIs() {
+        val dock = placedDock()
+        dock.setPinned(true)
+        val x = dock.x
+        dock.run(0, 3000, 0.0, -30.0, FACING_MINUS_Z, follow = false)
+        assertTrue(dock.pinned)
+        assertEquals(x, dock.x, DELTA)
+    }
+
+    @Test
+    fun bringHereGlidesToTheFrontLeftOnceAndStays() {
+        val dock = placedDock()
+        assertEquals(DockEvent.CALL, dock.bringHere(10.0, EYE, 0.0, FACING_MINUS_Z, reduceMotion = false))
+        assertTrue(dock.gliding)
+        assertEquals(10.0 - 0.4950, dock.targetX, DELTA)
+        dock.run(0, 3000, 10.0, 0.0, FACING_MINUS_Z, follow = false)
+        assertFalse(dock.gliding)
+        assertEquals(10.0 - 0.4950, dock.x, DELTA)
+        assertEquals(-0.4950, dock.z, DELTA)
+        // The user walks off afterwards: it stays.
+        dock.run(3100, 2000, 15.0, 5.0, FACING_PLUS_X, follow = false)
+        assertEquals(10.0 - 0.4950, dock.x, DELTA)
+    }
+
+    @Test
+    fun bringHereWithReduceMotionJumps() {
+        val dock = placedDock()
+        dock.bringHere(0.0, EYE, 5.0, FACING_MINUS_Z, reduceMotion = true)
+        assertFalse(dock.gliding)
+        assertEquals(5.0 - 0.4950, dock.z, DELTA)
+    }
+
+    @Test
+    fun bringHereDuringADragLeavesTheDragAlone() {
+        val dock = placedDock()
+        dock.beginDrag()
+        assertNull(dock.bringHere(5.0, EYE, 0.0, FACING_MINUS_Z, reduceMotion = false))
+        assertTrue(dock.dragging)
+    }
 
     @Test
     fun targetIsToTheFrontLeftBelowTheEyes() {
@@ -286,6 +349,7 @@ class DockFollowTest {
 
     private companion object {
         const val EYE = 1.6
+        const val FRAME_MS = 11L
         const val FACING_MINUS_Z = 270.0
         const val FACING_PLUS_X = 0.0
         const val STILL = 10_000L

@@ -56,9 +56,11 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
             putBoolean(SHOW_LABELS, settings.showLabels)
             putBoolean(REDUCE_MOTION, settings.reduceMotion)
             putFloat(LABEL_SCALE, settings.labelScale.factor.toFloat())
-            // The outdoor checklist's keys, from before it was removed (2026-11-24).
+            // The outdoor checklist's keys, from before it was removed (2026-11-24), and "Dock follows me" from when it was on by
+            // default (until 2026-11-27): its new key starts everyone off with a dock that stays put.
             remove(CHECKLIST_MODE)
             remove(CHECKLIST_LAST_DAY)
+            remove(DOCK_FOLLOW_OLD)
             putInt(BREAK_MINUTES, settings.breakMinutes)
             putBoolean(DOCK_FOLLOW, settings.dockFollow)
             putBoolean(FADE_WALKING, settings.fadeWalking)
@@ -91,7 +93,8 @@ class PrefsSettingsStore(private val context: Context) : SettingsStore {
         const val CHECKLIST_MODE = "checklist_mode"
         const val CHECKLIST_LAST_DAY = "checklist_last_day"
         const val BREAK_MINUTES = "break_minutes"
-        const val DOCK_FOLLOW = "dock_follow"
+        const val DOCK_FOLLOW_OLD = "dock_follow"
+        const val DOCK_FOLLOW = "dock_follow_v2"
         const val FADE_WALKING = "fade_walking"
         const val GARDEN_VOLUME = "garden_volume"
         const val TOUR_WINDOW_DONE = "tour_window_done"

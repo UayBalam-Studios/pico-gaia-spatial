@@ -84,4 +84,16 @@ class ToursTest {
         assertFalse(ControlKind.FEET in garden("g_align").controls)
         assertFalse(ControlKind.FEET in garden("g_site").controls)
     }
+
+    @Test
+    fun `the step card waits for the garden tour's set-up card`() {
+        val setup = Tours.GARDEN.indexOfFirst { it.id == Tours.GARDEN_SETUP_STEP }
+        assertTrue(setup > 0)
+        assertTrue(Tours.stepCardAllowed(null))
+        assertTrue(Tours.stepCardAllowed(TourState(TourId.WINDOW, 0)))
+        assertFalse(Tours.stepCardAllowed(TourState(TourId.GARDEN, 0)))
+        assertFalse(Tours.stepCardAllowed(TourState(TourId.GARDEN, setup - 1)))
+        assertTrue(Tours.stepCardAllowed(TourState(TourId.GARDEN, setup)))
+        assertTrue(Tours.stepCardAllowed(TourState(TourId.GARDEN, setup + 1)))
+    }
 }

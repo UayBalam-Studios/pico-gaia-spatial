@@ -58,7 +58,6 @@ import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
-import kotlin.math.abs
 
 /** What the alignment steps' buttons do. */
 class AlignActions(
@@ -67,8 +66,6 @@ class AlignActions(
     val onLooksRight: () -> Unit,
     val onBack: () -> Unit,
     val onLabel: (MarkerId, String) -> Unit,
-    val onResidualTry: () -> Unit,
-    val onResidualUse: () -> Unit,
     val onCancel: () -> Unit,
     val onPinchInstead: () -> Unit,
     val onPickCorners: (Int, Int) -> Unit,
@@ -76,7 +73,10 @@ class AlignActions(
     val onSideKeep: () -> Unit,
 )
 
-/** The current alignment step in the dock's content area (UI-18), which replaces the tool panels until it's done. */
+/**
+ * The current alignment step (UI-18), on the step card in front of the user since 2026-11-27; the card's progress row says which
+ * step of how many it is, so the steps don't.
+ */
 @Composable
 fun AlignStepPanel(
     align: AlignState,
@@ -90,7 +90,7 @@ fun AlignStepPanel(
         is AlignStep.PinchA ->
             when (step.purpose) {
                 PinchPurpose.NEW_MARKERS ->
-                    NewMarkerPinch(1, stringResource(R.string.new_markers_title), null, align.fromAligned, actions, modifier)
+                    NewMarkerPinch(stringResource(R.string.new_markers_title), null, align.fromAligned, actions, modifier)
                 PinchPurpose.MARKERS -> MarkerPinch(MarkerId.A, plan, align.fromAligned, actions, modifier)
                 PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, true, align, plan, actions, modifier)
             }
@@ -98,7 +98,6 @@ fun AlignStepPanel(
             when (step.purpose) {
                 PinchPurpose.NEW_MARKERS ->
                     NewMarkerPinch(
-                        2,
                         stringResource(R.string.new_markers_second),
                         stringResource(R.string.notice_markers_short),
                         false,
@@ -109,7 +108,6 @@ fun AlignStepPanel(
                 PinchPurpose.CORNERS, PinchPurpose.FIT -> CornerPinch(step.purpose, false, align, plan, actions, modifier)
             }
         is AlignStep.Labels -> LabelStep(step.marker, align, plan, actions, modifier)
-        is AlignStep.ResidualCheck -> ResidualStep(align.residualM, step.purpose, plan, actions, modifier)
         AlignStep.SideOffer -> SideOfferStep(align, plan, actions, modifier)
         AlignStep.NotStarted, AlignStep.Aligned -> Unit
     }
@@ -195,14 +193,13 @@ private fun StepButton(icon: Int, label: Int, onClick: () -> Unit) {
     }
 }
 
-/** Steps 1 and 2 of new markers. [hint] shows under the text on the second, which is where a short pair gets noticed. */
+/** The two spots of new markers. [hint] shows under the text on the second, which is where a short pair gets noticed. */
 @Composable
-private fun NewMarkerPinch(step: Int, text: String, hint: String?, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
+private fun NewMarkerPinch(text: String, hint: String?, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
     ) {
-        Text(text = stringResource(R.string.site_markers_step, step), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
         Text(text = text, color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.title)
         hint?.let { Text(text = it, color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body) }
         AimHint()
@@ -211,10 +208,15 @@ private fun NewMarkerPinch(step: Int, text: String, hint: String?, cancels: Bool
     }
 }
 
-/** Returning to a plan: aim at each marker, or stand by it and pinch (F6). */
+/**
+ * Returning to a plan: aim at each marker, or stand by it and pinch (F6). For B it says how far from A it was saved, which the ring
+ * around A on the ground shows (2026-11-27), so the user knows where to look.
+ */
 @Composable
 private fun MarkerPinch(id: MarkerId, plan: Plan, cancels: Boolean, actions: AlignActions, modifier: Modifier) {
     val label = plan.site.marker(id)?.label.orEmpty()
+    val a = plan.site.marker(MarkerId.A)
+    val b = plan.site.marker(MarkerId.B)
     Column(
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
@@ -224,6 +226,10 @@ private fun MarkerPinch(id: MarkerId, plan: Plan, cancels: Boolean, actions: Ali
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.title,
         )
+        if (id == MarkerId.B && a != null && b != null) {
+            val apart = Units.length(kotlin.math.hypot(b.x - a.x, b.z - a.z), plan.units)
+            Text(text = stringResource(R.string.marker_b_ring, apart), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.body)
+        }
         AimHint()
         Spacer(Modifier.weight(1f))
         PinchControls(cancels, actions)
@@ -418,7 +424,6 @@ private fun LabelStep(marker: MarkerId, align: AlignState, plan: Plan, actions: 
         modifier = modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_ROW_GAP),
     ) {
-        Text(text = stringResource(R.string.site_markers_step, 3), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
         Text(text = stringResource(R.string.what_is_marker, marker.name), color = PicoTheme.colorScheme.labelPrimary, style = GaiaType.headline)
         Column(
             Modifier.fillMaxWidth()
@@ -533,47 +538,6 @@ private fun OtherLabelField(fallback: String, onDone: (String) -> Unit) {
             colors = GaiaButtons.primary(),
         ) {
             Text(text = stringResource(R.string.apply))
-        }
-    }
-}
-
-/** F6: the two pinches came out farther apart or closer together than the stored markers, or than the plan's corners. */
-@Composable
-private fun ResidualStep(residual: Double, purpose: PinchPurpose, plan: Plan, actions: AlignActions, modifier: Modifier) {
-    val amount = Units.length(abs(residual), plan.units)
-    val text =
-        if (purpose == PinchPurpose.CORNERS) {
-            if (residual > 0) R.string.residual_corners_far else R.string.residual_corners_near
-        } else {
-            if (residual > 0) R.string.residual_far else R.string.residual_near
-        }
-    Column(
-        modifier = modifier.fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(UiConfig.DOCK_PANEL_GAP),
-    ) {
-        Text(
-            text = stringResource(text, amount),
-            color = PicoTheme.colorScheme.labelPrimary,
-            style = GaiaType.title,
-        )
-        Spacer(Modifier.weight(1f))
-        Button(
-            onClick = actions.onResidualTry,
-            modifier = Modifier.fillMaxWidth(),
-            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
-            shape = GaiaButtons.pill,
-            colors = GaiaButtons.primary(),
-        ) {
-            Text(text = stringResource(R.string.try_again))
-        }
-        Button(
-            onClick = actions.onResidualUse,
-            modifier = Modifier.fillMaxWidth(),
-            size = ButtonDefaults.buttonSize(height = UiConfig.DOCK_BUTTON_DP),
-            shape = GaiaButtons.pill,
-            colors = GaiaButtons.secondary(),
-        ) {
-            Text(text = stringResource(R.string.use_anyway))
         }
     }
 }

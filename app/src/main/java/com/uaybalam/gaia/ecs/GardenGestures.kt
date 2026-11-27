@@ -132,6 +132,9 @@ interface GestureSink {
 
     /** A press held on an item for `GardenConfig.LONG_PRESS_MS`: true when it opened something, so its release is no tap. */
     fun onItemLongPress(uid: String, input: PressInput): Boolean = false
+
+    /** The same on empty ground (2026-11-27): true when it did something, so its release is no tap. */
+    fun onGroundLongPress(input: PressInput): Boolean = false
 }
 
 /**
@@ -170,14 +173,21 @@ class GardenGestures(private val sink: () -> GestureSink) : FrameDriver.Ticker {
     fun isItem(entity: Entity): Boolean = resolve(entity) is TapTarget.Item
 
     /**
-     * Each frame: a press held on an item for [GardenConfig.LONG_PRESS_MS] is a long press, by any input (2026-11-25), offered once.
-     * Its release is no tap when the sink takes it. Uptime, like the pointer events.
+     * Each frame: a press held on an item for [GardenConfig.LONG_PRESS_MS] is a long press, by any input (2026-11-25), offered once;
+     * so is one on empty ground (2026-11-27). Its release is no tap when the sink takes it. Uptime, like the pointer events.
      */
     override fun tick(nowMs: Long) {
         if (presses.pressed == 0 || twistUid != null) return
-        val long = presses.takeLongPress(SystemClock.uptimeMillis(), GardenConfig.LONG_PRESS_MS) { it is TapTarget.Item } ?: return
-        val uid = (long.target as? TapTarget.Item)?.uid ?: return
-        if (sink().onItemLongPress(uid, long.input)) presses.consume(long.pointer)
+        val long =
+            presses.takeLongPress(SystemClock.uptimeMillis(), GardenConfig.LONG_PRESS_MS) { it is TapTarget.Item || it == TapTarget.Ground }
+                ?: return
+        val taken =
+            when (val target = long.target) {
+                is TapTarget.Item -> sink().onItemLongPress(target.uid, long.input)
+                TapTarget.Ground -> sink().onGroundLongPress(long.input)
+                else -> false
+            }
+        if (taken) presses.consume(long.pointer)
     }
 
     /**

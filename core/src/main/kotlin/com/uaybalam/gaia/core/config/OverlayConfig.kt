@@ -55,6 +55,10 @@ object OverlayConfig {
 
     const val GUIDE_DISC_M = 0.15
     const val GUIDE_LIFT_M = 0.004
+
+    /** The ring around the first tap that shows how far the second saved spot is (2026-11-27): this wide, in this many quads. */
+    const val GUIDE_RING_WIDTH_M = 0.05
+    const val SEGMENTS_GUIDE_RING = 128
     const val GUIDE_LINE_WIDTH_M = 0.06
     const val GUIDE_LABEL_UP_M = 0.40
     const val GUIDE_REFRESH_MOVE_M = 0.05

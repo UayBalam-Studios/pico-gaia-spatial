@@ -78,6 +78,18 @@ object Tours {
     private fun practice(id: String, practice: TourPractice, controls: List<ControlKind>) =
         TourStep(id, controls = controls, await = practice.signal, practice = practice)
 
+    /** The garden tour's card about setting up the site, which points at the step card. */
+    const val GARDEN_SETUP_STEP = "g_align"
+
+    /**
+     * Whether the step card shows (2026-11-27): not while the garden tour is still on the cards before its set-up card, so a first
+     * visit reads the dock's cards first and then finds the steps in front of it, not two panels at once.
+     */
+    fun stepCardAllowed(state: TourState?): Boolean {
+        if (state == null || state.tour != TourId.GARDEN) return true
+        return state.index >= GARDEN.indexOfFirst { it.id == GARDEN_SETUP_STEP }
+    }
+
     fun steps(tour: TourId): List<TourStep> =
         when (tour) {
             TourId.WINDOW -> WINDOW

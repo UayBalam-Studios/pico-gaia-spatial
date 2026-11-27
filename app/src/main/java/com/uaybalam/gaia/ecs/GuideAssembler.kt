@@ -34,7 +34,8 @@ import kotlinx.coroutines.launch
 /**
  * The alignment guides in Stage coordinates (SP-03): each pinched point as a cyan disc, a dashed line between A and B with its
  * length once both are pinched, and for new markers the flags A and B until they're saved. Nothing runs from A to the user while
- * B is still to come: the line is only ever between the two markers (headset feedback). Main thread.
+ * B is still to come: the line is only ever between the two markers (headset feedback). Finding saved markers or corners, a ring
+ * around the first tap shows how far the second one was saved from it (2026-11-27), so the user knows where to look. Main thread.
  */
 class GuideAssembler(
     private val root: Entity,
@@ -59,10 +60,19 @@ class GuideAssembler(
     private var lineMesh: MeshResource? = null
     private var lineJob: Job? = null
 
-    /** Follows the alignment flow: what's pinched so far decides what shows. */
-    fun update(align: AlignState, units: UnitSystem) {
+    private val ring = Entity().also { it.enabled = false; root.addChild(it) }
+    private var ringMesh: MeshResource? = null
+    private var ringJob: Job? = null
+    private var ringFor: Pair<Vec2, Double>? = null
+
+    /**
+     * Follows the alignment flow: what's pinched so far decides what shows. [ringM] is how far apart the two saved spots being found
+     * are, while the second is still to come; null otherwise.
+     */
+    fun update(align: AlignState, units: UnitSystem, ringM: Double? = null) {
         this.align = align
         this.units = units
+        updateRing(align.a?.takeIf { ringM != null && align.b == null }, ringM, align.groundY)
         if ((align.a != null || align.b != null) && disc == null && !building) {
             buildMeshes()
             return
@@ -166,6 +176,43 @@ class GuideAssembler(
         return UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColorTexture(texture) }
     }
 
+    /** A thin ring of radius [radius] around [center] on the ground, rebuilt only when either changes. */
+    private fun updateRing(center: Vec2?, radius: Double?, groundY: Double) {
+        if (center == null || radius == null) {
+            ringJob?.cancel()
+            ringFor = null
+            ring.enabled = false
+            return
+        }
+        ring.setPosition(0.0, groundY, 0.0)
+        val key = center to radius
+        if (key == ringFor) return
+        ringFor = key
+        ringJob?.cancel()
+        ringJob =
+            scope.launch {
+                val mesh =
+                    MeshFactory.offMain {
+                        val half = OverlayConfig.GUIDE_RING_WIDTH_M / 2
+                        val data =
+                            OverlayMeshBuilder.ring(
+                                center.x,
+                                center.z,
+                                radius + half,
+                                (radius - half).coerceAtLeast(0.0),
+                                OverlayConfig.SEGMENTS_GUIDE_RING,
+                                OverlayConfig.GUIDE_LIFT_M,
+                            )
+                        MeshFactory.resource(MeshFactory.model(data), "guide_ring")
+                    }
+                val current = ring.components[ModelComponent::class.java]
+                if (current == null) ring.components.set(ModelComponent(mesh, materials.marker)) else current.mesh = mesh
+                ring.enabled = true
+                ringMesh?.close()
+                ringMesh = mesh
+            }
+    }
+
     /** The line runs from A to B, and only once both are pinched. */
     private fun updateLine() {
         val a = align.a
@@ -239,6 +286,8 @@ class GuideAssembler(
     fun dispose() {
         lineJob?.cancel()
         lineMesh?.close()
+        ringJob?.cancel()
+        ringMesh?.close()
         disc?.close()
         pole?.close()
         flagMesh?.close()

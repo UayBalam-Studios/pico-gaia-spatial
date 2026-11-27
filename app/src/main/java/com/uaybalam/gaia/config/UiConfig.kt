@@ -2,6 +2,8 @@ package com.uaybalam.gaia.config
 
 import androidx.compose.ui.unit.dp
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.PickConfig
+import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.core.config.EditorConfig
 
 /** 2D sizes in dp (UI-01, UI-02, UI-03, UI-12, UI-15, UI-22, SP-12, SP-13). */
@@ -160,6 +162,29 @@ object UiConfig {
     val QUICK_MENU_HEIGHT = 144.dp
     val QUICK_MENU_CORNER = 32.dp
     val QUICK_MENU_PADDING = 16.dp
+
+    // The step card (2026-11-27): the site set-up's steps in front of the user, at the dock's scale.
+    val STEP_CARD_WIDTH = StepCardConfig.W_DP.dp
+    val STEP_CARD_HEIGHT = StepCardConfig.H_DP.dp
+    val STEP_CARD_CORNER = 40.dp
+    val STEP_CARD_PADDING = 24.dp
+    val STEP_CARD_GAP = 12.dp
+    val STEP_DOT = 30.dp
+    val STEP_DOT_GAP = 6.dp
+    val STEP_LINK = 18.dp
+    val STEP_LINK_HEIGHT = 2.dp
+
+    // The item picker (2026-11-27), at the dock's scale.
+    val PICKER_WIDTH = PickConfig.W_DP.dp
+    val PICKER_HEIGHT = PickConfig.H_DP.dp
+    val PICKER_CORNER = 32.dp
+    val PICKER_PADDING = 16.dp
+    val PICKER_HEADER = 56.dp
+    val PICKER_ROW = 92.dp
+    val PICKER_ROW_CORNER = 20.dp
+    val PICKER_ROW_GAP = 8.dp
+    val PICKER_THUMB = 64.dp
+    val PICKER_RING = 3.dp
     val DOCK_NUDGE_GAP = 16.dp
     val DOCK_NUDGE_CELL = 64.dp
     val DOCK_NUDGE_CORNER = 20.dp
