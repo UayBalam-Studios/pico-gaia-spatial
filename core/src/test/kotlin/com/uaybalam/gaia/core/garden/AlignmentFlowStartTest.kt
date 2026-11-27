@@ -161,25 +161,36 @@ class AlignmentFlowStartTest {
     }
 
     @Test
-    fun `a long pinch asks to check the residual`() {
+    fun `a long pinch is used, with a notice and the residual logged first`() {
         plan = markedPlan()
         send(AlignEvent.Start())
         send(AlignEvent.GroundOk)
         pinch(0.0, -1.0, 0.0, 0.0)
         pinch(6.3, -1.0, 6.0, -1.0)
-        assertEquals(AlignStep.ResidualCheck(PinchPurpose.MARKERS), state.step)
-        assertEquals(0.30, state.residualM, EPS)
-        assertEquals("align_residual_high", last.events[0].name)
-        assertFalse(AlignmentFlow.canEdit(state, plan))
-
-        send(AlignEvent.ResidualTry)
-        assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
-        pinch(0.0, -1.0, 0.0, 0.0)
-        pinch(6.3, -1.0, 6.0, -1.0)
-        send(AlignEvent.ResidualUse)
         assertEquals(AlignStep.Aligned, state.step)
         assertEquals(0.30, state.residualM, EPS)
+        assertEquals("align_residual_high", last.events[0].name)
         assertEquals(0.30, last.events[0]["residual"] as Double, EPS)
+        assertEquals("align_done", last.events[1].name)
+        assertEquals(listOf(AlignNotice.MARKERS_OFF), last.notices)
+        assertTrue(AlignmentFlow.canEdit(state, plan))
+    }
+
+    @Test
+    fun `a pinch far off the markers starts again at marker A`() {
+        plan = markedPlan()
+        send(AlignEvent.Start())
+        send(AlignEvent.GroundOk)
+        pinch(0.0, -1.0, 0.0, 0.0)
+        pinch(8.0, -1.0, 6.0, -1.0)
+        assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
+        assertEquals(null, state.a)
+        assertEquals(null, state.transform)
+        assertEquals(listOf(AlignNotice.MARKERS_RETRY), last.notices)
+        assertFalse(AlignmentFlow.canEdit(state, plan))
+        pinch(0.0, -1.0, 0.0, 0.0)
+        pinch(6.0, -1.0, 6.0, -1.0)
+        assertEquals(AlignStep.Aligned, state.step)
     }
 
     @Test

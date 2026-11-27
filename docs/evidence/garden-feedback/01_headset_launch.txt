@@ -1,0 +1,20 @@
+11-28 02:43:27.921 26620 26620 I Gaia    : EVT app_started
+11-28 02:43:28.000 26620 26639 I Gaia    : EVT catalog_loaded count=21 ms=47
+11-28 02:43:28.139 26620 26641 I Gaia    : EVT models_loaded count=21 tris=468726 textured=21 ms=185
+11-28 02:43:28.287 26620 26620 I Gaia    : EVT sun_updated mode=NOW az=23.9 el=-21.2 minute=163
+11-28 02:43:28.288 26620 26620 I Gaia    : EVT cost_total region=UK amount=242 count=7
+11-28 02:43:28.288 26620 26620 I Gaia    : EVT plan_loaded id=p_13f66c9eaee5 items=7 ms=73
+11-28 02:43:28.291 26620 26620 I Gaia    : EVT view_changed mode=preview azimuth=142.00 elevation=33.00 zoom=0 tx=0.00 tz=0.00
+11-28 02:43:28.292 26620 26642 I Gaia    : EVT rules_evaluated items=7 warnings=2 outside=0 ms=2
+11-28 02:43:28.764 26620 26620 I Gaia    : EVT lifecycle container=planner state=foreground
+11-28 02:43:28.975 26620 26620 I Gaia    : EVT lifecycle container=planner state=background
+11-28 02:43:29.051 26620 26620 I Gaia    : EVT launch_window_shown elapsed_ms=1313
+11-28 02:43:29.135 26620 26620 I Gaia    : EVT preview_surface x=0.00 y=0.00 z=-0.26 clip=PORTAL
+11-28 02:43:32.591 26620 26620 I Gaia    : EVT model_texture_ready type=pumpkin texture=pumpkin.tex.jpg px=512 ms=1029
+11-28 02:43:32.602 26620 26620 I Gaia    : EVT model_texture_ready type=berry texture=berry.tex.jpg px=512 ms=524
+11-28 02:43:33.127 26620 26620 I Gaia    : EVT model_texture_ready type=bed texture=bed.tex.jpg px=512 ms=1050
+11-28 02:43:33.129 26620 26620 I Gaia    : EVT model_texture_ready type=fruittree texture=fruittree.tex.jpg px=512 ms=539
+11-28 02:43:33.633 26620 26620 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.tex.jpg px=512 ms=1028
+11-28 02:43:33.635 26620 26620 I Gaia    : EVT model_texture_ready type=grape texture=grape.tex.jpg px=512 ms=531
+11-28 02:43:34.153 26620 26620 I Gaia    : EVT model_texture_ready type=greenhouse texture=greenhouse.alpha.png px=512 ms=516
+11-28 02:43:34.164 26620 26620 I Gaia    : EVT preview_built ms=4038 tris=212004 models=7 ph=0

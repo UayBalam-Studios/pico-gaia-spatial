@@ -18,7 +18,32 @@ class ControllerMapTest {
         sx: Double = 0.0,
         sy: Double = 0.0,
         now: Long = 0L,
-    ) = map.update(a, b, x, y, trigger, grip, sx, sy, now)
+        leftStick: Boolean = false,
+        rightStick: Boolean = false,
+    ) = map.update(a, b, x, y, trigger, grip, sx, sy, now, leftStick, rightStick)
+
+    @Test
+    fun `pressing the sticks hides the plan and calls the dock, once per press, with any modifier`() {
+        assertEquals(listOf(PadCommand.HIDE_PLAN), frame(leftStick = true))
+        assertTrue(frame(leftStick = true).isEmpty())
+        frame()
+        assertEquals(listOf(PadCommand.CALL_DOCK), frame(rightStick = true, trigger = true))
+        assertTrue(frame(rightStick = true).isEmpty())
+        frame()
+        assertEquals(listOf(PadCommand.HIDE_PLAN, PadCommand.CALL_DOCK), frame(leftStick = true, rightStick = true, grip = true))
+    }
+
+    @Test
+    fun `a stick pressed while pushed over still nudges`() {
+        assertEquals(listOf(PadCommand.CALL_DOCK, PadCommand.NUDGE_RIGHT), frame(rightStick = true, sx = 1.0))
+    }
+
+    @Test
+    fun `reset forgets a held stick, as it does the buttons`() {
+        frame(leftStick = true)
+        map.reset()
+        assertEquals(listOf(PadCommand.HIDE_PLAN), frame(leftStick = true))
+    }
 
     /** Presses one button with the modifiers given, then lets everything go. */
     private fun press(button: Char, trigger: Boolean = false, grip: Boolean = false): List<PadCommand> {

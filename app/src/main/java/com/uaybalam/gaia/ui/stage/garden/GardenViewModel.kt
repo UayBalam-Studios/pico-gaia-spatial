@@ -36,6 +36,7 @@ import com.uaybalam.gaia.ui.stage.garden.dock.MeasureActions
 import com.uaybalam.gaia.ui.stage.garden.dock.PinActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SunActions
+import com.uaybalam.gaia.domain.PickAction
 import com.uaybalam.gaia.domain.QuickAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,6 +61,12 @@ data class GardenUiState(
     val dockPinned: Boolean,
     /** The item whose quick menu shows (2026-11-25), while it's selected and nothing else is going on. */
     val quickMenuUid: String? = null,
+    /** The items the item picker lists (2026-11-27), nearest first, while it shows; null when it doesn't. */
+    val pickerUids: List<String>? = null,
+    /** Hide plan is on (2026-11-27). */
+    val planHidden: Boolean = false,
+    /** "Dock follows me" is on: the top bar shows Pin dock; off (the default), Bring here. */
+    val dockFollows: Boolean = false,
     val notice: NoticeKey?,
     val tool: DockTool,
     val fadeManual: Boolean,
@@ -109,8 +116,6 @@ class GardenViewModel(
             onLooksRight = session::groundOk,
             onBack = session::alignBack,
             onLabel = { marker: MarkerId, label: String -> session.chooseLabel(marker, label) },
-            onResidualTry = session::residualTry,
-            onResidualUse = session::residualUse,
             onCancel = session::alignCancel,
             onPinchInstead = session::pinchInstead,
             onPickCorners = session::pickCorners,
@@ -194,6 +199,14 @@ class GardenViewModel(
 
     fun onFaceDock() = session.faceDock()
 
+    fun onBringDock() = session.bringDock()
+
+    fun onHidePlan() = session.togglePlanHidden()
+
+    fun onBringStepCard() = session.bringStepCard()
+
+    fun onPickAction(action: PickAction, uid: String?) = session.pickAction(action, uid)
+
     fun onQuickAction(action: QuickAction) = session.quickAction(action)
 
     fun onUndo() = session.undo()
@@ -254,6 +267,10 @@ class GardenViewModel(
             hasHeadPose = garden.hasHeadPose,
             dockPinned = garden.dockPinned,
             quickMenuUid = garden.quickMenu?.uid?.takeIf { plan.editor.selectedUid == it && plan.editor.mode == EditorMode.Idle },
+            pickerUids =
+                garden.itemPicker?.uids?.takeIf { plan.editor.mode == EditorMode.Idle && !garden.planHidden && garden.quickMenu == null },
+            planHidden = garden.planHidden,
+            dockFollows = garden.dockFollows,
             notice = garden.notice,
             tool = garden.dockTool,
             fadeManual = garden.fadeManual,

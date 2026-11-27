@@ -12,6 +12,7 @@ import com.uaybalam.gaia.core.config.EditorConfig
 import com.uaybalam.gaia.core.config.GardenConfig
 import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.LinkConfig
+import com.uaybalam.gaia.core.config.PickConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.core.editor.EditorIntent
 import com.uaybalam.gaia.core.editor.EditorMode
@@ -35,6 +36,7 @@ import com.uaybalam.gaia.core.garden.DragSlop
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
+import com.uaybalam.gaia.core.garden.ItemPick
 import com.uaybalam.gaia.core.garden.LodPlanner
 import com.uaybalam.gaia.core.garden.LodState
 import com.uaybalam.gaia.core.garden.MarkerId
@@ -46,6 +48,7 @@ import com.uaybalam.gaia.core.garden.PressInput
 import com.uaybalam.gaia.core.garden.QuickMenuPlacement
 import com.uaybalam.gaia.core.garden.RecenterDetector
 import com.uaybalam.gaia.core.garden.ReleaseRewind
+import com.uaybalam.gaia.core.garden.StepCardFollow
 import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.geo.GeoPoint
 import com.uaybalam.gaia.core.geom.Vec2
@@ -105,6 +108,20 @@ enum class NoticeKey(val key: String) {
     MARKERS_CLOSE("markers_close"),
     MARKERS_FAR("markers_far"),
     MARKERS_SHORT("markers_short"),
+
+    /** The taps missed the saved markers or corners a little, and were used anyway (2026-11-27). */
+    MARKERS_OFF("markers_off"),
+    CORNERS_OFF("corners_off"),
+
+    /** The taps missed them by too much: the steps start again at the first one (2026-11-27). */
+    MARKERS_RETRY("markers_retry"),
+    CORNERS_RETRY("corners_retry"),
+
+    /** The plan is hidden, or a tap on it was ignored because it is (2026-11-27). */
+    PLAN_HIDDEN("plan_hidden"),
+
+    /** An item from the picker is moving: the next tap on the ground puts it there (2026-11-27). */
+    TAP_TO_MOVE("tap_to_move"),
     MAX_ITEMS("max_items"),
     HEAD_TRACKING("head_tracking"),
     CONTROLLER("controller"),
@@ -137,6 +154,15 @@ enum class QuickAction(val evt: String) {
     CLOSE("close"),
 }
 
+/**
+ * The item picker (headset feedback, 2026-11-27): the items near where a tap landed, nearest first, so one of several that overlap
+ * can be chosen, moved or removed; and where its panel stands.
+ */
+data class ItemPicker(val uids: List<String>, val pose: MenuPose)
+
+/** What the item picker's rows do. */
+enum class PickAction(val evt: String) { SELECT("select"), MOVE("move"), REMOVE("remove"), CLOSE("close") }
+
 data class GardenState(
     val openFailed: Boolean = false,
     val stageOpen: Boolean = false,
@@ -163,6 +189,11 @@ data class GardenState(
     val forcePh: Boolean = false,
     val modelsMissing: Set<String> = emptySet(),
     val quickMenu: QuickMenu? = null,
+    val itemPicker: ItemPicker? = null,
+    /** Hide plan (2026-11-27): everything the plan puts in the garden is hidden, and taps on it do nothing, until it's shown again. */
+    val planHidden: Boolean = false,
+    /** Whether the dock follows the user (Settings' "Dock follows me", off by default since 2026-11-27). */
+    val dockFollows: Boolean = false,
 )
 
 /**
@@ -202,6 +233,9 @@ class GardenSession(
 
     /** The dock's pose; DockPlacer copies it to the entity. */
     val dock = DockFollow()
+
+    /** The step card's pose while the site is being set up (2026-11-27); `StepCardPlacer` copies it to the entity. */
+    val stepCard = StepCardFollow()
 
     val motion = MotionState()
     private val recenter = RecenterDetector()
@@ -284,7 +318,9 @@ class GardenSession(
         scope.launch {
             settings.state.collect { current ->
                 reduceMotion = current.reduceMotion
-                _state.update { it.copy(showLabels = current.showLabels, labelScale = current.labelScale.factor) }
+                _state.update {
+                    it.copy(showLabels = current.showLabels, labelScale = current.labelScale.factor, dockFollows = current.dockFollow)
+                }
             }
         }
         scope.launch { _state.map { it.align.transform }.distinctUntilChanged().collect(ground::setTransform) }
@@ -393,6 +429,7 @@ class GardenSession(
         startHmd(hmdFor())
         startPad(padFor())
         dock.reset()
+        stepCard.reset()
         _state.update {
             it.copy(
                 stageOpen = true,
@@ -408,6 +445,8 @@ class GardenSession(
                 dockTool = DockTool.ADD,
                 lod = emptyMap(),
                 quickMenu = null,
+                itemPicker = null,
+                planHidden = false,
             )
         }
         _mapUser.value = null
@@ -547,10 +586,6 @@ class GardenSession(
 
     fun chooseLabel(marker: MarkerId, label: String) = runAlign(AlignEvent.Label(marker, label))
 
-    fun residualTry() = runAlign(AlignEvent.ResidualTry)
-
-    fun residualUse() = runAlign(AlignEvent.ResidualUse)
-
     /** DBG `align_skip`. */
     fun debugAlignSkip() = runAlign(AlignEvent.DebugSkip)
 
@@ -565,6 +600,10 @@ class GardenSession(
         result.events.forEach(GaiaLog::emit)
         result.actions.forEach { coordinator.apply(it) }
         _state.update { it.copy(align = result.state, groundOffsetM = result.state.groundY) }
+        if (result.state.step != AlignStep.Aligned) {
+            closeItemPicker("align")
+            closeQuickMenu("align")
+        }
         result.notices.forEach { showNotice(noticeFor(it)) }
         result.anchors?.let(::runAnchors)
         startToolMode()
@@ -602,6 +641,10 @@ class GardenSession(
             AlignNotice.MARKERS_CLOSE -> NoticeKey.MARKERS_CLOSE
             AlignNotice.MARKERS_FAR -> NoticeKey.MARKERS_FAR
             AlignNotice.MARKERS_SHORT -> NoticeKey.MARKERS_SHORT
+            AlignNotice.MARKERS_OFF -> NoticeKey.MARKERS_OFF
+            AlignNotice.MARKERS_RETRY -> NoticeKey.MARKERS_RETRY
+            AlignNotice.CORNERS_OFF -> NoticeKey.CORNERS_OFF
+            AlignNotice.CORNERS_RETRY -> NoticeKey.CORNERS_RETRY
             AlignNotice.BOUNDARY_CROSS -> NoticeKey.BOUNDARY_CROSS
             AlignNotice.BOUNDARY_SMALL -> NoticeKey.BOUNDARY_SMALL
             AlignNotice.BOUNDARY_LARGE -> NoticeKey.BOUNDARY_LARGE
@@ -724,16 +767,19 @@ class GardenSession(
 
     override fun onTap(sample: TapSample) {
         if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay(sample.input)) return
-        // A tap anywhere but the menu's own item puts the quick menu away.
+        // A tap anywhere but the menu's own item puts the quick menu away, and any tap the item picker: a new one may open.
         _state.value.quickMenu?.let { menu -> if ((sample.target as? TapTarget.Item)?.uid != menu.uid) closeQuickMenu("tap") }
+        closeItemPicker("tap")
         // A press that dragged an item is no tap on it, even when it was short and steady enough to look like one.
         if (sample.target is TapTarget.Item && dragApplied) {
             GaiaLog.evt("intent_ignored", "reason" to "dragged")
             return
         }
+        // A hidden plan takes no taps; the site set-up's taps are on the real ground, so they still count.
+        if (hiddenEditing(sample.target)) return
         when (val target = sample.target) {
             TapTarget.Ground -> onGroundHit(sample)
-            is TapTarget.Item -> onItemHit(target.uid, sample.stage)
+            is TapTarget.Item -> onItemHit(target.uid, sample.stage, sample.input)
             is TapTarget.Marker -> onMarkerHit(target.id)
             is TapTarget.Corner -> onAligned { edit(EditorIntent.CornerTap(target.index)) }
             is TapTarget.Post -> onAligned { edit(EditorIntent.PostTap(target.edge)) }
@@ -741,6 +787,18 @@ class GardenSession(
             // Its drags move the dock; a tap on it does nothing.
             TapTarget.DockBar -> Unit
         }
+    }
+
+    /**
+     * While the plan is hidden (2026-11-27) a tap on it, or on the ground once aligned, does nothing but say so: editing what can't be
+     * seen would surprise. The dock's bar keeps working.
+     */
+    private fun hiddenEditing(target: TapTarget): Boolean {
+        if (!_state.value.planHidden || target == TapTarget.DockBar) return false
+        if (target == TapTarget.Ground && _state.value.align.step != AlignStep.Aligned) return false
+        GaiaLog.evt("intent_ignored", "reason" to "hidden")
+        showNotice(NoticeKey.PLAN_HIDDEN)
+        return true
     }
 
     /** Their colliders are off during alignment steps (FR-06), so this guards only a tap already on its way. */
@@ -762,20 +820,98 @@ class GardenSession(
                 GaiaLog.evt("align_pinch", "input" to sample.input.evt, "kind" to sample.kind, "dist" to user?.distanceTo(at))
                 runAlign(AlignEvent.Pinch(at, user))
             }
-            AlignStep.Aligned -> align.transform?.let { edit(EditorIntent.GroundTap(AlignMath.toPlan(it, at))) }
+            AlignStep.Aligned -> align.transform?.let { transform ->
+                val p = AlignMath.toPlan(transform, at)
+                val idle = plans.state.value.editor.mode == EditorMode.Idle
+                edit(EditorIntent.GroundTap(p))
+                // A tap on the ground right beside items lists them, since a ray can miss a small one (2026-11-27).
+                if (idle) openItemPicker(p, at, hit = null, radius = PickConfig.GROUND_RADIUS_M, input = sample.input)
+            }
             else -> GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
         }
     }
 
-    /** During alignment a tap on an item is ignored, so a tap always means the real ground (SP-06). */
-    private fun onItemHit(uid: String, stage: Vec3?) {
+    /**
+     * During alignment a tap on an item is ignored, so a tap always means the real ground (SP-06). Once aligned, a tap that selects an
+     * item opens the item picker beside it (2026-11-27): the items around the spot, to choose another, move one or remove one.
+     */
+    private fun onItemHit(uid: String, stage: Vec3?, input: PressInput) {
         val align = _state.value.align
         val transform = align.transform
         if (align.step != AlignStep.Aligned || transform == null) {
             GaiaLog.evt("intent_ignored", "reason" to "not_aligned")
             return
         }
-        edit(EditorIntent.ItemTap(uid, stage?.let { AlignMath.toPlan(transform, Vec2(it.x, it.z)) }))
+        val hit = stage?.let { AlignMath.toPlan(transform, Vec2(it.x, it.z)) }
+        edit(EditorIntent.ItemTap(uid, hit))
+        val editor = plans.state.value.editor
+        if (editor.mode != EditorMode.Idle || editor.selectedUid != uid) return
+        val at = hit ?: plans.state.value.plan.item(uid)?.position ?: return
+        openItemPicker(at, AlignMath.toStage(transform, at), hit = uid, radius = PickConfig.RADIUS_M, input = input)
+    }
+
+    /** Lists the items around [at] (plan meters; [stage] is the same spot in the Stage) in the item picker, if there are any. */
+    private fun openItemPicker(at: Vec2, stage: Vec2, hit: String?, radius: Double, input: PressInput) {
+        val catalog = (catalogs.state.value as? CatalogState.Ready)?.catalog ?: return
+        val uids = ItemPick.near(plans.state.value.plan.items, catalog, at, hit, radius)
+        if (uids.isEmpty()) return
+        val pose =
+            if (hmd.valid) {
+                QuickMenuPlacement.place(hmd.x, hmd.y, hmd.z, hmd.headingDeg, stage.x, stage.z, PickConfig.SIDE_M, PickConfig.DROP_M)
+            } else {
+                QuickMenuPlacement.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING, stage.x, stage.z, PickConfig.SIDE_M, PickConfig.DROP_M)
+            }
+        _state.update { it.copy(itemPicker = ItemPicker(uids, pose)) }
+        GaiaLog.evt("item_picker_opened", "count" to uids.size, "hit" to (hit != null), "input" to input.evt)
+    }
+
+    /** The item picker shows while nothing else is going on: no tool, move, drag or twist, and the plan in view. */
+    val shownItemPicker: ItemPicker?
+        get() {
+            val picker = _state.value.itemPicker ?: return null
+            if (_state.value.planHidden || _state.value.quickMenu != null) return null
+            return picker.takeIf { plans.state.value.editor.mode == EditorMode.Idle }
+        }
+
+    /**
+     * An item picker row (2026-11-27): Select selects that item and keeps the list open; Move selects it and moves it to the next
+     * tap on the ground; Remove deletes it (one undo step) and keeps the rest listed; Close puts the picker away.
+     */
+    fun pickAction(action: PickAction, uid: String?) {
+        val picker = shownItemPicker
+        if (picker == null || (action != PickAction.CLOSE && (uid == null || uid !in picker.uids))) {
+            closeItemPicker("stale")
+            return
+        }
+        GaiaLog.evt("item_picker_action", "action" to action.evt, "uid" to uid)
+        when (action) {
+            PickAction.SELECT -> select(uid!!)
+            PickAction.MOVE -> {
+                if (!select(uid!!)) return
+                closeItemPicker("action")
+                beginMove()
+                if (plans.state.value.editor.mode is EditorMode.Moving) showNotice(NoticeKey.TAP_TO_MOVE)
+            }
+            PickAction.REMOVE -> {
+                if (!select(uid!!)) return
+                delete()
+                val left = picker.uids.filter { it != uid && plans.state.value.plan.item(it) != null }
+                if (left.isEmpty()) closeItemPicker("empty") else _state.update { it.copy(itemPicker = picker.copy(uids = left)) }
+            }
+            PickAction.CLOSE -> closeItemPicker("button")
+        }
+    }
+
+    /** Selects [uid] as a tap on it would, without the picker; true when it's selected. */
+    private fun select(uid: String): Boolean {
+        if (plans.state.value.editor.selectedUid != uid) edit(EditorIntent.ItemTap(uid, null))
+        return plans.state.value.editor.selectedUid == uid
+    }
+
+    private fun closeItemPicker(reason: String) {
+        if (_state.value.itemPicker == null) return
+        _state.update { it.copy(itemPicker = null) }
+        GaiaLog.evt("item_picker_closed", "reason" to reason)
     }
 
     /** SP-06: in IDLE, a marker pinch shows its label, which matters with Labels off. In MEASURING, it's where the tape goes. */
@@ -807,7 +943,7 @@ class GardenSession(
      * the ground.
      */
     override fun onItemPress(uid: String, input: PressInput) {
-        if (_state.value.align.step != AlignStep.Aligned) return
+        if (_state.value.align.step != AlignStep.Aligned || _state.value.planHidden) return
         if (plans.state.value.editor.mode != EditorMode.Idle) return
         if (input == PressInput.RAY && padSource?.leftTriggerLast() == true) return
         edit(EditorIntent.ItemTap(uid, null))
@@ -828,8 +964,13 @@ class GardenSession(
                 return
             }
             val uid = sample.itemUid ?: return
+            if (_state.value.planHidden) return
             edit(EditorIntent.DragStart(uid))
-            if (plans.state.value.editor.mode is EditorMode.Dragging) dragUid = uid
+            if (plans.state.value.editor.mode is EditorMode.Dragging) {
+                dragUid = uid
+                // The item moves away from where the picker opened, so it goes (2026-11-27); a press on its own buttons isn't this.
+                closeItemPicker("drag")
+            }
         }
         if (dockDrag.active) {
             moveDock(sample)
@@ -949,7 +1090,7 @@ class GardenSession(
      * 15° steps when they let go, as one undo step (`EditorMode.Twisting`). A drag the first hand began is kept where it got to.
      */
     override fun onTwistStart(uid: String, input: PressInput) {
-        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return
+        if (_state.value.align.step != AlignStep.Aligned || _state.value.planHidden || dockDrag.active || twistUid != null) return
         if (dragUid != null) {
             // The second hand joined a one-hand drag: the move so far stands, without a release's rewind.
             dragUid = null
@@ -981,7 +1122,7 @@ class GardenSession(
      * menu. True when the menu opened, so the press's release is no tap.
      */
     override fun onItemLongPress(uid: String, input: PressInput): Boolean {
-        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null) return false
+        if (_state.value.align.step != AlignStep.Aligned || _state.value.planHidden || dockDrag.active || twistUid != null) return false
         when (val mode = plans.state.value.editor.mode) {
             EditorMode.Idle -> Unit
             is EditorMode.Dragging -> {
@@ -1009,8 +1150,21 @@ class GardenSession(
             } else {
                 QuickMenuPlacement.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING, at.x, at.z)
             }
+        closeItemPicker("quick_menu")
         _state.update { it.copy(quickMenu = QuickMenu(uid, pose)) }
         GaiaLog.evt("quick_menu_opened", "uid" to uid, "input" to input.evt)
+        return true
+    }
+
+    /**
+     * A long pinch on empty ground (2026-11-27) brings the dock, by any input, so a hand can call it from anywhere now that it stays
+     * put. Only with nothing else going on: in a tool or a set-up step a slow press is still a tap. True when it took the press.
+     */
+    override fun onGroundLongPress(input: PressInput): Boolean {
+        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null || dragUid != null) return false
+        if (plans.state.value.editor.mode != EditorMode.Idle) return false
+        GaiaLog.evt("ground_long_press", "input" to input.evt)
+        bringDock()
         return true
     }
 
@@ -1066,11 +1220,61 @@ class GardenSession(
         report(dock.faceHead(hmd.x, hmd.z, reduceMotion))
     }
 
-    /** Pin dock (FR-31). */
+    /** Pin dock (FR-31), with "Dock follows me" on. */
     fun setDockPinned(on: Boolean) {
         dock.setPinned(on)
         _state.update { it.copy(dockPinned = on) }
     }
+
+    /**
+     * Bring here (2026-11-27): the dock glides once to the user's front-left and stays there. The dock's top bar, the right stick
+     * pressed in, a long pinch on empty ground, or DBG `dock_call`.
+     */
+    fun bringDock() {
+        if (!hmd.valid) {
+            showNotice(NoticeKey.HEAD_TRACKING)
+            return
+        }
+        if (dockDrag.active) return
+        dock.bringHere(hmd.x, hmd.y, hmd.z, hmd.headingDeg, reduceMotion)?.let(::report)
+    }
+
+    /**
+     * Hide plan (2026-11-27): everything the plan puts in the garden goes, so the user sees the real ground and finds their way; the
+     * alignment, the grid and the models stay as they are, and showing it again only turns them back on. The dock's top bar, the left
+     * stick pressed in, or DBG `hide_plan`.
+     */
+    fun setPlanHidden(on: Boolean) {
+        if (!_state.value.stageOpen || _state.value.planHidden == on) return
+        if (on) {
+            cancelGestures()
+            closeItemPicker("hidden")
+            closeQuickMenu("hidden")
+            if (plans.state.value.editor.mode !is EditorMode.Walking) endEditing()
+        }
+        _state.update { it.copy(planHidden = on) }
+        GaiaLog.evt("plan_hidden", "on" to on)
+        if (on) showNotice(NoticeKey.PLAN_HIDDEN)
+    }
+
+    fun togglePlanHidden() = setPlanHidden(!_state.value.planHidden)
+
+    /** "Show the steps here" on the dock: the step card comes in front of the user now. */
+    fun bringStepCard() {
+        if (!hmd.valid) {
+            showNotice(NoticeKey.HEAD_TRACKING)
+            return
+        }
+        stepCard.place(hmd.x, hmd.y, hmd.z, hmd.headingDeg)
+        GaiaLog.evt("step_card_moved", "reason" to "asked")
+    }
+
+    /** The site set-up's steps show on the step card while the plan isn't ready to edit (2026-11-27). */
+    val settingUp: Boolean
+        get() {
+            val garden = _state.value
+            return garden.stageOpen && garden.align.step != AlignStep.NotStarted && !AlignmentFlow.canEdit(garden.align, plans.state.value.plan)
+        }
 
     /** "I'm facing north" (FR-26). It needs a head pose and an alignment, which is what makes the heading mean anything. */
     fun faceNorth() {
@@ -1148,6 +1352,7 @@ class GardenSession(
                 else -> false
             }
         if (ends) edit(EditorIntent.EndTool)
+        if (next != DockTool.SELECT) closeItemPicker("tool")
         setDockTool(next)
         startToolMode()
         _toolChosen.tryEmit(next)
@@ -1222,6 +1427,20 @@ class GardenSession(
         GaiaLog.evt("pad_command", "cmd" to command.evt)
         val step = _state.value.align.step
         val editor = plans.state.value.editor
+        if (command == PadCommand.HIDE_PLAN) {
+            togglePlanHidden()
+            return
+        }
+        if (command == PadCommand.CALL_DOCK) {
+            bringDock()
+            return
+        }
+        // A hidden plan takes no edits; Undo and Redo would change what can't be seen.
+        if (_state.value.planHidden && step == AlignStep.Aligned) {
+            GaiaLog.evt("intent_ignored", "reason" to "hidden")
+            showNotice(NoticeKey.PLAN_HIDDEN)
+            return
+        }
         when (command) {
             PadCommand.UNDO -> undo()
             PadCommand.REDO -> redo()
@@ -1311,6 +1530,7 @@ class GardenSession(
             }
         }
         updateDock(nowMs)
+        updateStepCard(nowMs)
         updatePad(nowMs)
         expireNotice(nowMs)
         expireRevealedMarker(nowMs)
@@ -1367,11 +1587,30 @@ class GardenSession(
             dock.hold(nowMs)
             return
         }
-        // With "Dock follows me" off it stays put, until it would be too far away to reach Leave garden (D-27).
-        val held = !settings.state.value.dockFollow && dock.distanceTo(hmd.x, hmd.y, hmd.z) <= DockConfig.PIN_RELEASE_DIST_M
-        val busy = dockBusy || dragUid != null || twistUid != null || held
-        val event = dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), busy, reduceMotion)
+        // With "Dock follows me" off (the default since 2026-11-27) it stays where it is, wherever the user goes; Bring here calls it.
+        val follow = settings.state.value.dockFollow
+        val busy = dockBusy || dragUid != null || twistUid != null
+        val event = dock.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg, motion.stillMs(nowMs), busy, reduceMotion, follow)
         if (event != null) report(event)
+    }
+
+    /**
+     * The step card stands in front of the user while the site is set up and comes back in front when they've turned or walked away
+     * from it (`StepCardFollow`); afterwards it's gone until the next set-up step.
+     */
+    private fun updateStepCard(nowMs: Long) {
+        if (!settingUp) {
+            if (stepCard.placed) stepCard.reset()
+            return
+        }
+        if (!hmd.valid) {
+            if (!stepCard.placed && nowMs - shownAtFrameMs >= HEAD_POSE_WAIT_MS) stepCard.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING)
+            return
+        }
+        val first = !stepCard.placed
+        if (stepCard.update(nowMs, hmd.x, hmd.y, hmd.z, hmd.headingDeg)) {
+            GaiaLog.evt("step_card_moved", "reason" to if (first) "start" else "away")
+        }
     }
 
     private fun report(event: DockEvent) {

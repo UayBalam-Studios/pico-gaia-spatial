@@ -31,6 +31,7 @@ import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.domain.PickAction
 import com.uaybalam.gaia.domain.QuickAction
 import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.ecs.TapTarget
@@ -70,7 +71,6 @@ class DebugPlanCommands(
             "here" -> garden.here()
             "align_skip" -> garden.debugAlignSkip()
             "marker_label" -> markerLabel(arg)
-            "residual" -> if (arg == "use") garden.residualUse() else garden.residualTry()
             "arm" -> arg?.let(garden::arm)
             "disarm" -> garden.cancel()
             "keep_placing" -> garden.setKeepPlacing(arg == "on")
@@ -87,6 +87,10 @@ class DebugPlanCommands(
             "long_press" -> longPress(arg)
             "quick_menu" -> QuickAction.entries.firstOrNull { it.evt == arg }?.let(garden::quickAction)
             "dock_face" -> garden.faceDock()
+            "dock_call" -> garden.bringDock()
+            "hide_plan" -> if (arg == "on" || arg == "off") garden.setPlanHidden(arg == "on") else garden.togglePlanHidden()
+            "pick" -> pick(arg)
+            "step_card" -> garden.bringStepCard()
             "hand_drag" -> handDrag(arg)
             "nudge" -> nudge(arg)
             "rotate" -> arg?.removePrefix("+")?.toDoubleOrNull()?.let(garden::rotate)
@@ -432,6 +436,21 @@ class DebugPlanCommands(
             val text = withContext(Dispatchers.IO) { context().assets.open(FIXTURE).use { it.readBytes().decodeToString() } }
             (PlanCodec.decode(text) as? PlanRead.Ok)?.let { app.planLibrary.addPlan(it.plan, logOpened = true) }
         }
+    }
+
+    /**
+     * DBG `pick "<select|move|remove> n"` presses that button on the item picker's nth row (1-based, as listed), or `pick close`
+     * its close button (2026-11-27). The picker opens on a real or `ground_tap`/`select` tap.
+     */
+    private fun pick(arg: String?) {
+        val parts = arg?.trim()?.split(WHITESPACE) ?: return
+        val action = PickAction.entries.firstOrNull { it.evt == parts.firstOrNull() } ?: return
+        if (action == PickAction.CLOSE) {
+            garden.pickAction(action, null)
+            return
+        }
+        val row = parts.getOrNull(1)?.toIntOrNull() ?: return
+        garden.pickAction(action, garden.state.value.itemPicker?.uids?.getOrNull(row - 1))
     }
 
     /** A uid, or the nth item in placement order. */

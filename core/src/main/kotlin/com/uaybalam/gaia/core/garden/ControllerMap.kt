@@ -26,6 +26,12 @@ enum class PadCommand(val evt: String) {
     BRING_HERE("bring_here"),
     UNDO("undo"),
     REDO("redo"),
+
+    /** Left stick pressed: hides the plan, or shows it again (2026-11-27). */
+    HIDE_PLAN("hide_plan"),
+
+    /** Right stick pressed: brings the dock to the user's front-left (2026-11-27). */
+    CALL_DOCK("call_dock"),
 }
 
 /**
@@ -39,7 +45,9 @@ enum class PadCommand(val evt: String) {
  * | X | turn 15° left | undo | turn 90° |
  * | Y | turn 15° right | redo | bring here |
  *
- * The right thumbstick nudges in the direction it's pushed. Buttons act once per press, with the modifiers held at that moment. The
+ * The right thumbstick nudges in the direction it's pushed. Pressing a stick in (2026-11-27): the left one hides the plan or shows
+ * it again ([PadCommand.HIDE_PLAN]), the right one brings the dock ([PadCommand.CALL_DOCK]), whatever modifier is held; a stick
+ * pressed while it's pushed over still nudges. Buttons act once per press, with the modifiers held at that moment. The
  * stick acts when pushed past [ControllerConfig.STICK_ON] along its main axis, repeats while held after
  * [ControllerConfig.REPEAT_DELAY_MS], and counts as let go below [ControllerConfig.STICK_OFF]. Up is +y. Allocates nothing on a frame
  * with no command.
@@ -49,6 +57,8 @@ class ControllerMap {
     private var lastB = false
     private var lastX = false
     private var lastY = false
+    private var lastLeftStick = false
+    private var lastRightStick = false
     private var stick = NONE
     private var nextRepeatMs = 0L
 
@@ -62,6 +72,8 @@ class ControllerMap {
         stickX: Double,
         stickY: Double,
         nowMs: Long,
+        leftStickPress: Boolean = false,
+        rightStickPress: Boolean = false,
     ): List<PadCommand> {
         var out: MutableList<PadCommand>? = null
         fun add(command: PadCommand) {
@@ -72,10 +84,14 @@ class ControllerMap {
         if (b && !lastB) add(pick(modifier, PadCommand.CANCEL, PadCommand.DELETE, PadCommand.LOWER))
         if (x && !lastX) add(pick(modifier, PadCommand.TURN_LEFT, PadCommand.UNDO, PadCommand.TURN_QUARTER))
         if (y && !lastY) add(pick(modifier, PadCommand.TURN_RIGHT, PadCommand.REDO, PadCommand.BRING_HERE))
+        if (leftStickPress && !lastLeftStick) add(PadCommand.HIDE_PLAN)
+        if (rightStickPress && !lastRightStick) add(PadCommand.CALL_DOCK)
         lastA = a
         lastB = b
         lastX = x
         lastY = y
+        lastLeftStick = leftStickPress
+        lastRightStick = rightStickPress
         stickCommand(stickX, stickY, nowMs)?.let(::add)
         return out ?: emptyList()
     }
@@ -124,6 +140,8 @@ class ControllerMap {
         lastB = b
         lastX = x
         lastY = y
+        lastLeftStick = false
+        lastRightStick = false
         stick = NONE
     }
 

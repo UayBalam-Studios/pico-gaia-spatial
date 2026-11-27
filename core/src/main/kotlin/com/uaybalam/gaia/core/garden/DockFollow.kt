@@ -23,6 +23,9 @@ enum class DockEvent(val reason: String?) {
     /** The user dragged it by its bar and let go: it stays there, pinned. */
     DRAG("drag"),
 
+    /** Bring here: it glides once to the user's front-left, and stays there (2026-11-27). */
+    CALL("call"),
+
     /** A pinned dock got too far away and unpinned itself; it glides back under the same still rule. */
     AUTO_UNPINNED(null),
 }
@@ -30,6 +33,10 @@ enum class DockEvent(val reason: String?) {
 /**
  * Where the Garden Dock sits and when it moves (D-27, FR-31): 0.70 m from the head, 45° left of the heading, 0.45 m below eye
  * height, facing the head. It moves only once the user has stood still, never while they pinch the dock or drag an item.
+ *
+ * Since 2026-11-27 it follows only with Settings' "Dock follows me" on, which is off by default (headset feedback: a dock that
+ * follows is annoying). Otherwise it stays in the world where it opened or was dragged, with no distance rule bringing it back,
+ * and moves only when the user drags it, turns it with Face me, or calls it with Bring here ([bringHere]).
  *
  * Smoother since 2026-11-24 (the human's ask): the head it follows is smoothed over [DockConfig.HEAD_SMOOTH_MS], so a head's bob
  * or a glance doesn't shift its spot; a glide keeps aiming at where the user is now, not where they were when it started; and it
@@ -83,7 +90,7 @@ class DockFollow {
     private var vz = 0.0
     private var vYaw = 0.0
 
-    /** A face-me glide turns in place; a follow glide aims at the user's front-left. */
+    /** A face-me or bring-here glide keeps the target it was given; a follow glide keeps aiming at the user's front-left. */
     private var facing = false
     private var unpinPending = false
     private var farPending = false
@@ -119,8 +126,8 @@ class DockFollow {
     }
 
     /**
-     * One frame. [stillMs] comes from [MotionState]; [busy] is true while the user pinches the dock or drags an item.
-     * Returns the event that started on this frame, if any.
+     * One frame. [stillMs] comes from [MotionState]; [busy] is true while the user pinches the dock or drags an item. Without
+     * [follow] only a glide the user asked for (Face me, Bring here) moves it. Returns the event that started on this frame, if any.
      */
     fun update(
         nowMs: Long,
@@ -131,13 +138,19 @@ class DockFollow {
         stillMs: Long,
         busy: Boolean,
         reduceMotion: Boolean,
+        follow: Boolean = true,
     ): DockEvent? {
         val dtMs = if (lastMs == NOT_SET) 0.0 else (nowMs - lastMs).coerceAtLeast(0L).toDouble()
         lastMs = nowMs
         smoothHead(dtMs, headX, headY, headZ, headingDeg)
         if (dragging) return null
         if (gliding) {
-            advanceGlide(dtMs)
+            advanceGlide(dtMs, reaim = follow)
+            return null
+        }
+        if (!follow) {
+            unpinPending = false
+            farPending = false
             return null
         }
         if (pinned) {
@@ -198,6 +211,24 @@ class DockFollow {
             gliding = true
         }
         return DockEvent.FACE
+    }
+
+    /**
+     * Bring here: one glide to where the dock opens, 45° left of the head's heading, aimed at the head as it is now and not re-aimed
+     * on the way, so it lands and stays. It jumps with Reduce motion. A drag in progress keeps the dock.
+     */
+    fun bringHere(headX: Double, headY: Double, headZ: Double, headingDeg: Double, reduceMotion: Boolean): DockEvent? {
+        if (dragging) return null
+        resetHead(headX, headY, headZ, headingDeg)
+        computeTarget(headX, headY, headZ, headingDeg)
+        if (reduceMotion) {
+            jumpToTarget()
+            stopGlide()
+        } else {
+            facing = true
+            gliding = true
+        }
+        return DockEvent.CALL
     }
 
     /** The user took hold of its bar: whatever glide was running stops, and it goes where the hand or ray takes it. */

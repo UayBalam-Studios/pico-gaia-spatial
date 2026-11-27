@@ -93,16 +93,27 @@ sealed interface AlignEvent {
 
     data class Label(val marker: MarkerId, val label: String) : AlignEvent
 
-    data object ResidualTry : AlignEvent
-
-    data object ResidualUse : AlignEvent
-
     /** DBG `align_skip`: ALIGNED(START) at identity, with markers at (0, 0) and (5, 0). */
     data object DebugSkip : AlignEvent
 }
 
-/** A notice the flow asks for (UI-22). */
-enum class AlignNotice { AIM_CLOSER, MARKERS_CLOSE, MARKERS_FAR, MARKERS_SHORT, BOUNDARY_CROSS, BOUNDARY_SMALL, BOUNDARY_LARGE }
+/**
+ * A notice the flow asks for (UI-22). [MARKERS_OFF] and [CORNERS_OFF]: the taps missed the plan by a little and were used anyway;
+ * [MARKERS_RETRY] and [CORNERS_RETRY]: they missed by too much, so the steps start again (headset feedback, 2026-11-27).
+ */
+enum class AlignNotice {
+    AIM_CLOSER,
+    MARKERS_CLOSE,
+    MARKERS_FAR,
+    MARKERS_SHORT,
+    MARKERS_OFF,
+    MARKERS_RETRY,
+    CORNERS_OFF,
+    CORNERS_RETRY,
+    BOUNDARY_CROSS,
+    BOUNDARY_SMALL,
+    BOUNDARY_LARGE,
+}
 
 /** What the flow asks the anchor store for (FR-07). The flow is pure, so `GardenSession` runs these. */
 sealed interface AnchorRequest {
@@ -127,7 +138,8 @@ class AlignResult(
 
 /**
  * The alignment state machine (FR-06, FR-18), pure: START, LOADING_ANCHORS with ANCHOR_ONE, GROUND_CHECK, NEW_MARKERS with LABELS
- * and the rebase, MARKERS and RESIDUAL_CHECK, CORNERS with the side offer, FIT, Re-align, Change markers and Rebase.
+ * and the rebase, MARKERS, CORNERS with the side offer, FIT, Re-align, Change markers and Rebase. Two taps that miss the plan
+ * aren't a question any more (headset feedback, 2026-11-27): a small miss is used with a notice, a large one starts the taps again.
  */
 object AlignmentFlow {
     /** Editing waits until the plan is ALIGNED and has both markers (FR-04, FR-06). */
@@ -165,8 +177,6 @@ object AlignmentFlow {
             is AlignEvent.Here -> pinch(state, event.user, null, plan, nowMs, cornerLabel)
             AlignEvent.Back -> back(state)
             is AlignEvent.Label -> label(state, event, plan)
-            AlignEvent.ResidualTry -> residualTry(state)
-            AlignEvent.ResidualUse -> residualUse(state, plan, nowMs, cornerLabel)
             AlignEvent.DebugSkip -> debugSkip(state, nowMs)
         }
 
@@ -294,7 +304,6 @@ object AlignmentFlow {
             is AlignStep.PinchA -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
             is AlignStep.PinchB -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
             is AlignStep.Labels -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.NEW_MARKERS))
-            is AlignStep.ResidualCheck -> toStep(cleared(state), AlignStep.PinchA(step.purpose))
             AlignStep.SideOffer -> toStep(cleared(state), AlignStep.PinchA(PinchPurpose.CORNERS))
             AlignStep.GroundCheck, AlignStep.NotStarted -> AlignResult(state)
         }
@@ -423,34 +432,34 @@ object AlignmentFlow {
         if (markerA == null || markerB == null || a == null || b == null) return AlignResult(state)
         val fit =
             AlignMath.solveTwoPoint(Vec2(markerA.x, markerA.z), Vec2(markerB.x, markerB.z), a, b, state.groundY)
-        if (abs(fit.residualM) > AlignConfig.RESIDUAL_WARN_M) {
-            return AlignResult(
-                state.copy(step = AlignStep.ResidualCheck(PinchPurpose.MARKERS), pendingFit = fit, residualM = fit.residualM),
-                listOf(Evt("align_residual_high", "residual" to fit.residualM), stepEvt(AlignStep.ResidualCheck(PinchPurpose.MARKERS))),
-            )
-        }
-        return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
+        val miss = abs(fit.residualM)
+        if (miss > AlignConfig.RESIDUAL_RETRY_M) return retry(state, PinchPurpose.MARKERS, fit, emptyList(), AlignNotice.MARKERS_RETRY)
+        val done = replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
+        if (miss <= AlignConfig.RESIDUAL_WARN_M) return done
+        return withNotice(done, residualEvt(fit, used = true), AlignNotice.MARKERS_OFF)
     }
+
+    /** Taps too far off the plan to use: the steps start again at the first one, with a notice saying why. */
+    private fun retry(state: AlignState, purpose: PinchPurpose, fit: TwoPointFit, before: List<Evt>, notice: AlignNotice): AlignResult {
+        val again = toStep(state.copy(a = null, b = null, pendingFit = null), AlignStep.PinchA(purpose))
+        return AlignResult(again.state, before + residualEvt(fit, used = false) + again.events, notices = listOf(notice))
+    }
+
+    private fun residualEvt(fit: TwoPointFit, used: Boolean) =
+        Evt("align_residual_high", "residual" to fit.residualM, "action" to if (used) "used" else "retry")
+
+    /** [result] with [first] logged before its own events and [notice] shown. */
+    private fun withNotice(result: AlignResult, first: Evt, notice: AlignNotice): AlignResult =
+        AlignResult(result.state, listOf(first) + result.events, result.actions, result.notices + notice, result.anchors)
 
     /** FR-07: a pinched alignment puts new anchors where the markers really are. */
     private fun replacingAnchors(result: AlignResult, plan: Plan): AlignResult =
         AlignResult(result.state, result.events, result.actions, result.notices, AnchorRequest.ReplaceBoth(anchorIds(plan)))
 
-    private fun residualTry(state: AlignState): AlignResult {
-        val step = state.step as? AlignStep.ResidualCheck ?: return AlignResult(state)
-        return toStep(state.copy(a = null, b = null, pendingFit = null), AlignStep.PinchA(step.purpose))
-    }
-
-    private fun residualUse(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
-        val step = state.step as? AlignStep.ResidualCheck ?: return AlignResult(state)
-        val fit = state.pendingFit ?: return AlignResult(state)
-        if (step.purpose == PinchPurpose.CORNERS) return cornersAligned(state, fit, plan, plan.plot, nowMs, cornerLabel)
-        return replacingAnchors(aligned(state, AlignSource.MARKERS, fit, nowMs), plan)
-    }
-
     /**
      * CORNERS (FR-06, FR-18): fit the two corners to the two pinches. Adjacent corners that measure differently get the side
-     * offer, and non-adjacent ones the residual check, since nothing else can tell which side is off.
+     * offer. Non-adjacent ones a little off are used with a notice, and far off start the taps again, since nothing else can tell
+     * which side is off.
      */
     private fun finishCorners(state: AlignState, plan: Plan, nowMs: Long, cornerLabel: (String) -> String): AlignResult {
         val a = state.a
@@ -466,14 +475,15 @@ object AlignmentFlow {
             val next = state.copy(step = AlignStep.SideOffer, pendingFit = fit, residualM = fit.residualM, sideEdge = edge)
             return AlignResult(next, listOf(matched, stepEvt(AlignStep.SideOffer)))
         }
-        if (edge == null && abs(fit.residualM) > AlignConfig.RESIDUAL_WARN_M) {
-            val check = AlignStep.ResidualCheck(PinchPurpose.CORNERS)
-            return AlignResult(
-                state.copy(step = check, pendingFit = fit, residualM = fit.residualM),
-                listOf(matched, Evt("align_residual_high", "residual" to fit.residualM), stepEvt(check)),
-            )
+        val miss = abs(fit.residualM)
+        if (edge == null && miss > AlignConfig.RESIDUAL_RETRY_M) {
+            return retry(state, PinchPurpose.CORNERS, fit, listOf(matched), AlignNotice.CORNERS_RETRY)
         }
         val done = cornersAligned(state, fit, plan, plan.plot, nowMs, cornerLabel)
+        if (edge == null && miss > AlignConfig.RESIDUAL_WARN_M) {
+            val noticed = withNotice(done, residualEvt(fit, used = true), AlignNotice.CORNERS_OFF)
+            return AlignResult(noticed.state, listOf(matched) + noticed.events, noticed.actions, noticed.notices, noticed.anchors)
+        }
         return AlignResult(done.state, listOf(matched) + done.events, done.actions, done.notices, done.anchors)
     }
 
@@ -711,7 +721,6 @@ object AlignmentFlow {
             is AlignStep.PinchA -> Evt("align_step", "step" to "PINCH_A", "purpose" to step.purpose)
             is AlignStep.PinchB -> Evt("align_step", "step" to "PINCH_B", "purpose" to step.purpose)
             is AlignStep.Labels -> Evt("align_step", "step" to "LABELS", "purpose" to step.marker)
-            is AlignStep.ResidualCheck -> Evt("align_step", "step" to "RESIDUAL_CHECK", "purpose" to step.purpose)
             AlignStep.SideOffer -> Evt("align_step", "step" to "SIDE_OFFER", "purpose" to null)
             AlignStep.Aligned -> Evt("align_step", "step" to "ALIGNED", "purpose" to null)
         }

@@ -21,11 +21,16 @@ import com.pico.spatial.ui.foundation.geometry.RotationAxis3D
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.PickConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
+import com.uaybalam.gaia.core.config.StepCardConfig
+import com.uaybalam.gaia.core.tour.Tours
 import com.uaybalam.gaia.ecs.DockPlacer
 import com.uaybalam.gaia.ecs.GardenAssembler
+import com.uaybalam.gaia.ecs.ItemPickerPlacer
 import com.uaybalam.gaia.ecs.NoticePlacer
 import com.uaybalam.gaia.ecs.QuickMenuPlacer
+import com.uaybalam.gaia.ecs.StepCardPlacer
 import com.uaybalam.gaia.ecs.TapTarget
 import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
@@ -33,11 +38,13 @@ import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.stage.garden.dock.GardenDock
 import com.uaybalam.gaia.ui.stage.garden.notice.NoticePanel
+import com.uaybalam.gaia.ui.stage.garden.picker.ItemPickerPanel
 import com.uaybalam.gaia.ui.stage.garden.quickmenu.QuickMenuPanel
+import com.uaybalam.gaia.ui.stage.garden.stepcard.StepCardPanel
 
 /**
- * GardenStage's content (SP-02, SP-03), in the Mixed style: the entity tree, the dock and notices on AttachmentPanels, and
- * the spatial gestures. Stage space: origin on the floor under the headset, +Y up, +Z toward the user. Closing the Stage
+ * GardenStage's content (SP-02, SP-03), in the Mixed style: the entity tree, the dock, notices, quick menu, item picker and step card
+ * on AttachmentPanels, and the spatial gestures. Stage space: origin on the floor under the headset, +Y up, +Z toward the user. Closing the Stage
  * stops tracking and destroys the entities; the session lives on in the app.
  */
 @Composable
@@ -78,6 +85,8 @@ fun GardenStage() {
     val dockPlacer = remember { DockPlacer(assembler.dockEntity, session.dock) }
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
     val quickMenuPlacer = remember { QuickMenuPlacer(assembler.quickMenuEntity, session) }
+    val pickerPlacer = remember { ItemPickerPlacer(assembler.pickerEntity, session) }
+    val stepCardPlacer = remember { StepCardPlacer(assembler.stepCardEntity, session) { Tours.stepCardAllowed(app.tours.state.value) } }
 
     // B and Y arrive as Back on PICO OS 6; in the garden they're editing buttons, so Back must not close the Stage.
     ConsumeBack(ContainerIds.GARDEN)
@@ -88,6 +97,8 @@ fun GardenStage() {
             app.frameDriver.add(dockPlacer)
             app.frameDriver.add(noticePlacer)
             app.frameDriver.add(quickMenuPlacer)
+            app.frameDriver.add(pickerPlacer)
+            app.frameDriver.add(stepCardPlacer)
             app.frameDriver.add(app.gardenGestures)
             app.frameDriver.add(app.sunSession)
             assembler.tickers.forEach(app.frameDriver::add)
@@ -98,6 +109,8 @@ fun GardenStage() {
             assembler.tickers.forEach(app.frameDriver::remove)
             app.frameDriver.remove(app.sunSession)
             app.frameDriver.remove(app.gardenGestures)
+            app.frameDriver.remove(stepCardPlacer)
+            app.frameDriver.remove(pickerPlacer)
             app.frameDriver.remove(quickMenuPlacer)
             app.frameDriver.remove(noticePlacer)
             app.frameDriver.remove(dockPlacer)
@@ -138,6 +151,18 @@ fun GardenStage() {
             size = panelSize(QuickMenuConfig.W_M.toFloat(), QuickMenuConfig.H_M.toFloat(), LengthUnit.Meters)
         ) {
             PicoTheme { QuickMenuPanel(viewModel = viewModel) }
+        }
+    val picker =
+        attachmentPanelComponent(
+            size = panelSize(PickConfig.W_M.toFloat(), PickConfig.H_M.toFloat(), LengthUnit.Meters)
+        ) {
+            PicoTheme { ItemPickerPanel(viewModel = viewModel) }
+        }
+    val stepCard =
+        attachmentPanelComponent(
+            size = panelSize(StepCardConfig.W_M.toFloat(), StepCardConfig.H_M.toFloat(), LengthUnit.Meters)
+        ) {
+            PicoTheme { StepCardPanel(viewModel = viewModel) }
         }
 
     val density = LocalDensity.current
@@ -182,7 +207,7 @@ fun GardenStage() {
                     }
                 },
         initial = { content, _ ->
-            assembler.attach(content, dock, notice, quickMenu)
+            assembler.attach(content, dock, notice, quickMenu, picker, stepCard)
             app.gardenGestures.content = content
             app.gardenGestures.space = assembler.root
             app.gardenGestures.resolve = assembler::resolve

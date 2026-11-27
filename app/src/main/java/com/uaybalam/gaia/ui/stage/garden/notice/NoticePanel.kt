@@ -71,6 +71,12 @@ private fun noticeText(key: NoticeKey): Int =
         NoticeKey.MARKERS_CLOSE -> R.string.notice_markers_close
         NoticeKey.MARKERS_FAR -> R.string.notice_markers_far
         NoticeKey.MARKERS_SHORT -> R.string.notice_markers_short
+        NoticeKey.MARKERS_OFF -> R.string.notice_markers_off
+        NoticeKey.CORNERS_OFF -> R.string.notice_corners_off
+        NoticeKey.MARKERS_RETRY -> R.string.notice_markers_retry
+        NoticeKey.CORNERS_RETRY -> R.string.notice_corners_retry
+        NoticeKey.PLAN_HIDDEN -> R.string.notice_plan_hidden
+        NoticeKey.TAP_TO_MOVE -> R.string.notice_tap_to_move
         NoticeKey.MAX_ITEMS -> R.string.notice_max_items
         NoticeKey.HEAD_TRACKING -> R.string.notice_head_tracking
         NoticeKey.CONTROLLER -> R.string.notice_controller

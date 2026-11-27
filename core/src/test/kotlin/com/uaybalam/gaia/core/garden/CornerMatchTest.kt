@@ -162,21 +162,29 @@ class CornerMatchTest {
     }
 
     @Test
-    fun `non-adjacent corners far off the plan get the residual check`() {
+    fun `non-adjacent corners a little off the plan are used with a notice`() {
         typed(30.0, 40.0)
         toFirstPinch()
         send(AlignEvent.PickCorners(0, 2))
         pinchBoth(Vec2(0.0, 0.0), Vec2(50.30, 0.0))
-        assertEquals(AlignStep.ResidualCheck(PinchPurpose.CORNERS), state.step)
-        assertEquals(0.30, evt("align_residual_high")["residual"] as Double, EPS)
-
-        send(AlignEvent.ResidualTry)
-        assertEquals(AlignStep.PinchA(PinchPurpose.CORNERS), state.step)
-        pinchBoth(Vec2(0.0, 0.0), Vec2(50.30, 0.0))
-        send(AlignEvent.ResidualUse)
         assertEquals(AlignStep.Aligned, state.step)
         assertEquals(AlignSource.CORNERS, state.source)
         assertEquals(0.30, state.residualM, EPS)
+        assertEquals(0.30, evt("align_residual_high")["residual"] as Double, EPS)
+        assertEquals(listOf(AlignNotice.CORNERS_OFF), last.notices)
+    }
+
+    @Test
+    fun `non-adjacent corners far off the plan start the taps again`() {
+        typed(30.0, 40.0)
+        toFirstPinch()
+        send(AlignEvent.PickCorners(0, 2))
+        pinchBoth(Vec2(0.0, 0.0), Vec2(51.5, 0.0))
+        assertEquals(AlignStep.PinchA(PinchPurpose.CORNERS), state.step)
+        assertEquals("retry", evt("align_residual_high")["action"])
+        assertEquals(listOf(AlignNotice.CORNERS_RETRY), last.notices)
+        assertEquals(0, state.cornerI)
+        assertEquals(2, state.cornerJ)
     }
 
     @Test

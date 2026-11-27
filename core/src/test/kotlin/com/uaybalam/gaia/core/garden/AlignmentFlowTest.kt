@@ -202,25 +202,37 @@ class AlignmentFlowTest {
     }
 
     @Test
-    fun `a residual of 0_50 asks to check, then Try again or Use anyway`() {
+    fun `a residual of 0_50 is used with a notice, with no question`() {
         alignByPinches()
         send(AlignEvent.RealignMarkers)
         pinch(0.0, -1.0)
         pinch(6.5, -1.0)
-        assertEquals(AlignStep.ResidualCheck(PinchPurpose.MARKERS), state.step)
-        assertEquals(0.50, last.events.first { it.name == "align_residual_high" }["residual"] as Double, EPS)
-        assertNull(last.anchors)
-
-        send(AlignEvent.ResidualTry)
-        assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
-
-        pinch(0.0, -1.0)
-        pinch(6.5, -1.0)
-        send(AlignEvent.ResidualUse)
         assertEquals(AlignStep.Aligned, state.step)
         assertEquals(AlignSource.MARKERS, state.source)
         assertEquals(0.50, state.residualM, EPS)
+        val high = last.events.first { it.name == "align_residual_high" }
+        assertEquals(0.50, high["residual"] as Double, EPS)
+        assertEquals("used", high["action"])
+        assertEquals(listOf(AlignNotice.MARKERS_OFF), last.notices)
         assertTrue(last.anchors is AnchorRequest.ReplaceBoth)
+    }
+
+    @Test
+    fun `a residual over 1 m starts the re-align's taps again, and Cancel still returns`() {
+        alignByPinches()
+        val before = state.transform
+        send(AlignEvent.RealignMarkers)
+        pinch(0.0, -1.0)
+        pinch(7.5, -1.0)
+        assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
+        assertNull(state.a)
+        assertEquals("retry", last.events.first { it.name == "align_residual_high" }["action"])
+        assertEquals(listOf(AlignNotice.MARKERS_RETRY), last.notices)
+        assertNull(last.anchors)
+        assertEquals(before, state.transform)
+        send(AlignEvent.Cancel)
+        assertEquals(AlignStep.Aligned, state.step)
+        assertEquals(before, state.transform)
     }
 
     @Test
@@ -333,16 +345,8 @@ class AlignmentFlowTest {
     }
 
     @Test
-    fun `Rebase during the residual check and the labels goes back to A`() {
+    fun `Rebase during the labels goes back to A`() {
         alignByPinches()
-        send(AlignEvent.RealignMarkers)
-        pinch(0.0, -1.0)
-        pinch(6.5, -1.0)
-        send(AlignEvent.Rebase("recenter"))
-        assertEquals(AlignStep.PinchA(PinchPurpose.MARKERS), state.step)
-        assertNull(state.pendingFit)
-
-        send(AlignEvent.Cancel)
         send(AlignEvent.ChangeMarkers)
         pinch(0.0, -1.0)
         pinch(6.0, -1.0)

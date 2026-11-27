@@ -10,7 +10,7 @@ import com.uaybalam.gaia.log.GaiaLog
 
 /**
  * The controllers' buttons from `ControllerTrackingProvider` (6.1 knowledge base `spatial-sdk_tracking_controller-tracking.md`): a
- * snapshot of A/B/X/Y, triggers, grips and thumbsticks per frame, in Full Space only, so in the garden. The listener runs on the
+ * snapshot of A/B/X/Y, triggers, grips and thumbsticks (pushed and pressed in) per frame, in Full Space only, so in the garden. The listener runs on the
  * provider's thread: it keeps the latest snapshot and when each trigger last went down; [commands] reads the snapshot on the main
  * thread. The right trigger is left to the system's ray; the left trigger and the left grip are `ControllerMap`'s modifiers.
  */
@@ -87,6 +87,9 @@ class ProviderPadSource : PadSource {
             stickX = stick?.x?.toDouble() ?: 0.0,
             stickY = (stick?.y?.toDouble() ?: 0.0) * PlatformConfig.STICK_UP_SIGN,
             nowMs = nowMs,
+            // Pressing a stick in (2026-11-27): the left hides or shows the plan, the right brings the dock.
+            leftStickPress = left?.thumbstickPressed == true,
+            rightStickPress = right?.thumbstickPressed == true,
         )
     }
 
