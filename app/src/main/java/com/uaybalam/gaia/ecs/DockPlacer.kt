@@ -103,13 +103,9 @@ class ItemPickerPlacer(private val entity: Entity, private val session: GardenSe
 
 /**
  * Copies the step card's pose (`StepCardFollow`) to its entity while the site is set up (2026-11-27), and hides it far below the
- * ground otherwise, or while [allowed] says no (the garden tour's cards before its set-up card). A [FrameDriver] ticker.
+ * ground otherwise. Nothing else hides it meanwhile: the garden's tour waits for the set-up to finish. A [FrameDriver] ticker.
  */
-class StepCardPlacer(
-    private val entity: Entity,
-    private val session: GardenSession,
-    private val allowed: () -> Boolean,
-) : FrameDriver.Ticker {
+class StepCardPlacer(private val entity: Entity, private val session: GardenSession) : FrameDriver.Ticker {
     private var hidden = true
     private var lastX = Double.NaN
     private var lastY = Double.NaN
@@ -118,7 +114,7 @@ class StepCardPlacer(
 
     override fun tick(nowMs: Long) {
         val card = session.stepCard
-        val showing = session.settingUp && card.placed && allowed()
+        val showing = session.settingUp && card.placed
         if (entity.enabled != showing) entity.enabled = showing
         if (!showing) {
             if (!hidden) {

@@ -173,7 +173,7 @@ private fun RowIcon(icon: Int, description: Int, danger: Boolean = false, onClic
     IconButton(
         onClick = onClick,
         size = IconButtonDefaults.iconButtonSize(UiConfig.DOCK_BUTTON_DP),
-        colors = if (danger) GaiaButtons.dangerIcon() else GaiaButtons.roundIcon(),
+        colors = if (danger) GaiaButtons.dangerIconSolid() else GaiaButtons.roundIcon(),
     ) {
         Icon(painter = painterResource(icon), contentDescription = stringResource(description), modifier = Modifier.size(UiConfig.DOCK_ICON))
     }

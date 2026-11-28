@@ -103,7 +103,10 @@ class TourSession(
         autoStart(TourId.WINDOW)
     }
 
-    /** The dock was placed in front of the user: the garden's tour starts by itself if it never finished. */
+    /**
+     * The dock was placed in front of the user: the garden's tour starts by itself if it never finished, once the site is set up
+     * (2026-11-27, headset feedback: starting with the dock hid the step card and put the tour's first card on the dock mid-set-up).
+     */
     private fun onDockShown() = autoStart(TourId.GARDEN)
 
     /** Settings → Help, the Site tool or DBG `tour start`: runs [tour] from its first card, ending any other. */
@@ -163,6 +166,8 @@ class TourSession(
             scope.launch {
                 settings.loaded.first { it }
                 if (settings.state.value.tourDone(tour)) return@launch
+                // The site's set-up has its own card in front of the user, so the garden's tour waits until the plan can be edited.
+                if (tour == TourId.GARDEN) context.first { TourCondition.NOT_ALIGNED !in it }
                 delay(TourConfig.AUTO_START_DELAY_MS)
                 val wanted = if (tour == TourId.GARDEN) garden.state.value.stageOpen else !garden.state.value.stageOpen
                 if (!wanted || _state.value != null || settings.state.value.tourDone(tour)) return@launch

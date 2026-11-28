@@ -1665,7 +1665,7 @@ The human relayed eight points from a headset session: the dock shouldn't follow
 
 #### Done
 - **The dock stays put.** "Dock follows me" is off by default, under a new preference key (`dock_follow_v2`), so every headset starts with it off; the old key goes on the next settings write. Without it the dock stays where it opened or was dragged, with no distance rule bringing it back (`DockFollow.update(follow)`). **Bring here** calls it: the top bar's new button (in Pin dock's place, which returns with the follow switch), the right stick pressed in, or a long pinch on empty ground while aligned and idle (`DockFollow.bringHere`, `dock_moved reason=call`, `ground_long_press input`). Face me and the drag bar are unchanged.
-- **A step card for setting up the site.** The set-up's steps move from the dock to a card in front of the user (`StepCardFollow`, `StepCardPlacer`, `StepCardPanel`): 0.85 m ahead and 0.10 m above the eyes, so the ground up to 12 m stays clear for tapping, and it comes back in front once it has been more than 55° off the heading, or nearer than 0.35 m or farther than 2.5 m, for 1.5 s. A numbered progress row names every step (`SetupSteps`: Ground, First spot, Second spot, Names; or Ground, Marker A, Marker B; or Ground, Corner 1, Corner 2), so the old "STEP n OF 3" labels are gone. The dock's content area says the steps are on the card, with "Show the steps here". On a first visit the card waits for the garden tour's set-up card (`Tours.stepCardAllowed`). The second spot's text now says to pick one 3 m from the first.
+- **A step card for setting up the site.** The set-up's steps move from the dock to a card in front of the user (`StepCardFollow`, `StepCardPlacer`, `StepCardPanel`): 0.85 m ahead and 0.10 m above the eyes, so the ground up to 12 m stays clear for tapping, and it comes back in front once it has been more than 55° off the heading, or nearer than 0.35 m or farther than 2.5 m, for 1.5 s. A numbered progress row names every step (`SetupSteps`: Ground, First spot, Second spot, Names; or Ground, Marker A, Marker B; or Ground, Corner 1, Corner 2), so the old "STEP n OF 3" labels are gone. The dock's content area says the steps are on the card, with "Show the steps here". On a first visit the card waited for the garden tour's set-up card; since 2026-11-28 the tour waits for the set-up instead (below). The second spot's text now says to pick one 3 m from the first.
 - **Finding a saved marker B:** a ring on the ground around the A just tapped, as far out as B was saved, and the card says how far that is (`GuideAssembler`, `marker_b_ring`). The same for a second corner.
 - **No Try again or Use anyway.** RESIDUAL_CHECK is gone from `AlignmentFlow`. Taps up to `RESIDUAL_RETRY_M = 1.0` off the saved markers (or non-adjacent corners) are used, with a notice and the dock's banner; farther off, the steps start again at the first marker with a notice saying why (`markers_off`, `markers_retry`, `corners_off`, `corners_retry`; `align_residual_high action=used|retry`). The side offer for adjacent corners stays.
 - **The item picker.** A tap that selects an item, or lands on the ground within 0.40 m of items, opens a small panel beside the spot listing the items within 0.75 m of it, nearest first, the smallest first among those the spot is inside, and the hit item always (`ItemPick`, `PickConfig`, `ItemPickerPanel`, `ItemPickerPlacer`). Each row selects its item, and has **Move** (it moves to the next tap on the ground, with a "Now tap the ground where it goes." notice) and **Remove** (one undo step; the rest stay listed). It closes on another tap, a drag, a tool, the quick menu or Hide plan.
@@ -1675,7 +1675,7 @@ The human relayed eight points from a headset session: the dock shouldn't follow
   - **A trap found on the way:** every shipped atlas is 1024 px, but `sources.json` says `textureSize: 2048` for every item, and the GLBs' images are 2048 px, so a rebuild makes 2048 px atlases (4× the texture memory, and the APK 5.6 MB larger for these four alone). These four now say 1024, which rebuilds them as shipped. Their atlases also came out re-encoded (same layout, JPEG differences of at most 44 levels, files about 50% larger), so the shipped `.tex.jpg` files were kept byte for byte; only the meshes, `meta.json` and the thumbnails changed. The other 17 still say 2048: a full `gen_models.py` run, or the catalog editor's Publish, would double their atlases.
 - The tours, the Controls guide and the controller shortcuts card mention Bring here, Hide plan, the stick presses and the picker.
 - DBG `dock_call`, `hide_plan [on|off]`, `pick "<select|move|remove> n"` and `pick close`, `step_card`; `residual` is gone. `dump_state` adds `dock_follows`, `plan_hidden`, `picker`, `step_card`.
-- **Tests:** `AlignmentFlowTest`, `AlignmentFlowStartTest` and `CornerMatchTest` rewritten for the residual (used with a notice, retried past 1 m, Cancel still returns); `DockFollowTest` 5 new (no follow, a far pinned dock stays, Bring here glides once and stays, jumps with Reduce motion, leaves a drag alone); `ControllerMapTest` 3 new; `GardenBoundsTest` 4; `GridSegmentsTest` 6; `ItemPickTest` 4; `StepCardFollowTest` 6; `SetupStepsTest` 5; `ToursTest` 1 new.
+- **Tests:** `AlignmentFlowTest`, `AlignmentFlowStartTest` and `CornerMatchTest` rewritten for the residual (used with a notice, retried past 1 m, Cancel still returns); `DockFollowTest` 5 new (no follow, a far pinned dock stays, Bring here glides once and stays, jumps with Reduce motion, leaves a drag alone); `ControllerMapTest` 3 new; `GardenBoundsTest` 4; `GridSegmentsTest` 6; `ItemPickTest` 4; `StepCardFollowTest` 6; `SetupStepsTest` 5.
 
 #### Verification
 | Check | Result |
@@ -1702,6 +1702,26 @@ The human relayed eight points from a headset session: the dock shouldn't follow
 - [ ] Hide plan (eye, or the left stick pressed in): everything Gaia drew goes, the dock stays; a tap shows "Plan hidden…"; show it again and it's back exactly where it was.
 - [ ] Place an item: the grid stays inside the cyan dashed square between the markers (or inside the boundary) and doesn't move as you walk.
 - [ ] Tomato plants look smaller, and the coop, shed and greenhouse larger, next to you.
+
+### 2026-11-28: the set-up card stays, and a brighter Remove
+The human, after the headset: on entering the garden for the first time, "Set up your site" showed, then disappeared for a moment, and a popup appeared on the dock ("My homestead"); and the item picker's Delete should be a brighter red. Not a PRD phase; PRD v1.2.13 records it.
+
+#### Done
+- **The garden tour waits for the set-up.** It started by itself 0.9 s after the dock appeared, and the step card hid while the tour was before its set-up card, so the card vanished and the tour's first card came up on the dock. Now the tour starts by itself only once the plan can be edited (`TourSession.autoStart` waits for `NOT_ALIGNED` to clear), and the step card shows for the whole set-up (`Tours.stepCardAllowed` and its test are gone). The tour's set-up card no longer applies on that first run, since the plan is aligned by then. Started by hand, the tour runs as before.
+- **Remove in the item picker** is solid red (`#e2543a`) with a white icon, like Clear all items (`GaiaButtons.dangerIconSolid`), instead of the dock's 18% tint. The dock's and the quick menu's Delete keep the tint.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 775 `:core`, 0 failed (the step card's tour test removed). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Emulator | Not used, at the human's request |
+| Headset | See the PR |
+
+#### Human device checklist (PICO B3110)
+- [ ] With the garden tour not yet seen (Settings → Help → "Garden tour on my next visit"), go to the garden: the step card stays in front of you through every step, with nothing popping up on the dock.
+- [ ] Once the markers are set, the garden tour starts on the dock.
+- [ ] Tap an item: the picker's Remove is a clearly red button.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).

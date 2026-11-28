@@ -24,7 +24,6 @@ import com.uaybalam.gaia.core.config.DockConfig
 import com.uaybalam.gaia.core.config.PickConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.StepCardConfig
-import com.uaybalam.gaia.core.tour.Tours
 import com.uaybalam.gaia.ecs.DockPlacer
 import com.uaybalam.gaia.ecs.GardenAssembler
 import com.uaybalam.gaia.ecs.ItemPickerPlacer
@@ -86,7 +85,7 @@ fun GardenStage() {
     val noticePlacer = remember { NoticePlacer(assembler.noticeEntity, session) }
     val quickMenuPlacer = remember { QuickMenuPlacer(assembler.quickMenuEntity, session) }
     val pickerPlacer = remember { ItemPickerPlacer(assembler.pickerEntity, session) }
-    val stepCardPlacer = remember { StepCardPlacer(assembler.stepCardEntity, session) { Tours.stepCardAllowed(app.tours.state.value) } }
+    val stepCardPlacer = remember { StepCardPlacer(assembler.stepCardEntity, session) }
 
     // B and Y arrive as Back on PICO OS 6; in the garden they're editing buttons, so Back must not close the Stage.
     ConsumeBack(ContainerIds.GARDEN)
