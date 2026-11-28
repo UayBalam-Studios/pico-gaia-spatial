@@ -531,6 +531,7 @@ class DebugHooksImpl : DebugHooks {
             "dock_yaw" to fmt(session.dock.yawDeg),
             "dock_follows" to state.dockFollows,
             "plan_hidden" to state.planHidden,
+            "garden_menu" to (state.gardenMenu != null),
             "picker" to state.itemPicker?.uids?.joinToString(","),
             "step_card" to session.stepCard.takeIf { it.placed }?.let { "${fmt(it.x)}:${fmt(it.y)}:${fmt(it.z)}" },
             "probe_yaw" to frameProbe.yawDeg,

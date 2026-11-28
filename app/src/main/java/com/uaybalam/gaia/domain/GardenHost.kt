@@ -16,4 +16,7 @@ interface GardenHost {
 
     /** Brings PlannerWindow back; true when the platform agreed. */
     fun restoreWindow(): Boolean
+
+    /** Close Gaia (2026-11-27): closes the app's windows, the Garden volume and PlannerWindow, once the garden is closed. */
+    fun closeApp()
 }

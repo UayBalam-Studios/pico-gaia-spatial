@@ -4,10 +4,12 @@ import android.app.Application
 import com.pico.spatial.ui.platform.containers.OpenStageResult
 import com.pico.spatial.ui.platform.containers.StageStyle
 import com.pico.spatial.ui.platform.containers.closeStage
+import com.pico.spatial.ui.platform.containers.closeWindowContainer
 import com.pico.spatial.ui.platform.containers.minimizeWindowContainer
 import com.pico.spatial.ui.platform.containers.openStage
 import com.pico.spatial.ui.platform.containers.restoreWindowContainer
 import com.uaybalam.gaia.config.PlatformConfig
+import com.uaybalam.gaia.log.GaiaLog
 import com.uaybalam.gaia.platform.ActivityTracker
 import com.uaybalam.gaia.platform.ContainerIds
 import kotlinx.coroutines.CoroutineScope
@@ -59,6 +61,17 @@ class StageGardenHost(
     override fun restoreWindow(): Boolean {
         volume().onGardenClosing()
         return runCatching { context().restoreWindowContainer(ContainerIds.PLANNER, null) }.getOrDefault(false)
+    }
+
+    /**
+     * Close Gaia: the Garden volume, then PlannerWindow, the last window, through `closeWindowContainer(id, tag)` (6.1.9 API reference,
+     * `SpatialNavigator`; the Context form the Garden volume already uses). With no window left the app is closed.
+     */
+    override fun closeApp() {
+        val context = context()
+        val volume = runCatching { context.closeWindowContainer(ContainerIds.GARDEN_VOLUME, ContainerIds.VOLUME_TAG) }.isSuccess
+        val planner = runCatching { context.closeWindowContainer(ContainerIds.PLANNER, null) }.isSuccess
+        GaiaLog.evt("app_closed", "volume" to volume, "planner" to planner)
     }
 
     private fun context() = activities.contextOr(app)

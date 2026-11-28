@@ -28,6 +28,13 @@ object GardenConfig {
      */
     const val LONG_PRESS_MS = 700L
 
+    /**
+     * The garden menu (2026-11-27, the human's ask: leaving the garden and closing Gaia took the dock and then the window): a press
+     * held this long on empty ground opens it, by any standard input, in any step or tool. Longer than [RAY_TAP_MAX_MS] and
+     * [HAND_TAP_MAX_MS], so it never takes a press that would have been a tap.
+     */
+    const val GROUND_MENU_MS = 1200L
+
     /** A ray's press is no long press once its drag has moved the item this far; a hand's once it has left its dead zone. */
     const val LONG_PRESS_RAY_MOVE_M = 0.10
 

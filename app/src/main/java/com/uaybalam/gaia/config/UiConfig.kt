@@ -2,6 +2,7 @@ package com.uaybalam.gaia.config
 
 import androidx.compose.ui.unit.dp
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.GardenMenuConfig
 import com.uaybalam.gaia.core.config.PickConfig
 import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.core.config.EditorConfig
@@ -173,6 +174,14 @@ object UiConfig {
     val STEP_DOT_GAP = 6.dp
     val STEP_LINK = 18.dp
     val STEP_LINK_HEIGHT = 2.dp
+
+    // The garden menu (2026-11-27), at the dock's scale.
+    val GARDEN_MENU_WIDTH = GardenMenuConfig.W_DP.dp
+    val GARDEN_MENU_HEIGHT = GardenMenuConfig.H_DP.dp
+    val GARDEN_MENU_CORNER = 36.dp
+    val GARDEN_MENU_PADDING = 24.dp
+    val GARDEN_MENU_GAP = 12.dp
+    val GARDEN_MENU_BUTTON = 76.dp
 
     // The item picker (2026-11-27), at the dock's scale.
     val PICKER_WIDTH = PickConfig.W_DP.dp

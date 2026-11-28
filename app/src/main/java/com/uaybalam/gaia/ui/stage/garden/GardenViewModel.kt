@@ -36,6 +36,7 @@ import com.uaybalam.gaia.ui.stage.garden.dock.MeasureActions
 import com.uaybalam.gaia.ui.stage.garden.dock.PinActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SiteActions
 import com.uaybalam.gaia.ui.stage.garden.dock.SunActions
+import com.uaybalam.gaia.domain.GardenMenuAction
 import com.uaybalam.gaia.domain.PickAction
 import com.uaybalam.gaia.domain.QuickAction
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +68,8 @@ data class GardenUiState(
     val planHidden: Boolean = false,
     /** "Dock follows me" is on: the top bar shows Pin dock; off (the default), Bring here. */
     val dockFollows: Boolean = false,
+    /** The garden menu is open (2026-11-27). */
+    val gardenMenuOpen: Boolean = false,
     val notice: NoticeKey?,
     val tool: DockTool,
     val fadeManual: Boolean,
@@ -207,6 +210,8 @@ class GardenViewModel(
 
     fun onPickAction(action: PickAction, uid: String?) = session.pickAction(action, uid)
 
+    fun onGardenMenu(action: GardenMenuAction) = session.gardenMenuAction(action)
+
     fun onQuickAction(action: QuickAction) = session.quickAction(action)
 
     fun onUndo() = session.undo()
@@ -271,6 +276,7 @@ class GardenViewModel(
                 garden.itemPicker?.uids?.takeIf { plan.editor.mode == EditorMode.Idle && !garden.planHidden && garden.quickMenu == null },
             planHidden = garden.planHidden,
             dockFollows = garden.dockFollows,
+            gardenMenuOpen = garden.gardenMenu != null,
             notice = garden.notice,
             tool = garden.dockTool,
             fadeManual = garden.fadeManual,

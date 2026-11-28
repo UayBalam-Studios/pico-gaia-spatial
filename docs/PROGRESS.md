@@ -1723,6 +1723,33 @@ The human, after the headset: on entering the garden for the first time, "Set up
 - [ ] Once the markers are set, the garden tour starts on the dock.
 - [ ] Tap an item: the picker's Remove is a clearly red button.
 
+### 2026-11-28: a garden menu to leave or close Gaia
+The human: "When the user is in the garden, there should be an easier way to leave and close the app. Can you add a popup that is triggered somehow? It's just annoying having to use the left UI to Leave the garden and then closing the app." Not a PRD phase; PRD v1.2.14 records it.
+
+#### Done
+- **The garden menu.** Hold a pinch, or the controller's trigger, on empty ground for 1.2 s, anywhere in the garden, in any step or tool: a menu opens in front of you, 0.65 m ahead and a little below the eyes (`GardenMenuPlacement`, `GardenMenuConfig`, `GardenMenuPanel`, `GardenMenuPlacer`). 1.2 s is longer than any tap (0.7 s for a ray, 1 s for a hand), so it never takes a press that would have been a tap, set-up included (`GardenConfig.GROUND_MENU_MS`). A tap anywhere else, or Close, puts it away.
+- **Its buttons:** Leave garden (as on the dock), **Close Gaia**, Bring the dock here, and Hide plan (Show plan while hidden).
+- **Close Gaia** leaves the garden as Leave garden does, with the plan saved, then closes the Garden volume and PlannerWindow with `closeWindowContainer(id, tag)` (6.1.9 API reference; the Context form the Garden volume already used), so the headset is back at its home (`GardenHost.closeApp`, `stage_closed reason=close_app`, `app_closed volume planner`). PlannerWindow comes back for a moment first, since the Stage closes the documented way, restoring it; the exit reminder isn't shown then.
+- A long pinch on empty ground opened the dock since 2026-11-27; it opens the menu now, which has Bring the dock here. The right stick pressed in still brings the dock.
+- The garden tour's Leave garden card, the dock card and the Controls guide mention the menu.
+- DBG `garden_menu [open]` and `garden_menu leave|close_app|bring_dock|hide_plan|close`; `dump_state` adds `garden_menu`.
+- **Tests:** `GardenMenuTest` 3 (where it opens, facing the head; the hold is longer than any tap).
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug` |
+| Unit tests | 778 `:core`, 0 failed (3 new). 24 app, the same 3 `FilePlanStoreTest` failures (Windows paths) |
+| Emulator | Not used, at the human's request |
+| Headset | Not installed (the human asked only for the push) |
+
+#### Human device checklist (PICO B3110)
+- [ ] In the garden, hold a pinch on empty ground for a second: the menu opens in front of you. Do the same with the controller's trigger.
+- [ ] A quick pinch or trigger on the ground still does what it did (sets a marker, places an item, deselects).
+- [ ] Leave garden: back to the planner window, as from the dock.
+- [ ] Close Gaia: the garden closes, the planner window flashes up and closes, and you're back in the headset's home. Open Gaia again: your plan and its latest change are there.
+- [ ] Bring the dock here and Hide plan work from the menu; a tap elsewhere closes it.
+
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).
 - **Content pass 2026-11-08:** `catalog.json` SHA-256 `fadbe53017080aacd1febb8c48cb6a5d68fa1a8e030e5272846daea9f39ea9b9`. Added improved 3D assets using the pipeline: ChatGPT -> 2D Tripo -> 3D Blender -> Polish de textura y 3D *Verificar qué está generando los warning logs respecto a los mapas de normales. 40 differences from §6.3: ids or order differ: PRD ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fence', 'tank', 'solar', 'path', 'hutch'] vs catalog ['tomato', 'lettuce', 'grape', 'corn', 'pumpkin', 'herbspiral', 'fruittree', 'berry', 'compost', 'coop', 'bed', 'greenhouse', 'shed', 'barrel', 'beehive', 'fencepanel', 'fence', 'tank', 'solar', 'path', 'hutch']; tomato.footprintW: PRD 0.6, catalog 0.75; tomato.footprintD: PRD 0.6, catalog 0.55; lettuce.footprintW: PRD 0.3, catalog 0.25; lettuce.footprintD: PRD 0.3, catalog 0.25; lettuce.modelScale: PRD 0.45, catalog 1.0; grape.footprintW: PRD 1.8, catalog 1.65; grape.footprintD: PRD 1.0, catalog 1.2; corn.footprintD: PRD 1.0, catalog 0.6; pumpkin.footprintW: PRD 1.5, catalog 1.1; pumpkin.footprintD: PRD 1.5, catalog 0.9; herbspiral.footprintW: PRD 1.5, catalog 1.05; herbspiral.footprintD: PRD 1.5, catalog 1.0; fruittree.footprintW: PRD 3.0, catalog 3.15; fruittree.footprintD: PRD 3.0, catalog 2.45; berry.footprintW: PRD 1.0, catalog 1.2; berry.footprintD: PRD 1.0, catalog 1.05; compost.footprintW: PRD 0.9, catalog 0.95; compost.footprintD: PRD 0.9, catalog 0.95; coop.footprintW: PRD 1.3, catalog 1.7; coop.footprintD: PRD 1.6, catalog 1.9; greenhouse.footprintW: PRD 1.7, catalog 1.9; greenhouse.footprintD: PRD 2.0, catalog 2.5; greenhouse.heightM: PRD 1.7, catalog 1.73; shed.footprintW: PRD 1.8, catalog 1.75; shed.footprintD: PRD 1.6, catalog 2.05; barrel.footprintW: PRD 0.9, catalog 0.65; barrel.footprintD: PRD 1.0, catalog 0.75; beehive.footprintW: PRD 0.75, catalog 0.8; beehive.footprintD: PRD 0.9, catalog 1.0; fence.footprintW: PRD 1.9, catalog 1.25; fence.footprintD: PRD 0.2, catalog 0.25; tank.footprintW: PRD 1.2, catalog 1.15; tank.footprintD: PRD 1.2, catalog 1.35; solar.footprintW: PRD 2.0, catalog 1.45; solar.footprintD: PRD 1.2, catalog 1.1; path.footprintW: PRD 1.0, catalog 0.35; path.footprintD: PRD 0.6, catalog 0.8; hutch.footprintW: PRD 1.2, catalog 1.4; hutch.footprintD: PRD 0.7, catalog 1.2. imported models: tomato, lettuce, grape, corn, pumpkin, herbspiral, fruittree, berry, compost, coop, bed, greenhouse, shed, barrel, beehive, fencepanel, fence, tank, solar, path, hutch.

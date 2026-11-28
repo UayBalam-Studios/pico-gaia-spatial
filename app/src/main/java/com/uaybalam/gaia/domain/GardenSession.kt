@@ -33,6 +33,7 @@ import com.uaybalam.gaia.core.garden.DockEvent
 import com.uaybalam.gaia.core.garden.DockFollow
 import com.uaybalam.gaia.core.garden.DockOcclusion
 import com.uaybalam.gaia.core.garden.DragSlop
+import com.uaybalam.gaia.core.garden.GardenMenuPlacement
 import com.uaybalam.gaia.core.garden.FadeItem
 import com.uaybalam.gaia.core.garden.FadePlanner
 import com.uaybalam.gaia.core.garden.HmdSample
@@ -96,7 +97,17 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class OpenSource(val evt: String) { BUTTON("button"), CARD("card"), DEBUG("debug") }
 
 /** Why the garden closed (`stage_closed reason`). */
-enum class CloseReason(val evt: String) { USER("user"), SYSTEM("system"), BUY("buy"), PLAN("plan"), REOPEN("reopen"), DEBUG("debug") }
+enum class CloseReason(val evt: String) {
+    USER("user"),
+    SYSTEM("system"),
+    BUY("buy"),
+    PLAN("plan"),
+    REOPEN("reopen"),
+    DEBUG("debug"),
+
+    /** Close Gaia, from the garden menu (2026-11-27): the windows close after the garden, once the plan is saved. */
+    CLOSE_APP("close_app"),
+}
 
 /** The notices the garden can show (UI-22): [key] is the `notice key` keyword. */
 enum class NoticeKey(val key: String) {
@@ -160,6 +171,15 @@ enum class QuickAction(val evt: String) {
  */
 data class ItemPicker(val uids: List<String>, val pose: MenuPose)
 
+/** What the garden menu's buttons do (2026-11-27). */
+enum class GardenMenuAction(val evt: String) {
+    LEAVE("leave"),
+    CLOSE_APP("close_app"),
+    BRING_DOCK("bring_dock"),
+    HIDE_PLAN("hide_plan"),
+    CLOSE("close"),
+}
+
 /** What the item picker's rows do. */
 enum class PickAction(val evt: String) { SELECT("select"), MOVE("move"), REMOVE("remove"), CLOSE("close") }
 
@@ -194,6 +214,8 @@ data class GardenState(
     val planHidden: Boolean = false,
     /** Whether the dock follows the user (Settings' "Dock follows me", off by default since 2026-11-27). */
     val dockFollows: Boolean = false,
+    /** The garden menu's pose while it's open (2026-11-27): a long press on empty ground opens it. */
+    val gardenMenu: MenuPose? = null,
 )
 
 /**
@@ -447,6 +469,7 @@ class GardenSession(
                 quickMenu = null,
                 itemPicker = null,
                 planHidden = false,
+                gardenMenu = null,
             )
         }
         _mapUser.value = null
@@ -482,9 +505,24 @@ class GardenSession(
         ground.stop()
         GaiaLog.evt("stage_closed", "reason" to reason.evt)
         if (minimized && !restored) restoreWindow("after_close")
-        _state.update { it.copy(stageOpen = false, notice = null, exitReminderPending = true, faded = emptySet(), dockBlockers = emptySet()) }
+        val closingApp = reason == CloseReason.CLOSE_APP
+        _state.update {
+            it.copy(
+                stageOpen = false,
+                notice = null,
+                exitReminderPending = !closingApp,
+                faded = emptySet(),
+                dockBlockers = emptySet(),
+                gardenMenu = null,
+            )
+        }
         noticeShownAtMs = NOT_SET
-        scope.launch { saver.flush() }
+        val closing = host
+        scope.launch {
+            saver.flush()
+            // Close Gaia: the windows go only once the plan is on disk.
+            if (closingApp) closing?.closeApp()
+        }
         openPendingBuy()
     }
 
@@ -767,9 +805,10 @@ class GardenSession(
 
     override fun onTap(sample: TapSample) {
         if (sample.kind != TapSample.KIND_DEBUG && leftTriggerRay(sample.input)) return
-        // A tap anywhere but the menu's own item puts the quick menu away, and any tap the item picker: a new one may open.
+        // A tap anywhere but the menu's own item puts the quick menu away, and any tap the item picker and the garden menu.
         _state.value.quickMenu?.let { menu -> if ((sample.target as? TapTarget.Item)?.uid != menu.uid) closeQuickMenu("tap") }
         closeItemPicker("tap")
+        closeGardenMenu("tap")
         // A press that dragged an item is no tap on it, even when it was short and steady enough to look like one.
         if (sample.target is TapTarget.Item && dragApplied) {
             GaiaLog.evt("intent_ignored", "reason" to "dragged")
@@ -1157,15 +1196,65 @@ class GardenSession(
     }
 
     /**
-     * A long pinch on empty ground (2026-11-27) brings the dock, by any input, so a hand can call it from anywhere now that it stays
-     * put. Only with nothing else going on: in a tool or a set-up step a slow press is still a tap. True when it took the press.
+     * A press held on empty ground for `GardenConfig.GROUND_MENU_MS` (2026-11-27), by any input, opens the garden menu, in any step
+     * or tool: it's longer than any tap, so nothing a tap would do is lost. Not while the dock, an item or a twist is being moved.
      */
     override fun onGroundLongPress(input: PressInput): Boolean {
-        if (_state.value.align.step != AlignStep.Aligned || dockDrag.active || twistUid != null || dragUid != null) return false
-        if (plans.state.value.editor.mode != EditorMode.Idle) return false
+        if (dockDrag.active || twistUid != null || dragUid != null) return false
         GaiaLog.evt("ground_long_press", "input" to input.evt)
-        bringDock()
+        return openGardenMenu(input.evt)
+    }
+
+    /**
+     * The garden menu (2026-11-27, the human's ask: leaving and closing Gaia took the dock, then the window): Leave garden, Close Gaia,
+     * Bring the dock here and Hide plan, in front of the user where it opened. A tap anywhere else puts it away.
+     */
+    fun openGardenMenu(source: String): Boolean {
+        if (!_state.value.stageOpen) return false
+        val pose =
+            if (hmd.valid) {
+                GardenMenuPlacement.place(hmd.x, hmd.y, hmd.z, hmd.headingDeg)
+            } else {
+                GardenMenuPlacement.place(0.0, NO_POSE_EYE_M, 0.0, NO_POSE_HEADING)
+            }
+        closeItemPicker("garden_menu")
+        closeQuickMenu("garden_menu")
+        _state.update { it.copy(gardenMenu = pose) }
+        GaiaLog.evt("garden_menu_opened", "input" to source)
         return true
+    }
+
+    /** A garden menu button. Each one puts the menu away. */
+    fun gardenMenuAction(action: GardenMenuAction) {
+        if (_state.value.gardenMenu == null) {
+            GaiaLog.evt("intent_ignored", "reason" to "no_garden_menu")
+            return
+        }
+        GaiaLog.evt("garden_menu_action", "action" to action.evt)
+        closeGardenMenu("action")
+        when (action) {
+            GardenMenuAction.LEAVE -> leaveGarden(CloseReason.USER)
+            GardenMenuAction.CLOSE_APP -> closeApp()
+            GardenMenuAction.BRING_DOCK -> bringDock()
+            GardenMenuAction.HIDE_PLAN -> togglePlanHidden()
+            GardenMenuAction.CLOSE -> Unit
+        }
+    }
+
+    private fun closeGardenMenu(reason: String) {
+        if (_state.value.gardenMenu == null) return
+        _state.update { it.copy(gardenMenu = null) }
+        GaiaLog.evt("garden_menu_closed", "reason" to reason)
+    }
+
+    /**
+     * Close Gaia (2026-11-27): leaves the garden as Leave garden does, saving the plan, and then closes the app's windows, so the user
+     * is back in the headset's home without going through the planner window.
+     */
+    fun closeApp() {
+        if (!_state.value.stageOpen) return
+        GaiaLog.evt("app_close_requested", "from" to "garden")
+        leaveGarden(CloseReason.CLOSE_APP)
     }
 
     /** The quick menu shows while its item is selected and nothing else is going on: no tool, move, drag or twist. */
@@ -1248,6 +1337,7 @@ class GardenSession(
         if (!_state.value.stageOpen || _state.value.planHidden == on) return
         if (on) {
             cancelGestures()
+            closeGardenMenu("hidden")
             closeItemPicker("hidden")
             closeQuickMenu("hidden")
             if (plans.state.value.editor.mode !is EditorMode.Walking) endEditing()

@@ -58,6 +58,9 @@
     <string name="face_me">Face me</string>
     <string name="bring_dock">Bring the dock here</string>
     <string name="hide_plan">Hide plan</string>
+    <string name="garden_menu_title">Garden</string>
+    <string name="garden_menu_saved">Your plan is saved when you leave.</string>
+    <string name="close_gaia">Close Gaia</string>
     <string name="show_plan">Show plan</string>
     <string name="undo">Undo</string>
     <string name="redo">Redo</string>
@@ -424,11 +427,11 @@
     <string name="guide_controller_drag">Hold the trigger and move the controller to drag.</string>
     <string name="guide_garden_hands_press">Look at the ground, an item or a button and pinch to tap it — even 12 m away, so there\'s little walking.</string>
     <string name="guide_garden_hands_drag">Pinch an item, hold and move your hand to move it.</string>
-    <string name="guide_garden_hands_more">Hold a pinch on an item for its quick menu, or pinch it with both hands and twist to turn it. Hold one on empty ground to bring the dock.</string>
+    <string name="guide_garden_hands_more">Hold a pinch on an item for its quick menu, or pinch it with both hands and twist to turn it. Hold one on empty ground for a second for the garden menu: leave, close Gaia, bring the dock or hide the plan.</string>
     <string name="guide_garden_controller">Controller</string>
     <string name="guide_garden_controller_press">Point at the ground, an item or a button and pull the trigger: the same as a pinch.</string>
     <string name="guide_garden_controller_note">Its buttons are shortcuts for editing a selected item.</string>
-    <string name="guide_garden_controller_hold">Hold the trigger on an item for its quick menu.</string>
+    <string name="guide_garden_controller_hold">Hold the trigger on an item for its quick menu, or on empty ground for the garden menu.</string>
 
     <string name="tour_w_welcome_title">Welcome to Gaia</string>
     <string name="tour_w_welcome_body">Plan your homestead on the land itself: place life-size plants, coops, trees and fences on your real ground, then review your plan and shop for it here. This tour shows every part of the window in about two minutes. You can leave it anytime and take it again from Settings.</string>
@@ -483,9 +486,9 @@
     <string name="tour_g_controls_title">Controls in the garden</string>
     <string name="tour_g_controls_body">Hands and controllers both work, and reach the ground up to 12 m away.</string>
     <string name="tour_g_dock_title">The dock</string>
-    <string name="tour_g_dock_body">This panel holds your tools. It stays where it is while you walk around; drag the bar under it to put it anywhere. Face me turns it toward you, and Bring here calls it to your side, as does pressing the right stick in or holding a pinch on empty ground. The eye hides your plan, so you can see your real yard and find your bearings.</string>
+    <string name="tour_g_dock_body">This panel holds your tools. It stays where it is while you walk around; drag the bar under it to put it anywhere. Face me turns it toward you, and Bring here calls it to your side, as does pressing the right stick in. The eye hides your plan, so you can see your real yard and find your bearings.</string>
     <string name="tour_g_leave_title">Leave garden</string>
-    <string name="tour_g_leave_body">Always here. Leaving saves your plan and brings back the planner window. When the headset comes off, keep it face-down in the shade.</string>
+    <string name="tour_g_leave_body">Always here. Or, anywhere, hold a pinch (or the trigger) on empty ground for a second: the garden menu leaves the garden or closes Gaia. Leaving saves your plan and brings back the planner window. When the headset comes off, keep it face-down in the shade.</string>
     <string name="tour_g_chip_title">Alignment</string>
     <string name="tour_g_chip_body">Shows whether your plan is lined up with your yard. If it says Check alignment, use the Site tool to line it up again.</string>
     <string name="tour_g_undo_title">Undo and redo</string>

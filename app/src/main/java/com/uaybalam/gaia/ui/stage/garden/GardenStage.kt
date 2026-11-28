@@ -21,11 +21,13 @@ import com.pico.spatial.ui.foundation.geometry.RotationAxis3D
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.GardenMenuConfig
 import com.uaybalam.gaia.core.config.PickConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.ecs.DockPlacer
 import com.uaybalam.gaia.ecs.GardenAssembler
+import com.uaybalam.gaia.ecs.GardenMenuPlacer
 import com.uaybalam.gaia.ecs.ItemPickerPlacer
 import com.uaybalam.gaia.ecs.NoticePlacer
 import com.uaybalam.gaia.ecs.QuickMenuPlacer
@@ -36,6 +38,7 @@ import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
 import com.uaybalam.gaia.ui.stage.garden.dock.GardenDock
+import com.uaybalam.gaia.ui.stage.garden.menu.GardenMenuPanel
 import com.uaybalam.gaia.ui.stage.garden.notice.NoticePanel
 import com.uaybalam.gaia.ui.stage.garden.picker.ItemPickerPanel
 import com.uaybalam.gaia.ui.stage.garden.quickmenu.QuickMenuPanel
@@ -86,6 +89,7 @@ fun GardenStage() {
     val quickMenuPlacer = remember { QuickMenuPlacer(assembler.quickMenuEntity, session) }
     val pickerPlacer = remember { ItemPickerPlacer(assembler.pickerEntity, session) }
     val stepCardPlacer = remember { StepCardPlacer(assembler.stepCardEntity, session) }
+    val gardenMenuPlacer = remember { GardenMenuPlacer(assembler.gardenMenuEntity, session) }
 
     // B and Y arrive as Back on PICO OS 6; in the garden they're editing buttons, so Back must not close the Stage.
     ConsumeBack(ContainerIds.GARDEN)
@@ -98,6 +102,7 @@ fun GardenStage() {
             app.frameDriver.add(quickMenuPlacer)
             app.frameDriver.add(pickerPlacer)
             app.frameDriver.add(stepCardPlacer)
+            app.frameDriver.add(gardenMenuPlacer)
             app.frameDriver.add(app.gardenGestures)
             app.frameDriver.add(app.sunSession)
             assembler.tickers.forEach(app.frameDriver::add)
@@ -108,6 +113,7 @@ fun GardenStage() {
             assembler.tickers.forEach(app.frameDriver::remove)
             app.frameDriver.remove(app.sunSession)
             app.frameDriver.remove(app.gardenGestures)
+            app.frameDriver.remove(gardenMenuPlacer)
             app.frameDriver.remove(stepCardPlacer)
             app.frameDriver.remove(pickerPlacer)
             app.frameDriver.remove(quickMenuPlacer)
@@ -163,6 +169,12 @@ fun GardenStage() {
         ) {
             PicoTheme { StepCardPanel(viewModel = viewModel) }
         }
+    val gardenMenu =
+        attachmentPanelComponent(
+            size = panelSize(GardenMenuConfig.W_M.toFloat(), GardenMenuConfig.H_M.toFloat(), LengthUnit.Meters)
+        ) {
+            PicoTheme { GardenMenuPanel(viewModel = viewModel) }
+        }
 
     val density = LocalDensity.current
     val converter = LocalPhysicalLengthConverter.current
@@ -206,7 +218,7 @@ fun GardenStage() {
                     }
                 },
         initial = { content, _ ->
-            assembler.attach(content, dock, notice, quickMenu, picker, stepCard)
+            assembler.attach(content, dock, notice, quickMenu, picker, stepCard, gardenMenu)
             app.gardenGestures.content = content
             app.gardenGestures.space = assembler.root
             app.gardenGestures.resolve = assembler::resolve

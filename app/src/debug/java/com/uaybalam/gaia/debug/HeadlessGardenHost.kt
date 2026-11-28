@@ -38,4 +38,9 @@ class HeadlessGardenHost(private val frameDriver: () -> FrameDriver) : GardenHos
     override fun minimizeWindow(): Boolean = false
 
     override fun restoreWindow(): Boolean = false
+
+    /** No windows to close on the headless host: it only logs, so a check sees the path ran. */
+    override fun closeApp() {
+        com.uaybalam.gaia.log.GaiaLog.evt("app_closed", "volume" to false, "planner" to false, "host" to kind)
+    }
 }
