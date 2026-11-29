@@ -40,7 +40,7 @@ A local web page for the catalog and its 3D models: names, notes, descriptions, 
 - **Saved plans refer to items by id.**
   - Removing an item hides its items in users' saved plans (they come back if the id returns), and plans imported from a file drop them.
   - Ids can't be renamed.
-  - The fence can't be removed, because "Fence this edge" uses it and its width is the panel length (FR-19).
+  - The fence panel (`fencepanel`) can't be removed or change kind, because "Fence this edge" uses it and its width is the panel length (FR-19). The gate (`fence`) must stay kind FENCE too, so a gate among panels doesn't warn.
 - **Tests.**
   - The logic tests compute with a frozen copy of §6.3's catalog (`core/src/test/resources/catalog/catalog_6_3.json`), so a content pass doesn't break them.
   - The asset tests (`CatalogCodecTest`'s shipped-catalog test, `ModelMetaTest`, `GmeshCodecTest`, `OverlayLimitsTest`) check that whatever ships agrees with itself.

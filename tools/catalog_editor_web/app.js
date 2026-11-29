@@ -448,7 +448,7 @@ function detailsTab(item) {
     {},
     el("div", { class: "title-row" },
       el("h3", { text: item.name || "(no name)" }),
-      el("button", { type: "button", class: "small danger", disabled: isFence, title: isFence ? "“Fence this edge” needs the fence" : "", onclick: () => deleteItem(id), text: "Delete" })),
+      el("button", { type: "button", class: "small danger", disabled: isFence, title: isFence ? "“Fence this edge” needs the fence panel" : "", onclick: () => deleteItem(id), text: "Delete" })),
     el("p", { class: "lead", text: isPublished(id) ? `Id ${id}: saved plans refer to it, so it can't change.` : `New item ${id}: it needs a model before Publish.` }),
     el("div", { class: "grid2" },
       field("Id", textInput(id, () => {}, { readOnly: true }), `${id}.id`),

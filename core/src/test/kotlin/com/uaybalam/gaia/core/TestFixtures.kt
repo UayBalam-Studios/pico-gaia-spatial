@@ -3,6 +3,7 @@ package com.uaybalam.gaia.core
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogCodec
 import com.uaybalam.gaia.core.catalog.CatalogState
+import com.uaybalam.gaia.core.config.FenceConfig
 import com.uaybalam.gaia.core.ids.FixedClock
 import com.uaybalam.gaia.core.ids.SequentialIdGen
 import com.uaybalam.gaia.core.money.Region
@@ -21,6 +22,9 @@ object TestFixtures {
      */
     val catalog: Catalog by lazy { (CatalogCodec.parse(resource("/catalog/catalog_6_3.json")) as CatalogState.Ready).catalog }
 
+    /** §6.3's catalog, where the fence panel is `fence`, with that panel under the id Fence this edge uses (FR-19) too. */
+    val fencingCatalog: Catalog by lazy { Catalog(catalog.items + catalog["fence"]!!.copy(id = FenceConfig.TYPE_ID)) }
+
     /** The catalog the app ships (`app/src/main/assets`), for the tests that check the shipped assets agree with each other. */
     val liveCatalog: Catalog by lazy {
         val text = File(System.getProperty("assetsDir"), "catalog/catalog.json").readText()
@@ -30,7 +34,8 @@ object TestFixtures {
     fun plan(region: Region = Region.MX): Plan =
         Plan(id = "p_test", name = "My homestead", createdAtMs = 0L, updatedAtMs = 0L, units = UnitSystem.METRIC, region = region)
 
-    fun context(clock: FixedClock = FixedClock(1000L)): ReducerContext = ReducerContext(catalog, SequentialIdGen(), clock)
+    fun context(clock: FixedClock = FixedClock(1000L), catalog: Catalog = this.catalog): ReducerContext =
+        ReducerContext(catalog, SequentialIdGen(), clock)
 
     /** §6.8's mockup plan, drawn in every mockup (D-50). */
     val mockupPlan: Plan by lazy { (PlanCodec.decode(resource("/plan/mockup_homestead.json")) as PlanRead.Ok).plan }

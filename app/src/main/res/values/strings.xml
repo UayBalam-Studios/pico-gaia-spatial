@@ -469,7 +469,7 @@
     <string name="tour_w_shopping_body">Every kind of item with how many you need, the estimated subtotal and a link to search for it on Amazon. Prices are estimates, not Amazon\'s.</string>
     <string name="tour_w_shopping_try">Look at Shopping list and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_plans_title">Plans, snapshots and export</string>
-    <string name="tour_w_plans_body">Save a snapshot before big changes and restore it later. Export a plan sheet (PNG) and a plan file (JSON) to share, or import a plan.</string>
+    <string name="tour_w_plans_body">Save a snapshot before big changes and restore it later. Export a plan sheet (PNG) and a plan file (JSON) to share.</string>
     <string name="tour_w_plans_try">Look at Plans and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_settings_title">Settings</string>
     <string name="tour_w_settings_body">The break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
