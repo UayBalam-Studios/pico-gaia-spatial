@@ -56,7 +56,7 @@ Session length: the break reminder comes every 20 minutes. Advice on shorter ses
 | Play mode | Single-player | |
 | Controllers | 6-DOF Controllers, Gaze | Hands pinch through eye-hand input. Not Keyboard & Mouse: Gaia isn't usable with a mouse (2026-11-24), and a paired keyboard only types and runs shortcuts in the planner window (`KEY_EVENTS` was checked on the emulator only) |
 | Play area | Room Scale, Standing | Garden mode is used walking; the planner window also works seated |
-| In-app languages | English | OQ-10. PXRC-Functionalities-R9007 wants the app's language to match the system's |
+| In-app languages | English, Spanish, Chinese (Simplified) | OQ-10 (2026-11-29). The app follows the system's language, or Settings → Language. PXRC-Functionalities-R9007 wants the app's language to match the system's; other languages get English. The listing copy here is English only |
 | In-app purchase | None | |
 | Price | Free | D-37 |
 | Character Support | Mixed Reality, Hand Tracking | |

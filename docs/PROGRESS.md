@@ -943,7 +943,7 @@ None, in debug and in release. Phase 8 removed androidx.core's `DYNAMIC_RECEIVER
 - [ ] Make the release key (`docs/maintenance.md`), set the four `GAIA_*` variables, rebuild, and run `tools/release_checks.sh`: no debug-key note this time. Then uninstall the debug build (exporting any plan worth keeping first), install the signed build, and run F1–F12 end to end, including a garden visit.
 - [ ] Approve the custom icon from 2026-11-20 (below), or replace it. Since 2026-11-21 the APK's launcher icon is its flat composite, written by `tools/gen_icon.py --launcher app/src/main/res`, with no layered icon (below). The console still takes the three layers by hand.
 - [ ] Review `docs/store/listing.md`, `privacy.md`, `attribution.md` and the outdoor and Amazon lines. Run the store-name and trademark check for "Gaia" (OQ-07).
-- [ ] Ask PICO: outbound shopping links and naming Amazon (OQ-05); apps meant for outdoor use (OQ-01); an English-only app in other-language regions (PXRC-R9007); and whether the design library's experimental-API flag needs anything beyond removing it.
+- [ ] Ask PICO: outbound shopping links and naming Amazon (OQ-05); apps meant for outdoor use (OQ-01); ~~an English-only app in other-language regions (PXRC-R9007)~~ (English, Spanish and Simplified Chinese since 2026-11-29; still ask about other languages' regions); and whether the design library's experimental-API flag needs anything beyond removing it.
 - [ ] Host `docs/store/privacy.md` at a public URL and fill in its contact line.
 - [ ] Answer the IARC content-rating questionnaire in the console.
 - [ ] In the console, confirm that PICO Space Pro is a supported device and that minSdk 35 is accepted. Set Character Support (Mixed Reality, Hand Tracking) and leave App Hardening off.
@@ -1784,6 +1784,49 @@ Found by reading the code while preparing the submission form, not on the headse
 - [ ] Open the buy links of Fence Panel and Fence Gate in each region: panels for one, garden gates for the other.
 - [ ] Open a plan fenced before this build: its gates are still gates.
 - [ ] Settings → Help → the window tour: the Plans card ends at "to share."
+
+### 2026-11-29: Spanish and Chinese
+The human: "Please add support for Chinese and Spanish for this app." Not a PRD phase; PRD v1.2.16 records it (D-34, OQ-10).
+
+#### Done
+- **Three languages:** English, Spanish as spoken in Mexico (`values-es`, which serves every Spanish locale) and Simplified Chinese (`values-zh`; Traditional Chinese locales get English). All 497 translatable strings and plurals, tours and guides included, with the same placeholders.
+- **The app follows the system's language.** Settings opens with **Language**: System, English, Español, 简体中文. It's Android's per-app language (`LocaleManager`, `SystemLanguageStore`, `LanguageSession`), so the system keeps it and its own per-app setting shows the same choice. No permission, no dependency. The pane hides the row where the platform has no `LocaleManager`.
+- **A change relaunches the windows' activities.** PlannerWindow already told a relaunch from a close; the Garden volume does now too, or a language change would have turned its switch off. In the garden the choice is refused (`intent_ignored reason=garden_open`).
+- **The catalog** shows in the app's language: `text_es.json` and `text_zh.json` hold every item's name, note, description and buy-link labels, put over `catalog.json` by `CatalogText`. `catalog.json` is untouched: its link labels are also the US and UK Amazon searches, so `CatalogLink.shown` is the label and the searches stay.
+- **Pins and markers** are named in the app's language when they're made, and keep that name (it's plan data), as plans and snapshots do.
+- **Dates** (`Dates`) follow the language of the words around them: "Oct 24, 09:12", "24 oct, 09:12", "10月24日 09:12". They were fixed to US English in three places. Lengths, areas and prices keep their formats. North's letter is 北 in Chinese, on the compass, the mini-map and the plan sheet.
+- **Region and units** default from the device's country (`LocaleManager.systemLocales`), since an app language of plain "es" has no country.
+- **`localeFilters`** keeps only the app's languages in the APK, so a library's French doesn't win over the app's Spanish on a headset set to French, then Spanish.
+- `check_catalog.py` prints a NOTE for an item with missing words, and for words of an item that's gone. docs/maintenance.md says what a new string or item needs.
+- DBG `language system|en|es|zh`.
+- **Version 1.2.1, code 2** (`versionName` and `versionCode`, at the human's request). Every build until now had code 1, and the store wants each upload's code higher than the last.
+- **Text widths.** Before the emulator run, 171 places with a fixed width (buttons, the rail, chips, tiles, cards, labels) were measured against the room they have: the SDK's own button padding (16 dp) and type sizes, with Arial and Microsoft YaHei standing in for PICO's font. Two Spanish strings and one item name were shortened; nothing is left over its room. The emulator then showed the same.
+- **Tests:** `StringTablesTest` 5 (same keys and placeholders, plural forms, the tables match the language lists), `CatalogTextTest` 5 (the words, what's missing stays English, the Amazon searches don't change, every shipped item has words in every language), `AppLanguageTest` 3, `EditorReducerTest` 1 (a pin's name), `test_check_catalog.py` 1.
+
+#### Verification
+| Check | Result |
+| --- | --- |
+| Builds | `assembleDebug`. The APK has `es`, `es-r419` (libraries') and `zh`, both text files and `localeConfig`, and still no permissions |
+| Lint | `lintDebug`: 0 errors, and no missing or extra translation or plural |
+| Unit tests | 795 `:core`, 0 failed (9 new). 29 app, the same 3 `FilePlanStoreTest` failures (Windows paths; 5 new) |
+| Tools' tests | 75 run, the same 10 failures as before, none new |
+| Design check | Not run: `verify-design-style.sh` isn't on this Windows machine. No new color, size or border |
+| Emulator | Run at the human's request: switching, the relaunch, a cold start, the Garden volume, locale lists, every window pane, the window tour, the dock, the set-up card, the pop-ups, the 3D labels and the plan sheet, in both languages. 0 crashes or ANRs. Three wording and fit problems found and fixed. docs/evidence/languages/00_emulator.md says what wasn't covered |
+| Headset | Not installed |
+| Wording | Written by Claude. No native speaker has read the Spanish or the Chinese, the About text (PRIV-05) included |
+
+#### Human device checklist (PICO B3110)
+- [ ] Settings → Language → Español: the window comes back in Spanish with Settings still open, the plan unchanged. Then 简体中文, English, and System. Logs: `settings_changed key=language`, `language_shown`, `catalog_text`.
+- [ ] Close and reopen Gaia: it opens in the language you chose. Set System and change the headset's own language to Spanish, then Chinese: Gaia follows.
+- [ ] With "Garden in its own volume" on, change the language: the volume and the window both come back, and the switch is still on.
+- [ ] Read each pane in Spanish and in Chinese: nothing is cut off, and no English is left except Gaia, Amazon's names and the plan's own names.
+- [ ] The Add and Shopping panes: item names in the language. Open a buy link in each language: the search is the same as in English for that store.
+- [ ] In the garden, in Spanish: the rail, the Item panel's buttons, the step card's progress row, the chips for markers and pins, notices and the 3D labels all fit. Again in Chinese: no empty boxes in the labels or on the mini-map.
+- [ ] Place a pin in Spanish: it's called "Llave de agua". Switch to English: it keeps that name.
+- [ ] Take both tours in each language: the cards scroll where they need to, and every button fits.
+- [ ] Export a plan sheet in Chinese: the characters draw, the date reads 2026年…, and north is 北.
+- [ ] Settings → About reads "Gaia 1.2.1".
+- [ ] A Spanish and a Chinese speaker read it through, the About text most of all.
 
 ## Content passes
 Catalog content passes, written by the catalog editor. `tools/check_catalog.py` accepts a `catalog.json` whose SHA-256 one of these lines records (docs/maintenance.md).

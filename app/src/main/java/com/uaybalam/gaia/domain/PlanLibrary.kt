@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** The words plans are named with, from strings.xml (FR-35). */
-class PlanNames(val first: String, val numbered: (Int) -> String, val copied: (String) -> String)
+class PlanNames(val first: () -> String, val numbered: (Int) -> String, val copied: (String) -> String)
 
 /**
  * The saved plans (FR-34, FR-35): which plan is open at launch, and New, Rename, Duplicate, Delete and Open. A change that swaps
@@ -66,7 +66,7 @@ class PlanLibrary(
             show(plan)
             GaiaLog.evt("plan_loaded", "id" to plan.id, "items" to plan.items.size, "ms" to clock.elapsedMs() - started)
         } else {
-            val created = newPlan(names.first)
+            val created = newPlan(names.first())
             adopt(created)
             GaiaLog.evt("plan_created", "id" to created.id)
         }
@@ -228,7 +228,7 @@ class PlanLibrary(
             show(next)
             GaiaLog.evt("plan_opened", "id" to next.id)
         } else {
-            val created = newPlan(names.first)
+            val created = newPlan(names.first())
             adopt(created)
             GaiaLog.evt("plan_created", "id" to created.id)
         }

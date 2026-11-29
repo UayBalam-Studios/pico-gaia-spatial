@@ -64,6 +64,27 @@ class CheckCatalogTest(unittest.TestCase):
         self.assertIn("NOTE shed: imported model with no credit or license in design/models/sources.json", lines)
         self.assertTrue(any(line.startswith("NOTE 1 imported models") for line in lines))
 
+    def test_another_languages_missing_words_get_a_note(self):
+        catalog = helpers.read_json(helpers.FROZEN_CATALOG)
+        words = {
+            item["id"]: {"name": "n", "note": "n", "desc": "d", "links": ["l"] * len(item["links"])} for item in catalog["items"]
+        }
+        path = os.path.join(self.tmp.name, "text_es.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"items": words}, f)
+        self.assertEqual([], check_catalog.text_notes(catalog, self.tmp.name))
+        del words["corn"]
+        words["bed"]["name"] = " "
+        words["coop"]["links"] = []
+        words["gone"] = {}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"items": words}, f)
+        _, lines = self.run_check(helpers.read_text(helpers.FROZEN_CATALOG))
+        self.assertIn("NOTE text_es.json: no words for corn", lines)
+        self.assertIn("NOTE text_es.json: bed has no name", lines)
+        self.assertIn("NOTE text_es.json: coop has 0 link labels, the catalog 2", lines)
+        self.assertIn("NOTE text_es.json: gone isn't in the catalog", lines)
+
     def test_the_pattern_reads_the_documented_line(self):
         sha = "a" * 64
         line = f"- **Content pass 2026-12-01:** `catalog.json` SHA-256 `{sha}`. Prices for 2027."

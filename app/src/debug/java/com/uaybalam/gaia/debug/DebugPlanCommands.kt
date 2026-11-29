@@ -28,6 +28,7 @@ import com.uaybalam.gaia.core.plan.Plot
 import com.uaybalam.gaia.core.plan.PlotShape
 import com.uaybalam.gaia.core.plan.PlotSource
 import com.uaybalam.gaia.core.plan.SiteFrame
+import com.uaybalam.gaia.core.settings.AppLanguage
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
@@ -113,6 +114,7 @@ class DebugPlanCommands(
             "link_opener" -> settings.linkOpener = arg ?: "real"
             "link_dialog" -> if (arg == "copy") app.linkCoordinator.onLinkCopied() else app.linkCoordinator.dismissFailure()
             "region" -> Region.entries.firstOrNull { it.name == arg }?.let(app.settings::setRegion)
+            "language" -> AppLanguage.ofKey(arg)?.let(app.languages::choose)
             "units" -> app.settings.setUnits(if (arg == "imperial") UnitSystem.IMPERIAL else UnitSystem.METRIC)
             "fade" -> garden.setFadeManual(arg == "on")
             "dock_tool" -> DockTool.entries.firstOrNull { it.name.equals(arg, ignoreCase = true) }?.let(garden::chooseTool)

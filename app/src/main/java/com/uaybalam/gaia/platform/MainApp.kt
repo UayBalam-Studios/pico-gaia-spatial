@@ -2,8 +2,10 @@ package com.uaybalam.gaia.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
@@ -22,6 +24,7 @@ import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
 import com.pico.spatial.ui.platform.resize.CaptionBarType
 import com.pico.spatial.ui.platform.resize.ContainerResizeType
 import com.pico.spatial.ui.platform.resize.VolumeBasePanelType
+import com.uaybalam.gaia.R
 import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VolumeSide
 import com.uaybalam.gaia.core.config.VolumeConfig
@@ -117,5 +120,8 @@ private fun besidePlanner(display: IndoorDisplay): (PlacementContext) -> Placeme
 
 @Composable
 private fun AppRoot(container: AppContainer, content: @Composable () -> Unit) {
+    // Whatever language the strings came out in, the catalog's text follows it.
+    val tag = stringResource(R.string.language_tag)
+    LaunchedEffect(tag) { container.languages.onShown(tag) }
     CompositionLocalProvider(LocalAppContainer provides container) { PicoTheme(content = content) }
 }

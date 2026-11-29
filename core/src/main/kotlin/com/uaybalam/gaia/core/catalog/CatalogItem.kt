@@ -13,8 +13,11 @@ data class Prices(val mxn: Int, val usd: Int, val gbp: Int) {
         }
 }
 
-/** One buy link: [label] is the US search term and [termEs] the Mexican one; [termEnGb] overrides [label] in the UK. */
-data class CatalogLink(val label: String, val termEs: String, val termEnGb: String? = null)
+/**
+ * One buy link: [label] is the US search term and [termEs] the Mexican one; [termEnGb] overrides [label] in the UK. [shown] is the
+ * label the user reads, in the app's language.
+ */
+data class CatalogLink(val label: String, val termEs: String, val termEnGb: String? = null, val shown: String = label)
 
 /** A catalog entry (DATA-01). Sizes are meters; [footprintW] runs along the item's local X axis and [footprintD] along Z. */
 data class CatalogItem(

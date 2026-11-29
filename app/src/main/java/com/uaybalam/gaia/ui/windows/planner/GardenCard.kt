@@ -23,12 +23,9 @@ import com.uaybalam.gaia.core.plan.Site
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.core.units.Units
 import com.uaybalam.gaia.domain.OpenSource
+import com.uaybalam.gaia.ui.common.rememberDates
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.hypot
 
 /**
@@ -93,7 +90,7 @@ private fun StatusLines(site: Site, units: UnitSystem) {
             maxLines = 1,
         )
         site.lastAlignedAtMs?.let { at ->
-            val time = LAST_VISIT.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+            val time = rememberDates().dayTime(at)
             Text(
                 text = stringResource(R.string.garden_status_last, time),
                 color = PicoTheme.colorScheme.labelSecondary,
@@ -103,5 +100,3 @@ private fun StatusLines(site: Site, units: UnitSystem) {
         }
     }
 }
-
-private val LAST_VISIT = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US)

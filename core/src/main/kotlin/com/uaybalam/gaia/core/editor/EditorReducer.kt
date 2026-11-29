@@ -32,6 +32,8 @@ class EditContext(
     val fresh: Boolean = true,
     /** For Cancel's two taps while walking (FR-04). */
     val nowMs: Long = 0L,
+    /** What a new pin is called until it's renamed, in the app's language (FR-23). */
+    val pinLabel: (PinKind) -> String = PinKind::defaultLabel,
 )
 
 /** Why the deselection happened (`item_deselected reason`). */
@@ -300,7 +302,7 @@ object EditorReducer {
             is EditorMode.Dragging, is EditorMode.Twisting -> EditorResult(state)
             is EditorMode.Walking -> walkCorner(state, mode, p, HOW_PINCH, ctx)
             is EditorMode.Measuring -> measurePoint(state, mode, p, ctx)
-            is EditorMode.Pinning -> addPin(state, mode.kind, p)
+            is EditorMode.Pinning -> addPin(state, mode.kind, p, ctx)
             is EditorMode.MovingCorner -> moveCorner(state, mode.index, p, ctx)
         }
 
@@ -655,8 +657,8 @@ object EditorReducer {
         return EditorResult(state.withoutSelection().copy(mode = next), events = events)
     }
 
-    private fun addPin(state: EditorState, kind: PinKind, at: Vec2): EditorResult =
-        EditorResult(state, PlanAction.AddPin(kind, kind.defaultLabel, at.x, at.z))
+    private fun addPin(state: EditorState, kind: PinKind, at: Vec2, ctx: EditContext): EditorResult =
+        EditorResult(state, PlanAction.AddPin(kind, ctx.pinLabel(kind), at.x, at.z))
 
     private fun deletePin(state: EditorState, uid: String): EditorResult {
         val next = if (state.selectedPinUid == uid) state.copy(selectedPinUid = null) else state

@@ -140,7 +140,7 @@ fun ItemPane(
             Text(text = stringResource(R.string.buy_this_item_caps), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.label)
             Column(verticalArrangement = Arrangement.spacedBy(UiConfig.BUY_ROW_GAP)) {
                 type.links.forEachIndexed { index, link ->
-                    BuyRow(link.label, region, onClick = { actions.onBuy(index) })
+                    BuyRow(link.shown, region, onClick = { actions.onBuy(index) })
                 }
             }
             Text(text = stringResource(R.string.buy_disclaimer), color = PicoTheme.colorScheme.labelSecondary, style = GaiaType.caption)

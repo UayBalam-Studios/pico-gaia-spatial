@@ -14,6 +14,7 @@ import com.uaybalam.gaia.core.garden.UserPose
 import com.uaybalam.gaia.core.ids.Clock
 import com.uaybalam.gaia.core.ids.IdGen
 import com.uaybalam.gaia.core.log.Evt
+import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.PlanAction
 import com.uaybalam.gaia.core.plan.PlanContent
@@ -44,6 +45,7 @@ class SessionCoordinator(
     private val clock: Clock,
     private val settings: SettingsSession,
     scope: CoroutineScope,
+    private val pinLabel: (PinKind) -> String = PinKind::defaultLabel,
 ) {
     private val catalog: Catalog
         get() = (catalogs.state.value as? CatalogState.Ready)?.catalog ?: EMPTY_CATALOG
@@ -62,7 +64,7 @@ class SessionCoordinator(
     /** Runs an editor intent, and the plan action it asks for. [fresh] is false while the alignment is stale (FR-17). */
     fun edit(intent: EditorIntent, canEdit: Boolean, user: UserPose?, fresh: Boolean = true): EditOutcome {
         val before = session.state.value
-        val ctx = EditContext(before.plan, catalog, before.snap, canEdit, user, SiteFrame.psi0(before.plan.plot), fresh, clock.elapsedMs())
+        val ctx = EditContext(before.plan, catalog, before.snap, canEdit, user, SiteFrame.psi0(before.plan.plot), fresh, clock.elapsedMs(), pinLabel)
         val result = EditorReducer.reduce(before.editor, intent, ctx)
         log(result.events)
         session.update { it.copy(editor = result.state) }

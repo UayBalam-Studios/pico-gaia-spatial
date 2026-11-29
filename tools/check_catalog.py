@@ -3,8 +3,10 @@
 kinds, container insets, notes, footprints, heights, model scales, prices per region, swatches, buy-link labels and
 terms, and the new items' descriptions. Prints every difference; exits 1 if there is one, unless docs/PROGRESS.md
 records a content pass for this exact file (its SHA-256), as the catalog editor writes one. Then the differences print
-as INFO and it exits 0. NOTE lines flag imported models with no credit or license. Python stdlib only."""
+as INFO and it exits 0. NOTE lines flag imported models with no credit or license, and items whose words are missing in one
+of the app's other languages (`text_<language>.json`, next to the catalog). Python stdlib only."""
 import argparse
+import glob
 import hashlib
 import json
 import os
@@ -121,6 +123,32 @@ def notes(sources):
     return lines
 
 
+def text_notes(catalog, folder):
+    """Where the catalog's other languages (`text_<language>.json`) don't match it; the app shows English there."""
+    lines = []
+    links = {item["id"]: len(item.get("links") or []) for item in catalog["items"]}
+    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "text_*.json"))):
+        name = os.path.basename(path)
+        try:
+            with open(path, encoding="utf-8") as f:
+                items = json.load(f)["items"]
+        except (OSError, ValueError, KeyError):
+            lines.append(f"{name}: can't be read")
+            continue
+        for item_id, count in links.items():
+            text = items.get(item_id)
+            if text is None:
+                lines.append(f"{name}: no words for {item_id}")
+                continue
+            blank = [key for key in ("name", "note", "desc") if not str(text.get(key) or "").strip()]
+            if blank:
+                lines.append(f"{name}: {item_id} has no {', '.join(blank)}")
+            if len(text.get("links") or []) != count:
+                lines.append(f"{name}: {item_id} has {len(text.get('links') or [])} link labels, the catalog {count}")
+        lines.extend(f"{name}: {item_id} isn't in the catalog" for item_id in items if item_id not in links)
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prd", default=os.path.join(ROOT, "docs", "PRD.md"))
@@ -148,7 +176,7 @@ def main():
     accepted = bool(problems) and date is not None
     for problem in problems:
         print("INFO" if accepted else "DIFF", problem)
-    for line in notes(sources):
+    for line in notes(sources) + text_notes(catalog, os.path.dirname(os.path.abspath(args.catalog))):
         print("NOTE", line)
     summary = f"{len(expected)} items in §6.3, {len(catalog['items'])} in the catalog, {len(problems)} differences"
     print(summary + (f", accepted by the content pass recorded on {date}" if accepted else ""))

@@ -96,7 +96,7 @@ All four are built in (`release_checks.txt`), except the key, which is yours (TE
 | Functionalities-R9004 | Accounts work | No accounts (PRIV-04) | n/a |
 | Functionalities-R9005 | Data and settings survive a reboot | Plans are files in Gaia's storage (DATA-03, DATA-06), and settings are its preferences (DATA-05). Anchors depend on `ANCHOR_PERSIST`, and reboots are untested | Headset (reboot) |
 | Functionalities-R9006 | Device diagrams match the hardware | Gaia draws no device diagrams | n/a |
-| Functionalities-R9007 | The app's default language matches the system's, or a language picker appears on first run | English only (OQ-10); the console declares English | **Risk.** To confirm with PICO: is an English-only app accepted for regions with other system languages? |
+| Functionalities-R9007 | The app's default language matches the system's, or a language picker appears on first run | English, Spanish and Simplified Chinese, following the system's language, with a picker in Settings (2026-11-29); any other system language gets English | Headset, in each language. To confirm with PICO: is English accepted for regions with other system languages? |
 | Functionalities-R9008 | No broken or overflowing text; no white or black edges or deformation | — | Phase 7 (mockup review and accessibility audit); Headset |
 | Functionalities-R9009, R9010 (+) | Visual comfort; sharp UI, text and models | — | Phase 7 (comfort audit); Headset |
 | Functionalities-R9011 | Leaderboards | None | n/a |

@@ -1,8 +1,5 @@
 package com.uaybalam.gaia.ui.windows.planner
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import android.os.Process
 import android.os.SystemClock
 import androidx.compose.foundation.background
@@ -70,6 +67,7 @@ import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
+import com.uaybalam.gaia.ui.common.findActivity
 import com.uaybalam.gaia.ui.common.plotChipText
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.tour.ControlsDialog
@@ -107,6 +105,7 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
                 app.autoSaver,
                 app.planLibrary,
                 app.settings,
+                app.languages,
                 app.linkCoordinator,
                 app.catalogRepository,
                 app.planRules,
@@ -153,7 +152,8 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     ConsumeBack(ContainerIds.PLANNER) {
         if (app.inspectorPanes.pane.value != InspectorPane.SUMMARY) app.inspectorPanes.backToSummary()
     }
-    // Narrowing or widening the window relaunches its Activity (a configuration change): that isn't the window closing.
+    // Narrowing or widening the window, or another language, relaunches its Activity (a configuration change): that isn't the window
+    // closing.
     val activity = LocalContext.current.findActivity()
     ContainerLifecycle(
         container = ContainerIds.PLANNER,
@@ -306,13 +306,6 @@ fun PlannerWindow(modifier: Modifier = Modifier) {
     WindowMessages(state, library.saveFailed, plotError, refused, exportOutcome, importError, viewModel, linksCopied)
 }
 
-private tailrec fun Context.findActivity(): Activity? =
-    when (this) {
-        is Activity -> this
-        is ContextWrapper -> baseContext.findActivity()
-        else -> null
-    }
-
 /** True while the Inspector shows the Item pane's item. */
 private fun itemShown(state: PlannerUiState): Boolean {
     val item = state.editor.selectedUid?.let(state.plan::item) ?: return false
@@ -351,7 +344,10 @@ private fun Inspector(
                 LaunchedEffect(library.index) { viewModel.loadPlanThumbs(library.index) }
                 PlansPane(state.plan, library.index, state.catalog, planThumbs, snapshots, viewModel::hasDefaultName, files, viewModel.plansActions)
             }
-            library.pane == InspectorPane.SETTINGS -> SettingsPane(library.settings, viewModel.settingsActions)
+            library.pane == InspectorPane.SETTINGS -> {
+                val language by viewModel.language.collectAsStateWithLifecycle()
+                SettingsPane(library.settings, language, viewModel.settingsActions)
+            }
             item != null && type != null && catalog != null ->
                 ItemPane(item, type, thumbs[type.id], state.plan, catalog, state.rules, viewModel.itemActions)
             library.pane == InspectorPane.ADD ->

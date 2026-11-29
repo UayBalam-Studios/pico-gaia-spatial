@@ -58,13 +58,13 @@ sealed interface SheetShape {
 
     class Flag(val at: Vec2, val size: Double, val letter: String) : SheetShape
 
-    /** The north arrow, pointing [angleDeg] clockwise from up. */
-    class NorthArrow(val at: Vec2, val size: Double, val angleDeg: Double) : SheetShape
+    /** The north arrow, pointing [angleDeg] clockwise from up, and north's letter. */
+    class NorthArrow(val at: Vec2, val size: Double, val angleDeg: Double, val letter: String) : SheetShape
 
     class Line(val a: Vec2, val b: Vec2, val width: Double, val paint: SheetPaint) : SheetShape
 }
 
-/** The sheet's words, from strings.xml: the subtitle's parts, the no-boundary line, the total and the footer. */
+/** The sheet's words, from strings.xml: the subtitle's parts, the no-boundary line, the total, the footer and north's letter. */
 class SheetTexts(
     val noBoundary: String,
     val source: (PlotSource) -> String,
@@ -72,6 +72,7 @@ class SheetTexts(
     val total: String,
     val estimate: (String) -> String,
     val footer: String,
+    val north: String = "N",
 )
 
 /** A laid-out sheet: [drawing] is the drawing area every plan shape stays inside. */
@@ -91,7 +92,7 @@ object PlanSheetLayout {
         shapes += scaleBar(plan, t, drawing)
         northAngle(plan, t)?.let {
             val at = Vec2(drawing.maxX - ExportConfig.NORTH_ARROW_PX, drawing.minZ + ExportConfig.NORTH_ARROW_PX)
-            shapes += SheetShape.NorthArrow(at, ExportConfig.NORTH_ARROW_PX, it)
+            shapes += SheetShape.NorthArrow(at, ExportConfig.NORTH_ARROW_PX, it, texts.north)
         }
         shapes += legend(plan, catalog, texts)
         shapes += SheetShape.Text(texts.footer, size / 2, ExportConfig.FOOTER_BASELINE_PX, ExportConfig.FOOTER_SIZE_PX, false, SheetAlign.CENTER, SheetPaint.Muted, baseline = true)

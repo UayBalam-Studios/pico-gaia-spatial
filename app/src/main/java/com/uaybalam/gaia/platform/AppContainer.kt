@@ -29,6 +29,8 @@ import com.uaybalam.gaia.data.ground.GroundSource
 import com.uaybalam.gaia.data.ground.PlaneGroundSource
 import com.uaybalam.gaia.data.hmd.HmdPoseSource
 import com.uaybalam.gaia.data.hmd.ProviderHmdPoseSource
+import com.uaybalam.gaia.data.language.LanguageStore
+import com.uaybalam.gaia.data.language.SystemLanguageStore
 import com.uaybalam.gaia.data.links.ExternalLinkOpener
 import com.uaybalam.gaia.data.links.LinkOpener
 import com.uaybalam.gaia.data.models.AssetModelRepository
@@ -51,6 +53,7 @@ import com.uaybalam.gaia.domain.InspectorPanes
 import com.uaybalam.gaia.domain.PlanExport
 import com.uaybalam.gaia.domain.PlanImports
 import com.uaybalam.gaia.domain.SnapshotLibrary
+import com.uaybalam.gaia.domain.LanguageSession
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.PlanLibrary
 import com.uaybalam.gaia.domain.PlanRules
@@ -66,6 +69,8 @@ import com.uaybalam.gaia.domain.SunSession
 import com.uaybalam.gaia.domain.TourSession
 import com.uaybalam.gaia.ecs.FrameDriver
 import com.uaybalam.gaia.ecs.GardenGestures
+import com.uaybalam.gaia.ui.common.Dates
+import com.uaybalam.gaia.ui.common.pinLabel
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -87,12 +92,18 @@ class AppContainer(val app: Application) {
     val debugHooks: DebugHooks = DebugHooksImpl()
     val debugCommands = MutableSharedFlow<DebugCommand>(extraBufferCapacity = DEBUG_COMMAND_BUFFER)
 
-    val catalogRepository: CatalogSource = AssetCatalogRepository(app, appScope, clock)
+    private val languageStore: LanguageStore = SystemLanguageStore(app)
+
+    /** Settings' Language, and the language the strings on screen are in. */
+    val languages = LanguageSession(languageStore, app.getString(R.string.language_tag), { gardenSession.state.value.stageOpen }, appScope)
+
+    val catalogRepository: CatalogSource = AssetCatalogRepository(app, appScope, clock, languages.wordsTag)
     val models: ModelSource = AssetModelRepository(app, appScope, clock)
     val thumbnails = ThumbnailRepository(app, appScope)
-    val settings = SettingsSession(PrefsSettingsStore(app)) { Locale.getDefault().country }
+    val settings = SettingsSession(PrefsSettingsStore(app), languageStore::systemCountry)
     val planSession = PlanSession(emptyPlan())
-    val sessionCoordinator = SessionCoordinator(planSession, catalogRepository, idGen, clock, settings, appScope)
+    val sessionCoordinator =
+        SessionCoordinator(planSession, catalogRepository, idGen, clock, settings, appScope) { app.getString(pinLabel(it)) }
     private val worldAnchors = WorldAnchorStore(PlatformConfig.ANCHORS_AVAILABLE, appScope)
     val siteAnchors = SiteAnchors({ debugHooks.anchorStore() ?: worldAnchors }, planSession, sessionCoordinator)
     private val planStore = FilePlanStore { app.filesDir }
@@ -106,7 +117,7 @@ class AppContainer(val app: Application) {
             clock = clock,
             names =
                 PlanNames(
-                    first = app.getString(R.string.plan_first_name),
+                    first = { app.getString(R.string.plan_first_name) },
                     numbered = { app.getString(R.string.plan_base_name, it) },
                     copied = { app.getString(R.string.plan_copy_name, it) },
                 ),
@@ -120,7 +131,7 @@ class AppContainer(val app: Application) {
         AutoSaver(planSession, clock, appScope) { plan -> planLibrary.persist(plan).also { planThumbnails.onSaved(plan) } }
             .also { planLibrary.saver = it }
 
-    /** The open plan's snapshots, named "Snapshot · Oct 24, 09:12" in the device's locale and time zone (FR-35). */
+    /** The open plan's snapshots, named "Snapshot · Oct 24, 09:12" in the app's language and the device's time zone (FR-35). */
     val snapshots =
         SnapshotLibrary(
             store = planStore,
@@ -128,10 +139,7 @@ class AppContainer(val app: Application) {
             coordinator = sessionCoordinator,
             ids = idGen,
             clock = clock,
-            defaultName = { at ->
-                val time = DateTimeFormatter.ofPattern(SNAPSHOT_TIME, Locale.getDefault()).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
-                app.getString(R.string.snapshot_name, time)
-            },
+            defaultName = { at -> app.getString(R.string.snapshot_name, dates().dayTime(at)) },
             scope = appScope,
         )
 
@@ -236,15 +244,18 @@ class AppContainer(val app: Application) {
                 SheetTexts(
                     noBoundary = app.getString(R.string.no_boundary),
                     source = { source -> sourceText(source) },
-                    date = DateTimeFormatter.ofPattern(SHEET_DATE, Locale.getDefault()).format(Instant.ofEpochMilli(clock.epochMs()).atZone(ZoneId.systemDefault())),
+                    date = dates().full(clock.epochMs()),
                     total = app.getString(R.string.total),
                     estimate = { amount -> app.getString(R.string.est_price, amount) },
                     footer = app.getString(R.string.sheet_footer),
+                    north = app.getString(R.string.north_letter),
                 )
             },
             stamp = { at -> DateTimeFormatter.ofPattern(ExportConfig.FILE_DATE_PATTERN, Locale.US).format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) },
             scope = appScope,
         )
+
+    private fun dates() = Dates(app.getString(R.string.language_tag))
 
     private fun sourceText(source: PlotSource): String =
         when (source) {
@@ -293,8 +304,6 @@ class AppContainer(val app: Application) {
 
     private companion object {
         const val DEBUG_COMMAND_BUFFER = 32
-        const val SNAPSHOT_TIME = "MMM d, HH:mm"
-        const val SHEET_DATE = "MMM d, yyyy"
     }
 }
 

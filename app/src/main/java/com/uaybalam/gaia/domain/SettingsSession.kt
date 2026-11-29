@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * The app's Settings (FR-39): they apply live, and each change emits `settings_changed key value` under its DATA-05 name.
+ * The app's Settings (FR-39): they apply live, and each change emits `settings_changed key value` under its DATA-05 name. The
+ * language is the platform's to keep, so it's [LanguageSession]'s.
  * Main thread, except that [load] reads off it.
  */
 class SettingsSession(private val store: SettingsStore, private val country: () -> String) {

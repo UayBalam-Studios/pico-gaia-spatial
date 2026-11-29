@@ -33,6 +33,7 @@ import com.uaybalam.gaia.config.UiConfig
 import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.config.SafetyConfig
 import com.uaybalam.gaia.core.money.Region
+import com.uaybalam.gaia.core.settings.AppLanguage
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
@@ -45,6 +46,7 @@ import kotlin.math.abs
 /** What the Settings pane's controls do. Each applies live (FR-39). */
 class SettingsActions(
     val onBack: () -> Unit,
+    val onLanguage: (AppLanguage) -> Unit,
     val onBreakMinutes: (Int) -> Unit,
     val onDockFollow: (Boolean) -> Unit,
     val onFadeWalking: (Boolean) -> Unit,
@@ -61,14 +63,27 @@ class SettingsActions(
     val onGardenTour: (Boolean) -> Unit,
 )
 
-/** The Settings pane (UI-08, mockup 20), in the PRD's order. */
+/**
+ * The Settings pane (UI-08, mockup 20), in the PRD's order, under Language (2026-11-29), which comes first so that someone who can't
+ * read the rest finds it. [language] is null where the platform can't hold a choice.
+ */
 @Composable
-fun SettingsPane(settings: AppSettings, actions: SettingsActions, modifier: Modifier = Modifier) {
+fun SettingsPane(settings: AppSettings, language: AppLanguage?, actions: SettingsActions, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(UiConfig.PANE_GAP),
     ) {
         PaneTitle(R.string.settings_title, actions.onBack)
+        if (language != null) {
+            Titled(R.string.language) {
+                Segments(
+                    options = AppLanguage.entries.map { it to stringResource(languageLabel(it)) },
+                    selected = language,
+                    onSelect = actions.onLanguage,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         CapsLabel(R.string.outdoors_caps)
         Titled(R.string.break_setting) {
             Segments(
@@ -133,6 +148,14 @@ private fun breakLabel(minutes: Int): Int =
         BREAK_20 -> R.string.break_20
         BREAK_30 -> R.string.break_30
         else -> R.string.off
+    }
+
+private fun languageLabel(language: AppLanguage): Int =
+    when (language) {
+        AppLanguage.SYSTEM -> R.string.language_system
+        AppLanguage.ENGLISH -> R.string.language_english
+        AppLanguage.SPANISH -> R.string.language_spanish
+        AppLanguage.CHINESE -> R.string.language_chinese
     }
 
 private fun storeLabel(region: Region): Int =

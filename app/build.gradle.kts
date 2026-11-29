@@ -18,8 +18,8 @@ android {
         applicationId = "com.uaybalam.gaia"
         minSdk = 35
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.1.5"
+        versionCode = 2
+        versionName = "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters.add("arm64-v8a") }
@@ -57,6 +57,10 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    androidResources {
+        // The languages the app has words in, so the libraries' other ones don't win over them in a multi-language system list.
+        localeFilters += listOf("en", "es", "b+es+419", "zh")
     }
 }
 

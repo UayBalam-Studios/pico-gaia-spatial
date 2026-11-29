@@ -38,12 +38,11 @@ import com.uaybalam.gaia.core.sun.SunClock
 import com.uaybalam.gaia.core.sun.SunReadout
 import com.uaybalam.gaia.domain.SunState
 import com.uaybalam.gaia.ui.common.LocationFields
+import com.uaybalam.gaia.ui.common.rememberDates
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
 import com.uaybalam.gaia.ui.windows.planner.inspector.Segments
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
 /** What the Sun panel's controls do. */
@@ -114,7 +113,7 @@ private fun DateRow(date: LocalDate, actions: SunActions) {
     ) {
         DayButton(R.drawable.ic_gaia_chevron_left, R.string.day_earlier) { actions.onDay(date.minusDays(1)) }
         Text(
-            text = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
+            text = rememberDates().medium(date),
             color = PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.title,
             textAlign = TextAlign.Center,

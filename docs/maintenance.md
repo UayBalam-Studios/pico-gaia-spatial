@@ -79,8 +79,18 @@ A local web page for the catalog and its 3D models: names, notes, descriptions, 
    - Write its factory in `tools/models/homestead_factories.py` and add it to `FACTORIES`. `docs/ui/web-planner/farm.js` stays read-only.
    - Give it a `{"source": "factory", "seed": …}` entry in `design/models/sources.json`. Any unused seed works, and it never changes afterwards.
    - Run `tools/.venv/bin/python3 tools/gen_models.py`, then `--self-test`.
-3. **Records:** record the content pass (the editor does it), and run the unit tests and `tools/check_catalog.py`.
-4. **On the emulator:** check the new model's thumbnail, the 3D preview and the garden.
+3. **Its words in the other languages:** add the item to `app/src/main/assets/catalog/text_es.json` and `text_zh.json`: `name`, `note`, `desc`, and one entry in `links` per buy link. The editor doesn't write these. Without them the app shows English there, `check_catalog.py` prints a NOTE, and `CatalogTextTest` fails. Reword them too when an item's English changes: nothing notices that.
+4. **Records:** record the content pass (the editor does it), and run the unit tests and `tools/check_catalog.py`.
+5. **On the emulator:** check the new model's thumbnail, the 3D preview and the garden.
+
+## Languages
+English (`res/values`), Spanish as spoken in Mexico (`res/values-es`) and Simplified Chinese (`res/values-zh`), since 2026-11-29.
+- **A new or changed string** goes in all three `strings.xml` files, with the same placeholders. `StringTablesTest` and lint (`MissingTranslation`) fail without it. A string that's the same everywhere is `translatable="false"` in `values` only.
+- **Plurals:** Spanish has `one`, `many` and `other`; Chinese has `other` only.
+- **Spanish runs longer.** Where a string sits in a fixed width (the rail's 72 dp, the 88 dp action cells, chips, half-row buttons), keep it near the English's length and look at it on a device.
+- **The terms** to keep the same: garden = jardín / 庭院, dock = tablero / 控制台, plan = plan / 方案, item = elemento / 物品, boundary = límite / 边界, corner = esquina / 角点, marker = marcador / 基准点, pin = pin / 图钉, plot = terreno / 地块, anchor = ancla / 锚点, pinch = pellizcar / 捏合, controller = control / 手柄, headset = visor / 头显.
+- **A name a string quotes** ("Colocar aquí", "场地") must match that button's own string.
+- **Another language** takes: a `values-<xx>/strings.xml` with its `language_tag`; a row in `AppLanguage`, its label in `SettingsPane.languageLabel` and its name in `values/strings.xml`; a `text_<xx>.json`; a row in `res/xml/locales_config.xml`; and the language in `localeFilters` (`app/build.gradle.kts`). `StringTablesTest` and `CatalogTextTest` list the languages they check.
 
 ## Regenerating models and fixtures
 - **Models:**

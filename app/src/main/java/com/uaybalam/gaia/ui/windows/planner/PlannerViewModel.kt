@@ -25,6 +25,7 @@ import com.uaybalam.gaia.core.plan.PlanTotals
 import com.uaybalam.gaia.core.importing.ImportError
 import com.uaybalam.gaia.core.plan.Rejection
 import com.uaybalam.gaia.core.plan.Snapshot
+import com.uaybalam.gaia.core.settings.AppLanguage
 import com.uaybalam.gaia.core.settings.AppSettings
 import com.uaybalam.gaia.core.tour.TourId
 import com.uaybalam.gaia.data.catalog.CatalogSource
@@ -39,6 +40,7 @@ import com.uaybalam.gaia.domain.InspectorPane
 import com.uaybalam.gaia.domain.InspectorPanes
 import com.uaybalam.gaia.domain.ViewTarget
 import com.uaybalam.gaia.ui.windows.planner.preview.PreviewActions
+import com.uaybalam.gaia.domain.LanguageSession
 import com.uaybalam.gaia.domain.LinkCoordinator
 import com.uaybalam.gaia.domain.OpenSource
 import com.uaybalam.gaia.domain.PlanLibrary
@@ -101,6 +103,7 @@ class PlannerViewModel(
     private val saver: AutoSaver,
     private val library: PlanLibrary,
     private val settings: SettingsSession,
+    languages: LanguageSession,
     private val links: LinkCoordinator,
     catalogs: CatalogSource,
     rules: PlanRules,
@@ -123,6 +126,9 @@ class PlannerViewModel(
 
     /** The catalog's thumbnails by type id. */
     val thumbs: StateFlow<Map<String, ImageBitmap>> = thumbnails.state
+
+    /** Settings' Language. */
+    val language: StateFlow<AppLanguage?> = languages.choice
 
     /** Which main area shows (D-47): the 3D preview or the 2D map. */
     val previewMode: StateFlow<PreviewMode> = display.mode
@@ -306,6 +312,7 @@ class PlannerViewModel(
     val settingsActions =
         SettingsActions(
             onBack = panes::backToSummary,
+            onLanguage = languages::choose,
             onBreakMinutes = settings::setBreakMinutes,
             onDockFollow = settings::setDockFollow,
             onFadeWalking = settings::setFadeWalking,

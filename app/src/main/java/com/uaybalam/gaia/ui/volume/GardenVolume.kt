@@ -45,6 +45,7 @@ import com.uaybalam.gaia.platform.ContainerIds
 import com.uaybalam.gaia.platform.LocalAppContainer
 import com.uaybalam.gaia.ui.common.ConsumeBack
 import com.uaybalam.gaia.ui.common.ContainerLifecycle
+import com.uaybalam.gaia.ui.common.findActivity
 import kotlin.math.PI
 import kotlin.math.cos
 
@@ -52,12 +53,14 @@ import kotlin.math.cos
 @Composable
 fun GardenVolume(modifier: Modifier = Modifier) {
     val app = LocalAppContainer.current
+    val activity = LocalContext.current.findActivity()
     // B and Y arrive as Back on PICO OS 6; the volume closes with its own button only.
     ConsumeBack(ContainerIds.GARDEN_VOLUME)
     ContainerLifecycle(
         container = ContainerIds.GARDEN_VOLUME,
         onShown = app.gardenVolume::onVolumeShown,
-        onGone = app.gardenVolume::onVolumeGone,
+        // Another language relaunches its Activity, which isn't the volume closing.
+        onGone = { if (activity?.isChangingConfigurations != true) app.gardenVolume.onVolumeGone() },
     )
     Box(modifier = modifier) {
         if (app.debugHooks.volumeProbeShowing()) {

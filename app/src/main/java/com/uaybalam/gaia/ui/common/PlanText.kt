@@ -12,6 +12,7 @@ import com.uaybalam.gaia.core.garden.ClearanceTarget
 import com.uaybalam.gaia.core.geom.Polygon
 import com.uaybalam.gaia.core.money.Region
 import com.uaybalam.gaia.core.plan.Corners
+import com.uaybalam.gaia.core.plan.PinKind
 import com.uaybalam.gaia.core.plan.Plan
 import com.uaybalam.gaia.core.plan.Plot
 import com.uaybalam.gaia.core.plan.PlotSource
@@ -32,6 +33,17 @@ fun storeName(region: Region): String =
         Region.MX -> stringResource(R.string.store_name_mx)
         Region.US -> stringResource(R.string.store_name_us)
         Region.UK -> stringResource(R.string.store_name_uk)
+    }
+
+/** A pin kind's name, which a new pin is called until it's renamed (FR-23). */
+fun pinLabel(kind: PinKind): Int =
+    when (kind) {
+        PinKind.WATER -> R.string.pin_water
+        PinKind.POWER -> R.string.pin_power
+        PinKind.TREE -> R.string.pin_tree
+        PinKind.UTILITY -> R.string.pin_utility
+        PinKind.GATE -> R.string.pin_gate
+        PinKind.OTHER -> R.string.pin_other
     }
 
 /** How a boundary came to be (D-15). */

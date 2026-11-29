@@ -1,6 +1,15 @@
 <resources>
-    <string name="app_name">Gaia</string>
-    <string name="ph_app_mark">G</string>
+    <string name="app_name" translatable="false">Gaia</string>
+    <string name="ph_app_mark" translatable="false">G</string>
+    <!-- The language these words are in (a BCP 47 tag): the catalog's text and the dates follow it. -->
+    <string name="language_tag">en</string>
+    <string name="north_letter">N</string>
+    <!-- Settings' Language: each language under its own name, whatever the app's language is. -->
+    <string name="language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="language_chinese" translatable="false">简体中文</string>
     <string name="plan_first_name">My homestead</string>
     <string name="plan_base_name">Plan %1$d</string>
     <string name="plan_copy_name">%1$s copy</string>
@@ -472,7 +481,7 @@
     <string name="tour_w_plans_body">Save a snapshot before big changes and restore it later. Export a plan sheet (PNG) and a plan file (JSON) to share.</string>
     <string name="tour_w_plans_try">Look at Plans and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_settings_title">Settings</string>
-    <string name="tour_w_settings_body">The break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
+    <string name="tour_w_settings_body">The language, the break reminder, how the dock follows you, labels, snap to grid, units, the store and more. Settings → Help takes this tour again and shows the controls.</string>
     <string name="tour_w_settings_try">Look at Settings and pinch, or point at it and pull the trigger.</string>
     <string name="tour_w_footer_title">Cost and warnings</string>
     <string name="tour_w_footer_body">The estimated cost of everything in your plan and how many items it holds. If an item overlaps another, is too close or sits outside your plot, a warnings chip appears here: select it to see why.</string>
