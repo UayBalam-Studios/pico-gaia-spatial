@@ -31,6 +31,7 @@ import com.uaybalam.gaia.core.plan.SiteFrame
 import com.uaybalam.gaia.core.settings.LabelScale
 import com.uaybalam.gaia.core.units.UnitSystem
 import com.uaybalam.gaia.domain.DockTool
+import com.uaybalam.gaia.domain.GardenMenuAction
 import com.uaybalam.gaia.domain.PickAction
 import com.uaybalam.gaia.domain.QuickAction
 import com.uaybalam.gaia.domain.InspectorPane
@@ -91,6 +92,12 @@ class DebugPlanCommands(
             "hide_plan" -> if (arg == "on" || arg == "off") garden.setPlanHidden(arg == "on") else garden.togglePlanHidden()
             "pick" -> pick(arg)
             "step_card" -> garden.bringStepCard()
+            "garden_menu" ->
+                if (arg.isNullOrBlank() || arg == "open") {
+                    garden.openGardenMenu("debug")
+                } else {
+                    GardenMenuAction.entries.firstOrNull { it.evt == arg }?.let(garden::gardenMenuAction)
+                }
             "hand_drag" -> handDrag(arg)
             "nudge" -> nudge(arg)
             "rotate" -> arg?.removePrefix("+")?.toDoubleOrNull()?.let(garden::rotate)

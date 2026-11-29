@@ -133,7 +133,7 @@ interface GestureSink {
     /** A press held on an item for `GardenConfig.LONG_PRESS_MS`: true when it opened something, so its release is no tap. */
     fun onItemLongPress(uid: String, input: PressInput): Boolean = false
 
-    /** The same on empty ground (2026-11-27): true when it did something, so its release is no tap. */
+    /** A press held on empty ground for `GardenConfig.GROUND_MENU_MS` (2026-11-27): true when it opened something, so no tap. */
     fun onGroundLongPress(input: PressInput): Boolean = false
 }
 
@@ -174,20 +174,19 @@ class GardenGestures(private val sink: () -> GestureSink) : FrameDriver.Ticker {
 
     /**
      * Each frame: a press held on an item for [GardenConfig.LONG_PRESS_MS] is a long press, by any input (2026-11-25), offered once;
-     * so is one on empty ground (2026-11-27). Its release is no tap when the sink takes it. Uptime, like the pointer events.
+     * so is one held on empty ground for [GardenConfig.GROUND_MENU_MS] (2026-11-27), longer than any tap. Its release is no tap when
+     * the sink takes it. Uptime, like the pointer events.
      */
     override fun tick(nowMs: Long) {
         if (presses.pressed == 0 || twistUid != null) return
-        val long =
-            presses.takeLongPress(SystemClock.uptimeMillis(), GardenConfig.LONG_PRESS_MS) { it is TapTarget.Item || it == TapTarget.Ground }
-                ?: return
-        val taken =
-            when (val target = long.target) {
-                is TapTarget.Item -> sink().onItemLongPress(target.uid, long.input)
-                TapTarget.Ground -> sink().onGroundLongPress(long.input)
-                else -> false
-            }
-        if (taken) presses.consume(long.pointer)
+        val now = SystemClock.uptimeMillis()
+        presses.takeLongPress(now, GardenConfig.LONG_PRESS_MS) { it is TapTarget.Item }?.let { long ->
+            val uid = (long.target as? TapTarget.Item)?.uid
+            if (uid != null && sink().onItemLongPress(uid, long.input)) presses.consume(long.pointer)
+        }
+        presses.takeLongPress(now, GardenConfig.GROUND_MENU_MS) { it == TapTarget.Ground }?.let { long ->
+            if (sink().onGroundLongPress(long.input)) presses.consume(long.pointer)
+        }
     }
 
     /**

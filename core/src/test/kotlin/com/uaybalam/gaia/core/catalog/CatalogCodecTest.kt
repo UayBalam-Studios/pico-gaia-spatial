@@ -1,6 +1,8 @@
 package com.uaybalam.gaia.core.catalog
 
 import com.uaybalam.gaia.core.TestFixtures
+import com.uaybalam.gaia.core.config.FenceConfig
+import com.uaybalam.gaia.core.money.Region
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -55,11 +57,18 @@ class CatalogCodecTest {
     }
 
     @Test
-    fun `the shipped catalog loads, plants first, with the fence that Fence this edge uses`() {
+    fun `the shipped catalog loads, plants first, with the fence panel that Fence this edge uses`() {
         val catalog = ready(shipped())
         val groups = catalog.items.map { it.group }
         assertEquals(groups.sortedBy { it.ordinal }, groups)
-        assertEquals(Kind.FENCE, catalog["fence"]?.kind)
+        assertEquals(Kind.FENCE, catalog[FenceConfig.TYPE_ID]?.kind)
+    }
+
+    @Test
+    fun `every shipped item has a price in every region, so estimates leave nothing out`() {
+        for (item in ready(shipped()).items) {
+            for (region in Region.entries) assertTrue("${item.id} $region", item.price.inRegion(region) > 0)
+        }
     }
 
     @Test

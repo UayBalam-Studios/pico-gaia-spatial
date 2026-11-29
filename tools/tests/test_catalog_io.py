@@ -66,6 +66,9 @@ class ValidateTest(unittest.TestCase):
 class LintTest(unittest.TestCase):
     def setUp(self):
         self.catalog = helpers.read_json(helpers.FROZEN_CATALOG)
+        # §6.3's panel is the item "fence"; the shipped one is "fencepanel", which "Fence this edge" uses.
+        self.panel = next(i for i in self.catalog["items"] if i["id"] == "fence")
+        self.panel["id"] = catalog_io.FENCE_ID
 
     def wheres(self):
         return {p["where"]: p["level"] for p in catalog_io.lint(self.catalog)}
@@ -74,11 +77,11 @@ class LintTest(unittest.TestCase):
         self.catalog["items"].append(self.catalog["items"].pop(0))
         self.assertEqual("error", self.wheres()["items"])
 
-    def test_the_fence_must_stay_a_fence(self):
-        fence = next(i for i in self.catalog["items"] if i["id"] == "fence")
-        fence["kind"] = "STRUCTURE"
-        self.assertIn("fence.kind", self.wheres())
-        self.catalog["items"].remove(fence)
+    def test_the_fence_panel_must_stay_a_fence(self):
+        self.assertNotIn("fencepanel.kind", self.wheres())
+        self.panel["kind"] = "STRUCTURE"
+        self.assertIn("fencepanel.kind", self.wheres())
+        self.catalog["items"].remove(self.panel)
         self.assertIn("items", self.wheres())
 
     def test_an_inset_that_leaves_no_inner_area_warns(self):

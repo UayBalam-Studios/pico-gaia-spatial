@@ -43,6 +43,14 @@ object GaiaButtons {
     fun dangerIcon(): ButtonColors =
         IconButtonDefaults.iconButtonColors(containerColor = VisualConfig.deleteFill, contentColor = VisualConfig.deleteIcon)
 
+    /**
+     * The item picker's Remove (2026-11-27, headset feedback: the tinted Delete wasn't noticeable enough there): solid red with a
+     * white icon, like Clear all items.
+     */
+    @Composable
+    fun dangerIconSolid(): ButtonColors =
+        IconButtonDefaults.iconButtonColors(containerColor = VisualConfig.dangerFill, contentColor = VisualConfig.onDangerFill)
+
     /** The nudge pad's arrows: white 10%. */
     @Composable
     fun nudgeIcon(): ButtonColors =

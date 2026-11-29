@@ -19,6 +19,7 @@ import com.uaybalam.gaia.config.VisualConfig
 import com.uaybalam.gaia.core.catalog.Catalog
 import com.uaybalam.gaia.core.catalog.CatalogState
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.GardenMenuConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.core.config.GridConfig
@@ -123,6 +124,9 @@ class GardenAssembler(
     /** The step card (2026-11-27); `StepCardPlacer` places and hides it. */
     val stepCardEntity = Entity()
 
+    /** The garden menu (2026-11-27); `GardenMenuPlacer` places and hides it. */
+    val gardenMenuEntity = Entity()
+
     /** The markers' bounds, dashed, when the plan has no boundary to show them (2026-11-27). */
     private val boundsOutline = Entity()
     private var boundsMesh: MeshResource? = null
@@ -168,7 +172,15 @@ class GardenAssembler(
     private var gridTriangles = 0
 
     /** Adds the tree to the Stage's content. */
-    fun attach(content: SpatialViewContent, dock: Component, notice: Component, quickMenu: Component, picker: Component, stepCard: Component) {
+    fun attach(
+        content: SpatialViewContent,
+        dock: Component,
+        notice: Component,
+        quickMenu: Component,
+        picker: Component,
+        stepCard: Component,
+        gardenMenu: Component,
+    ) {
         content.addEntity(root)
         val shape = ShapeResource.createBox(GROUND_COLLIDER_SIZE)
         groundCollider.components.set(CollisionComponent(listOf(shape), PhysicsMaterialResource()))
@@ -205,6 +217,10 @@ class GardenAssembler(
         stepCardEntity.enabled = false
         stepCardEntity.setPosition(0.0, StepCardConfig.HIDDEN_Y_M, 0.0)
         root.addChild(stepCardEntity)
+        gardenMenuEntity.components.set(gardenMenu)
+        gardenMenuEntity.enabled = false
+        gardenMenuEntity.setPosition(0.0, GardenMenuConfig.HIDDEN_Y_M, 0.0)
+        root.addChild(gardenMenuEntity)
         setGroundY(session.state.value.groundOffsetM)
         items.onBuilt = ::reportPlanVisible
     }
@@ -233,7 +249,7 @@ class GardenAssembler(
             entity == groundGrid ||
             (
                 entity != dockEntity && entity != noticeEntity && entity != quickMenuEntity && entity != pickerEntity &&
-                    entity != stepCardEntity && resolve(entity) == TapTarget.Ground
+                    entity != stepCardEntity && entity != gardenMenuEntity && resolve(entity) == TapTarget.Ground
             )
 
     /** While a two-hand twist runs, its item shows at the twist's live yaw without touching the plan. */

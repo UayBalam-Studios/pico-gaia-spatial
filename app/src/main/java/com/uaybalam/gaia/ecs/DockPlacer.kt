@@ -2,6 +2,7 @@ package com.uaybalam.gaia.ecs
 
 import com.pico.spatial.core.ecs.Entity
 import com.uaybalam.gaia.core.config.DockConfig
+import com.uaybalam.gaia.core.config.GardenMenuConfig
 import com.uaybalam.gaia.core.config.QuickMenuConfig
 import com.uaybalam.gaia.core.config.StepCardConfig
 import com.uaybalam.gaia.core.garden.DockFollow
@@ -103,13 +104,9 @@ class ItemPickerPlacer(private val entity: Entity, private val session: GardenSe
 
 /**
  * Copies the step card's pose (`StepCardFollow`) to its entity while the site is set up (2026-11-27), and hides it far below the
- * ground otherwise, or while [allowed] says no (the garden tour's cards before its set-up card). A [FrameDriver] ticker.
+ * ground otherwise. Nothing else hides it meanwhile: the garden's tour waits for the set-up to finish. A [FrameDriver] ticker.
  */
-class StepCardPlacer(
-    private val entity: Entity,
-    private val session: GardenSession,
-    private val allowed: () -> Boolean,
-) : FrameDriver.Ticker {
+class StepCardPlacer(private val entity: Entity, private val session: GardenSession) : FrameDriver.Ticker {
     private var hidden = true
     private var lastX = Double.NaN
     private var lastY = Double.NaN
@@ -118,7 +115,7 @@ class StepCardPlacer(
 
     override fun tick(nowMs: Long) {
         val card = session.stepCard
-        val showing = session.settingUp && card.placed && allowed()
+        val showing = session.settingUp && card.placed
         if (entity.enabled != showing) entity.enabled = showing
         if (!showing) {
             if (!hidden) {
@@ -136,5 +133,30 @@ class StepCardPlacer(
         lastYaw = card.yawDeg
         entity.setPosition(card.x, card.y, card.z)
         entity.setYaw(card.yawDeg)
+    }
+}
+
+/**
+ * Puts the garden menu where its long press opened it (2026-11-27) while it's open, and hides it otherwise, far below the ground so
+ * a hidden panel can't take a pinch. A [FrameDriver] ticker.
+ */
+class GardenMenuPlacer(private val entity: Entity, private val session: GardenSession) : FrameDriver.Ticker {
+    private var placed: MenuPose? = null
+
+    override fun tick(nowMs: Long) {
+        val pose = session.state.value.gardenMenu?.takeIf { session.state.value.stageOpen }
+        val showing = pose != null
+        if (entity.enabled != showing) entity.enabled = showing
+        if (pose == null) {
+            if (placed != null) {
+                placed = null
+                entity.setPosition(0.0, GardenMenuConfig.HIDDEN_Y_M, 0.0)
+            }
+            return
+        }
+        if (pose == placed) return
+        placed = pose
+        entity.setPosition(pose.x, pose.y, pose.z)
+        entity.setYaw(pose.yawDeg)
     }
 }
