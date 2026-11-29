@@ -1799,6 +1799,7 @@ The human: "Please add support for Chinese and Spanish for this app." Not a PRD 
 - **`localeFilters`** keeps only the app's languages in the APK, so a library's French doesn't win over the app's Spanish on a headset set to French, then Spanish.
 - `check_catalog.py` prints a NOTE for an item with missing words, and for words of an item that's gone. docs/maintenance.md says what a new string or item needs.
 - DBG `language system|en|es|zh`.
+- **Version 1.2.1** (`versionName`, at the human's request). `versionCode` stays 1, as for 1.1.5: raise it before an upload if a build with code 1 has been submitted.
 - **Text widths.** Before the emulator run, 171 places with a fixed width (buttons, the rail, chips, tiles, cards, labels) were measured against the room they have: the SDK's own button padding (16 dp) and type sizes, with Arial and Microsoft YaHei standing in for PICO's font. Two Spanish strings and one item name were shortened; nothing is left over its room. The emulator then showed the same.
 - **Tests:** `StringTablesTest` 5 (same keys and placeholders, plural forms, the tables match the language lists), `CatalogTextTest` 5 (the words, what's missing stays English, the Amazon searches don't change, every shipped item has words in every language), `AppLanguageTest` 3, `EditorReducerTest` 1 (a pin's name), `test_check_catalog.py` 1.
 
@@ -1824,6 +1825,7 @@ The human: "Please add support for Chinese and Spanish for this app." Not a PRD 
 - [ ] Place a pin in Spanish: it's called "Llave de agua". Switch to English: it keeps that name.
 - [ ] Take both tours in each language: the cards scroll where they need to, and every button fits.
 - [ ] Export a plan sheet in Chinese: the characters draw, the date reads 2026年…, and north is 北.
+- [ ] Settings → About reads "Gaia 1.2.1".
 - [ ] A Spanish and a Chinese speaker read it through, the About text most of all.
 
 ## Content passes
