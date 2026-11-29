@@ -18,7 +18,7 @@ android {
         applicationId = "com.uaybalam.gaia"
         minSdk = 35
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
