@@ -58,6 +58,10 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        // The languages the app has words in, so the libraries' other ones don't win over them in a multi-language system list.
+        localeFilters += listOf("en", "es", "b+es+419", "zh")
+    }
 }
 
 dependencies {

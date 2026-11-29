@@ -365,6 +365,13 @@ class EditorReducerTest {
     }
 
     @Test
+    fun `a new pin is called what the app's language calls it`() {
+        val spanish = EditContext(mapped, TestFixtures.catalog, SnapSettings(true, 0.25), true, null, pinLabel = { "Llave de agua" })
+        val result = reduce(EditorState(mode = EditorMode.Pinning(PinKind.WATER)), EditorIntent.GroundTap(Vec2(0.4, 7.6)), spanish)
+        assertEquals(PlanAction.AddPin(PinKind.WATER, "Llave de agua", 0.4, 7.6), result.action)
+    }
+
+    @Test
     fun `moving a corner takes the next ground tap as one undo step`() {
         val moving = EditorState(mode = EditorMode.MovingCorner(2), selectedCorner = 2)
         val result = reduce(moving, EditorIntent.GroundTap(Vec2(1.0, 1.5)), mappedCtx())

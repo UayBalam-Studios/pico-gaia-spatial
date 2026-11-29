@@ -43,6 +43,7 @@ import com.uaybalam.gaia.core.editor.EditorMode
 import com.uaybalam.gaia.core.editor.EditorState
 import com.uaybalam.gaia.core.plan.Pin
 import com.uaybalam.gaia.core.plan.PinKind
+import com.uaybalam.gaia.ui.common.pinLabel
 import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
@@ -81,16 +82,6 @@ fun PinPanel(pins: List<Pin>, editor: EditorState, actions: PinActions, modifier
     }
 }
 
-private fun chipLabel(kind: PinKind): Int =
-    when (kind) {
-        PinKind.WATER -> R.string.pin_water
-        PinKind.POWER -> R.string.pin_power
-        PinKind.TREE -> R.string.pin_tree
-        PinKind.UTILITY -> R.string.pin_utility
-        PinKind.GATE -> R.string.pin_gate
-        PinKind.OTHER -> R.string.pin_other
-    }
-
 @Composable
 private fun KindChip(kind: PinKind, chosen: Boolean, onClick: () -> Unit) {
     Row(
@@ -106,7 +97,7 @@ private fun KindChip(kind: PinKind, chosen: Boolean, onClick: () -> Unit) {
     ) {
         KindDot(kind)
         Text(
-            text = stringResource(chipLabel(kind)),
+            text = stringResource(pinLabel(kind)),
             color = if (chosen) VisualConfig.onPrimaryFill else PicoTheme.colorScheme.labelPrimary,
             style = GaiaType.body,
             fontWeight = FontWeight.Bold,

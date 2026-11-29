@@ -83,6 +83,7 @@ fun MiniMap(
                     color = VisualConfig.white.toArgb()
                 }
             }
+        val north = stringResource(R.string.north_letter)
         Canvas(Modifier.size(UiConfig.DOCK_MAP)) {
             val pose = user.value
             val radius = min(size.width, size.height) / 2
@@ -109,7 +110,7 @@ fun MiniMap(
                 drawHighlights(plan.plot.vertices, highlight, map, letters)
             }
             drawCircle(color = VisualConfig.mapRim, radius = radius, style = Stroke(UiConfig.DOCK_MAP_RIM.toPx()))
-            plan.plot.northBearingDeg?.let { drawNorth(it, map, radius, northLetter) }
+            plan.plot.northBearingDeg?.let { drawNorth(it, map, radius, north, northLetter) }
             if (pose != null) drawUserArrow()
         }
         Spacer(Modifier.height(UiConfig.DOCK_STATUS_GAP))
@@ -217,8 +218,8 @@ private fun DrawScope.drawMarkers(plan: Plan, map: MapTransform, letters: Paint)
     }
 }
 
-/** The "N" tick on the rim when north is known (UI-15). */
-private fun DrawScope.drawNorth(northDeg: Double, map: MapTransform, radius: Float, letter: Paint) {
+/** North's letter and tick on the rim when north is known (UI-15). */
+private fun DrawScope.drawNorth(northDeg: Double, map: MapTransform, radius: Float, north: String, letter: Paint) {
     val turned = AlignMath.rotate(map.phiDeg, North.direction(northDeg))
     val direction = Offset(turned.x.toFloat(), turned.z.toFloat())
     val middle = Offset(size.width / 2, size.height / 2)
@@ -234,7 +235,7 @@ private fun DrawScope.drawNorth(northDeg: Double, map: MapTransform, radius: Flo
     drawCircle(color = VisualConfig.mapDisc, radius = disc, center = at)
     letter.textSize = LETTER_DP * density
     val baseline = at.y - (letter.descent() + letter.ascent()) / 2
-    drawIntoCanvas { it.nativeCanvas.drawText(NORTH_LETTER, at.x, baseline, letter) }
+    drawIntoCanvas { it.nativeCanvas.drawText(north, at.x, baseline, letter) }
 }
 
 private fun DrawScope.drawUserArrow() {
@@ -289,4 +290,3 @@ private const val SELECTED_EDGE_DP = 3f
 private const val EDGE_DP = 1f
 private const val MARKER_DP = 18f
 private const val LETTER_DP = 12f
-private const val NORTH_LETTER = "N"

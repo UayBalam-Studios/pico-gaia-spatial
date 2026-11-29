@@ -99,7 +99,7 @@ object PlanSheetRenderer {
         canvas.drawText(shape.letter, (top.x + s * ExportConfig.FLAG_LETTER_X).toFloat(), baseline, letter)
     }
 
-    /** An arrow turned [SheetShape.NorthArrow.angleDeg] clockwise from up, with "N" just past its tip. */
+    /** An arrow turned [SheetShape.NorthArrow.angleDeg] clockwise from up, with its letter just past its tip. */
     private fun northArrow(canvas: Canvas, shape: SheetShape.NorthArrow) {
         val s = shape.size
         val c = shape.at
@@ -117,7 +117,7 @@ object PlanSheetRenderer {
         val angle = Math.toRadians(shape.angleDeg)
         val reach = s / 2 + ExportConfig.LABEL_GAP_PX + ExportConfig.EDGE_LABEL_PX / 2
         val at = Vec2(c.x + sin(angle) * reach, c.z - cos(angle) * reach)
-        canvas.drawText(N, at.x.toFloat(), at.z.toFloat() - (n.fontMetrics.ascent + n.fontMetrics.descent) / 2, n)
+        canvas.drawText(shape.letter, at.x.toFloat(), at.z.toFloat() - (n.fontMetrics.ascent + n.fontMetrics.descent) / 2, n)
     }
 
     private fun path(points: List<Vec2>): Path =
@@ -158,5 +158,4 @@ object PlanSheetRenderer {
     private const val RGB_MASK = 0x00FFFFFF
     private const val ALPHA_MAX = 255.0
     private const val ALPHA_SHIFT = 24
-    private const val N = "N"
 }

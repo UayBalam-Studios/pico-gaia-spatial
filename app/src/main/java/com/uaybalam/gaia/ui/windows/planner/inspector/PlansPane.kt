@@ -55,14 +55,11 @@ import com.uaybalam.gaia.core.plan.PlanIndex
 import com.uaybalam.gaia.core.plan.PlanIndexEntry
 import com.uaybalam.gaia.core.plan.Snapshot
 import com.uaybalam.gaia.ui.common.SwatchTile
+import com.uaybalam.gaia.ui.common.rememberDates
 import com.uaybalam.gaia.ui.common.rememberDismissKeyboard
 import com.uaybalam.gaia.ui.stage.garden.dock.GaiaSwitch
 import com.uaybalam.gaia.ui.theme.GaiaButtons
 import com.uaybalam.gaia.ui.theme.GaiaType
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 /** What the Plans pane's controls do. */
@@ -296,7 +293,7 @@ private fun SnapshotRow(snapshot: Snapshot, defaultName: Boolean, onRestore: () 
         if (defaultName) {
             pluralStringResource(R.plurals.items_count, count, count)
         } else {
-            val time = SNAPSHOT_TIME.format(Instant.ofEpochMilli(snapshot.createdAtMs).atZone(ZoneId.systemDefault()))
+            val time = rememberDates().dayTime(snapshot.createdAtMs)
             pluralStringResource(R.plurals.snapshot_meta, count, time, count)
         }
     Row(
@@ -361,7 +358,7 @@ private fun rememberArmed(): MutableState<Boolean> {
 /** A plan's row: its thumbnail, or its first swatch until it has one; pinch to open it (UI-07, DATA-04). */
 @Composable
 private fun PlanRow(entry: PlanIndexEntry, catalog: Catalog?, thumb: ImageBitmap?, onOpen: () -> Unit) {
-    val date = UPDATED.format(Instant.ofEpochMilli(entry.updatedAtMs).atZone(ZoneId.systemDefault()))
+    val date = rememberDates().day(entry.updatedAtMs)
     Row(
         modifier =
             Modifier.fillMaxWidth()
@@ -397,7 +394,3 @@ private fun PlanRow(entry: PlanIndexEntry, catalog: Catalog?, thumb: ImageBitmap
         }
     }
 }
-
-private val UPDATED = DateTimeFormatter.ofPattern("MMM d", Locale.US)
-
-private val SNAPSHOT_TIME = DateTimeFormatter.ofPattern("MMM d, HH:mm", Locale.US)

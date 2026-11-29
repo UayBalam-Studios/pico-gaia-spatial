@@ -26,7 +26,7 @@ import com.uaybalam.gaia.ui.theme.GaiaType
 
 /**
  * The compass (UI-11; also the 2D map's north arrow, UI-11b): a 64 dp disc with the north arrow turned [angleDeg] clockwise
- * from up over a fixed "N". With [onClick] it's the preview's: a pinch turns north up the screen.
+ * from up over north's letter, which doesn't turn. With [onClick] it's the preview's: a pinch turns north up the screen.
  */
 @Composable
 fun PreviewCompass(angleDeg: Double, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
@@ -49,8 +49,6 @@ fun PreviewCompass(angleDeg: Double, onClick: (() -> Unit)?, modifier: Modifier 
             tint = VisualConfig.white,
             modifier = Modifier.size(UiConfig.COMPASS_ARROW).rotate(angleDeg.toFloat()),
         )
-        Text(text = NORTH_LETTER, color = VisualConfig.white, style = GaiaType.label, fontWeight = FontWeight.ExtraBold)
+        Text(text = stringResource(R.string.north_letter), color = VisualConfig.white, style = GaiaType.label, fontWeight = FontWeight.ExtraBold)
     }
 }
-
-private const val NORTH_LETTER = "N"
