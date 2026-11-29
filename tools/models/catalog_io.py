@@ -28,7 +28,7 @@ GROUPS = ("PLANTS", "STRUCTURES")
 KINDS = ("PLANT", "STRUCTURE", "CONTAINER", "FENCE", "GROUND")
 REGIONS = ("MXN", "USD", "GBP")
 CONTAINER = "CONTAINER"
-FENCE_ID = "fence"  # FenceConfig.TYPE_ID: "Fence this edge" uses this item, and its footprintW is the panel length (FR-19).
+FENCE_ID = "fencepanel"  # FenceConfig.TYPE_ID: "Fence this edge" uses this item, and its footprintW is the panel length (FR-19).
 FENCE_KIND = "FENCE"
 
 # The keys [format] writes, in its order. Anything else on an item is kept, after the prices.
@@ -177,12 +177,12 @@ def lint(catalog):
         problems.append(problem("error", "items", "groups out of order: PLANTS first, then STRUCTURES (DATA-01)"))
     ids = [item.get("id") for item in items]
     if FENCE_ID not in ids:
-        problems.append(problem("warning", "items", "no fence item: \"Fence this edge\" needs the id fence (FR-19)"))
+        problems.append(problem("warning", "items", f"no fence panel: \"Fence this edge\" needs the id {FENCE_ID} (FR-19)"))
     for index, item in enumerate(items):
         where = item.get("id") or f"items[{index}]"
         kind = item.get("kind")
         if item.get("id") == FENCE_ID and kind != FENCE_KIND:
-            problems.append(problem("warning", f"{where}.kind", "the fence item should be kind FENCE (FR-19)"))
+            problems.append(problem("warning", f"{where}.kind", "the fence panel should be kind FENCE (FR-19)"))
         if (kind == "PLANT") != (item.get("group") == "PLANTS"):
             problems.append(problem("warning", f"{where}.group", f"kind {kind} in group {item.get('group')}"))
         if kind == CONTAINER:
